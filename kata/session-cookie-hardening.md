@@ -136,7 +136,14 @@ private function destroy(): void
     }
 
     session_id((string) $id);
-    if (! session_start(['use_cookies' => 0]) || ! session_destroy()) {   // 同じ id を開き直して破棄
+    $useCookies = (string) ini_get('session.use_cookies');
+    try {
+        $destroyed = session_start(['use_cookies' => 0]) && session_destroy();   // 同じ id を開き直して破棄
+    } finally {
+        ini_set('session.use_cookies', $useCookies);   // option は呼び出しの後も残る
+    }
+
+    if (! $destroyed) {
         throw new SessionDestroyException();
     }
 }
@@ -148,7 +155,7 @@ private function writeAndClose(): bool
         $warned = true;
 
         return true;
-    });
+    }, E_WARNING);
     try {
         $closed = session_write_close();
     } finally {
@@ -164,7 +171,9 @@ private function writeAndClose(): bool
 
 破棄の前に空の session を保存する。`session_destroy()` が失敗しても、storage に残るのは
 sign in 済みの record ではなく空の record になる。開き直しでは cookie を送らない — 素の
-`session_start()` は失効させた cookie を生きた id で上書きする。保存か破棄に失敗したら、
+`session_start()` は失効させた cookie を生きた id で上書きする。`session_start()` に渡した `use_cookies` は
+request の残りにも残るので、破棄の後に元へ戻す。戻さないと、同じ request で後から始めた session の
+cookie が browser に届かない。保存か破棄に失敗したら、
 完了した logout として扱わずに `SessionDestroyException` で報告する。
 
 `session_write_close()` は save handler の書き込みが失敗しても `true` を返し、警告を出すだけである。

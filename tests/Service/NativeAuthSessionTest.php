@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use SessionHandlerInterface;
 
+use function ini_get;
 use function restore_error_handler;
 use function session_id;
 use function session_name;
@@ -134,6 +135,7 @@ final class NativeAuthSessionTest extends TestCase
         $this->assertSame(2, $this->tokenClears);
         $this->assertArrayNotHasKey(session_name(), $_COOKIE);
         $this->assertSame([], $_SESSION);
+        $this->assertSame('1', ini_get('session.use_cookies'));
         // Nothing later in the request restarts a session for the signed-out visitor.
         $this->assertInstanceOf(Visitor::class, $this->session->currentUser());
         $this->assertSame(PHP_SESSION_NONE, session_status());
@@ -214,6 +216,7 @@ final class NativeAuthSessionTest extends TestCase
             $this->assertSame(2, $this->tokenClears);
             $this->assertArrayNotHasKey(session_name(), $_COOKIE);
             $this->assertSame([], $_SESSION);
+            $this->assertSame('1', ini_get('session.use_cookies'));
         } finally {
             restore_error_handler();
         }

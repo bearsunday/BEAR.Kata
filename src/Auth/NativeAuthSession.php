@@ -10,6 +10,8 @@ use BEAR\Kata\Exception\SessionRotationException;
 
 use function bin2hex;
 use function hash_equals;
+use function ini_get;
+use function ini_set;
 use function is_array;
 use function is_int;
 use function is_string;
@@ -27,6 +29,7 @@ use function set_error_handler;
 use function setcookie;
 use function time;
 
+use const E_WARNING;
 use const PHP_SESSION_ACTIVE;
 
 /** @SuppressWarnings("PHPMD.Superglobals") Session adapter boundary. */
@@ -165,7 +168,14 @@ final class NativeAuthSession implements AuthSessionInterface
         }
 
         session_id((string) $id);
-        if (! session_start(['use_cookies' => 0]) || ! session_destroy()) {
+        $useCookies = (string) ini_get('session.use_cookies');
+        try {
+            $destroyed = session_start(['use_cookies' => 0]) && session_destroy();
+        } finally {
+            ini_set('session.use_cookies', $useCookies); // the option outlives the call
+        }
+
+        if (! $destroyed) {
             throw new SessionDestroyException();
         }
     }
@@ -181,7 +191,7 @@ final class NativeAuthSession implements AuthSessionInterface
             $warned = true;
 
             return true;
-        });
+        }, E_WARNING);
         try {
             $closed = session_write_close();
         } finally {
