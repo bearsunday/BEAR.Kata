@@ -16,10 +16,12 @@ use function is_string;
 use function random_bytes;
 use function session_destroy;
 use function session_get_cookie_params;
+use function session_id;
 use function session_name;
 use function session_regenerate_id;
 use function session_start;
 use function session_status;
+use function session_write_close;
 use function setcookie;
 use function time;
 
@@ -137,10 +139,14 @@ final class NativeAuthSession implements AuthSessionInterface
     /**
      * The cookie is expired before the server-side destroy, and dropped from
      * $_COOKIE so nothing later in this request resumes or restarts a session.
+     * The emptied session is written before destroy, so a failed destroy
+     * leaves an empty record rather than the signed-in one. The reopen must not
+     * send a cookie: PHP would replace the expired one with the live id.
      */
     private function destroy(): void
     {
         $name = session_name();
+        $id = session_id();
         $params = session_get_cookie_params();
         setcookie($name, '', [
             'expires' => time() - 3600,
@@ -152,7 +158,12 @@ final class NativeAuthSession implements AuthSessionInterface
         ]);
         unset($_COOKIE[$name]);
         $_SESSION = [];
-        if (! session_destroy()) {
+        if (! session_write_close()) {
+            throw new SessionDestroyException();
+        }
+
+        session_id((string) $id);
+        if (! session_start(['use_cookies' => 0]) || ! session_destroy()) {
             throw new SessionDestroyException();
         }
     }

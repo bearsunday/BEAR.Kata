@@ -23,6 +23,7 @@ use function session_name;
 use function session_set_save_handler;
 use function session_start;
 use function session_status;
+use function session_write_close;
 use function set_error_handler;
 
 use const PHP_SESSION_ACTIVE;
@@ -136,16 +137,18 @@ final class NativeAuthSessionTest extends TestCase
     }
 
     /**
-     * The handler refuses the second destroy: the first is login's regenerate,
-     * the second is logout. The user and the cookie are already gone by then.
+     * The handler keeps what it is given and refuses the second destroy: the
+     * first is login's regenerate, the second is logout.
      *
      * @SuppressWarnings("PHPMD.Superglobals") The cookie is the state under test.
      */
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testLogoutReportsAFailedDestroyAfterForgettingTheUser(): void
+    public function testLogoutLeavesAnEmptySessionWhenTheDestroyFails(): void
     {
-        session_set_save_handler(new class implements SessionHandlerInterface {
+        $handler = new class implements SessionHandlerInterface {
+            /** @var array<string, string> */
+            public array $stored = [];
             private int $destroys = 0;
 
             #[Override]
@@ -163,19 +166,27 @@ final class NativeAuthSessionTest extends TestCase
             #[Override]
             public function read(string $id): string
             {
-                return '';
+                return $this->stored[$id] ?? '';
             }
 
             #[Override]
             public function write(string $id, string $data): bool
             {
+                $this->stored[$id] = $data;
+
                 return true;
             }
 
             #[Override]
             public function destroy(string $id): bool
             {
-                return ++$this->destroys < 2;
+                if (++$this->destroys >= 2) {
+                    return false;
+                }
+
+                unset($this->stored[$id]);
+
+                return true;
             }
 
             #[Override]
@@ -183,18 +194,23 @@ final class NativeAuthSessionTest extends TestCase
             {
                 return 0;
             }
-        });
+        };
+        session_set_save_handler($handler);
         $this->session->login(new AuthenticatedUser(id: 'sub-1', email: 'a@example.com', name: 'A'), 7);
-        $_COOKIE[session_name()] = session_id();
+        $id = session_id();
+        session_write_close();
+        $this->assertStringContainsString('cms_user', $handler->stored[$id]);
+        $_COOKIE[session_name()] = $id;
         set_error_handler(static fn (): bool => true); // PHP warns before returning false
 
         try {
-            $this->session->logout();
+            (new NativeAuthSession($this->csrf))->logout();
             $this->fail('logout() must report a failed destroy');
         } catch (SessionDestroyException) {
+            $this->assertSame('', $handler->stored[$id]);
             $this->assertSame(2, $this->tokenClears);
             $this->assertArrayNotHasKey(session_name(), $_COOKIE);
-            $this->assertArrayNotHasKey('cms_user', $_SESSION);
+            $this->assertSame([], $_SESSION);
         } finally {
             restore_error_handler();
         }

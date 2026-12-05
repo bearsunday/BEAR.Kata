@@ -9,9 +9,9 @@ use RuntimeException;
 /**
  * The session could not be destroyed on logout.
  *
- * The user entry and the CSRF token are already gone and the cookie has already been
- * expired by then, so the browser cannot resume the id; what is lost is only the
- * server-side cleanup, and that is reported rather than passed off as a completed logout.
+ * The CSRF token is cleared and the cookie expired before this is thrown. When the
+ * failure is the final destroy, the stored session has already been emptied; when it is
+ * the write of that empty session, the signed-in record may remain in storage.
  */
 final class SessionDestroyException extends RuntimeException
 {
