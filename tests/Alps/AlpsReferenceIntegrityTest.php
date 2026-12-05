@@ -10,6 +10,7 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 use function array_flip;
+use function array_slice;
 use function array_unique;
 use function array_values;
 use function count;
@@ -291,31 +292,76 @@ final class AlpsReferenceIntegrityTest extends TestCase
             return null;
         }
 
-        $index = $this->nextToken($tokens, $index + 1);
-        if ($index === null) {
-            return null;
-        }
-
-        $token = $tokens[$index];
-        if (is_array($token) && $token[0] === T_STRING && $token[1] === 'id') {
+        $arguments = [];
+        $depth = 0;
+        for (
             $index = $this->nextToken($tokens, $index + 1);
-            if ($index === null || $tokens[$index] !== ':') {
-                return null;
-            }
-
-            $index = $this->nextToken($tokens, $index + 1);
-            if ($index === null) {
-                return null;
-            }
-
+            $index !== null;
+            $index = $this->nextToken($tokens, $index + 1)
+        ) {
             $token = $tokens[$index];
+            $text = is_array($token) ? $token[1] : $token;
+            if ($text === '(' || $text === '[') {
+                $depth++;
+                $arguments[] = $token;
+                continue;
+            }
+
+            if ($text === ')' || $text === ']') {
+                if ($depth === 0) {
+                    break;
+                }
+
+                $depth--;
+                $arguments[] = $token;
+                continue;
+            }
+
+            $arguments[] = $token;
         }
 
-        if (! is_array($token) || $token[0] !== T_CONSTANT_ENCAPSED_STRING) {
+        if (
+            count($arguments) >= 2
+            && is_array($arguments[0])
+            && $arguments[0][0] === T_STRING
+            && $arguments[0][1] === 'id'
+            && $arguments[1] === ':'
+        ) {
+            $arguments = array_slice($arguments, 2);
+        }
+
+        if ($arguments !== [] && $arguments[count($arguments) - 1] === ',') {
+            $arguments = array_slice($arguments, 0, -1);
+        }
+
+        if ($arguments === []) {
             return null;
         }
 
-        return substr($token[1], 1, -1);
+        $id = '';
+        $source = '';
+        $literal = count($arguments) % 2 === 1;
+        foreach ($arguments as $position => $argument) {
+            $text = is_array($argument) ? $argument[1] : $argument;
+            $source .= $text;
+            if ($position % 2 === 0) {
+                if (! is_array($argument) || $argument[0] !== T_CONSTANT_ENCAPSED_STRING) {
+                    $literal = false;
+                    continue;
+                }
+
+                $id .= substr($text, 1, -1);
+                continue;
+            }
+
+            if ($argument === '.') {
+                continue;
+            }
+
+            $literal = false;
+        }
+
+        return $literal ? $id : $source;
     }
 
     /** @param array<int, array{0: int, 1: string, 2: int}|string> $tokens */

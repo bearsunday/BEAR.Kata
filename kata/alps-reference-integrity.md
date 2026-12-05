@@ -22,7 +22,7 @@ if ($id !== null) {
 }
 ```
 
-`alpsId()` は名前空間付きの名前を末尾で判定し（`strcasecmp($shortName, 'Alps')`）、引数は `'id'` / `"id"` / `id: 'id'` の3形を `T_CONSTANT_ENCAPSED_STRING` から読む。正規表現で文字列を検索しない。
+`alpsId()` は名前空間付きの名前を末尾で判定し（`strcasecmp($shortName, 'Alps')`）、引数は `'id'` / `"id"` / `id: 'id'` の3形を `T_CONSTANT_ENCAPSED_STRING` から読む。リテラル同士の `.` 連結は畳み込み、それ以外の式はソースのまま未解決idとして返す（黙って最初のトークンだけを採らない）。
 
 ### 差集合 — profileに実在しないidを見つける
 
@@ -132,7 +132,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 - allowlistを「いま落ちているものを黙らせるため」に使わない — 1件ごとに理由（なぜprofile外で正しいか）が言えるものだけを入れる。理由が言えない参照は `#[Alps]` 側を直すか、profileにdescriptorを足す。
 - allowlistをidの集合としてだけ扱わない — 同じidがcache showcaseの外で使われたら素通りする。宣言箇所が `src/Resource/App/Cache/` 配下であることまで条件にする。
-- `#[Alps]` のidを定数・連結などの式で書かない — scannerが拾うのは文字列リテラルの `#[Alps('id')]` / `#[Alps(id: 'id')]` だけで、式で書いた参照は検査されないまま通る。
+- `#[Alps]` のidを定数などの式で書かない — scannerが解決するのは文字列リテラル（`'id'` / `"id"` / `id: 'id'`）とリテラル同士の `.` 連結だけ。それ以外の式はソースをそのまま未解決idとして報告する。
 - profileを触らずテストを緩める方向に倒さない — 参照がprofileに実在しないなら、まず「属性側の綴りが間違っているか」「profile側に真の欠落があるか」を疑い、allowlistは最後の選択肢にする。
 
 ## マスター確認（After）
