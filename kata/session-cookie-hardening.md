@@ -129,9 +129,9 @@ private function destroy(): void
         'httponly' => $params['httponly'],
         'samesite' => $params['samesite'],
     ]);
-    unset($_COOKIE[$name]);          // この request の残りが session を再開しない
+    unset($_COOKIE[$name]);          // この request の currentUser() が session を再開しない
     $_SESSION = [];
-    if (! session_write_close()) {   // 空の session を保存してから
+    if (! $this->writeAndClose()) {  // 空の session を保存してから
         throw new SessionDestroyException();
     }
 
@@ -139,6 +139,23 @@ private function destroy(): void
     if (! session_start(['use_cookies' => 0]) || ! session_destroy()) {   // 同じ id を開き直して破棄
         throw new SessionDestroyException();
     }
+}
+
+private function writeAndClose(): bool
+{
+    $warned = false;
+    set_error_handler(static function () use (&$warned): bool {   // 書き込み失敗は警告でしか分からない
+        $warned = true;
+
+        return true;
+    });
+    try {
+        $closed = session_write_close();
+    } finally {
+        restore_error_handler();
+    }
+
+    return $closed && ! $warned;
 }
 ```
 
@@ -149,6 +166,11 @@ private function destroy(): void
 sign in 済みの record ではなく空の record になる。開き直しでは cookie を送らない — 素の
 `session_start()` は失効させた cookie を生きた id で上書きする。保存か破棄に失敗したら、
 完了した logout として扱わずに `SessionDestroyException` で報告する。
+
+`session_write_close()` は save handler の書き込みが失敗しても `true` を返し、警告を出すだけである。
+`writeAndClose()` はその警告を拾って失敗として扱い、開き直す前に例外を投げる。このとき storage
+には sign in 済みの record が残り、id を持ち続けた client はまだ認証される。例外は logout が
+完了していないことを知らせるもので、record を消したことは保証しない。
 
 ### cookie を持たない訪問者には session を開始しない
 
@@ -220,7 +242,7 @@ session を開始しないのはその前提を整える側で、どちらの ca
 
 - [`tests/Service/SessionCookieTest.php`](../tests/Service/SessionCookieTest.php) — 属性が start 前に決まる。start 後なら拒否する
 - [`tests/Service/RequestSchemeTest.php`](../tests/Service/RequestSchemeTest.php) — public origin と `$_SERVER['HTTPS']` の組み合わせ表
-- [`tests/Service/NativeAuthSessionTest.php`](../tests/Service/NativeAuthSessionTest.php) — login で id が変わり `clear()` が呼ばれ、回せなければ中断する。logout で session が無くなり cookie が忘れられ、同じ request で再開しない。破棄に失敗しても保存済みの session は空で、token と `$_COOKIE` の id は既に無い。cookie の無い request では開始しない
+- [`tests/Service/NativeAuthSessionTest.php`](../tests/Service/NativeAuthSessionTest.php) — login で id が変わり `clear()` が呼ばれ、回せなければ中断する。logout で session が無くなり cookie が忘れられ、同じ request の `currentUser()` が再開しない。破棄に失敗しても保存済みの session は空で、token と `$_COOKIE` の id は既に無い。空の session の保存に失敗したら、開き直さずに例外を投げる。cookie の無い request では開始しない
 - [`tests/Provider/Auth0ProviderTest.php`](../tests/Provider/Auth0ProviderTest.php) — SDK の cookie にも同じ判定が渡る
 
 ## Key points

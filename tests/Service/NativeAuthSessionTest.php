@@ -80,6 +80,8 @@ final class NativeAuthSessionTest extends TestCase
     /**
      * The cookie is the only thing the next request carries: the session is
      * closed and the array emptied before currentUser() is asked again.
+     * session_start() reads the id from the request, not from a $_COOKIE written
+     * at runtime, so session_id() stands in for that cookie.
      *
      * @SuppressWarnings("PHPMD.Superglobals") The cookie is the input under test.
      */
@@ -92,6 +94,7 @@ final class NativeAuthSessionTest extends TestCase
         session_write_close();
         $_SESSION = [];
         $_COOKIE[session_name()] = $id;
+        session_id($id);
 
         $user = (new NativeAuthSession($this->csrf))->currentUser();
 
@@ -213,6 +216,74 @@ final class NativeAuthSessionTest extends TestCase
             $this->assertSame([], $_SESSION);
         } finally {
             restore_error_handler();
+        }
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testLogoutReportsAFailedWriteBeforeReopening(): void
+    {
+        $handler = new class implements SessionHandlerInterface {
+            /** @var array<string, string> */
+            public array $stored = [];
+
+            #[Override]
+            public function open(string $path, string $name): bool
+            {
+                return true;
+            }
+
+            #[Override]
+            public function close(): bool
+            {
+                return true;
+            }
+
+            #[Override]
+            public function read(string $id): string
+            {
+                return $this->stored[$id] ?? '';
+            }
+
+            #[Override]
+            public function write(string $id, string $data): bool
+            {
+                if ($data === '') {
+                    return false;
+                }
+
+                $this->stored[$id] = $data;
+
+                return true;
+            }
+
+            #[Override]
+            public function destroy(string $id): bool
+            {
+                unset($this->stored[$id]);
+
+                return true;
+            }
+
+            #[Override]
+            public function gc(int $maxLifetime): int
+            {
+                return 0;
+            }
+        };
+        session_set_save_handler($handler);
+        $this->session->login(new AuthenticatedUser(id: 'sub-1', email: 'a@example.com', name: 'A'), 7);
+        $id = session_id();
+        session_write_close();
+        $_COOKIE[session_name()] = $id;
+
+        try {
+            (new NativeAuthSession($this->csrf))->logout();
+            $this->fail('logout() must report a failed write');
+        } catch (SessionDestroyException) {
+            $this->assertSame(PHP_SESSION_NONE, session_status());
+            $this->assertStringContainsString('cms_user', $handler->stored[$id]);
+            $this->assertArrayNotHasKey(session_name(), $_COOKIE);
         }
     }
 
