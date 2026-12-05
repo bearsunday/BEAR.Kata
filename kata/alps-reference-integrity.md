@@ -12,20 +12,17 @@
 
 ### 走査 — `src/` の `#[Alps('id')]` 属性を集める
 
-**ファイルをテキストとして正規表現で舐めない。** コメントアウトした `#[Alps]` や、たまたま同じ文字列を含む literal まで参照として数えてしまい、allowlistの逆テストが「消えた参照」を見逃す。tokenizer で `T_ATTRIBUTE` から対応する `]` までを切り出し、その中だけを照合する。idだけでなく、宣言しているファイルのパスも残す:
+**ファイルをテキストとして正規表現で舐めない。** コメントアウトした `#[Alps]` や、たまたま同じ文字列を含む literal まで参照として数えてしまう。tokenizer で属性グループ（`T_ATTRIBUTE` から対応する `]`）を辿り、**トークン種別を見て**属性名と第1引数を読む。文字列やコメントを連結して検索すると、`#[Label("Alps('Unknown')")]` を参照と誤認し、`#[/* Alps('Article') */ Alps('Missing')]` で実属性を取り逃す。idだけでなく、宣言しているファイルのパスも残す:
 
 ```php
-// $attribute は T_ATTRIBUTE から対応する ] までを組み立てた文字列
-if (preg_match(self::ALPS_REFERENCE, $attribute, $matches) === 1) {
-    $byId[$matches[2]][] = $path; // リポジトリルートからの相対パス
+// 属性グループ内の属性名トークンだけを渡す（文字列・コメントは対象外）
+$id = $this->alpsId($tokens, $i);
+if ($id !== null) {
+    $byId[$id][] = $path; // リポジトリルートからの相対パス
 }
 ```
 
-正規表現はシングル/ダブルクォートと `id:` 付きの名前引数を受ける:
-
-```php
-private const string ALPS_REFERENCE = '/\bAlps\(\s*(?:id\s*:\s*)?(["\'])([^"\']+)\1\s*\)/';
-```
+`alpsId()` は名前空間付きの名前を末尾で判定し（`strcasecmp($shortName, 'Alps')`）、引数は `'id'` / `"id"` / `id: 'id'` の3形を `T_CONSTANT_ENCAPSED_STRING` から読む。正規表現で文字列を検索しない。
 
 ### 差集合 — profileに実在しないidを見つける
 
@@ -49,7 +46,7 @@ $this->assertSame([], $unexplained, '...');
 
 ### allowlist — idだけでは判定しない
 
-allowlistは「黙らせる」ためではなく「意図的にprofile外」と言えるものだけを列挙する。`Cache\*` 名前空間はcache属性の見せ方に特化したshowcaseで、`profile.json` 自身の `doc` が "Covers articles, categories, tags, authors and media" と明言する本流のCMS意味論に含まれない:
+allowlistは「黙らせる」ためではなく「意図的にprofile外」と言えるものだけを列挙する。`Cache\*` 名前空間はcache属性の見せ方に特化したshowcaseで、そこで宣言されるidのうちshowcase専用の状態・遷移は、`profile.json` 自身の `doc` が "Covers articles, categories, tags, authors and media" と明言する本流のCMS意味論に含まれない。allowlistに入れるのはそのidだけで、`Cache\Author` / `Cache\Tag` のクラスに付いた `Author` / `Tag` のようにprofileで解決するidは入れない:
 
 ```php
 private const CACHE_SHOWCASE_GAP = [
@@ -135,6 +132,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 - allowlistを「いま落ちているものを黙らせるため」に使わない — 1件ごとに理由（なぜprofile外で正しいか）が言えるものだけを入れる。理由が言えない参照は `#[Alps]` 側を直すか、profileにdescriptorを足す。
 - allowlistをidの集合としてだけ扱わない — 同じidがcache showcaseの外で使われたら素通りする。宣言箇所が `src/Resource/App/Cache/` 配下であることまで条件にする。
+- `#[Alps]` のidを定数・連結などの式で書かない — scannerが拾うのは文字列リテラルの `#[Alps('id')]` / `#[Alps(id: 'id')]` だけで、式で書いた参照は検査されないまま通る。
 - profileを触らずテストを緩める方向に倒さない — 参照がprofileに実在しないなら、まず「属性側の綴りが間違っているか」「profile側に真の欠落があるか」を疑い、allowlistは最後の選択肢にする。
 
 ## マスター確認（After）

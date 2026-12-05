@@ -21,16 +21,26 @@ use function is_array;
 use function is_string;
 use function json_decode;
 use function ksort;
-use function preg_match;
 use function realpath;
 use function sort;
+use function str_replace;
 use function str_starts_with;
+use function strcasecmp;
 use function strlen;
+use function strrpos;
 use function substr;
 use function token_get_all;
 
 use const JSON_THROW_ON_ERROR;
 use const T_ATTRIBUTE;
+use const T_COMMENT;
+use const T_CONSTANT_ENCAPSED_STRING;
+use const T_DOC_COMMENT;
+use const T_NAME_FULLY_QUALIFIED;
+use const T_NAME_QUALIFIED;
+use const T_NAME_RELATIVE;
+use const T_STRING;
+use const T_WHITESPACE;
 
 /**
  * `var/alps/profile.json` is the SSOT (see `kata/alps-profile-ssot.md`), and
@@ -39,27 +49,25 @@ use const T_ATTRIBUTE;
  * in isolation — it does not check that code references actually resolve
  * into it. This test closes that gap from the code side.
  *
- * The `Cache\*` namespace (`src/Resource/App/Cache/`) is a deliberately
- * isolated showcase for cache attributes (`#[Cacheable]`, `#[DonutCache]`,
- * `#[Embed]` dependency propagation, `UriTagInterface::fromAssoc`) and is
- * out of scope for `profile.json`, whose own `doc` states it "Covers
- * articles, categories, tags, authors and media" — not the cache showcase.
- * {@see self::CACHE_SHOWCASE_GAP} is that boundary, enumerated rather than
- * pattern-matched so a *new* reference outside the cache namespace still
- * fails loudly here instead of being silently swallowed by a `Cache*` prefix
- * check. An entry explains a reference only when every file declaring that id
- * sits under {@see self::CACHE_SHOWCASE_DIR}; the same id used by a mainline
- * resource is still reported.
+ * The `Cache\*` namespace (`src/Resource/App/Cache/`) is a showcase for
+ * cache attributes. Some of its ids, such as the class-level `Author` and
+ * `Tag`, resolve in `profile.json` and are checked like any other reference.
+ * The rest name showcase-only states and transitions that the profile, which
+ * "Covers articles, categories, tags, authors and media", deliberately leaves
+ * out. {@see self::CACHE_SHOWCASE_GAP} enumerates exactly those ids, and an
+ * entry explains a reference only when every file declaring that id sits under
+ * {@see self::CACHE_SHOWCASE_DIR}; the same id used by a mainline resource is
+ * still reported.
  */
 final class AlpsReferenceIntegrityTest extends TestCase
 {
     private const string CACHE_SHOWCASE_DIR = 'src/Resource/App/Cache/';
 
-    private const string ALPS_REFERENCE = '/\bAlps\(\s*(?:id\s*:\s*)?(["\'])([^"\']+)\1\s*\)/';
-
     /**
-     * Every `#[Alps]` id declared under `src/Resource/App/Cache/`. Each is a
-     * read/write pair for one of the five cache-pattern showcases:
+     * The `#[Alps]` ids declared under `src/Resource/App/Cache/` that are kept
+     * out of the profile on purpose. Ids there that resolve in the profile
+     * (`Author`, `Tag`) are not listed. The entries belong to the five
+     * cache-pattern showcases:
      * `CacheArticlePreview`/`goCacheArticlePreview` (donut-cache),
      * `ArticleTags`/`goCacheArticleTags`/`doUpdateCacheArticleTags`
      * (body-derived dependency via `fromAssoc`),
@@ -185,7 +193,7 @@ final class AlpsReferenceIntegrityTest extends TestCase
                 continue;
             }
 
-            $path = substr((string) realpath($file->getPathname()), strlen($root) + 1);
+            $path = str_replace('\\', '/', substr((string) realpath($file->getPathname()), strlen($root) + 1));
             $contents = (string) file_get_contents($file->getPathname());
             foreach ($this->attributeIds($contents) as $id) {
                 $byId[$id][] = $path;
@@ -213,49 +221,117 @@ final class AlpsReferenceIntegrityTest extends TestCase
     }
 
     /**
-     * Attribute text only: a commented-out `#[Alps]` is not a reference, and
-     * neither is a string literal that happens to spell one.
+     * Reads the argument of a real `Alps` attribute. Comments and string
+     * literals that merely spell `Alps(...)` are not references.
      *
      * @return list<string>
      */
     private function attributeIds(string $contents): array
     {
+        $tokens = token_get_all($contents);
+        $count = count($tokens);
         $ids = [];
-        $attribute = '';
-        $depth = 0;
-        foreach (token_get_all($contents) as $token) {
-            $text = is_array($token) ? $token[1] : $token;
-            if ($attribute === '') {
-                if (is_array($token) && $token[0] === T_ATTRIBUTE) {
-                    $attribute = $text;
+        for ($i = 0; $i < $count; $i++) {
+            $token = $tokens[$i];
+            if (! is_array($token) || $token[0] !== T_ATTRIBUTE) {
+                continue;
+            }
+
+            $depth = 0;
+            for ($i++; $i < $count; $i++) {
+                $token = $tokens[$i];
+                $text = is_array($token) ? $token[1] : $token;
+                if ($text === '[') {
+                    $depth++;
+                    continue;
                 }
 
-                continue;
-            }
+                if ($text === ']') {
+                    if ($depth === 0) {
+                        break;
+                    }
 
-            $attribute .= $text;
-            if ($text === '[') {
-                $depth++;
-                continue;
-            }
+                    $depth--;
+                    continue;
+                }
 
-            if ($text !== ']') {
-                continue;
-            }
+                if (! is_array($token) || $depth !== 0) {
+                    continue;
+                }
 
-            if ($depth > 0) {
-                $depth--;
-                continue;
-            }
+                if (! in_array($token[0], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE], true)) {
+                    continue;
+                }
 
-            if (preg_match(self::ALPS_REFERENCE, $attribute, $matches) === 1) {
-                $ids[] = $matches[2];
-            }
+                $id = $this->alpsId($tokens, $i);
+                if ($id === null) {
+                    continue;
+                }
 
-            $attribute = '';
+                $ids[] = $id;
+            }
         }
 
         return $ids;
+    }
+
+    /** @param array<int, array{0: int, 1: string, 2: int}|string> $tokens */
+    private function alpsId(array $tokens, int $nameIndex): string|null
+    {
+        $token = $tokens[$nameIndex];
+        $name = is_array($token) ? $token[1] : $token;
+        $separator = strrpos($name, '\\');
+        $shortName = $separator === false ? $name : substr($name, $separator + 1);
+        if (strcasecmp($shortName, 'Alps') !== 0) {
+            return null;
+        }
+
+        $index = $this->nextToken($tokens, $nameIndex + 1);
+        if ($index === null || $tokens[$index] !== '(') {
+            return null;
+        }
+
+        $index = $this->nextToken($tokens, $index + 1);
+        if ($index === null) {
+            return null;
+        }
+
+        $token = $tokens[$index];
+        if (is_array($token) && $token[0] === T_STRING && $token[1] === 'id') {
+            $index = $this->nextToken($tokens, $index + 1);
+            if ($index === null || $tokens[$index] !== ':') {
+                return null;
+            }
+
+            $index = $this->nextToken($tokens, $index + 1);
+            if ($index === null) {
+                return null;
+            }
+
+            $token = $tokens[$index];
+        }
+
+        if (! is_array($token) || $token[0] !== T_CONSTANT_ENCAPSED_STRING) {
+            return null;
+        }
+
+        return substr($token[1], 1, -1);
+    }
+
+    /** @param array<int, array{0: int, 1: string, 2: int}|string> $tokens */
+    private function nextToken(array $tokens, int $start): int|null
+    {
+        $count = count($tokens);
+        for ($index = $start; $index < $count; $index++) {
+            $token = $tokens[$index];
+            if (is_array($token) && in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+
+            return $index;
+        }
+
+        return null;
     }
 
     /**
