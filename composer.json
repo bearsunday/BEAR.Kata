@@ -72,6 +72,10 @@
             "perl -0pi -e 's/## Findings/## Audit Scope\\nThis report checks the metadata fields used by the BEAR.ApiDoc audit pass. OpenAPI summaries can be derived separately, so a `Missing operation summary` finding can remain even when `docs\\/openapi.json` has a non-empty `summary`. Treat it as a prompt to add explicit source summaries for the audit pass.\\n\\n## Findings/' docs/audit.md",
             "perl -0pi -e 's/[ \\t]+$//mg' docs/index.html docs/alps.html docs/terms.html"
         ],
+        "doc:apps": [
+            "@setup:docs",
+            "npm run doc:apps --silent"
+        ],
         "fake": "php bin/semantic-ex/gen-fake.php",
         "schema": "php bin/semantic-ex/gen-schemas.php",
         "semantic": [
@@ -170,6 +174,7 @@
         "setup:docs": "Install npm dependencies for generated documentation",
         "compile": "Compile scripts for the production",
         "doc": "Generate API document",
+        "doc:apps": "Generate state diagram pages for the sample apps in examples/apps",
         "test": "Run unit tests",
         "tests": "Run tests and quality checks",
         "coverage": "Generate test coverage report",

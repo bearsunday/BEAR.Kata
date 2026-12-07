@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "doc:alps": "asd -o docs/alps.html var/alps/profile.json && asd -f svg -o docs/alps.svg var/alps/profile.json",
+    "doc:apps": "for f in examples/apps/*/alps.json; do asd -o \"${f%.json}.html\" \"$f\" || exit 1; done",
     "alps:validate": "asd --validate var/alps/profile.json"
   },
   "devDependencies": {
