@@ -136,7 +136,7 @@
             "./vendor/bin/psalm --show-info=true",
             "./vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M"
         ],
-        "phpmd": "php -d error_reporting=22527 ./vendor/bin/phpmd src,bin text ./phpmd.xml --exclude \"bin/semantic-ex/*\"",
+        "phpmd": "php -d error_reporting=22527 ./vendor/bin/phpmd analyze src bin --format text --ruleset ./phpmd.xml --exclude \"bin/semantic-ex/*\"",
         "security": [
             "@security:sast",
             "@security:taint"
