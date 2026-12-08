@@ -90,7 +90,7 @@ Purge対象のURIは複数形のcollection resource — `item` ↔ `list` の語
 
 ## マスター確認（After）
 
-- [ ] POST/PUT/DELETE後にRepositoryLoggerのログへ `purge-query-repository` と対象collection URIが出ることを `CacheTest.php` 相当で green。
+- [ ] POST/PUT/DELETE後にキャッシュログ（`#[CacheLog]` の SemanticLogger）へ対象collection URIの `purge` が出ることを `CacheTest.php` 相当で green。
 
 ## See also
 

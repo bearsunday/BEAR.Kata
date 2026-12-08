@@ -50,21 +50,23 @@ class ArticlePreview extends ResourceObject
 
 ### Test
 
-donut pipelineの動作は `RepositoryLoggerInterface` のログで観測する。GETで `try-donut-view` / `put-donut` が記録される:
+donut pipelineの動作は、キャッシュ用の SemanticLogger（`#[CacheLog]`）に記録されたイベントで観測する。GETで `put_donut` が記録される:
 
 ```php
-$injector = Injector::getInstance('test-hal-api-app');
+$injector = Injector::getOverrideInstance('test-hal-api-app', new class extends AbstractModule {
+    protected function configure(): void
+    {
+        $this->bind(SemanticLoggerInterface::class)->annotatedWith(CacheLog::class)->to(SemanticLogger::class)->in(Scope::SINGLETON);
+    }
+});
 $this->resource = $injector->getInstance(ResourceInterface::class);
-$this->logger = $injector->getInstance(RepositoryLoggerInterface::class);
-$this->logger->reset();
+$this->logger = $injector->getInstance(SemanticLoggerInterface::class, CacheLog::class);
+$this->logger->flush();
 
 $ro = $this->resource->get('app://self/cache/articlepreview', ['id' => 1]);
 $this->assertSame(200, $ro->code);
 
-$log = (string) $this->logger;
-$this->assertStringContainsString('"op":"try-donut-view"', $log);
-$this->assertStringContainsString('"op":"put-donut"', $log);
-$this->assertStringContainsString('"uri":"app://self/cache/articlepreview?id=1"', $log);
+$this->assertContains('app://self/cache/articlepreview?id=1', $this->cacheEvents()['put_donut'] ?? []);
 ```
 
 ## Naming
@@ -101,7 +103,7 @@ cache showcaseのResourceは正規CMS Resourceとは別に `Cache/` 配下に置
 
 ## マスター確認（After）
 
-- [ ] class に `#[DonutCache]` があり、GETでRepositoryLoggerのログに `try-donut-view` / `put-donut` が出ることを `CacheTest.php` 相当で green。
+- [ ] class に `#[DonutCache]` があり、GETでキャッシュログ（`#[CacheLog]` の SemanticLogger）に対象URIの `put_donut` が出ることを `CacheTest.php` 相当で green。
 
 ## See also
 
