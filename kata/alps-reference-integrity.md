@@ -22,7 +22,7 @@ if ($id !== null) {
 }
 ```
 
-`alpsId()` は名前空間付きの名前を末尾で判定し（`strcasecmp($shortName, 'Alps')`）、引数は `'id'` / `"id"` / `id: 'id'` の3形を `T_CONSTANT_ENCAPSED_STRING` から読む。リテラル同士の `.` 連結は畳み込み、それ以外の式は `unsupported: ` を前に付けたソースを返す。`#[Alps(Article)]` のような定数がprofileのidと同じ綴りでも、空白を含む印があるので一致せず、未解決として報告される。
+`alpsId()` は名前空間付きの名前を末尾で判定し（`strcasecmp($shortName, 'Alps')`）、引数は `'id'` / `"id"` / `id: 'id'` の3形を `T_CONSTANT_ENCAPSED_STRING` から読む。リテラル同士の `.` 連結は畳み込み、それ以外の式は `unsupported: ` を前に付けたソースを返す。`#[Alps(Article)]` のような定数がprofileのidと同じ綴りでも、空白を含む印があるので一致せず、未解決として報告される。文字列リテラルのエスケープ（`"Artic\x6c\x65"`）はデコードしないので、書かれたままの綴りで照合され、未解決として報告される。
 
 ### 差集合 — profileに実在しないidを見つける
 
