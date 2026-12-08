@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Alps;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -63,6 +64,9 @@ use const T_WHITESPACE;
 final class AlpsReferenceIntegrityTest extends TestCase
 {
     private const string CACHE_SHOWCASE_DIR = 'src/Resource/App/Cache/';
+
+    /** Contains a space, so a marked expression never matches a profile id. */
+    private const string UNSUPPORTED = 'unsupported: ';
 
     /**
      * The `#[Alps]` ids declared under `src/Resource/App/Cache/` that are kept
@@ -141,6 +145,28 @@ final class AlpsReferenceIntegrityTest extends TestCase
     {
         $this->assertGreaterThan(40, count($this->profileIds()));
         $this->assertGreaterThan(40, count($this->referencedIdsByFile()));
+    }
+
+    /** @return array<string, array{string, list<string>}> */
+    public static function attributeSources(): array
+    {
+        return [
+            'positional' => ["#[Alps('Article')]", ['Article']],
+            'named' => ["#[Alps(id: 'Article')]", ['Article']],
+            'literal concatenation' => ["#[Alps('Article' . 'Missing')]", ['ArticleMissing']],
+            'constant named like an id' => ['#[Alps(Article)]', [self::UNSUPPORTED . 'Article']],
+            'class constant' => ['#[Alps(self::ID)]', [self::UNSUPPORTED . 'self::ID']],
+            'Alps inside a string' => ["#[Label(\"Alps('Unknown')\")]", []],
+            'Alps inside a comment' => ["#[/* Alps('Unknown') */ Label('x')]", []],
+            'grouped attributes' => ["#[Label('x'), Alps('Tag')]", ['Tag']],
+        ];
+    }
+
+    /** @param list<string> $expected */
+    #[DataProvider('attributeSources')]
+    public function testOnlyLiteralAlpsIdsAreReadAsIds(string $attribute, array $expected): void
+    {
+        $this->assertSame($expected, $this->attributeIds("<?php\n" . $attribute . "\nclass C {}\n"));
     }
 
     /** @return list<string> */
@@ -361,7 +387,7 @@ final class AlpsReferenceIntegrityTest extends TestCase
             $literal = false;
         }
 
-        return $literal ? $id : $source;
+        return $literal ? $id : self::UNSUPPORTED . $source;
     }
 
     /** @param array<int, array{0: int, 1: string, 2: int}|string> $tokens */
