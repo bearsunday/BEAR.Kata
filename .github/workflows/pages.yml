@@ -1,0 +1,61 @@
+name: Pages
+
+on:
+  push:
+    branches: [1.x]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: docs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Generate the ALPS diagram
+        run: npm run doc:alps --silent
+      - name: Build catalog
+        working-directory: docs
+        run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
+        env:
+          JEKYLL_ENV: production
+      - name: Generate sample app state diagrams
+        run: |
+          npm run doc:apps --silent
+          for f in examples/apps/*/alps.html; do
+            slug=$(basename "$(dirname "$f")")
+            mkdir -p "_site/apps/$slug"
+            cp "$f" "_site/apps/$slug/alps.html"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://alps-io.github.io/schemas/alps.json",
+  "alps": {
+    "title": "Approval Workflow",
+    "doc": {"value": "Request approval: an applicant drafts and submits a request, an approver approves, rejects or returns it, and every decision is kept as history."},
+    "descriptor": [
+      {"id": "requestId", "title": "Request ID", "def": "https://schema.org/identifier"},
+      {"id": "title", "title": "Request Title", "def": "https://schema.org/headline"},
+      {"id": "body", "title": "Request Body", "doc": {"value": "What is being asked for and why."}},
+      {"id": "amount", "title": "Amount", "doc": {"value": "Money the request commits, in the smallest currency unit."}},
+      {"id": "status", "title": "Request Status", "doc": {"value": "draft, submitted, approved, rejected, returned or withdrawn."}},
+      {"id": "submittedAt", "title": "Submitted At"},
+      {"id": "decidedAt", "title": "Decided At"},
+      {"id": "applicantName", "title": "Applicant Name", "def": "https://schema.org/name"},
+      {"id": "approverName", "title": "Approver Name", "def": "https://schema.org/name"},
+      {"id": "comment", "title": "Decision Comment", "doc": {"value": "Reason given by the approver"}},
+      {"id": "decision", "title": "Decision", "doc": {"value": "approved, rejected or returned."}},
+      {"id": "attachment", "title": "Attached File"},
+      {"id": "page", "title": "Page Number"},
+
+      {"id": "MyRequestList", "title": "My Requests", "doc": {"value": "The applicant's own requests in every status."}, "descriptor": [
+        {"href": "#requestId"},
+        {"href": "#title"},
+        {"href": "#status"},
+        {"href": "#submittedAt"},
+        {"href": "#page"},
+        {"href": "#goRequest"},
+        {"href": "#doCreateRequest"},
+        {"href": "#goMyRequestList"},
+        {"href": "#goApprovalInbox"}
+      ]},
+      {"id": "Request", "title": "Request", "doc": {"value": "One request as its applicant sees it. Which actions are offered depends on status."}, "descriptor": [
+        {"href": "#requestId"},
+        {"href": "#title"},
+        {"href": "#body"},
+        {"href": "#amount"},
+        {"href": "#status"},
+        {"href": "#applicantName"},
+        {"href": "#submittedAt"},
+        {"href": "#attachment"},
+        {"href": "#doUpdateRequest"},
+        {"href": "#doAttachFile"},
+        {"href": "#doSubmitRequest"},
+        {"href": "#doWithdrawRequest"},
+        {"href": "#doDeleteRequest"},
+        {"href": "#goHistory"},
+        {"href": "#goMyRequestList"}
+      ]},
+      {"id": "ApprovalInbox", "title": "Approval Inbox", "doc": {"value": "Submitted requests waiting for the signed-in approver."}, "descriptor": [
+        {"href": "#requestId"},
+        {"href": "#title"},
+        {"href": "#applicantName"},
+        {"href": "#amount"},
+        {"href": "#submittedAt"},
+        {"href": "#goReview"},
+        {"href": "#goMyRequestList"}
+      ]},
+      {"id": "Review", "title": "Request Under Review", "doc": {"value": "One submitted request as its approver sees it."}, "descriptor": [
+        {"href": "#requestId"},
+        {"href": "#title"},
+        {"href": "#body"},
+        {"href": "#amount"},
+        {"href": "#applicantName"},
+        {"href": "#submittedAt"},
+        {"href": "#attachment"},
+        {"href": "#goApproveConfirm"},
+        {"href": "#doRejectRequest"},
+        {"href": "#doReturnRequest"},
+        {"href": "#goHistory"},
+        {"href": "#goApprovalInbox"}
+      ]},
+      {"id": "ApproveConfirm", "title": "Approval Confirmation", "doc": {"value": "Restates title and amount before the approver commits."}, "descriptor": [
+        {"href": "#requestId"},
+        {"href": "#title"},
+        {"href": "#amount"},
+        {"href": "#applicantName"},
+        {"href": "#doApproveRequest"},
+        {"href": "#goReview"}
+      ]},
+      {"id": "History", "title": "Decision History", "doc": {"value": "Every approver decision on the request, oldest first."}, "descriptor": [
+        {"href": "#requestId"},
+        {"href": "#decision"},
+        {"href": "#approverName"},
+        {"href": "#comment"},
+        {"href": "#decidedAt"},
+        {"href": "#goRequest"},
+        {"href": "#goReview"}
+      ]},
+
+      {"id": "goMyRequestList", "type": "safe", "rt": "#MyRequestList", "title": "List my requests", "tag": "flow-apply", "descriptor": [{"href": "#status"}, {"href": "#page"}]},
+      {"id": "goRequest", "type": "safe", "rt": "#Request", "title": "Open my request", "doc": {"value": "Only the applicant may open it."}, "tag": "flow-apply", "descriptor": [{"href": "#requestId"}]},
+      {"id": "doCreateRequest", "type": "unsafe", "rt": "#Request", "title": "Draft a request", "doc": {"value": "Creates a draft owned by the applicant."}, "tag": "flow-apply", "descriptor": [{"href": "#title"}, {"href": "#body"}, {"href": "#amount"}]},
+      {"id": "doUpdateRequest", "type": "idempotent", "rt": "#Request", "title": "Edit the draft", "doc": {"value": "Allowed only while draft or returned."}, "tag": "flow-apply", "descriptor": [{"href": "#requestId"}, {"href": "#title"}, {"href": "#body"}, {"href": "#amount"}]},
+      {"id": "doAttachFile", "type": "unsafe", "rt": "#Request", "title": "Attach a file", "doc": {"value": "Allowed only while draft or returned."}, "tag": "flow-apply", "descriptor": [{"href": "#requestId"}, {"href": "#attachment"}]},
+      {"id": "doSubmitRequest", "type": "idempotent", "rt": "#Request", "title": "Submit for approval", "doc": {"value": "Moves draft or returned to submitted and notifies the approver after the response."}, "tag": "flow-apply", "descriptor": [{"href": "#requestId"}]},
+      {"id": "doWithdrawRequest", "type": "idempotent", "rt": "#Request", "title": "Withdraw the request", "doc": {"value": "Moves submitted to withdrawn; not allowed once decided."}, "tag": "flow-apply", "descriptor": [{"href": "#requestId"}]},
+      {"id": "doDeleteRequest", "type": "idempotent", "rt": "#MyRequestList", "title": "Delete the draft", "doc": {"value": "Allowed only while draft."}, "tag": "flow-apply", "descriptor": [{"href": "#requestId"}]},
+      {"id": "goApprovalInbox", "type": "safe", "rt": "#ApprovalInbox", "title": "Open my approval inbox", "doc": {"value": "Approvers only."}, "tag": "flow-approve", "descriptor": [{"href": "#page"}]},
+      {"id": "goReview", "type": "safe", "rt": "#Review", "title": "Review a request", "tag": "flow-approve", "descriptor": [{"href": "#requestId"}]},
+      {"id": "goApproveConfirm", "type": "safe", "rt": "#ApproveConfirm", "title": "Confirm before approving", "tag": "flow-approve", "descriptor": [{"href": "#requestId"}]},
+      {"id": "doApproveRequest", "type": "idempotent", "rt": "#ApprovalInbox", "title": "Approve", "doc": {"value": "Moves submitted to approved, records the decision and notifies the applicant."}, "tag": "flow-approve", "descriptor": [{"href": "#requestId"}, {"href": "#comment"}]},
+      {"id": "doRejectRequest", "type": "idempotent", "rt": "#ApprovalInbox", "title": "Reject", "doc": {"value": "Moves submitted to rejected; final. A comment is required. Records the decision."}, "tag": "flow-approve", "descriptor": [{"href": "#requestId"}, {"href": "#comment"}]},
+      {"id": "doReturnRequest", "type": "idempotent", "rt": "#ApprovalInbox", "title": "Return for revision", "doc": {"value": "Moves submitted to returned so the applicant can edit and resubmit. A comment is required. Records the decision."}, "tag": "flow-approve", "descriptor": [{"href": "#requestId"}, {"href": "#comment"}]},
+      {"id": "goHistory", "type": "safe", "rt": "#History", "title": "See the decision history", "tag": "flow-audit", "descriptor": [{"href": "#requestId"}]}
+    ]
+  }
+}
