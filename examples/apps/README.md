@@ -2,7 +2,7 @@
 
 [Kata 索引](../../index.md) の型を組み合わせて作るアプリの設計例。各アプリは、ユーザーストーリー（`stories.md`）、ALPS プロファイル（`alps.json`）、遷移と Kata の対応（`kata.md`）からなる。実装コードは含まない。
 
-状態遷移図（`alps.html`）はリポジトリに含めず、`composer doc:apps` で生成する。検査は `asd --validate` で行う。
+状態遷移図（`alps.html`）はリポジトリに含めず、`composer doc:apps` で生成する。検査は `npx asd --validate examples/apps/<app>/alps.json` で行う（`npm ci` の後）。
 
 ## アプリ一覧
 
