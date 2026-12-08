@@ -31,6 +31,8 @@ jobs:
       - run: npm ci
       - id: pages
         uses: actions/configure-pages@v5
+      - name: Generate the ALPS diagram
+        run: npm run doc:alps --silent
       - name: Build catalog
         working-directory: docs
         run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
