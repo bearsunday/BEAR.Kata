@@ -32,7 +32,7 @@ class Index extends ResourceObject
 }
 ```
 
-GETの応答は `Cache-Control: private, no-store, no-cache, must-revalidate` を持つ。
+200のGETの応答は `Cache-Control: private, no-store, no-cache, must-revalidate` を持つ。
 
 ### guardはcacheを止めない
 
@@ -114,21 +114,21 @@ testの `isGuarded()` は「コンストラクタ引数の型」の代わりに�
 
 ## Key points
 
-guardは、cacheが別のユーザーの応答を返すことを止めない。守ったResourceはクラスに `#[NoHttpCache]` を宣言し、GETの応答に `private, no-store, no-cache, must-revalidate` を持たせる。宣言はguardの実装（注入 / interceptor）に依らずResourceのクラスに置き、testがreflectionで「guardを持つResourceは全て宣言を持ち、保存・共有の宣言を持たない」を検査する。
+guardは、cacheが別のユーザーの応答を返すことを止めない。守ったResourceはクラスに `#[NoHttpCache]` を宣言し、200のGETの応答に `private, no-store, no-cache, must-revalidate` を持たせる。宣言はguardの実装（注入 / interceptor）に依らずResourceのクラスに置き、testがreflectionで「guardを持つResourceは全て宣言を持ち、保存・共有の宣言を持たない」を検査する。
 
 ## Do not
 
 - 守ったResourceに `#[Cacheable]` / `#[CacheableResponse]` / `#[DonutCache]` / `#[HttpCache]` を付けない — `#[NoHttpCache]` が決めるのはHTTPの `Cache-Control` で、application cacheの保存を止める宣言ではない。並べても安全にならない。
 - 保存される親に、守ったResourceを `#[Embed]` しない — 親の保存は子の本文を含み、次のrequestは子のguardを通らずに受け取る。子の `#[NoHttpCache]` は親に伝わらない。この kata のtestは埋め込みを検査しない。
 - 宣言の付け忘れをlibraryに期待しない — 付いていないResourceは何も言わずに動く。網羅はapplicationのtestで保証する。
-- GET以外の応答に同じheaderを期待しない — `#[NoHttpCache]` が束縛するのは `onGet`。
+- 200のGET以外の応答に同じheaderを期待しない — `#[NoHttpCache]` が束縛するのは `onGet` で、headerが付くのは `code` が200のときだけ。403 / 404 やPOSTの応答には付かない。
 - `Set-Cookie` やPHP既定の `no-store` を宣言の代わりにしない（→ [`session-cookie-hardening`](./session-cookie-hardening.md)）。
 
 ## マスター確認（After）
 
 - [ ] guardを持つ全Resourceが `#[NoHttpCache]` を持つことを `GuardedResourceCacheTest.php` 相当で green。
 - [ ] 守ったResourceから `#[NoHttpCache]` を外すとそのtestが red になることを確かめた。
-- [ ] 守ったResourceのGETが `Cache-Control: private, no-store, no-cache, must-revalidate` を返すことを同じtestで green。
+- [ ] 守ったResourceの200のGETが `Cache-Control: private, no-store, no-cache, must-revalidate` を返すことを同じtestで green。
 
 ## See also
 
