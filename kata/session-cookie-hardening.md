@@ -287,5 +287,6 @@ cookie を持たない request には session を開始しない。
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — この session に住む CSRF token。回転と破棄のたびに `clear()` される側
 - [`admin-session-login`](./admin-session-login.md) — `login()` / `logout()` を呼ぶ login → callback → logout の flow
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — `currentUser()` が返す `Visitor` / `AdminUser` を型で検査する側
+- [`guarded-resource-no-http-cache`](./guarded-resource-no-http-cache.md) — 個人向け応答の `no-store` をResourceのクラスで宣言する側
 - [`auth-oauth-flow`](./auth-oauth-flow.md) — callback が cross-site navigation である理由（`SameSite=Lax` の根拠）
 - [`page-resource-test`](./page-resource-test.md) — test では `FakeAuthSession` に差し替え、PHP session に触れない
