@@ -13,6 +13,7 @@ use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\AuthorQueryInterface;
 use BEAR\Kata\Query\CategoryQueryInterface;
 use BEAR\Kata\Query\TagQueryInterface;
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
@@ -43,6 +44,7 @@ use function is_array;
  *     errors: list<string>,
  * }|array{message: string}|array{} $body
  */
+#[NoHttpCache]
 class ArticleConfirm extends ResourceObject
 {
     public function __construct(

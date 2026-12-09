@@ -10,6 +10,7 @@ use BEAR\Kata\Auth\AdminGuard;
 use BEAR\Kata\Auth\AdminUserInterface;
 use BEAR\Kata\Entity\Article;
 use BEAR\Kata\Query\ArticleQueryInterface;
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
@@ -17,6 +18,7 @@ use BEAR\Resource\ResourceObject;
 use function is_array;
 
 /** @property array{message: string}|array{article: Article}|array{} $body */
+#[NoHttpCache]
 class ArticleDelete extends ResourceObject
 {
     public function __construct(

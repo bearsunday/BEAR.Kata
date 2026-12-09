@@ -6,9 +6,11 @@ namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Kata\Auth\AdminGuard;
 use BEAR\Kata\Auth\AdminUserInterface;
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 
 /** @property array{admin: AdminUserInterface} $body */
+#[NoHttpCache]
 class Index extends ResourceObject
 {
     public function __construct(
