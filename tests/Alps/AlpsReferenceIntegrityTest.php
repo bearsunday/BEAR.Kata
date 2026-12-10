@@ -4,21 +4,26 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Alps;
 
-use PHPUnit\Framework\Attributes\DataProvider;
+use BEAR\ApiDoc\Annotation\Alps;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionAttribute;
+use ReflectionClass;
 use SplFileInfo;
 
 use function array_flip;
-use function array_slice;
+use function array_map;
 use function array_unique;
 use function array_values;
+use function class_exists;
 use function count;
 use function dirname;
+use function enum_exists;
 use function file_get_contents;
 use function implode;
 use function in_array;
+use function interface_exists;
 use function is_array;
 use function is_string;
 use function json_decode;
@@ -27,22 +32,11 @@ use function realpath;
 use function sort;
 use function str_replace;
 use function str_starts_with;
-use function strcasecmp;
 use function strlen;
-use function strrpos;
 use function substr;
-use function token_get_all;
+use function trait_exists;
 
 use const JSON_THROW_ON_ERROR;
-use const T_ATTRIBUTE;
-use const T_COMMENT;
-use const T_CONSTANT_ENCAPSED_STRING;
-use const T_DOC_COMMENT;
-use const T_NAME_FULLY_QUALIFIED;
-use const T_NAME_QUALIFIED;
-use const T_NAME_RELATIVE;
-use const T_STRING;
-use const T_WHITESPACE;
 
 /**
  * `var/alps/profile.json` is the SSOT (see `kata/alps-profile-ssot.md`), and
@@ -64,9 +58,6 @@ use const T_WHITESPACE;
 final class AlpsReferenceIntegrityTest extends TestCase
 {
     private const string CACHE_SHOWCASE_DIR = 'src/Resource/App/Cache/';
-
-    /** Contains a space, so a marked expression never matches a profile id. */
-    private const string UNSUPPORTED = 'unsupported: ';
 
     /**
      * The `#[Alps]` ids declared under `src/Resource/App/Cache/` that are kept
@@ -147,28 +138,6 @@ final class AlpsReferenceIntegrityTest extends TestCase
         $this->assertGreaterThan(40, count($this->referencedIdsByFile()));
     }
 
-    /** @return array<string, array{string, list<string>}> */
-    public static function attributeSources(): array
-    {
-        return [
-            'positional' => ["#[Alps('Article')]", ['Article']],
-            'named' => ["#[Alps(id: 'Article')]", ['Article']],
-            'literal concatenation' => ["#[Alps('Article' . 'Missing')]", ['ArticleMissing']],
-            'constant named like an id' => ['#[Alps(Article)]', [self::UNSUPPORTED . 'Article']],
-            'class constant' => ['#[Alps(self::ID)]', [self::UNSUPPORTED . 'self::ID']],
-            'Alps inside a string' => ["#[Label(\"Alps('Unknown')\")]", []],
-            'Alps inside a comment' => ["#[/* Alps('Unknown') */ Label('x')]", []],
-            'grouped attributes' => ["#[Label('x'), Alps('Tag')]", ['Tag']],
-        ];
-    }
-
-    /** @param list<string> $expected */
-    #[DataProvider('attributeSources')]
-    public function testOnlyLiteralAlpsIdsAreReadAsIds(string $attribute, array $expected): void
-    {
-        $this->assertSame($expected, $this->attributeIds("<?php\n" . $attribute . "\nclass C {}\n"));
-    }
-
     /** @return list<string> */
     private function profileIds(): array
     {
@@ -209,7 +178,7 @@ final class AlpsReferenceIntegrityTest extends TestCase
         $root = (string) realpath(dirname(__DIR__, 2));
         $byId = [];
         $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator(__DIR__ . '/../../src'),
+            new RecursiveDirectoryIterator($root . '/src'),
         );
         foreach ($iterator as $file) {
             if (! $file instanceof SplFileInfo || ! $file->isFile()) {
@@ -221,8 +190,7 @@ final class AlpsReferenceIntegrityTest extends TestCase
             }
 
             $path = str_replace('\\', '/', substr((string) realpath($file->getPathname()), strlen($root) + 1));
-            $contents = (string) file_get_contents($file->getPathname());
-            foreach ($this->attributeIds($contents) as $id) {
+            foreach ($this->alpsIds($this->reflect($path)) as $id) {
                 $byId[$id][] = $path;
             }
         }
@@ -235,6 +203,45 @@ final class AlpsReferenceIntegrityTest extends TestCase
         return $byId;
     }
 
+    /**
+     * A file under src/ that does not autoload would hide its references, so
+     * it fails here.
+     *
+     * @return ReflectionClass<object>
+     */
+    private function reflect(string $path): ReflectionClass
+    {
+        $class = 'BEAR\\Kata\\' . str_replace('/', '\\', substr($path, strlen('src/'), -strlen('.php')));
+        $this->assertTrue(
+            class_exists($class) || interface_exists($class) || trait_exists($class) || enum_exists($class),
+            $path . ' does not autoload as ' . $class,
+        );
+
+        return new ReflectionClass($class);
+    }
+
+    /**
+     * Reflection resolves constants and constant expressions in the attribute
+     * argument. Inherited methods are skipped; their declaring file reports them.
+     *
+     * @param ReflectionClass<object> $class
+     *
+     * @return list<string>
+     */
+    private function alpsIds(ReflectionClass $class): array
+    {
+        $attributes = $class->getAttributes(Alps::class);
+        foreach ($class->getMethods() as $method) {
+            if ($method->getDeclaringClass()->getName() !== $class->getName() || $method->getFileName() !== $class->getFileName()) {
+                continue;
+            }
+
+            $attributes = [...$attributes, ...$method->getAttributes(Alps::class)];
+        }
+
+        return array_map(static fn (ReflectionAttribute $attribute): string => $attribute->newInstance()->id, $attributes);
+    }
+
     /** @param list<string> $files */
     private function allInCacheShowcase(array $files): bool
     {
@@ -245,165 +252,6 @@ final class AlpsReferenceIntegrityTest extends TestCase
         }
 
         return $files !== [];
-    }
-
-    /**
-     * Reads the argument of a real `Alps` attribute. Comments and string
-     * literals that merely spell `Alps(...)` are not references.
-     *
-     * @return list<string>
-     */
-    private function attributeIds(string $contents): array
-    {
-        $tokens = token_get_all($contents);
-        $count = count($tokens);
-        $ids = [];
-        for ($i = 0; $i < $count; $i++) {
-            $token = $tokens[$i];
-            if (! is_array($token) || $token[0] !== T_ATTRIBUTE) {
-                continue;
-            }
-
-            $depth = 0;
-            for ($i++; $i < $count; $i++) {
-                $token = $tokens[$i];
-                $text = is_array($token) ? $token[1] : $token;
-                if ($text === '[') {
-                    $depth++;
-                    continue;
-                }
-
-                if ($text === ']') {
-                    if ($depth === 0) {
-                        break;
-                    }
-
-                    $depth--;
-                    continue;
-                }
-
-                if (! is_array($token) || $depth !== 0) {
-                    continue;
-                }
-
-                if (! in_array($token[0], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE], true)) {
-                    continue;
-                }
-
-                $id = $this->alpsId($tokens, $i);
-                if ($id === null) {
-                    continue;
-                }
-
-                $ids[] = $id;
-            }
-        }
-
-        return $ids;
-    }
-
-    /** @param array<int, array{0: int, 1: string, 2: int}|string> $tokens */
-    private function alpsId(array $tokens, int $nameIndex): string|null
-    {
-        $token = $tokens[$nameIndex];
-        $name = is_array($token) ? $token[1] : $token;
-        $separator = strrpos($name, '\\');
-        $shortName = $separator === false ? $name : substr($name, $separator + 1);
-        if (strcasecmp($shortName, 'Alps') !== 0) {
-            return null;
-        }
-
-        $index = $this->nextToken($tokens, $nameIndex + 1);
-        if ($index === null || $tokens[$index] !== '(') {
-            return null;
-        }
-
-        $arguments = [];
-        $depth = 0;
-        for (
-            $index = $this->nextToken($tokens, $index + 1);
-            $index !== null;
-            $index = $this->nextToken($tokens, $index + 1)
-        ) {
-            $token = $tokens[$index];
-            $text = is_array($token) ? $token[1] : $token;
-            if ($text === '(' || $text === '[') {
-                $depth++;
-                $arguments[] = $token;
-                continue;
-            }
-
-            if ($text === ')' || $text === ']') {
-                if ($depth === 0) {
-                    break;
-                }
-
-                $depth--;
-                $arguments[] = $token;
-                continue;
-            }
-
-            $arguments[] = $token;
-        }
-
-        if (
-            count($arguments) >= 2
-            && is_array($arguments[0])
-            && $arguments[0][0] === T_STRING
-            && $arguments[0][1] === 'id'
-            && $arguments[1] === ':'
-        ) {
-            $arguments = array_slice($arguments, 2);
-        }
-
-        if ($arguments !== [] && $arguments[count($arguments) - 1] === ',') {
-            $arguments = array_slice($arguments, 0, -1);
-        }
-
-        if ($arguments === []) {
-            return null;
-        }
-
-        $id = '';
-        $source = '';
-        $literal = count($arguments) % 2 === 1;
-        foreach ($arguments as $position => $argument) {
-            $text = is_array($argument) ? $argument[1] : $argument;
-            $source .= $text;
-            if ($position % 2 === 0) {
-                if (! is_array($argument) || $argument[0] !== T_CONSTANT_ENCAPSED_STRING) {
-                    $literal = false;
-                    continue;
-                }
-
-                $id .= substr($text, 1, -1);
-                continue;
-            }
-
-            if ($argument === '.') {
-                continue;
-            }
-
-            $literal = false;
-        }
-
-        return $literal ? $id : self::UNSUPPORTED . $source;
-    }
-
-    /** @param array<int, array{0: int, 1: string, 2: int}|string> $tokens */
-    private function nextToken(array $tokens, int $start): int|null
-    {
-        $count = count($tokens);
-        for ($index = $start; $index < $count; $index++) {
-            $token = $tokens[$index];
-            if (is_array($token) && in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
-                continue;
-            }
-
-            return $index;
-        }
-
-        return null;
     }
 
     /**
