@@ -162,4 +162,5 @@ private function forbidden(): static
 - [`admin-prg-form`](./admin-prg-form.md) — この境界の内側で動くAdmin form（PRG）
 - [`admin-confirm-page`](./admin-confirm-page.md) — 確認画面Pageも同じguard + `owns()` の内側
 - [`resource-permission-authorization`](./resource-permission-authorization.md) — `#[RequiredPermission]` によるリソース単位の認可の型
+- [`guarded-resource-no-http-cache`](./guarded-resource-no-http-cache.md) — このguardで守ったResourceに `#[NoHttpCache]` を宣言し、付け忘れをtestで拾う
 - [`page-resource-test`](./page-resource-test.md) — Page ResourceのHTML contractテスト（fake admin sessionの上書き）

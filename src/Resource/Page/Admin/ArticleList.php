@@ -8,6 +8,7 @@ use BEAR\Kata\Auth\AdminGuard;
 use BEAR\Kata\Entity\Article;
 use BEAR\Kata\Factory\ArticleFactory;
 use BEAR\Kata\Query\ArticleQueryInterface;
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 use Ray\AuraSqlModule\Pagerfanta\Page as PagerPage;
 
@@ -27,6 +28,7 @@ use function min;
  *     deleted: bool,
  * } $body
  */
+#[NoHttpCache]
 class ArticleList extends ResourceObject
 {
     private const int DEFAULT_PER_PAGE = 20;

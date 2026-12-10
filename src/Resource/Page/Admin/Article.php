@@ -17,6 +17,7 @@ use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\AuthorQueryInterface;
 use BEAR\Kata\Query\CategoryQueryInterface;
 use BEAR\Kata\Query\TagQueryInterface;
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Code;
 use BEAR\Resource\Exception\ParameterException;
 use BEAR\Resource\ResourceInterface;
@@ -40,6 +41,7 @@ use function trim;
  *     saved: string|null,
  * }|array{message: string}|array{} $body
  */
+#[NoHttpCache]
 class Article extends ResourceObject
 {
     public function __construct(
