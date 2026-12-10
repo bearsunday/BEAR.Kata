@@ -10,19 +10,25 @@
 
 ## 例
 
-### 走査 — `src/` の `#[Alps('id')]` 属性を集める
+### 走査 — `src/` の `#[Alps('id')]` を reflection で集める
 
-**ファイルをテキストとして正規表現で舐めない。** コメントアウトした `#[Alps]` や、たまたま同じ文字列を含む literal まで参照として数えてしまう。tokenizer で属性グループ（`T_ATTRIBUTE` から対応する `]`）を辿り、**トークン種別を見て**属性名と第1引数を読む。文字列やコメントを連結して検索すると、`#[Label("Alps('Unknown')")]` を参照と誤認し、`#[/* Alps('Article') */ Alps('Missing')]` で実属性を取り逃す。idだけでなく、宣言しているファイルのパスも残す:
+**ファイルをテキストやトークンとして読まない。** 正規表現はコメントアウトした `#[Alps]` や文字列中の `Alps('...')` を参照と数え、tokenizer は `#[Alps(self::ID)]` のような定数や定数式を解決できない。`src/` の各ファイルを PSR-4 でクラス名に直し、reflection で属性を実体化すれば、PHP 自身が引数を評価する。idと一緒に宣言しているファイルのパスも残す:
 
 ```php
-// 属性グループ内の属性名トークンだけを渡す（文字列・コメントは対象外）
-$id = $this->alpsId($tokens, $i);
-if ($id !== null) {
-    $byId[$id][] = $path; // リポジトリルートからの相対パス
+$attributes = $class->getAttributes(Alps::class);
+foreach ($class->getMethods() as $method) {
+    // 継承したメソッドは宣言したファイルの側で数える
+    if ($method->getDeclaringClass()->getName() !== $class->getName() || $method->getFileName() !== $class->getFileName()) {
+        continue;
+    }
+
+    $attributes = [...$attributes, ...$method->getAttributes(Alps::class)];
 }
+
+return array_map(static fn (ReflectionAttribute $attribute): string => $attribute->newInstance()->id, $attributes);
 ```
 
-`alpsId()` は名前空間付きの名前を末尾で判定し（`strcasecmp($shortName, 'Alps')`）、引数は `'id'` / `"id"` / `id: 'id'` の3形を `T_CONSTANT_ENCAPSED_STRING` から読む。リテラル同士の `.` 連結は畳み込み、それ以外の式は `unsupported: ` を前に付けたソースを返す。`#[Alps(Article)]` のような定数がprofileのidと同じ綴りでも、空白を含む印があるので一致せず、未解決として報告される。文字列リテラルのエスケープ（`"Artic\x6c\x65"`）はデコードしないので、書かれたままの綴りで照合され、未解決として報告される。
+autoload できないファイルがあると、その中の参照が見えないまま green になる。クラスとして読めないファイルは、その場で失敗させる。
 
 ### 差集合 — profileに実在しないidを見つける
 
@@ -111,6 +117,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 ## 着手前チェック（Before）
 
 - [ ] `npm run alps:validate`（`asd --validate var/alps/profile.json`）はprofile単体の構文しか見ない — コード側の参照はチェックしないと理解したか。リポジトリ直下の `vendor/bin/asd` は位置引数しか受けない別実装で、`--validate` を渡しても検証せず図を生成するだけ。
+- [ ] `vendor/bin/apidoc audit`（BEAR.ApiDoc）に頼れないと理解したか — 見るのは `#[Alps]` が付いているかだけで、idがprofileにあるかは見ない。指摘があっても終了コードは0なので、CIを止めるゲートにもならない。だからこの検査はテストに置く。
 - [ ] allowlistに入れてよいのは「理由を1文で説明できるもの」だけと決めたか（「いま落ちているのを黙らせるため」は不可）。
 - [ ] 新しい `tests/<Dir>/` を作ったら `phpunit.xml.dist` の `<testsuites>` にその directory を追加したか。登録を忘れると `vendor/bin/phpunit`（デフォルト実行）がそのディレクトリを一切走らせず、このテストは書いた瞬間から誰にも実行されない「存在しない検査」になる。
 
@@ -126,13 +133,13 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 ## Key points
 
-`#[Alps('id')]` はResourceが「このprofile descriptorを実装している」と主張するものだが、`asd --validate` はprofile自体の構文しか見ず、コードからの参照が実在するかは検査しない。この型はsrcを走査して集めたid集合とprofileのdescriptor id集合の差集合を取り、残りをallowlistと突き合わせる。走査は属性トークンだけを対象にし（コメントや文字列を参照と数えない）、allowlistには逆方向のテストを付け（直ったのに残っていたら落ちる）、idだけでなく宣言箇所も条件に入れ（本流のResourceが同じidを名乗ったら落ちる）、profileやsrc走査が壊れて両assertが空虚化しないよう最低件数のlower boundで守る。4段構えのどれか1つを削ると保証が崩れる。
+`#[Alps('id')]` はResourceが「このprofile descriptorを実装している」と主張するものだが、`asd --validate` はprofile自体の構文しか見ず、コードからの参照が実在するかは検査しない。この型はsrcを走査して集めたid集合とprofileのdescriptor id集合の差集合を取り、残りをallowlistと突き合わせる。走査はreflectionで属性を実体化し（コメントや文字列を参照と数えず、定数も解決する）、allowlistには逆方向のテストを付け（直ったのに残っていたら落ちる）、idだけでなく宣言箇所も条件に入れ（本流のResourceが同じidを名乗ったら落ちる）、profileやsrc走査が壊れて両assertが空虚化しないよう最低件数のlower boundで守る。4段構えのどれか1つを削ると保証が崩れる。
 
 ## Do not
 
 - allowlistを「いま落ちているものを黙らせるため」に使わない — 1件ごとに理由（なぜprofile外で正しいか）が言えるものだけを入れる。理由が言えない参照は `#[Alps]` 側を直すか、profileにdescriptorを足す。
 - allowlistをidの集合としてだけ扱わない — 同じidがcache showcaseの外で使われたら素通りする。宣言箇所が `src/Resource/App/Cache/` 配下であることまで条件にする。
-- `#[Alps]` のidを定数などの式で書かない — scannerが解決するのは文字列リテラル（`'id'` / `"id"` / `id: 'id'`）とリテラル同士の `.` 連結だけ。それ以外の式は `unsupported: <ソース>` として未解決idに報告する。
+- `src/` の走査をテキストやトークンで書かない — 定数で書いたidを解決できず、正しい参照を未解決として報告するか、見逃す。
 - profileを触らずテストを緩める方向に倒さない — 参照がprofileに実在しないなら、まず「属性側の綴りが間違っているか」「profile側に真の欠落があるか」を疑い、allowlistは最後の選択肢にする。
 
 ## マスター確認（After）
