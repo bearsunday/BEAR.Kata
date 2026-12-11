@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BEAR\Kata\Smoke;
 
 use BEAR\Kata\Entity\Article;
+use BEAR\Kata\Fake\FakePages;
 use BEAR\Kata\Fake\FakeSqlQuery;
 use PHPUnit\Framework\TestCase;
 use Ray\MediaQuery\Result\AffectedRows;
@@ -35,6 +36,12 @@ final class FakeSqlQueryTest extends TestCase
         $article = $query->getRow('article_by_slug', ['slug' => 'post-query-contract']);
         $this->assertInstanceOf(Article::class, $article);
         $this->assertSame((int) $result->id, $article->id);
+    }
+
+    public function testFakePagesCountsPagesLikePages(): void
+    {
+        $this->assertSame(3, (new FakePages([1, 2, 3, 4, 5], 2))->getNbPages());
+        $this->assertSame(1, (new FakePages([], 2))->getNbPages());
     }
 
     public function testExecPostQueryReturnsAffectedRows(): void
