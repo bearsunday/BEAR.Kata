@@ -3,6 +3,7 @@
   "alps": {
     "title": "Todo",
     "doc": {"value": "Personal task lists: write todos with a due date and priority, complete and reopen them, and clear what is done."},
+    "link": [{"rel": "tag", "href": "tags.html"}],
     "descriptor": [
       {"id": "listId", "title": "List ID", "def": "https://schema.org/identifier"},
       {"id": "listName", "title": "List Name", "def": "https://schema.org/name"},
@@ -58,18 +59,18 @@
         {"href": "#goTodoList"}
       ]},
 
-      {"id": "goListIndex", "type": "safe", "rt": "#ListIndex", "title": "See my lists", "tag": "flow-list"},
-      {"id": "doCreateList", "type": "unsafe", "rt": "#TodoList", "title": "Create a list", "tag": "flow-list", "descriptor": [{"href": "#listName"}]},
-      {"id": "doRenameList", "type": "idempotent", "rt": "#TodoList", "title": "Rename the list", "tag": "flow-list", "descriptor": [{"href": "#listId"}, {"href": "#listName"}]},
-      {"id": "doDeleteList", "type": "idempotent", "rt": "#ListIndex", "title": "Delete the list", "doc": {"value": "Deletes the list together with its todos."}, "tag": "flow-list", "descriptor": [{"href": "#listId"}]},
-      {"id": "goTodoList", "type": "safe", "rt": "#TodoList", "title": "Open a list", "doc": {"value": "done filters by completion; page moves through long lists."}, "tag": "flow-todo", "descriptor": [{"href": "#listId"}, {"href": "#done"}, {"href": "#page"}]},
-      {"id": "goTodo", "type": "safe", "rt": "#Todo", "title": "Open a todo", "tag": "flow-todo", "descriptor": [{"href": "#todoId"}]},
-      {"id": "doCreateTodo", "type": "unsafe", "rt": "#Todo", "title": "Add a todo", "doc": {"value": "Adds an open todo to the list."}, "tag": "flow-todo", "descriptor": [{"href": "#listId"}, {"href": "#title"}, {"href": "#note"}, {"href": "#dueDate"}, {"href": "#priority"}]},
-      {"id": "doUpdateTodo", "type": "idempotent", "rt": "#Todo", "title": "Edit the todo", "doc": {"value": "Omitted fields keep their value; an explicit null dueDate removes the deadline."}, "tag": "flow-todo", "descriptor": [{"href": "#todoId"}, {"href": "#title"}, {"href": "#note"}, {"href": "#dueDate"}, {"href": "#priority"}]},
-      {"id": "doCompleteTodo", "type": "idempotent", "rt": "#Todo", "title": "Complete", "doc": {"value": "Marks done and stamps completedAt; repeating changes nothing."}, "tag": "flow-done", "descriptor": [{"href": "#todoId"}]},
-      {"id": "doReopenTodo", "type": "idempotent", "rt": "#Todo", "title": "Reopen", "doc": {"value": "Clears done and completedAt."}, "tag": "flow-done", "descriptor": [{"href": "#todoId"}]},
-      {"id": "doDeleteTodo", "type": "idempotent", "rt": "#TodoList", "title": "Delete the todo", "tag": "flow-done", "descriptor": [{"href": "#todoId"}]},
-      {"id": "doClearCompleted", "type": "idempotent", "rt": "#TodoList", "title": "Clear completed todos", "doc": {"value": "Deletes every completed todo of the list."}, "tag": "flow-done", "descriptor": [{"href": "#listId"}]}
+      {"id": "goListIndex", "type": "safe", "rt": "#ListIndex", "title": "See my lists", "tag": "actor-user feature-list flow-user-split-lists flow-user-pick-next"},
+      {"id": "doCreateList", "type": "unsafe", "rt": "#TodoList", "title": "Create a list", "tag": "actor-user feature-list flow-user-split-lists", "descriptor": [{"href": "#listName"}]},
+      {"id": "doRenameList", "type": "idempotent", "rt": "#TodoList", "title": "Rename the list", "tag": "actor-user feature-list", "descriptor": [{"href": "#listId"}, {"href": "#listName"}]},
+      {"id": "doDeleteList", "type": "idempotent", "rt": "#ListIndex", "title": "Delete the list", "doc": {"value": "Deletes the list together with its todos."}, "tag": "actor-user feature-list", "descriptor": [{"href": "#listId"}]},
+      {"id": "goTodoList", "type": "safe", "rt": "#TodoList", "title": "Open a list", "doc": {"value": "done filters by completion; page moves through long lists."}, "tag": "actor-user feature-todo flow-user-write-todo flow-user-pick-next flow-user-edit-todo flow-user-mark-done flow-user-clean-up", "descriptor": [{"href": "#listId"}, {"href": "#done"}, {"href": "#page"}]},
+      {"id": "goTodo", "type": "safe", "rt": "#Todo", "title": "Open a todo", "tag": "actor-user feature-todo flow-user-pick-next flow-user-edit-todo flow-user-mark-done flow-user-clean-up", "descriptor": [{"href": "#todoId"}]},
+      {"id": "doCreateTodo", "type": "unsafe", "rt": "#Todo", "title": "Add a todo", "doc": {"value": "Adds an open todo to the list."}, "tag": "actor-user feature-todo flow-user-write-todo", "descriptor": [{"href": "#listId"}, {"href": "#title"}, {"href": "#note"}, {"href": "#dueDate"}, {"href": "#priority"}]},
+      {"id": "doUpdateTodo", "type": "idempotent", "rt": "#Todo", "title": "Edit the todo", "doc": {"value": "Omitted fields keep their value; an explicit null dueDate removes the deadline."}, "tag": "actor-user feature-todo flow-user-edit-todo", "descriptor": [{"href": "#todoId"}, {"href": "#title"}, {"href": "#note"}, {"href": "#dueDate"}, {"href": "#priority"}]},
+      {"id": "doCompleteTodo", "type": "idempotent", "rt": "#Todo", "title": "Complete", "doc": {"value": "Marks done and stamps completedAt; repeating changes nothing."}, "tag": "actor-user feature-done flow-user-mark-done", "descriptor": [{"href": "#todoId"}]},
+      {"id": "doReopenTodo", "type": "idempotent", "rt": "#Todo", "title": "Reopen", "doc": {"value": "Clears done and completedAt."}, "tag": "actor-user feature-done flow-user-mark-done", "descriptor": [{"href": "#todoId"}]},
+      {"id": "doDeleteTodo", "type": "idempotent", "rt": "#TodoList", "title": "Delete the todo", "tag": "actor-user feature-done flow-user-clean-up", "descriptor": [{"href": "#todoId"}]},
+      {"id": "doClearCompleted", "type": "idempotent", "rt": "#TodoList", "title": "Clear completed todos", "doc": {"value": "Deletes every completed todo of the list."}, "tag": "actor-user feature-done flow-user-clean-up", "descriptor": [{"href": "#listId"}]}
     ]
   }
 }
