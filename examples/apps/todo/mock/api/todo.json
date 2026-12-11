@@ -1,0 +1,18 @@
+{
+  "listId": 1,
+  "todoId": "0a85731b-741b-466b-8e2b-6553bf1da7bd",
+  "title": "会議室を予約する（2回目）",
+  "note": "午前中に済ませる",
+  "dueDate": "2026-01-11",
+  "priority": "normal",
+  "done": true,
+  "completedAt": "2026-01-04T03:33:08Z",
+  "_links": {
+    "self": {"href": "/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd"},
+    "goTodoList": {"href": "/todos?listId=1"},
+    "doUpdateTodo": {"href": "/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd"},
+    "doCompleteTodo": {"href": "/todo-complete?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd"},
+    "doReopenTodo": {"href": "/todo-reopen?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd"},
+    "doDeleteTodo": {"href": "/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd"}
+  }
+}
