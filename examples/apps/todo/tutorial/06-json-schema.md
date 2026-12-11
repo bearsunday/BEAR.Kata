@@ -138,7 +138,7 @@ read it back => BEAR\Resource\Exception\JsonSchemaResponseException: [title] Mus
     "listId": {"type": "integer", "minimum": 1},
     "title": {"type": "string", "minLength": 1, "maxLength": 50},
     "note": {"type": ["string", "null"], "maxLength": 50},
-    "dueDate": {"anyOf": [{"type": "null"}, {"const": ""}, {"type": "string", "format": "date"}]},
+    "dueDate": {"anyOf": [{"type": "null"}, {"enum": [""]}, {"type": "string", "format": "date"}]},
     "priority": {"type": "string", "enum": ["low", "normal", "high"]}
   }
 }
@@ -168,10 +168,12 @@ HTML のフォームは、空欄を空文字として送る。API が null を�
 `todo_create.json` の `dueDate` がその形である。
 
 ```json
-"dueDate": {"anyOf": [{"type": "null"}, {"const": ""}, {"type": "string", "format": "date"}]}
+"dueDate": {"anyOf": [{"type": "null"}, {"enum": [""]}, {"type": "string", "format": "date"}]}
 ```
 
 null、空文字、日付の 3 つを許す。`format: date` は存在しない日付を落とす。
+
+空文字の枝は `enum` で書く。`bear/resource ^1.37` は justinrainbow/json-schema 5.3 も許し、5.x は `const` を知らない。知らないキーワードだけの枝は何でも通すので、`{"const": ""}` と書くと `anyOf` が `not-a-date` も通す。5.3.0 で確かめた。
 
 空文字は、入力クラスが null に直す。[`TodoCreateInput`](../src/Input/TodoCreateInput.php) の抜粋である。
 

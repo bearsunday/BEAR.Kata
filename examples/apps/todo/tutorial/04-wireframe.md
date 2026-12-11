@@ -184,7 +184,7 @@ mock の API 見本にも入っている（[`mock/api/todolist.json`](../mock/ap
 外すときは、フォームが空文字を送る。入力スキーマ（[`var/json_validate/todo_update.json`](../var/json_validate/todo_update.json)）は、`null`・空文字・日付のどれも許す。
 
 ```json
-"dueDate": {"anyOf": [{"type": "null"}, {"const": ""}, {"type": "string", "format": "date"}]},
+"dueDate": {"anyOf": [{"type": "null"}, {"enum": [""]}, {"type": "string", "format": "date"}]},
 ```
 
 ### ALPS に無く、書くか決める必要があったもの

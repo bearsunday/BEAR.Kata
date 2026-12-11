@@ -35,7 +35,7 @@ kata は [`fake-sql-query`](../../../../kata/fake-sql-query.md)、[`db-entity-fa
     "ray/aura-sql-module": "^1.17",
     "ray/di": "^2.19",
     "ray/input-query": "^1.0",
-    "ray/media-query": "^1.1"
+    "ray/media-query": "^1.2"
 },
 "require-dev": {
     "bear/devtools": "^1.9",
@@ -76,7 +76,7 @@ ray/di                                         2.25.0
 ray/media-query                                1.2.0
 ```
 
-読者が確かめるのは `ray/media-query` が 1.2.0 以上であることである。この版が 6 節の `FakePages` に影響する。
+`ray/media-query` は `^1.2` で 1.2.0 以上にする。この版が 6 節の `FakePages` に影響する。
 
 ## 2. 入口: `Module\App`、`Bootstrap`、`Injector`
 
@@ -330,7 +330,7 @@ public function getNbPages(): int
 PHP Fatal error:  Class MyVendor\Todo\Fake\FakePages contains 1 abstract method and must therefore be declared abstract or implement the remaining method (Ray\MediaQuery\PagesInterface::getNbPages)
 ```
 
-kata の `FakePages` を写すときは、手元の ray/media-query の版を見て、`getNbPages()` があるかを確かめる。
+kata の `FakePages` を写すときは、`getNbPages()` があるかを確かめる。
 
 同じ row を実 SQLite で流すときの時計と ID の束縛（`PersistedModule`）は、[9 章 8-1](09-sql.md#8-1-fake-だけを外す束縛)で書く。
 

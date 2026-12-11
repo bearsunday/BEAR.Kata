@@ -118,8 +118,8 @@ row は seed（初期データ）の ID と件数に頼っている（`app://sel
 ```json
 "sqlite:up": [
     "rm -f var/db/todo.sqlite3",
-    "./vendor/bin/doctrine-migrations migrate --no-interaction",
-    "php bin/seed.php"
+    "TODO_DB_DSN=sqlite:var/db/todo.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+    "TODO_DB_DSN=sqlite:var/db/todo.sqlite3 php bin/seed.php"
 ],
 "sqlite:test": [
     "rm -f var/db/test.sqlite3",
@@ -134,7 +134,7 @@ row は seed（初期データ）の ID と件数に頼っている（`app://sel
 
 [`composer.json`](../composer.json)
 
-- `sqlite:up` は開発用の `var/db/todo.sqlite3` を作り直す。ブラウザで触る DB である。
+- `sqlite:up` は開発用の `var/db/todo.sqlite3` を作り直す。ブラウザで触る DB である。`TODO_DB_DSN` が設定されていても、消すファイルと migrate・seed の先を同じにするため、DSN を書いておく。
 - `sqlite:test` はテスト用の `var/db/test.sqlite3` を作り直す。
 - `test` は `sqlite:test` のあとに phpunit を走らせる。
 

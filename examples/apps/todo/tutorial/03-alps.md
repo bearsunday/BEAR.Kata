@@ -182,7 +182,7 @@ ALPS からリソースを決める。決める順は、状態、遷移、書き
 
 ### 6.3 書き込みは 303 + Location で行き先を示す
 
-PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `Location` で答える。PUT と DELETE は body が空。作成（POST）は `201 Created` と `Location` で、body は作った資源の id（`listId`、`todoId`）だけを持つ。
+PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `Location` で答える。PUT と DELETE は body が空。作成（POST）は `201 Created` と `Location` で、body は作った資源の id と、その親か名前を持つ（リストは `listId` と `listName`、ToDo は `todoId` と `listId`）。
 
 [`TodoComplete::onPut()`](../src/Resource/App/TodoComplete.php) の成功側を示す。
 
