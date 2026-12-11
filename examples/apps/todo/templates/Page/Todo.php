@@ -31,7 +31,8 @@
     <div><dt>Priority</dt><dd class="priority">{{h $priority }}</dd></div>
     <div><dt>Done Flag</dt><dd class="done">{{h $done ? 'done' : 'open' }}</dd></div>
     <?php if ($completedAt !== null): ?>
-      <div><dt>Completed At</dt><dd><time class="completedAt" datetime="{{h $completedAt }}">{{h $completedAt }}</time></dd></div>
+      <?php $completedAtInJapan = (new DateTimeImmutable($completedAt))->setTimezone(new DateTimeZone('Asia/Tokyo')) ?>
+      <div><dt>Completed At</dt><dd><time class="completedAt" datetime="{{h $completedAt }}">{{h $completedAtInJapan->format('Y-m-d H:i') }}</time></dd></div>
     <?php endif ?>
   </dl>
 

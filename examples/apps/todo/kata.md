@@ -56,3 +56,4 @@
 | キャッシュ | 入れない。書き込みのたびに一覧が変わり、読むのも 1 人だけ。 |
 | 失敗の見せ方 | 404 と 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力が JSON Schema に合わないときと、無いページは、BEAR の既定の `application/vnd.error+json`（400・404）のまま。ブラウザはフォームの `required`・`maxlength` で、合わない入力を送らない。人に公開するなら [`error-status-mapping`](../../../kata/error-status-mapping.md) でエラーページを作る。 |
 | 入口 | `/` のページは作らない（404）。最初に開くのは `/lists`。 |
+| 時刻 | 保存と API は UTC（API は RFC 3339）。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。期日は日付だけなので変換しない。 |
