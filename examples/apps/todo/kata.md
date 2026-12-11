@@ -52,7 +52,7 @@
 | 関心 | 決めたこと |
 |---|---|
 | ログインと権限 | 作らない。使うのは 1 人（[stories.md](stories.md) の「作らないもの」）。人ごとに分けるなら [`admin-session-login`](../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../kata/resource-permission-authorization.md)。 |
-| CSRF | 入れない。手元で 1 人が使う例として動かす。人に公開するなら、ページの POST を [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。 |
+| CSRF | この教材では省略する。ブラウザから使うアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。 |
 | キャッシュ | 入れない。書き込みのたびに一覧が変わり、読むのも 1 人だけ。 |
 | 失敗の見せ方 | 404 と 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力が JSON Schema に合わないときと、無いページは、BEAR の既定の `application/vnd.error+json`（400・404）のまま。ブラウザはフォームの `required`・`maxlength` で、合わない入力を送らない。人に公開するなら [`error-status-mapping`](../../../kata/error-status-mapping.md) でエラーページを作る。 |
 | 入口 | `/` のページは作らない（404）。最初に開くのは `/lists`。 |
