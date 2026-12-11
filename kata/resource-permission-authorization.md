@@ -58,6 +58,7 @@
 ## See also
 
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — 401=認証と403=認可の責務分離。資源データ依存のownership比較はそちら
+- [`guarded-resource-no-http-cache`](./guarded-resource-no-http-cache.md) — interceptorで守ったResourceにも `#[NoHttpCache]` を宣言する
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — attribute × interceptor × AOP bindの正規形（このリポジトリ内の流用元）
 - [`rate-limit-interceptor`](./rate-limit-interceptor.md) — 同じbear-app参照のattribute × interceptorゲート（試行回数制限）
 - [`admin-session-login`](./admin-session-login.md) — 認可の前提となる認証済みユーザーをsessionに確立するログインフロー

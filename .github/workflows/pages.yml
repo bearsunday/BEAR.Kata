@@ -3,15 +3,21 @@ name: Pages
 on:
   push:
     branches: [1.x]
+  pull_request:
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'docs/**'
+      - 'examples/apps/**'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -29,30 +35,57 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, mbstring, pdo_sqlite
+          coverage: none
       - id: pages
         uses: actions/configure-pages@v5
       - name: Generate the ALPS diagram
         run: npm run doc:alps --silent
-      - name: Build catalog
-        working-directory: docs
-        run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
-        env:
-          JEKYLL_ENV: production
       - name: Generate sample app state diagrams
         run: |
           npm run doc:apps --silent
           for f in examples/apps/*/alps.html; do
             slug=$(basename "$(dirname "$f")")
-            mkdir -p "_site/apps/$slug"
-            cp "$f" "_site/apps/$slug/alps.html"
+            mkdir -p "docs/apps/$slug"
+            cp "$f" "docs/apps/$slug/alps.html"
           done
+      - name: Install the ToDo app
+        working-directory: examples/apps/todo
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: ToDo HTML stories
+        working-directory: examples/apps/todo
+        run: |
+          composer sqlite:test
+          ./vendor/bin/phpunit --filter HtmlStoryTest
+      - name: Japanese fonts for the screenshots
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - name: Screenshots of the ToDo story screens
+        working-directory: examples/apps/todo
+        run: ./vendor/bin/story-screens
+      - name: ToDo Story Docs with the logs and the screenshots
+        working-directory: examples/apps/todo
+        run: |
+          cp alps.json tags.html ../../../docs/apps/todo/
+          ./vendor/bin/story-docs --out=../../../docs/apps/todo/stories --alps=../../../docs/apps/todo
+      - name: Build catalog
+        working-directory: docs
+        run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
+        env:
+          JEKYLL_ENV: production
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
+    if: github.ref == 'refs/heads/1.x'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

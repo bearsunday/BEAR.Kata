@@ -13,6 +13,7 @@ use Ray\AuraSqlModule\Pagerfanta\Page;
 use Ray\MediaQuery\Exception\LogicException;
 use Ray\MediaQuery\PagesInterface;
 
+use function ceil;
 use function count;
 use function max;
 
@@ -79,5 +80,11 @@ final class FakePages implements PagesInterface
     public function count(): int
     {
         return count($this->items);
+    }
+
+    /** No #[Override]: PagesInterface declares this only from ray/media-query 1.2, and the lock may hold 1.1. */
+    public function getNbPages(): int
+    {
+        return max(1, (int) ceil($this->count() / max(1, $this->perPage)));
     }
 }

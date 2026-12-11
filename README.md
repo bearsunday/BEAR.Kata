@@ -80,6 +80,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 | OAuth認証フローをResourceで実装する | [`auth-oauth-flow`](kata/auth-oauth-flow.md) | showcase |
 | セッションログイン（login→callback→logout） | [`admin-session-login`](kata/admin-session-login.md) | showcase |
 | 認証境界（401）とauthor-scoped認可（403）を分ける | [`admin-auth-boundary`](kata/admin-auth-boundary.md) | showcase |
+| 認証で守ったResourceの応答をcacheに載せない（`#[NoHttpCache]`） | [`guarded-resource-no-http-cache`](kata/guarded-resource-no-http-cache.md) | canonical |
 | write操作をCSRF/Same-Originで保護する | [`csrf-same-origin-protection`](kata/csrf-same-origin-protection.md) | canonical |
 | session cookie の属性を決め、login で session を回し、logout で破棄する | [`session-cookie-hardening`](kata/session-cookie-hardening.md) | canonical |
 | ログイン試行をレート制限する（429） | [`rate-limit-interceptor`](kata/rate-limit-interceptor.md) | external |
@@ -174,6 +175,7 @@ Claude Code で「記事一覧のページングを **kata に従って実装し
 - [docs/architecture.md](docs/architecture.md) — BDRレイアウトと設計根拠
 - [docs/conventions.md](docs/conventions.md) — 命名・Resourceパターン・Read/Write SQL契約
 - [docs/scope.md](docs/scope.md) — 実装範囲と意図的な除外事項
+- [docs/ja/story-driven.md](docs/ja/story-driven.md) — ストーリーからアプリを作るエージェント向け手順（日本語。利用者に技術を聞かない原則と、10 の手順）
 
 ## Links
 

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Lists - Todo</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="listindex.html">Todo</a>
+  </header>
+  <main>
+    <section class="ListIndex">
+      <h1>My Lists</h1>
+      <ul>
+        <li>
+          <span class="listId" hidden>1</span>
+          <a href="todolist.html" class="goTodoList" title="Open a list"><span class="listName">仕事</span></a>
+          <span class="openCount">18</span>
+        </li>
+        <li>
+          <span class="listId" hidden>2</span>
+          <a href="todolist.html" class="goTodoList" title="Open a list"><span class="listName">私用</span></a>
+          <span class="openCount">7</span>
+        </li>
+        <li>
+          <span class="listId" hidden>6</span>
+          <a href="todolist.html" class="goTodoList" title="Open a list"><span class="listName">引っ越し</span></a>
+          <span class="openCount">0</span>
+        </li>
+      </ul>
+      <form method="get" action="todolist.html" class="doCreateList">
+        <label>List Name <input type="text" name="listName" class="listName" required></label>
+        <button type="submit" title="Create a list">Create a list</button>
+      </form>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Todo</footer>
+</body>
+</html>
