@@ -16,7 +16,7 @@
         "bear/csrf": "^0.1",
         "bear/package": "^1.14",
         "bear/qiq-module": "^2.0",
-        "bear/query-repository": "^1.16",
+        "bear/query-repository": "1.x-dev",
         "bear/resource": "1.x-dev",
         "bear/streamer": "^1.4",
         "bear/sunday": "^1.6",
@@ -34,15 +34,15 @@
         "bamarni/composer-bin-plugin": "^1.4",
         "bear/api-doc": "^1.11",
         "bear/cli": "^1.0",
-        "bear/devtools": "^1.0",
+        "bear/defer": "^0.1.0",
+        "bear/devtools": "^1.7",
+        "bear/event-sourcing": "^0.4",
         "bear/security": "^0.1",
         "doctrine/dbal": "^4.4",
         "doctrine/migrations": "^3.9",
         "justinrainbow/json-schema": "^6.8",
         "phpunit/phpunit": "^10.0",
-        "roave/security-advisories": "dev-latest",
-        "bear/defer": "^0.1.0",
-        "bear/event-sourcing": "1.x-dev"
+        "roave/security-advisories": "dev-latest"
     },
     "autoload": {
         "psr-4": {

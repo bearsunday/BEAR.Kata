@@ -55,20 +55,24 @@ class Articles extends ResourceObject
 
 ### Test — donut pipelineのログを検証
 
-`RepositoryLoggerInterface` のログでキャッシュ配線を確認する。write後のlist無効化は [`cache-purge`](./cache-purge.md) の型:
+キャッシュ用の SemanticLogger（`#[CacheLog]`）を束縛し、記録されたイベントでキャッシュ配線を確認する。write後のlist無効化は [`cache-purge`](./cache-purge.md) の型:
 
 ```php
-$injector = Injector::getInstance('test-hal-api-app');
+$injector = Injector::getOverrideInstance('test-hal-api-app', new class extends AbstractModule {
+    protected function configure(): void
+    {
+        $this->bind(SemanticLoggerInterface::class)->annotatedWith(CacheLog::class)->to(SemanticLogger::class)->in(Scope::SINGLETON);
+    }
+});
 $this->resource = $injector->getInstance(ResourceInterface::class);
-$this->logger = $injector->getInstance(RepositoryLoggerInterface::class);
+$this->logger = $injector->getInstance(SemanticLoggerInterface::class, CacheLog::class);
 
 $ro = $this->resource->get('app://self/articles');
 $this->assertSame(200, $ro->code);
 
-$log = (string) $this->logger;
-$this->assertStringContainsString('"op":"try-donut-view"', $log);
-$this->assertStringContainsString('"op":"put-donut"', $log);
-$this->assertStringContainsString('"op":"save-etag"', $log);
+$events = $this->cacheEvents(); // event type => URIs, from $this->logger->flush()
+$this->assertContains('app://self/articles', $events['put_donut'] ?? []);
+$this->assertContains('app://self/articles', $events['save_donut'] ?? []);
 ```
 
 ## Naming
@@ -108,7 +112,7 @@ item ↔ collection はclass名の単複で対にする — Query methodの `ite
 
 ## マスター確認（After）
 
-- [ ] GETでRepositoryLoggerのログに `try-donut-view` / `put-donut` / `save-etag` が出ることを `CacheTest.php` 相当で green。
+- [ ] GETでキャッシュログ（`#[CacheLog]` の SemanticLogger）に対象URIの `put_donut` / `save_donut` が出ることを `CacheTest.php` 相当で green。
 
 ## See also
 

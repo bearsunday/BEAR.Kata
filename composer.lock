@@ -4,41 +4,32 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f4f02ea3e00c864e7d1005846f6f9629",
+    "content-hash": "2347b27791d5f14700700af712c0d099",
     "packages": [
         {
             "name": "aura/cli",
-            "version": "2.2.0",
+            "version": "4.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/auraphp/Aura.Cli.git",
-                "reference": "d69cfa6d81e94e13d831e38ad9e3d53aa0f08a8b"
+                "reference": "34746b0fd2c289835073ee45691996fab63ab96e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/auraphp/Aura.Cli/zipball/d69cfa6d81e94e13d831e38ad9e3d53aa0f08a8b",
-                "reference": "d69cfa6d81e94e13d831e38ad9e3d53aa0f08a8b",
+                "url": "https://api.github.com/repos/auraphp/Aura.Cli/zipball/34746b0fd2c289835073ee45691996fab63ab96e",
+                "reference": "34746b0fd2c289835073ee45691996fab63ab96e",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3.0"
+                "php": ">=7.2.0"
             },
             "require-dev": {
-                "aura/di": "~2.0"
+                "phpunit/phpunit": "^8.5"
             },
             "type": "library",
-            "extra": {
-                "aura": {
-                    "type": "library",
-                    "config": {
-                        "common": "Aura\\Cli\\_Config\\Common"
-                    }
-                }
-            },
             "autoload": {
                 "psr-4": {
-                    "Aura\\Cli\\": "src/",
-                    "Aura\\Cli\\_Config\\": "config/"
+                    "Aura\\Cli\\": "src/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -63,9 +54,10 @@
             ],
             "support": {
                 "issues": "https://github.com/auraphp/Aura.Cli/issues",
-                "source": "https://github.com/auraphp/Aura.Cli/tree/2.x"
+                "source": "https://github.com/auraphp/Aura.Cli/tree/4.1.0"
             },
-            "time": "2017-02-09T17:14:27+00:00"
+            "time": "2026-11-24T06:01:46+00:00",
+            "published-time": "2026-11-24T06:02:30+00:00"
         },
         {
             "name": "aura/sql",
@@ -293,16 +285,16 @@
         },
         {
             "name": "bear/app-meta",
-            "version": "1.10.0",
+            "version": "1.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.AppMeta.git",
-                "reference": "9f40a25b8cf35c3fae7f45f5a944282538a1d7cc"
+                "reference": "135c39834b6540950b4d52a9a7448624761bd22d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.AppMeta/zipball/9f40a25b8cf35c3fae7f45f5a944282538a1d7cc",
-                "reference": "9f40a25b8cf35c3fae7f45f5a944282538a1d7cc",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.AppMeta/zipball/135c39834b6540950b4d52a9a7448624761bd22d",
+                "reference": "135c39834b6540950b4d52a9a7448624761bd22d",
                 "shasum": ""
             },
             "require": {
@@ -339,9 +331,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bearsunday/BEAR.AppMeta/issues",
-                "source": "https://github.com/bearsunday/BEAR.AppMeta/tree/1.10.0"
+                "source": "https://github.com/bearsunday/BEAR.AppMeta/tree/1.14.0"
             },
-            "time": "2025-10-27T03:43:07+00:00"
+            "time": "2026-08-25T10:13:15+00:00",
+            "published-time": "2026-08-25T10:16:08+00:00"
         },
         {
             "name": "bear/async",
@@ -467,46 +460,45 @@
         },
         {
             "name": "bear/package",
-            "version": "1.20.3",
+            "version": "1.27.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.Package.git",
-                "reference": "67602f47d130fd55767943cce813555b2578df07"
+                "reference": "e6980e4f951df96adcc14736a32f1919c1f2822d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.Package/zipball/67602f47d130fd55767943cce813555b2578df07",
-                "reference": "67602f47d130fd55767943cce813555b2578df07",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.Package/zipball/e6980e4f951df96adcc14736a32f1919c1f2822d",
+                "reference": "e6980e4f951df96adcc14736a32f1919c1f2822d",
                 "shasum": ""
             },
             "require": {
-                "aura/cli": "^2.2",
-                "bear/app-meta": "^1.9",
-                "bear/query-repository": "^1.13",
-                "bear/resource": "^1.27",
+                "aura/cli": "^4.0",
+                "bear/app-meta": "^1.14",
+                "bear/query-repository": "^1.20",
+                "bear/resource": "^1.37",
                 "bear/streamer": "^1.4",
-                "bear/sunday": "^1.8",
+                "bear/sunday": "^1.10",
                 "ext-hash": "*",
                 "koriym/http-constants": "^1.2",
                 "koriym/psr4list": "^1.3",
-                "monolog/monolog": "^1.25 || ^2.0 || ^3.0",
-                "php": "^8.2",
-                "psr/cache": "^1.0 || ^2.0 || ^3.0",
-                "psr/log": "^1.1 || ^2.0 || ^3.0",
-                "ray/aop": "^2.19",
-                "ray/compiler": "^1.13",
-                "ray/di": "^2.19.3",
+                "monolog/monolog": "^2.3.3 || ^3.0",
+                "php": "^8.3",
+                "psr/cache": "^2.0 || ^3.0",
+                "psr/log": "^2.0 || ^3.0",
+                "ray/aop": "^2.20",
+                "ray/compiler": "^1.16",
+                "ray/di": "^2.23",
                 "ray/object-visual-grapher": "^1.0",
-                "ray/psr-cache-module": "^1.5.1",
-                "symfony/cache": "^v6.4 || ^v7.2"
+                "ray/psr-cache-module": "^1.6",
+                "symfony/cache": "^v6.4.40 || ^v7.4.12 || ^v8.0.12"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8",
-                "phpunit/phpunit": "^11.0"
+                "phpunit/phpunit": "^11.5.50"
             },
             "bin": [
-                "bin/bear.compile",
-                "bin/bear.compile.php"
+                "bin/bear.compile"
             ],
             "type": "library",
             "extra": {
@@ -542,9 +534,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bearsunday/BEAR.Package/issues",
-                "source": "https://github.com/bearsunday/BEAR.Package/tree/1.20.3"
+                "source": "https://github.com/bearsunday/BEAR.Package/tree/1.27.0"
             },
-            "time": "2026-04-09T03:50:49+00:00"
+            "time": "2026-11-27T02:21:37+00:00",
+            "published-time": "2026-11-27T02:22:43+00:00"
         },
         {
             "name": "bear/qiq-module",
@@ -596,44 +589,53 @@
         },
         {
             "name": "bear/query-repository",
-            "version": "1.16.1",
+            "version": "1.x-dev",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.QueryRepository.git",
-                "reference": "a4cd9e8a0bd14008077fce1c198e71b755797628"
+                "reference": "55b683c4dd3f8b2d338c164250a35358355c4380"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.QueryRepository/zipball/a4cd9e8a0bd14008077fce1c198e71b755797628",
-                "reference": "a4cd9e8a0bd14008077fce1c198e71b755797628",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.QueryRepository/zipball/55b683c4dd3f8b2d338c164250a35358355c4380",
+                "reference": "55b683c4dd3f8b2d338c164250a35358355c4380",
                 "shasum": ""
             },
             "require": {
-                "bear/resource": "^1.16.1",
-                "bear/sunday": "^1.5",
+                "bear/resource": "^1.36",
+                "bear/sunday": "^1.10",
+                "ext-zlib": "*",
+                "koriym/semantic-logger": "^0.11.1",
                 "php": "^8.2",
                 "psr/cache": "^1.0 || ^2.0 || ^3.0",
+                "psr/log": "^2.0 || ^3.0",
                 "ray/aop": "^2.19.1",
-                "ray/di": "^2.20",
-                "ray/psr-cache-module": "^1.5.1",
-                "symfony/cache": "^5.3 || ^6.0 || ^7.3",
-                "symfony/cache-contracts": "^2.4 || ^3.0",
+                "ray/di": "^2.25",
+                "ray/input-query": "^1.1",
+                "ray/psr-cache-module": "^1.6",
+                "symfony/cache": "^6.4.12 || ^7.3 || ^8.0",
                 "symfony/polyfill-php83": "^v1.32.0"
+            },
+            "conflict": {
+                "ray/compiler": "<1.17"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8",
                 "bear/fastly-module": "^1.0",
                 "madapaja/twig-module": "^2.6",
-                "mobiledetect/mobiledetectlib": "^3.74 || ^4.8",
                 "phpunit/phpunit": "^11.0",
                 "predis/predis": "^2.4",
-                "symfony/process": "^6.1 || ^7.1",
+                "ray/compiler": "^1.17",
+                "symfony/process": "^6.1 || ^7.1 || ^8.0",
                 "twig/twig": "^3.4.3"
             },
             "suggest": {
+                "bear/fastly-module": "Required for FastlyModule (Fastly CDN purge)",
                 "ext-memcached": "Required for Memcached cache storage backend",
+                "ext-pdo": "Required for PDO cache storage backend (StoragePdoModule, requires symfony/cache ^8.2)",
                 "ext-redis": "Required for Redis cache storage backend"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -645,11 +647,12 @@
                 "psr-4": {
                     "BEAR\\QueryRepository\\": [
                         "src/",
+                        "src/Module/",
                         "src-deprecated/"
                     ],
                     "BEAR\\RepositoryModule\\Annotation\\": [
                         "src-annotation/",
-                        "src-annotation-deprecated"
+                        "src-annotation-deprecated/"
                     ]
                 }
             },
@@ -672,9 +675,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bearsunday/BEAR.QueryRepository/issues",
-                "source": "https://github.com/bearsunday/BEAR.QueryRepository/tree/1.16.1"
+                "source": "https://github.com/bearsunday/BEAR.QueryRepository/tree/1.x"
             },
-            "time": "2026-05-31T16:54:10+00:00"
+            "time": "2026-12-08T14:11:14+00:00",
+            "published-time": "2026-12-08T14:11:20+00:00"
         },
         {
             "name": "bear/resource",
@@ -682,12 +686,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.Resource.git",
-                "reference": "0797251f09bbb551d524f36b193ca934d3102d09"
+                "reference": "a814c7fe80785a9f69a921ba18bbfb36622b4197"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.Resource/zipball/0797251f09bbb551d524f36b193ca934d3102d09",
-                "reference": "0797251f09bbb551d524f36b193ca934d3102d09",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.Resource/zipball/a814c7fe80785a9f69a921ba18bbfb36622b4197",
+                "reference": "a814c7fe80785a9f69a921ba18bbfb36622b4197",
                 "shasum": ""
             },
             "require": {
@@ -696,14 +700,14 @@
                 "ext-fileinfo": "*",
                 "ext-filter": "*",
                 "justinrainbow/json-schema": "^5.3 || ^6.0",
-                "koriym/file-upload": "^1.0",
+                "koriym/file-upload": "^1.0.1",
                 "koriym/hal": "^1.1",
                 "koriym/http-constants": "^1.1",
                 "php": "^8.2",
                 "phpdocumentor/reflection-docblock": "^6.0",
                 "psr/log": "^1.1 || ^2.0 || ^3.0",
-                "ray/aop": "^2.18.0",
-                "ray/di": "^2.18.0",
+                "ray/aop": "^2.20.3",
+                "ray/di": "^2.22.1",
                 "ray/input-query": "^1.1",
                 "rize/uri-template": "^0.4.1"
             },
@@ -711,8 +715,10 @@
                 "bamarni/composer-bin-plugin": "^1.4",
                 "bear/devtools": "^1.0",
                 "koriym/json-schema-faker": "^0.3.1",
-                "phpunit/phpunit": "^11.0",
-                "ray/compiler": "^1.12"
+                "koriym/php-server": "^1.0",
+                "phpunit/phpunit": "^11.5",
+                "ray/compiler": "^1.13",
+                "webmozart/assert": "^2.0"
             },
             "default-branch": true,
             "type": "library",
@@ -733,9 +739,6 @@
                 },
                 "files": [
                     "src-files/uri_template.php"
-                ],
-                "exclude-from-classmap": [
-                    "/src-deprecated/"
                 ]
             },
             "autoload-dev": {
@@ -787,7 +790,7 @@
                     "phpmetrics --report-html=build/metrics --exclude=Exception --log-junit=build/junit.xml --junit=build/junit.xml src"
                 ],
                 "phpmd": [
-                    "phpmd --exclude src/Annotation src text ./phpmd.xml"
+                    "phpmd analyze src --format text --ruleset ./phpmd.xml --exclude src/Annotation"
                 ],
                 "build": [
                     "@cs",
@@ -816,10 +819,10 @@
                 "REST"
             ],
             "support": {
-                "source": "https://github.com/bearsunday/BEAR.Resource/tree/1.33.0",
+                "source": "https://github.com/bearsunday/BEAR.Resource/tree/1.x",
                 "issues": "https://github.com/bearsunday/BEAR.Resource/issues"
             },
-            "time": "2026-06-20T22:08:37+00:00"
+            "time": "2026-11-28T16:14:01+00:00"
         },
         {
             "name": "bear/streamer",
@@ -877,24 +880,25 @@
                 "issues": "https://github.com/bearsunday/BEAR.Streamer/issues",
                 "source": "https://github.com/bearsunday/BEAR.Streamer/tree/1.4.0"
             },
-            "time": "2025-11-22T02:12:38+00:00"
+            "time": "2025-11-22T02:12:38+00:00",
+            "published-time": "2025-11-22T02:12:55+00:00"
         },
         {
             "name": "bear/sunday",
-            "version": "1.8.0",
+            "version": "1.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.Sunday.git",
-                "reference": "589bd9b2ac92311ece6b856691eff07575b81f7f"
+                "reference": "4b86e1ba9d19805a5fa303f6e3959d5c73ff140e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.Sunday/zipball/589bd9b2ac92311ece6b856691eff07575b81f7f",
-                "reference": "589bd9b2ac92311ece6b856691eff07575b81f7f",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.Sunday/zipball/4b86e1ba9d19805a5fa303f6e3959d5c73ff140e",
+                "reference": "4b86e1ba9d19805a5fa303f6e3959d5c73ff140e",
                 "shasum": ""
             },
             "require": {
-                "bear/resource": "^1.16",
+                "bear/resource": "^1.33",
                 "php": "^8.2",
                 "psr/log": "^1.1 || ^2.0 || ^3.0",
                 "ray/aop": "^2.12.3",
@@ -939,9 +943,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bearsunday/BEAR.Sunday/issues",
-                "source": "https://github.com/bearsunday/BEAR.Sunday/tree/1.8.0"
+                "source": "https://github.com/bearsunday/BEAR.Sunday/tree/1.10.0"
             },
-            "time": "2025-11-11T14:54:25+00:00"
+            "time": "2026-11-25T16:25:13+00:00",
+            "published-time": "2026-11-25T16:38:35+00:00"
         },
         {
             "name": "composer/semver",
@@ -1097,20 +1102,20 @@
         },
         {
             "name": "doctrine/deprecations",
-            "version": "1.1.6",
+            "version": "1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine/deprecations.git",
-                "reference": "d4fe3e6fd9bb9e72557a19674f44d8ac7db4c6ca"
+                "reference": "d2e16653a734c8784c1851ad68b02f997b53ca82"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/deprecations/zipball/d4fe3e6fd9bb9e72557a19674f44d8ac7db4c6ca",
-                "reference": "d4fe3e6fd9bb9e72557a19674f44d8ac7db4c6ca",
+                "url": "https://api.github.com/repos/doctrine/deprecations/zipball/d2e16653a734c8784c1851ad68b02f997b53ca82",
+                "reference": "d2e16653a734c8784c1851ad68b02f997b53ca82",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.1 || ^8.0"
+                "php": "^7.4 || ^8.0"
             },
             "conflict": {
                 "phpunit/phpunit": "<=7.5 || >=14"
@@ -1139,9 +1144,10 @@
             "homepage": "https://www.doctrine-project.org/",
             "support": {
                 "issues": "https://github.com/doctrine/deprecations/issues",
-                "source": "https://github.com/doctrine/deprecations/tree/1.1.6"
+                "source": "https://github.com/doctrine/deprecations/tree/1.2.0"
             },
-            "time": "2026-02-07T07:09:04+00:00"
+            "time": "2026-11-11T10:04:49+00:00",
+            "published-time": "2026-11-11T10:12:24+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
@@ -1476,19 +1482,20 @@
         },
         {
             "name": "justinrainbow/json-schema",
-            "version": "6.10.0",
+            "version": "6.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jsonrainbow/json-schema.git",
-                "reference": "8b1308a9d7bdbdb20ce87ef920f82b4564bb2d33"
+                "reference": "17a3a7903640817c1a4878d7c71c0221f9b5de97"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jsonrainbow/json-schema/zipball/8b1308a9d7bdbdb20ce87ef920f82b4564bb2d33",
-                "reference": "8b1308a9d7bdbdb20ce87ef920f82b4564bb2d33",
+                "url": "https://api.github.com/repos/jsonrainbow/json-schema/zipball/17a3a7903640817c1a4878d7c71c0221f9b5de97",
+                "reference": "17a3a7903640817c1a4878d7c71c0221f9b5de97",
                 "shasum": ""
             },
             "require": {
+                "ext-filter": "*",
                 "ext-json": "*",
                 "marc-mabe/php-enum": "^4.4",
                 "php": "^7.2 || ^8.0"
@@ -1500,6 +1507,9 @@
                 "phpspec/prophecy": "^1.19",
                 "phpstan/phpstan": "^1.12",
                 "phpunit/phpunit": "^8.5"
+            },
+            "suggest": {
+                "ext-intl": "Required to validate the idn-hostname format in Draft-07 and Draft 2019-09"
             },
             "bin": [
                 "bin/validate-json"
@@ -1521,20 +1531,9 @@
             ],
             "authors": [
                 {
-                    "name": "Bruno Prieto Reis",
-                    "email": "bruno.p.reis@gmail.com"
-                },
-                {
-                    "name": "Justin Rainbow",
-                    "email": "justin.rainbow@gmail.com"
-                },
-                {
-                    "name": "Igor Wiedler",
-                    "email": "igor@wiedler.ch"
-                },
-                {
-                    "name": "Robert Schönthal",
-                    "email": "seroscho@googlemail.com"
+                    "name": "Danny van der Sluijs",
+                    "email": "danny.vandersluijs@icloud.com",
+                    "role": "Maintainer"
                 }
             ],
             "description": "A library to validate a json schema.",
@@ -1545,9 +1544,16 @@
             ],
             "support": {
                 "issues": "https://github.com/jsonrainbow/json-schema/issues",
-                "source": "https://github.com/jsonrainbow/json-schema/tree/6.10.0"
+                "source": "https://github.com/jsonrainbow/json-schema/tree/6.16.0"
             },
-            "time": "2026-06-16T20:50:26+00:00"
+            "funding": [
+                {
+                    "url": "https://github.com/DannyvdSluijs",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-11-27T15:41:07+00:00",
+            "published-time": "2026-11-27T15:41:12+00:00"
         },
         {
             "name": "koriym/csv-entities",
@@ -1653,16 +1659,16 @@
         },
         {
             "name": "koriym/file-upload",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/koriym/Koriym.FileUpload.git",
-                "reference": "a26c70fcfcfe82ec672f5f3c7814bf88bbc8f4dc"
+                "reference": "8adf58634d696ea6e390cf9a2b7628f726fea2c5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/koriym/Koriym.FileUpload/zipball/a26c70fcfcfe82ec672f5f3c7814bf88bbc8f4dc",
-                "reference": "a26c70fcfcfe82ec672f5f3c7814bf88bbc8f4dc",
+                "url": "https://api.github.com/repos/koriym/Koriym.FileUpload/zipball/8adf58634d696ea6e390cf9a2b7628f726fea2c5",
+                "reference": "8adf58634d696ea6e390cf9a2b7628f726fea2c5",
                 "shasum": ""
             },
             "require": {
@@ -1692,9 +1698,10 @@
             "description": "Type-safe file upload handling with immutable value objects",
             "support": {
                 "issues": "https://github.com/koriym/Koriym.FileUpload/issues",
-                "source": "https://github.com/koriym/Koriym.FileUpload/tree/1.0.0"
+                "source": "https://github.com/koriym/Koriym.FileUpload/tree/1.0.1"
             },
-            "time": "2025-11-07T00:35:36+00:00"
+            "time": "2026-11-12T19:14:59+00:00",
+            "published-time": "2026-11-12T19:16:59+00:00"
         },
         {
             "name": "koriym/hal",
@@ -1746,7 +1753,8 @@
             "support": {
                 "source": "https://github.com/koriym/hal/tree/1.1.0"
             },
-            "time": "2025-11-11T09:14:37+00:00"
+            "time": "2025-11-11T09:14:37+00:00",
+            "published-time": "2025-11-11T01:54:15+00:00"
         },
         {
             "name": "koriym/http-constants",
@@ -1784,7 +1792,8 @@
                 "issues": "https://github.com/koriym/Koriym.HttpConstants/issues",
                 "source": "https://github.com/koriym/Koriym.HttpConstants/tree/1.2.1"
             },
-            "time": "2021-10-12T11:00:54+00:00"
+            "time": "2021-10-12T11:00:54+00:00",
+            "published-time": "2021-10-12T11:02:55+00:00"
         },
         {
             "name": "koriym/null-object",
@@ -1838,7 +1847,8 @@
                 "issues": "https://github.com/koriym/Koriym.NullObject/issues",
                 "source": "https://github.com/koriym/Koriym.NullObject/tree/1.0.4"
             },
-            "time": "2023-09-29T06:40:29+00:00"
+            "time": "2023-09-29T06:40:29+00:00",
+            "published-time": "2023-09-29T06:42:16+00:00"
         },
         {
             "name": "koriym/psr4list",
@@ -1884,7 +1894,65 @@
                 "issues": "https://github.com/koriym/Koriym.Psr4List/issues",
                 "source": "https://github.com/koriym/Koriym.Psr4List/tree/1.4.0"
             },
-            "time": "2025-10-27T01:52:35+00:00"
+            "time": "2025-10-27T01:52:35+00:00",
+            "published-time": "2025-10-27T01:53:16+00:00"
+        },
+        {
+            "name": "koriym/semantic-logger",
+            "version": "0.11.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/koriym/Koriym.SemanticLogger.git",
+                "reference": "6a373ac93dbdf53b7da7f5cea644246d71f1c39d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/koriym/Koriym.SemanticLogger/zipball/6a373ac93dbdf53b7da7f5cea644246d71f1c39d",
+                "reference": "6a373ac93dbdf53b7da7f5cea644246d71f1c39d",
+                "shasum": ""
+            },
+            "require": {
+                "justinrainbow/json-schema": "^6.4",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.8",
+                "phpunit/phpunit": "^10.5"
+            },
+            "bin": [
+                "bin/validate-semantic-log.php",
+                "src-stree/bin/stree"
+            ],
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Koriym\\SemanticLogger\\": "src/",
+                    "Koriym\\SemanticLogger\\Stree\\": "src-stree/src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Akihito Koriyama",
+                    "email": "akihito.koriyama@gmail.com"
+                }
+            ],
+            "description": "Type-safe structured logging with schema validation and meaningful context",
+            "support": {
+                "issues": "https://github.com/koriym/Koriym.SemanticLogger/issues",
+                "source": "https://github.com/koriym/Koriym.SemanticLogger/tree/0.11.1"
+            },
+            "time": "2026-11-11T01:59:04+00:00",
+            "published-time": "2026-11-11T02:04:09+00:00"
         },
         {
             "name": "laminas/laminas-escaper",
@@ -2327,20 +2395,21 @@
                 "issues": "https://github.com/marc-mabe/php-enum/issues",
                 "source": "https://github.com/marc-mabe/php-enum/tree/v4.7.2"
             },
-            "time": "2025-09-14T11:18:39+00:00"
+            "time": "2025-09-14T11:18:39+00:00",
+            "published-time": "2025-09-14T11:32:17+00:00"
         },
         {
             "name": "monolog/monolog",
-            "version": "3.10.0",
+            "version": "3.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Seldaek/monolog.git",
-                "reference": "b321dd6749f0bf7189444158a3ce785cc16d69b0"
+                "reference": "1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Seldaek/monolog/zipball/b321dd6749f0bf7189444158a3ce785cc16d69b0",
-                "reference": "b321dd6749f0bf7189444158a3ce785cc16d69b0",
+                "url": "https://api.github.com/repos/Seldaek/monolog/zipball/1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac",
+                "reference": "1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac",
                 "shasum": ""
             },
             "require": {
@@ -2366,6 +2435,7 @@
                 "phpstan/phpstan-strict-rules": "^2",
                 "phpunit/phpunit": "^10.5.17 || ^11.0.7",
                 "predis/predis": "^1.1 || ^2",
+                "psr/clock": "^1.0",
                 "rollbar/rollbar": "^4.0",
                 "ruflin/elastica": "^7 || ^8",
                 "symfony/mailer": "^5.4 || ^6",
@@ -2384,6 +2454,7 @@
                 "graylog2/gelf-php": "Allow sending log messages to a GrayLog2 server",
                 "mongodb/mongodb": "Allow sending log messages to a MongoDB server (via library)",
                 "php-amqplib/php-amqplib": "Allow sending log messages to an AMQP server using php-amqplib",
+                "psr/clock": "Required to pass a clock to the Logger and control the timestamp of log records",
                 "rollbar/rollbar": "Allow sending log messages to Rollbar",
                 "ruflin/elastica": "Allow sending log messages to an Elastic Search server"
             },
@@ -2418,7 +2489,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Seldaek/monolog/issues",
-                "source": "https://github.com/Seldaek/monolog/tree/3.10.0"
+                "source": "https://github.com/Seldaek/monolog/tree/3.13.0"
             },
             "funding": [
                 {
@@ -2430,7 +2501,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-01-02T08:56:05+00:00"
+            "time": "2026-11-16T10:43:05+00:00",
+            "published-time": "2026-11-16T10:45:37+00:00"
         },
         {
             "name": "nette/schema",
@@ -2828,20 +2900,25 @@
         },
         {
             "name": "phpdocumentor/reflection-common",
-            "version": "2.2.0",
+            "version": "2.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpDocumentor/ReflectionCommon.git",
-                "reference": "1d01c49d4ed62f25aa84a747ad35d5a16924662b"
+                "reference": "ee15a5a2022c8383906b225055e9496a6a5e6e3b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpDocumentor/ReflectionCommon/zipball/1d01c49d4ed62f25aa84a747ad35d5a16924662b",
-                "reference": "1d01c49d4ed62f25aa84a747ad35d5a16924662b",
+                "url": "https://api.github.com/repos/phpDocumentor/ReflectionCommon/zipball/ee15a5a2022c8383906b225055e9496a6a5e6e3b",
+                "reference": "ee15a5a2022c8383906b225055e9496a6a5e6e3b",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.2 || ^8.0"
+                "php": "^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^1.8",
+                "phpunit/phpunit": "^9.5",
+                "vimeo/psalm": "^4.25"
             },
             "type": "library",
             "extra": {
@@ -2865,7 +2942,7 @@
                 }
             ],
             "description": "Common reflection classes used by phpdocumentor to reflect the code structure",
-            "homepage": "http://www.phpdoc.org",
+            "homepage": "https://www.phpdoc.org",
             "keywords": [
                 "FQSEN",
                 "phpDocumentor",
@@ -2875,9 +2952,10 @@
             ],
             "support": {
                 "issues": "https://github.com/phpDocumentor/ReflectionCommon/issues",
-                "source": "https://github.com/phpDocumentor/ReflectionCommon/tree/2.x"
+                "source": "https://github.com/phpDocumentor/ReflectionCommon/tree/2.2.1"
             },
-            "time": "2020-06-27T09:03:43+00:00"
+            "time": "2025-11-10T21:21:55+00:00",
+            "published-time": "2026-09-27T10:14:49+00:00"
         },
         {
             "name": "phpdocumentor/reflection-docblock",
@@ -2942,20 +3020,21 @@
                 "issues": "https://github.com/phpDocumentor/ReflectionDocBlock/issues",
                 "source": "https://github.com/phpDocumentor/ReflectionDocBlock/tree/6.0.3"
             },
-            "time": "2026-03-18T20:49:53+00:00"
+            "time": "2026-03-18T20:49:53+00:00",
+            "published-time": "2026-03-18T20:51:16+00:00"
         },
         {
             "name": "phpdocumentor/type-resolver",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpDocumentor/TypeResolver.git",
-                "reference": "327a05bbee54120d4786a0dc67aad30226ad4cf9"
+                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/327a05bbee54120d4786a0dc67aad30226ad4cf9",
-                "reference": "327a05bbee54120d4786a0dc67aad30226ad4cf9",
+                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/dbe2133bb23e2e33a6834f4ed417f24a1b167769",
+                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769",
                 "shasum": ""
             },
             "require": {
@@ -2998,22 +3077,23 @@
             "description": "A PSR-5 based resolver of Class names, Types and Structural Element Names",
             "support": {
                 "issues": "https://github.com/phpDocumentor/TypeResolver/issues",
-                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.0.0"
+                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.0"
             },
-            "time": "2026-01-06T21:53:42+00:00"
+            "time": "2026-09-27T19:32:54+00:00",
+            "published-time": "2026-09-28T18:39:55+00:00"
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.3.2",
+            "version": "2.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpdoc-parser.git",
-                "reference": "a004701b11273a26cd7955a61d67a7f1e525a45a"
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/a004701b11273a26cd7955a61d67a7f1e525a45a",
-                "reference": "a004701b11273a26cd7955a61d67a7f1e525a45a",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": ""
             },
             "require": {
@@ -3045,9 +3125,10 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.3.2"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-01-25T14:56:51+00:00"
+            "time": "2026-12-03T16:54:54+00:00",
+            "published-time": "2026-12-03T17:01:37+00:00"
         },
         {
             "name": "psr-discovery/all",
@@ -3686,7 +3767,8 @@
             "support": {
                 "source": "https://github.com/php-fig/cache/tree/3.0.0"
             },
-            "time": "2021-02-03T23:26:27+00:00"
+            "time": "2021-02-03T23:26:27+00:00",
+            "published-time": "2021-02-03T23:27:34+00:00"
         },
         {
             "name": "psr/container",
@@ -3739,7 +3821,8 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00"
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -4002,7 +4085,8 @@
             "support": {
                 "source": "https://github.com/php-fig/link/tree/1.1.1"
             },
-            "time": "2021-03-11T22:59:13+00:00"
+            "time": "2021-03-11T22:59:13+00:00",
+            "published-time": "2021-03-11T23:05:05+00:00"
         },
         {
             "name": "psr/log",
@@ -4052,7 +4136,8 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00"
+            "time": "2024-09-11T13:17:53+00:00",
+            "published-time": "2024-09-11T13:21:14+00:00"
         },
         {
             "name": "psr/simple-cache",
@@ -4103,7 +4188,8 @@
             "support": {
                 "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
             },
-            "time": "2021-10-29T13:26:27+00:00"
+            "time": "2021-10-29T13:26:27+00:00",
+            "published-time": "2021-10-29T13:27:19+00:00"
         },
         {
             "name": "qiq/qiq",
@@ -4210,16 +4296,16 @@
         },
         {
             "name": "ray/aop",
-            "version": "2.19.1",
+            "version": "2.21.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ray-di/Ray.Aop.git",
-                "reference": "e93080580fdda3497c329fb438d72737c1f2b354"
+                "reference": "b393f111812af592aeeff54c472d1aca6f4d82e6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ray-di/Ray.Aop/zipball/e93080580fdda3497c329fb438d72737c1f2b354",
-                "reference": "e93080580fdda3497c329fb438d72737c1f2b354",
+                "url": "https://api.github.com/repos/ray-di/Ray.Aop/zipball/b393f111812af592aeeff54c472d1aca6f4d82e6",
+                "reference": "b393f111812af592aeeff54c472d1aca6f4d82e6",
                 "shasum": ""
             },
             "require": {
@@ -4229,8 +4315,7 @@
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.4.1",
                 "infection/infection": "^0.31.9",
-                "phpunit/phpunit": "^10.5.0",
-                "symfony/string": "^7.2"
+                "phpunit/phpunit": "^10.5.0"
             },
             "suggest": {
                 "ray/di": "A dependency injection framework"
@@ -4267,7 +4352,7 @@
             ],
             "support": {
                 "issues": "https://github.com/ray-di/Ray.Aop/issues",
-                "source": "https://github.com/ray-di/Ray.Aop/tree/2.19.1"
+                "source": "https://github.com/ray-di/Ray.Aop/tree/2.21.0"
             },
             "funding": [
                 {
@@ -4279,7 +4364,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-01-24T03:12:32+00:00"
+            "time": "2026-11-21T23:48:09+00:00",
+            "published-time": "2026-11-21T23:49:44+00:00"
         },
         {
             "name": "ray/aura-sql-module",
@@ -4348,16 +4434,16 @@
         },
         {
             "name": "ray/compiler",
-            "version": "1.13.1",
+            "version": "1.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ray-di/Ray.Compiler.git",
-                "reference": "9e3a2d03082e21fde81c48ce403b75efbdadcb79"
+                "reference": "1639209ec422ec0bc29bb6600bcc7dfef68c46fc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ray-di/Ray.Compiler/zipball/9e3a2d03082e21fde81c48ce403b75efbdadcb79",
-                "reference": "9e3a2d03082e21fde81c48ce403b75efbdadcb79",
+                "url": "https://api.github.com/repos/ray-di/Ray.Compiler/zipball/1639209ec422ec0bc29bb6600bcc7dfef68c46fc",
+                "reference": "1639209ec422ec0bc29bb6600bcc7dfef68c46fc",
                 "shasum": ""
             },
             "require": {
@@ -4365,6 +4451,10 @@
                 "php": "^8.2",
                 "ray/aop": "^2.18",
                 "ray/di": "^2.19"
+            },
+            "conflict": {
+                "bear/qiq-module": ">=2.1.0 <2.1.3",
+                "madapaja/twig-module": ">=2.8.0 <2.8.1"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.4",
@@ -4408,22 +4498,23 @@
             ],
             "support": {
                 "issues": "https://github.com/ray-di/Ray.Compiler/issues",
-                "source": "https://github.com/ray-di/Ray.Compiler/tree/1.13.1"
+                "source": "https://github.com/ray-di/Ray.Compiler/tree/1.18.0"
             },
-            "time": "2025-12-04T08:40:43+00:00"
+            "time": "2026-11-24T08:06:29+00:00",
+            "published-time": "2026-11-24T08:07:44+00:00"
         },
         {
             "name": "ray/di",
-            "version": "2.20.0",
+            "version": "2.25.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ray-di/Ray.Di.git",
-                "reference": "2a03a153559fbdd94544e1741a25972fc2c9947a"
+                "reference": "fa4d2280ddc9b7a57cdfca5c4da4b4885aaf829c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ray-di/Ray.Di/zipball/2a03a153559fbdd94544e1741a25972fc2c9947a",
-                "reference": "2a03a153559fbdd94544e1741a25972fc2c9947a",
+                "url": "https://api.github.com/repos/ray-di/Ray.Di/zipball/fa4d2280ddc9b7a57cdfca5c4da4b4885aaf829c",
+                "reference": "fa4d2280ddc9b7a57cdfca5c4da4b4885aaf829c",
                 "shasum": ""
             },
             "require": {
@@ -4434,11 +4525,11 @@
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.4",
                 "ext-pdo": "*",
-                "infection/infection": "*",
-                "phpunit/phpunit": "^9.6.31"
+                "phpunit/phpunit": "^11.0"
             },
             "suggest": {
-                "ray/compiler": "For compiling dependency injection container to improve performance"
+                "ray/compiler": "For compiling dependency injection container to improve performance",
+                "ray/object-visual-grapher": "For visualizing composed bindings and the object graph"
             },
             "type": "library",
             "extra": {
@@ -4472,32 +4563,33 @@
             ],
             "support": {
                 "issues": "https://github.com/ray-di/Ray.Di/issues",
-                "source": "https://github.com/ray-di/Ray.Di/tree/2.20.0"
+                "source": "https://github.com/ray-di/Ray.Di/tree/2.25.0"
             },
-            "time": "2025-12-24T13:12:28+00:00"
+            "time": "2026-12-01T15:17:32+00:00",
+            "published-time": "2026-12-01T15:22:21+00:00"
         },
         {
             "name": "ray/input-query",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ray-di/Ray.InputQuery.git",
-                "reference": "457d355ba46b3983a54a0c9cb6a8b3cdac770b42"
+                "reference": "e26c00babba9529317bdcb0d5e1cc4c002c11b24"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ray-di/Ray.InputQuery/zipball/457d355ba46b3983a54a0c9cb6a8b3cdac770b42",
-                "reference": "457d355ba46b3983a54a0c9cb6a8b3cdac770b42",
+                "url": "https://api.github.com/repos/ray-di/Ray.InputQuery/zipball/e26c00babba9529317bdcb0d5e1cc4c002c11b24",
+                "reference": "e26c00babba9529317bdcb0d5e1cc4c002c11b24",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
+                "php": "^8.2",
                 "ray/di": "^2.18",
                 "symfony/polyfill-php83": "^1.28"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8",
-                "koriym/file-upload": "^0.2.0",
+                "koriym/file-upload": "^1.0.1",
                 "phpunit/phpunit": "^10.5"
             },
             "suggest": {
@@ -4528,9 +4620,10 @@
             "description": "Structured input objects from HTTP",
             "support": {
                 "issues": "https://github.com/ray-di/Ray.InputQuery/issues",
-                "source": "https://github.com/ray-di/Ray.InputQuery/tree/1.1.0"
+                "source": "https://github.com/ray-di/Ray.InputQuery/tree/1.2.0"
             },
-            "time": "2026-05-02T05:39:06+00:00"
+            "time": "2026-11-30T11:10:55+00:00",
+            "published-time": "2026-11-30T11:26:03+00:00"
         },
         {
             "name": "ray/media-query",
@@ -4605,30 +4698,33 @@
         },
         {
             "name": "ray/object-visual-grapher",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ray-di/Ray.ObjectGrapher.git",
-                "reference": "f512aef5fc13a41771805c5c0cc4027d09b98c3a"
+                "reference": "56e25c24c0f4f28b166c740a0a46b324252745c7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ray-di/Ray.ObjectGrapher/zipball/f512aef5fc13a41771805c5c0cc4027d09b98c3a",
-                "reference": "f512aef5fc13a41771805c5c0cc4027d09b98c3a",
+                "url": "https://api.github.com/repos/ray-di/Ray.ObjectGrapher/zipball/56e25c24c0f4f28b166c740a0a46b324252745c7",
+                "reference": "56e25c24c0f4f28b166c740a0a46b324252745c7",
                 "shasum": ""
             },
             "require": {
-                "php": ">=7.1.0"
+                "php": "^8.2"
             },
             "require-dev": {
                 "bear/package": "^1.9.6",
-                "doctrine/annotations": "^1.8",
-                "friendsofphp/php-cs-fixer": "^2.11",
+                "bear/query-repository": "^1.13",
+                "bear/resource": "^1.27.0",
+                "bear/sunday": "^1.8.0",
+                "doctrine/coding-standard": "^14.0",
                 "phpmd/phpmd": "^2.6",
-                "phpstan/phpstan": "^0.12.5",
-                "phpunit/phpunit": "^8.5",
-                "ray/di": "^2.10|2.x-dev",
-                "squizlabs/php_codesniffer": "^3.2"
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^10.5",
+                "ray/di": "^2.19.0|2.x-dev",
+                "slevomat/coding-standard": "^8.15",
+                "squizlabs/php_codesniffer": "^4.0"
             },
             "type": "library",
             "autoload": {
@@ -4646,24 +4742,26 @@
                     "email": "akihito.koriyama@gmail.com"
                 }
             ],
+            "description": "A visual graph generator for Ray.Di object dependency graphs",
             "support": {
                 "issues": "https://github.com/ray-di/Ray.ObjectGrapher/issues",
-                "source": "https://github.com/ray-di/Ray.ObjectGrapher/tree/master"
+                "source": "https://github.com/ray-di/Ray.ObjectGrapher/tree/1.1.0"
             },
-            "time": "2020-06-19T19:11:37+00:00"
+            "time": "2026-07-27T00:40:34+00:00",
+            "published-time": "2026-08-20T14:49:02+00:00"
         },
         {
             "name": "ray/psr-cache-module",
-            "version": "1.5.2",
+            "version": "1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ray-di/Ray.PsrCacheModule.git",
-                "reference": "79bf2600da361e5ae300eda90e3ab1a30d5d0388"
+                "reference": "8e4f676ae5efc42c7c480f1968104b9c485f7219"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ray-di/Ray.PsrCacheModule/zipball/79bf2600da361e5ae300eda90e3ab1a30d5d0388",
-                "reference": "79bf2600da361e5ae300eda90e3ab1a30d5d0388",
+                "url": "https://api.github.com/repos/ray-di/Ray.PsrCacheModule/zipball/8e4f676ae5efc42c7c480f1968104b9c485f7219",
+                "reference": "8e4f676ae5efc42c7c480f1968104b9c485f7219",
                 "shasum": ""
             },
             "require": {
@@ -4672,7 +4770,7 @@
                 "psr/simple-cache": "^1.0 || ^2.0 || ^3.0",
                 "ray/aop": "^2.10.4",
                 "ray/di": "^2.13.2",
-                "symfony/cache": "^6.0 || ^7.2"
+                "symfony/cache": "^6.0 || ^7.2 || ^8.0"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.4",
@@ -4709,9 +4807,10 @@
             "description": "PSR-6 PSR-16 cache module for Ray.Di",
             "support": {
                 "issues": "https://github.com/ray-di/Ray.PsrCacheModule/issues",
-                "source": "https://github.com/ray-di/Ray.PsrCacheModule/tree/1.5.2"
+                "source": "https://github.com/ray-di/Ray.PsrCacheModule/tree/1.6.0"
             },
-            "time": "2026-04-25T11:44:49+00:00"
+            "time": "2026-10-28T06:42:42+00:00",
+            "published-time": "2026-10-28T06:42:53+00:00"
         },
         {
             "name": "rize/uri-template",
@@ -4775,38 +4874,34 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-05-07T15:30:40+00:00"
+            "time": "2026-05-07T15:30:40+00:00",
+            "published-time": "2026-05-23T06:13:49+00:00"
         },
         {
             "name": "symfony/cache",
-            "version": "v7.4.13",
+            "version": "v8.1.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/cache.git",
-                "reference": "4c09e18a92cce126cc0d1155825279fca8cd0673"
+                "reference": "2e75efef2d6219f77fb3424e566cb36c40eec83c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/cache/zipball/4c09e18a92cce126cc0d1155825279fca8cd0673",
-                "reference": "4c09e18a92cce126cc0d1155825279fca8cd0673",
+                "url": "https://api.github.com/repos/symfony/cache/zipball/2e75efef2d6219f77fb3424e566cb36c40eec83c",
+                "reference": "2e75efef2d6219f77fb3424e566cb36c40eec83c",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2",
+                "php": ">=8.4.1",
                 "psr/cache": "^2.0|^3.0",
                 "psr/log": "^1.1|^2|^3",
                 "symfony/cache-contracts": "^3.6",
-                "symfony/deprecation-contracts": "^2.5|^3",
                 "symfony/service-contracts": "^2.5|^3",
-                "symfony/var-exporter": "^6.4|^7.0|^8.0"
+                "symfony/var-exporter": "^8.1.1"
             },
             "conflict": {
-                "doctrine/dbal": "<3.6",
                 "ext-redis": "<6.1",
-                "ext-relay": "<0.12.1",
-                "symfony/dependency-injection": "<6.4",
-                "symfony/http-kernel": "<6.4",
-                "symfony/var-dumper": "<6.4"
+                "ext-relay": "<0.12.1"
             },
             "provide": {
                 "psr/cache-implementation": "2.0|3.0",
@@ -4814,17 +4909,17 @@
                 "symfony/cache-implementation": "1.1|2.0|3.0"
             },
             "require-dev": {
-                "cache/integration-tests": "dev-master",
-                "doctrine/dbal": "^3.6|^4",
+                "cache/integration-tests": "^1.0.3",
+                "doctrine/dbal": "^4.3",
                 "predis/predis": "^1.1|^2.0",
                 "psr/simple-cache": "^1.0|^2.0|^3.0",
-                "symfony/clock": "^6.4|^7.0|^8.0",
-                "symfony/config": "^6.4|^7.0|^8.0",
-                "symfony/dependency-injection": "^6.4|^7.0|^8.0",
-                "symfony/filesystem": "^6.4|^7.0|^8.0",
-                "symfony/http-kernel": "^6.4|^7.0|^8.0",
-                "symfony/messenger": "^6.4|^7.0|^8.0",
-                "symfony/var-dumper": "^6.4|^7.0|^8.0"
+                "symfony/clock": "^7.4|^8.0",
+                "symfony/config": "^7.4|^8.0",
+                "symfony/dependency-injection": "^7.4|^8.0",
+                "symfony/filesystem": "^7.4|^8.0",
+                "symfony/http-kernel": "^7.4|^8.0",
+                "symfony/messenger": "^7.4|^8.0",
+                "symfony/var-dumper": "^7.4|^8.0"
             },
             "type": "library",
             "autoload": {
@@ -4859,7 +4954,7 @@
                 "psr6"
             ],
             "support": {
-                "source": "https://github.com/symfony/cache/tree/v7.4.13"
+                "source": "https://github.com/symfony/cache/tree/v8.1.13"
             },
             "funding": [
                 {
@@ -4879,20 +4974,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-24T08:43:14+00:00"
+            "time": "2026-11-27T14:07:58+00:00",
+            "published-time": "2026-11-27T14:50:44+00:00"
         },
         {
             "name": "symfony/cache-contracts",
-            "version": "v3.7.1",
+            "version": "v3.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/cache-contracts.git",
-                "reference": "9789738bc19af1106dc54d6afba9a0b467516cf2"
+                "reference": "af26a91232085b7edd4e04be62f75e7c25159ece"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/cache-contracts/zipball/9789738bc19af1106dc54d6afba9a0b467516cf2",
-                "reference": "9789738bc19af1106dc54d6afba9a0b467516cf2",
+                "url": "https://api.github.com/repos/symfony/cache-contracts/zipball/af26a91232085b7edd4e04be62f75e7c25159ece",
+                "reference": "af26a91232085b7edd4e04be62f75e7c25159ece",
                 "shasum": ""
             },
             "require": {
@@ -4906,7 +5002,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "3.7-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "autoload": {
@@ -4939,7 +5035,7 @@
                 "standards"
             ],
             "support": {
-                "source": "https://github.com/symfony/cache-contracts/tree/v3.7.1"
+                "source": "https://github.com/symfony/cache-contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -4959,7 +5055,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-05T06:23:12+00:00"
+            "time": "2026-09-26T07:05:14+00:00",
+            "published-time": "2026-11-04T11:25:38+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -5030,20 +5127,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00"
+            "time": "2026-09-16T14:15:10+00:00",
+            "published-time": "2026-11-04T11:25:34+00:00"
         },
         {
             "name": "symfony/polyfill-deepclone",
-            "version": "v1.40.0",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-deepclone.git",
-                "reference": "dca4ccba5f360070b574414dce4c1e7a559844fa"
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/dca4ccba5f360070b574414dce4c1e7a559844fa",
-                "reference": "dca4ccba5f360070b574414dce4c1e7a559844fa",
+                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/cd7a13b7105f67b3a4c72fc1ba7809053804353a",
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a",
                 "shasum": ""
             },
             "require": {
@@ -5097,7 +5195,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.40.0"
+                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -5117,7 +5215,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-12T07:27:17+00:00"
+            "time": "2026-12-05T08:29:24+00:00",
+            "published-time": "2026-12-05T15:40:29+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -5201,20 +5300,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00"
+            "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:35+00:00"
         },
         {
             "name": "symfony/polyfill-php83",
-            "version": "v1.38.2",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php83.git",
-                "reference": "796a26abb75ce49f3a84433cd81bf1009d73d5f8"
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/796a26abb75ce49f3a84433cd81bf1009d73d5f8",
-                "reference": "796a26abb75ce49f3a84433cd81bf1009d73d5f8",
+                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
                 "shasum": ""
             },
             "require": {
@@ -5261,7 +5361,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php83/tree/v1.38.2"
+                "source": "https://github.com/symfony/polyfill-php83/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -5281,20 +5381,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-27T06:51:48+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:21+00:00"
         },
         {
             "name": "symfony/service-contracts",
-            "version": "v3.7.1",
+            "version": "v3.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/service-contracts.git",
-                "reference": "c0a284bab1ed8aa0417e3d69250ab437739563a0"
+                "reference": "052852a96fd5e5ebdb617dba22031e41a3300fb5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/service-contracts/zipball/c0a284bab1ed8aa0417e3d69250ab437739563a0",
-                "reference": "c0a284bab1ed8aa0417e3d69250ab437739563a0",
+                "url": "https://api.github.com/repos/symfony/service-contracts/zipball/052852a96fd5e5ebdb617dba22031e41a3300fb5",
+                "reference": "052852a96fd5e5ebdb617dba22031e41a3300fb5",
                 "shasum": ""
             },
             "require": {
@@ -5312,7 +5413,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "3.7-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "autoload": {
@@ -5348,7 +5449,7 @@
                 "standards"
             ],
             "support": {
-                "source": "https://github.com/symfony/service-contracts/tree/v3.7.1"
+                "source": "https://github.com/symfony/service-contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -5368,26 +5469,27 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-16T09:55:08+00:00"
+            "time": "2026-10-20T17:38:25+00:00",
+            "published-time": "2026-11-04T11:25:33+00:00"
         },
         {
             "name": "symfony/var-exporter",
-            "version": "v8.1.1",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/var-exporter.git",
-                "reference": "75b74315b4e4be40e5534cf9c5cc30dd0907ed71"
+                "reference": "928c131f248af2221532d33c389d06b4575e9b38"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/var-exporter/zipball/75b74315b4e4be40e5534cf9c5cc30dd0907ed71",
-                "reference": "75b74315b4e4be40e5534cf9c5cc30dd0907ed71",
+                "url": "https://api.github.com/repos/symfony/var-exporter/zipball/928c131f248af2221532d33c389d06b4575e9b38",
+                "reference": "928c131f248af2221532d33c389d06b4575e9b38",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.1",
                 "symfony/deprecation-contracts": "^2.5|^3",
-                "symfony/polyfill-deepclone": "^1.40"
+                "symfony/polyfill-deepclone": "^1.43.1"
             },
             "require-dev": {
                 "symfony/property-access": "^7.4|^8.0",
@@ -5431,7 +5533,7 @@
                 "serialize"
             ],
             "support": {
-                "source": "https://github.com/symfony/var-exporter/tree/v8.1.1"
+                "source": "https://github.com/symfony/var-exporter/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -5451,20 +5553,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-27T09:05:56+00:00"
+            "time": "2026-10-22T14:35:59+00:00",
+            "published-time": "2026-11-28T12:12:42+00:00"
         },
         {
             "name": "webmozart/assert",
-            "version": "2.4.1",
+            "version": "2.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webmozarts/assert.git",
-                "reference": "2ccb7c2e821038c03a3e6e1700c570c158c55f70"
+                "reference": "e578132c01bd0c64108386ab20d8217cd175ddec"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webmozarts/assert/zipball/2ccb7c2e821038c03a3e6e1700c570c158c55f70",
-                "reference": "2ccb7c2e821038c03a3e6e1700c570c158c55f70",
+                "url": "https://api.github.com/repos/webmozarts/assert/zipball/e578132c01bd0c64108386ab20d8217cd175ddec",
+                "reference": "e578132c01bd0c64108386ab20d8217cd175ddec",
                 "shasum": ""
             },
             "require": {
@@ -5515,9 +5618,10 @@
             ],
             "support": {
                 "issues": "https://github.com/webmozarts/assert/issues",
-                "source": "https://github.com/webmozarts/assert/tree/2.4.1"
+                "source": "https://github.com/webmozarts/assert/tree/2.5.1"
             },
-            "time": "2026-06-15T15:31:57+00:00"
+            "time": "2026-11-15T13:41:13+00:00",
+            "published-time": "2026-11-15T13:41:42+00:00"
         }
     ],
     "packages-dev": [
@@ -5761,42 +5865,48 @@
         },
         {
             "name": "bear/devtools",
-            "version": "1.2.2",
+            "version": "1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.DevTools.git",
-                "reference": "f33dc231b5a62b96108efc2f1b4b55d8d26a5900"
+                "reference": "f5b0ac1862c909729d6a7a17880793ef66dc6acb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.DevTools/zipball/f33dc231b5a62b96108efc2f1b4b55d8d26a5900",
-                "reference": "f33dc231b5a62b96108efc2f1b4b55d8d26a5900",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.DevTools/zipball/f5b0ac1862c909729d6a7a17880793ef66dc6acb",
+                "reference": "f5b0ac1862c909729d6a7a17880793ef66dc6acb",
                 "shasum": ""
             },
             "require": {
-                "aura/sql": "^3 || ^4 || ^5 || ^6",
                 "bear/app-meta": "^1.8",
-                "bear/resource": "^1.17",
+                "bear/event-sourcing": "^0.4",
+                "bear/package": "^1.25",
+                "bear/resource": "^1.37",
                 "ext-curl": "*",
-                "ext-filter": "*",
+                "ext-mbstring": "*",
+                "ext-tokenizer": "*",
+                "koriym/file-upload": "^1.0.1",
                 "koriym/php-server": "^1.0",
-                "php": "^8.0",
-                "psr/log": "^1 || ^2 || ^3",
-                "ray/aop": "^2.14",
-                "ray/di": "^2.14",
-                "symfony/process": "^v5.4 || ^v6.4 || ^v7.0"
+                "koriym/semantic-logger": "^0.11.1",
+                "php": "^8.2",
+                "ray/aop": "^2.18.0",
+                "ray/di": "^2.19",
+                "symfony/polyfill-intl-normalizer": "^1.28"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.4",
-                "bear/package": "^1.10",
                 "madapaja/twig-module": "^2.5",
-                "phpunit/phpunit": "^9.6",
-                "ray/aura-sql-module": "^1.10",
+                "phpunit/phpunit": "^10.5.62 || ^11.5.50 || ^12.5.8 || ^13.4.4",
+                "ray/aura-sql-module": "^1.13.3",
                 "xhprof/xhprof": "^2.3"
             },
             "suggest": {
                 "ext-xhprof": "XHprof hierarchical profiler for performance analysis"
             },
+            "bin": [
+                "bin/story-accept",
+                "bin/story-docs"
+            ],
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -5807,8 +5917,7 @@
             "autoload": {
                 "psr-4": {
                     "BEAR\\Dev\\": [
-                        "src/",
-                        "src-deprecated/"
+                        "src/"
                     ]
                 }
             },
@@ -5822,41 +5931,61 @@
                     "email": "akihito.koriyama@gmail.com"
                 }
             ],
+            "description": "Development tools for BEAR.Sunday: Halo resource inspector, HTTP resource client and hypermedia workflow testing",
             "support": {
                 "issues": "https://github.com/bearsunday/BEAR.DevTools/issues",
-                "source": "https://github.com/bearsunday/BEAR.DevTools/tree/1.2.2"
+                "source": "https://github.com/bearsunday/BEAR.DevTools/tree/1.7.0"
             },
-            "time": "2025-12-30T01:26:02+00:00"
+            "time": "2026-12-08T00:38:29+00:00",
+            "published-time": "2026-12-08T00:41:52+00:00"
         },
         {
             "name": "bear/event-sourcing",
-            "version": "1.x-dev",
+            "version": "0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.EventSourcing.git",
-                "reference": "ea28cd6a8b0d4c20942faa264b6d4e902c92a532"
+                "reference": "4381c0336dd2493b9b137b3156013c5fb2fe2c4d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.EventSourcing/zipball/ea28cd6a8b0d4c20942faa264b6d4e902c92a532",
-                "reference": "ea28cd6a8b0d4c20942faa264b6d4e902c92a532",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.EventSourcing/zipball/4381c0336dd2493b9b137b3156013c5fb2fe2c4d",
+                "reference": "4381c0336dd2493b9b137b3156013c5fb2fe2c4d",
                 "shasum": ""
             },
             "require": {
-                "bear/resource": "^1.32",
-                "koriym/semantic-logger": "^0.8",
+                "koriym/semantic-logger": "^0.11.1",
                 "php": "^8.2",
-                "ray/di": "^2.19",
-                "ray/media-query": "^1.1"
+                "ray/di": "^2.19"
+            },
+            "conflict": {
+                "bear/resource": "<1.31"
             },
             "require-dev": {
-                "maglnet/composer-require-checker": "^4.14",
-                "phpunit/phpunit": "^11.5",
-                "squizlabs/php_codesniffer": "^3.11",
-                "vimeo/psalm": "^6.0"
+                "bear/query-repository": "^1.20",
+                "bear/resource": "^1.32",
+                "justinrainbow/json-schema": "^6.13",
+                "maglnet/composer-require-checker": "^4.16",
+                "phpunit/phpunit": "^11.5.50",
+                "ray/aura-sql-module": "^1.17",
+                "ray/media-query": "^1.1",
+                "squizlabs/php_codesniffer": "^3.13.6",
+                "vimeo/psalm": "^6.7.1"
             },
-            "default-branch": true,
+            "suggest": {
+                "bear/query-repository": "To record resource requests into the cache log's session with DevObservationModule (^1.20)",
+                "bear/resource": "To observe BEAR.Resource execution with the InvokerInterface and LinkerInterface bridges (^1.32)",
+                "ray/media-query": "To back EventStoreInterface with SQL and to observe media queries as semantic log events (^1.1)"
+            },
             "type": "library",
+            "extra": {
+                "stree": {
+                    "formatters": {
+                        "link_request": "BEAR\\EventSourcing\\Resource\\Stree\\ResourceNodeFormatter",
+                        "resource_request": "BEAR\\EventSourcing\\Resource\\Stree\\ResourceNodeFormatter"
+                    }
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "BEAR\\EventSourcing\\": "src/"
@@ -5884,7 +6013,8 @@
                 "issues": "https://github.com/bearsunday/BEAR.EventSourcing/issues",
                 "source": "https://github.com/bearsunday/BEAR.EventSourcing"
             },
-            "time": "2026-06-27T12:46:28+00:00"
+            "time": "2026-11-26T15:30:59+00:00",
+            "published-time": "2026-11-26T15:33:52+00:00"
         },
         {
             "name": "bear/security",
@@ -6376,27 +6506,25 @@
         },
         {
             "name": "koriym/php-server",
-            "version": "1.0.1",
+            "version": "1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/koriym/Koriym.PhpServer.git",
-                "reference": "28133e6050f61868125828e084f15720d71d59ce"
+                "reference": "dc6c67c46f478bb3b70ef84d2bc005536a607b88"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/koriym/Koriym.PhpServer/zipball/28133e6050f61868125828e084f15720d71d59ce",
-                "reference": "28133e6050f61868125828e084f15720d71d59ce",
+                "url": "https://api.github.com/repos/koriym/Koriym.PhpServer/zipball/dc6c67c46f478bb3b70ef84d2bc005536a607b88",
+                "reference": "dc6c67c46f478bb3b70ef84d2bc005536a607b88",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.0",
-                "symfony/process": "^5.4"
+                "php": "^8.0"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8",
                 "ext-curl": "*",
-                "phpunit/phpunit": "^9.6.19",
-                "psalm/plugin-phpunit": "^0.18.4"
+                "phpunit/phpunit": "^9.6.19"
             },
             "type": "library",
             "autoload": {
@@ -6416,64 +6544,10 @@
             ],
             "support": {
                 "issues": "https://github.com/koriym/Koriym.PhpServer/issues",
-                "source": "https://github.com/koriym/Koriym.PhpServer/tree/1.0.1"
+                "source": "https://github.com/koriym/Koriym.PhpServer/tree/1.2.0"
             },
-            "time": "2025-01-03T00:56:16+00:00"
-        },
-        {
-            "name": "koriym/semantic-logger",
-            "version": "0.8.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/koriym/Koriym.SemanticLogger.git",
-                "reference": "11ceb9e6d7a9e4723736f66bce9be78eb8a5b94d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/koriym/Koriym.SemanticLogger/zipball/11ceb9e6d7a9e4723736f66bce9be78eb8a5b94d",
-                "reference": "11ceb9e6d7a9e4723736f66bce9be78eb8a5b94d",
-                "shasum": ""
-            },
-            "require": {
-                "justinrainbow/json-schema": "^6.4",
-                "php": "^8.1"
-            },
-            "require-dev": {
-                "bamarni/composer-bin-plugin": "^1.8",
-                "phpunit/phpunit": "^10.5"
-            },
-            "bin": [
-                "bin/validate-semantic-log.php",
-                "bin/stree"
-            ],
-            "type": "library",
-            "extra": {
-                "bamarni-bin": {
-                    "bin-links": true,
-                    "forward-command": true
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Koriym\\SemanticLogger\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Akihito Koriyama",
-                    "email": "akihito.koriyama@gmail.com"
-                }
-            ],
-            "description": "Type-safe structured logging with schema validation and meaningful context",
-            "support": {
-                "issues": "https://github.com/koriym/Koriym.SemanticLogger/issues",
-                "source": "https://github.com/koriym/Koriym.SemanticLogger/tree/0.8.0"
-            },
-            "time": "2026-04-24T08:34:32+00:00"
+            "time": "2026-10-19T16:00:29+00:00",
+            "published-time": "2026-10-19T16:02:50+00:00"
         },
         {
             "name": "michelf/php-markdown",
@@ -6590,20 +6664,19 @@
         },
         {
             "name": "nikic/php-parser",
-            "version": "v5.7.0",
+            "version": "v5.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "dca41cd15c2ac9d055ad70dbfd011130757d1f82"
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/dca41cd15c2ac9d055ad70dbfd011130757d1f82",
-                "reference": "dca41cd15c2ac9d055ad70dbfd011130757d1f82",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
                 "shasum": ""
             },
             "require": {
-                "ext-ctype": "*",
                 "ext-json": "*",
                 "ext-tokenizer": "*",
                 "php": ">=7.4"
@@ -6642,9 +6715,10 @@
             ],
             "support": {
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
-                "source": "https://github.com/nikic/PHP-Parser/tree/v5.7.0"
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2025-12-06T11:56:16+00:00"
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -9449,7 +9523,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00"
+            "time": "2026-04-10T16:19:22+00:00",
+            "published-time": "2026-04-26T14:44:50+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -9616,7 +9691,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00"
+            "time": "2026-09-23T22:02:09+00:00",
+            "published-time": "2026-09-30T10:23:47+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -9782,72 +9858,6 @@
                 }
             ],
             "time": "2026-05-26T02:25:22+00:00"
-        },
-        {
-            "name": "symfony/process",
-            "version": "v5.4.51",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/process.git",
-                "reference": "467bfc56f18f5ef6d5ccb09324d7e988c1c0a98f"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/process/zipball/467bfc56f18f5ef6d5ccb09324d7e988c1c0a98f",
-                "reference": "467bfc56f18f5ef6d5ccb09324d7e988c1c0a98f",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.2.5",
-                "symfony/polyfill-php80": "^1.16"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Process\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Executes commands in sub-processes",
-            "homepage": "https://symfony.com",
-            "support": {
-                "source": "https://github.com/symfony/process/tree/v5.4.51"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-01-26T15:53:37+00:00"
         },
         {
             "name": "symfony/stopwatch",
@@ -10059,7 +10069,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "bear/event-sourcing": 20,
+        "bear/query-repository": 20,
         "bear/resource": 20,
         "roave/security-advisories": 20
     },
@@ -10069,5 +10079,5 @@
         "php": "^8.5.0"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

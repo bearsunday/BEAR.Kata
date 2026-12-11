@@ -6,14 +6,20 @@ namespace BEAR\Kata\Resource\App;
 
 use BEAR\Kata\Injector;
 use BEAR\Kata\Resource\App\Cache\ArticlePreview;
-use BEAR\QueryRepository\RepositoryLoggerInterface;
+use BEAR\RepositoryModule\Annotation\CacheLog;
 use BEAR\RepositoryModule\Annotation\DonutCache;
 use BEAR\Resource\ResourceInterface;
+use Koriym\SemanticLogger\SemanticLogger;
+use Koriym\SemanticLogger\SemanticLoggerInterface;
 use PHPUnit\Framework\TestCase;
+use Ray\Di\AbstractModule;
+use Ray\Di\Scope;
 use ReflectionClass;
 
+use function is_array;
+use function is_string;
 use function json_decode;
-use function str_contains;
+use function json_encode;
 use function uniqid;
 
 use const JSON_THROW_ON_ERROR;
@@ -24,8 +30,8 @@ use const JSON_THROW_ON_ERROR;
  * Articles/Categories are annotated with #[CacheableResponse] (class level).
  * Article and Category writes carry #[Purge(uri: 'app://self/{collection}')]
  * so the matching list cache is invalidated after create/update/delete. This
- * test asserts those operations show up in the repository log, which is the
- * educational signal that the wiring is in place.
+ * test asserts those operations show up in the cache log (the `#[CacheLog]`
+ * SemanticLogger), which is the educational signal that the wiring is in place.
  *
  * Note: #[Purge(uri)] invalidates the canonical URI only. Query-string
  * variants (e.g. app://self/articles?categoryId=3) keep their own cache
@@ -34,14 +40,19 @@ use const JSON_THROW_ON_ERROR;
 final class CacheTest extends TestCase
 {
     private ResourceInterface $resource;
-    private RepositoryLoggerInterface $logger;
+    private SemanticLoggerInterface $logger;
 
     protected function setUp(): void
     {
-        $injector = Injector::getInstance('test-hal-api-app');
+        $injector = Injector::getOverrideInstance('test-hal-api-app', new class extends AbstractModule {
+            protected function configure(): void
+            {
+                $this->bind(SemanticLoggerInterface::class)->annotatedWith(CacheLog::class)->to(SemanticLogger::class)->in(Scope::SINGLETON);
+            }
+        });
         $this->resource = $injector->getInstance(ResourceInterface::class);
-        $this->logger = $injector->getInstance(RepositoryLoggerInterface::class);
-        $this->logger->reset();
+        $this->logger = $injector->getInstance(SemanticLoggerInterface::class, CacheLog::class);
+        $this->logger->flush();
     }
 
     public function testArticlesGetTriggersDonutPipeline(): void
@@ -49,10 +60,9 @@ final class CacheTest extends TestCase
         $ro = $this->resource->get('app://self/articles');
         $this->assertSame(200, $ro->code);
 
-        $log = (string) $this->logger;
-        $this->assertStringContainsString('"op":"try-donut-view"', $log);
-        $this->assertStringContainsString('"op":"put-donut"', $log);
-        $this->assertStringContainsString('"op":"save-etag"', $log);
+        $events = $this->cacheEvents();
+        $this->assertContains('app://self/articles', $events['put_donut'] ?? []);
+        $this->assertContains('app://self/articles', $events['save_donut'] ?? []);
     }
 
     public function testArticlePreviewUsesExplicitDonutCache(): void
@@ -68,16 +78,13 @@ final class CacheTest extends TestCase
         $this->assertSame('DonutCache explicit HAL preview', $body['cachePattern']);
         $this->assertArrayNotHasKey('_embedded', $body);
 
-        $log = (string) $this->logger;
-        $this->assertStringContainsString('"op":"try-donut-view"', $log);
-        $this->assertStringContainsString('"op":"put-donut"', $log);
-        $this->assertStringContainsString('"uri":"app://self/cache/articlepreview?id=1"', $log);
+        $this->assertContains('app://self/cache/articlepreview?id=1', $this->cacheEvents()['put_donut'] ?? []);
     }
 
     public function testArticlePostPurgesArticlesList(): void
     {
         $this->resource->get('app://self/articles');
-        $this->logger->reset();
+        $this->logger->flush();
 
         $post = $this->resource->post('app://self/article', [
             'slug' => 'cache-purge-' . uniqid(),
@@ -95,7 +102,7 @@ final class CacheTest extends TestCase
     public function testArticlePutPurgesArticlesList(): void
     {
         $id = $this->createArticle();
-        $this->logger->reset();
+        $this->logger->flush();
 
         $put = $this->resource->put('app://self/article', [
             'id' => $id,
@@ -111,7 +118,7 @@ final class CacheTest extends TestCase
     public function testArticleDeletePurgesArticlesList(): void
     {
         $id = $this->createArticle();
-        $this->logger->reset();
+        $this->logger->flush();
 
         $delete = $this->resource->delete('app://self/article', ['id' => $id]);
         $this->assertSame(204, $delete->code);
@@ -124,16 +131,14 @@ final class CacheTest extends TestCase
         $ro = $this->resource->get('app://self/categories');
         $this->assertSame(200, $ro->code);
 
-        $log = (string) $this->logger;
-        $this->assertStringContainsString('"op":"put-donut"', $log);
-        $this->assertStringContainsString('"uri":"app://self/categories"', $log);
+        $this->assertContains('app://self/categories', $this->cacheEvents()['put_donut'] ?? []);
     }
 
     public function testCategoryWritesPurgeCategoriesList(): void
     {
         $slug = 'cache-purge-cat-' . uniqid();
 
-        $this->logger->reset();
+        $this->logger->flush();
         $post = $this->resource->post('app://self/category', [
             'slug' => $slug,
             'name' => 'Cache purge cat',
@@ -142,7 +147,7 @@ final class CacheTest extends TestCase
         $this->assertPurgedCategoriesList();
 
         $id = $post->body['id'];
-        $this->logger->reset();
+        $this->logger->flush();
         $put = $this->resource->put('app://self/category', [
             'id' => $id,
             'name' => 'Renamed',
@@ -150,7 +155,7 @@ final class CacheTest extends TestCase
         $this->assertSame(200, $put->code);
         $this->assertPurgedCategoriesList();
 
-        $this->logger->reset();
+        $this->logger->flush();
         $delete = $this->resource->delete('app://self/category', ['id' => $id]);
         $this->assertSame(204, $delete->code);
         $this->assertPurgedCategoriesList();
@@ -173,21 +178,46 @@ final class CacheTest extends TestCase
 
     private function assertPurgedArticlesList(): void
     {
-        $log = (string) $this->logger;
-        $this->assertStringContainsString('"op":"purge-query-repository"', $log);
-        $this->assertTrue(
-            str_contains($log, '"uri":"app://self/articles"'),
-            'expected the articles list URI to appear in the purge log: ' . $log,
-        );
+        $this->assertContains('app://self/articles', $this->cacheEvents()['purge'] ?? []);
     }
 
     private function assertPurgedCategoriesList(): void
     {
-        $log = (string) $this->logger;
-        $this->assertStringContainsString('"op":"purge-query-repository"', $log);
-        $this->assertTrue(
-            str_contains($log, '"uri":"app://self/categories"'),
-            'expected the categories list URI to appear in the purge log: ' . $log,
-        );
+        $this->assertContains('app://self/categories', $this->cacheEvents()['purge'] ?? []);
+    }
+
+    /**
+     * Cache events recorded since the last flush, as event type => URIs.
+     *
+     * @return array<string, list<string>>
+     */
+    private function cacheEvents(): array
+    {
+        /** @var array{log?: list<array<string, mixed>>} $log */
+        $log = json_decode((string) json_encode($this->logger->flush()), true, 512, JSON_THROW_ON_ERROR);
+        $uris = [];
+        $this->collect($log['log'] ?? [], $uris);
+
+        return $uris;
+    }
+
+    /**
+     * @param list<array<string, mixed>>  $entries
+     * @param array<string, list<string>> $uris
+     */
+    private function collect(array $entries, array &$uris): void
+    {
+        foreach ($entries as $entry) {
+            $uri = $entry['context']['uri'] ?? null;
+            if (is_string($entry['type'] ?? null) && is_string($uri)) {
+                $uris[$entry['type']][] = $uri;
+            }
+
+            if (! is_array($entry['log'] ?? null)) {
+                continue;
+            }
+
+            $this->collect($entry['log'], $uris);
+        }
     }
 }
