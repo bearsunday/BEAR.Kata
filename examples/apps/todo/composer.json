@@ -6,6 +6,7 @@
     "require": {
         "php": "^8.5",
         "bear/package": "^1.25",
+        "bear/qiq-module": "^2.0",
         "bear/resource": "^1.37",
         "bear/sunday": "^1.6",
         "ray/aura-sql-module": "^1.17",
@@ -46,6 +47,7 @@
             "@sqlite:test",
             "./vendor/bin/phpunit"
         ],
+        "serve": "php -S 127.0.0.1:8080 -t public",
         "story:accept": "./vendor/bin/story-accept",
         "cs": "./vendor/bin/phpcs",
         "cs-fix": "./vendor/bin/phpcbf"

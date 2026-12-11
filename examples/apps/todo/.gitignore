@@ -7,3 +7,4 @@
 /var/db/*.sqlite3
 /tests/Http/log/
 /var/build/
+/docs/stories/
