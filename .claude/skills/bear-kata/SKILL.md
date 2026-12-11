@@ -1,6 +1,6 @@
 ---
 name: bear-kata
-description: BEAR.Sunday実装の「型(Kata)」をソース索引から引く。「BEAR.Sundayで〜を実装したい」時に、どの正規形(canonical)ソースを真似し、どのテストで振る舞いを確認し、実装後にどうマスターを検証するかを案内する。Use when user says "〜をkataに従って実装してください", "kataに従って実装", "kata に従って", "BEAR.Sundayで〜を実装したい", "Kata", "ソース索引", "source index", "どのソースを見れば", "pager/HAL embed/streaming/PRG/Cacheable/CSRF/session cookie/OAuth/ファイルアップロード/イベントソーシング/defer/conditional request/content negotiation/PATCH/OPTIONS/form validation/FakeSqlQuery を実装", or asks which BEAR.Sunday reference implementation to copy/follow for a feature.
+description: BEAR.Sunday実装の「型(Kata)」をソース索引から引く。「BEAR.Sundayで〜を実装したい」時に、どの正規形(canonical)ソースを真似し、どのテストで振る舞いを確認し、実装後にどうマスターを検証するかを案内する。Use when user says "ストーリーを渡されたら", "ストーリーからアプリを作って", "stories.md からアプリ", "〜をkataに従って実装してください", "kataに従って実装", "kata に従って", "BEAR.Sundayで〜を実装したい", "Kata", "ソース索引", "source index", "どのソースを見れば", "pager/HAL embed/streaming/PRG/Cacheable/CSRF/session cookie/OAuth/ファイルアップロード/イベントソーシング/defer/conditional request/content negotiation/PATCH/OPTIONS/form validation/FakeSqlQuery を実装", or asks which BEAR.Sunday reference implementation to copy/follow for a feature.
 user-invocable: true
 ---
 
@@ -16,7 +16,15 @@ user-invocable: true
 - 「どのソースを真似すればいい？」「このパターンの正規形は？」。
 - 既存実装が型に従っているかレビューしたい。
 
-## 手順（6ステップ）
+## ストーリーからアプリを作るとき
+
+利用者（開発者とは限らない）からストーリーを渡されたときは、Kata を引く前に [`docs/ja/story-driven.md`](docs/ja/story-driven.md) の手順 1〜10 に従う（ローカルに無ければ https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/ja/story-driven.md ）。
+
+- 技術の質問（HTTP code、URL、テーブル、JSON、kata 名）を利用者にしない。聞くのは、利用者にしか決められず、あとで変えると高くつくこと（使う人と数、ログイン、データの共有・公開、お金、法律・個人情報）だけ。
+- それ以外は、既定を先に実装して「〜にしました。変えたいときは言ってください。」と平易な言葉で報告する。
+- 利用者に見えること（何）は `stories.md` の決まりに、実現の方法（どう）は `kata.md` に書く。確認するのは、手順 1 の `stories.md`、手順 4 のワイヤーフレーム、ストーリーに戻ったときの 3 回だけ。
+
+## Kata を引く手順（6ステップ）
 
 1. **INTENT を言語化する。** ユーザーがやりたいことを1文にする。例:「記事一覧をページングして返したい」。
 2. **ROUTE — 索引で Kata を引く。** [`index.md`](index.md) を開き、`Aliases`（`pager`, `#[Embed]`, `streaming`, `PRG`, `CSRF`, `OAuth`, `#[Defer]`, `event sourcing`, `FakeSqlQuery` 等）でマッチする Kata を選ぶ。冒頭の一覧テーブルからも引ける。

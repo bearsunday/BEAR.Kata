@@ -2,6 +2,8 @@
 
 app リソースに HTML のページを被せ、同じ row を HTML でも流す。ここで ToDo アプリは、ブラウザで使える形になる。
 
+手順書では[手順 10 ページを作り、HTML でも流す](../../../../docs/ja/story-driven.md#step-10)にあたる。
+
 この章のコマンドは `examples/apps/todo` で実行する。
 
 ```bash

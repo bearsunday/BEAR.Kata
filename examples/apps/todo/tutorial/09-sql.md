@@ -2,6 +2,8 @@
 
 Fake で通っている同じ row を、SQL と実 SQLite で流す。Fake が見逃す誤りは、ここで見つかる。
 
+手順書では[手順 9 SQL と実 DB](../../../../docs/ja/story-driven.md#step-9)にあたる。
+
 この章のコマンドは `examples/apps/todo` で実行する。
 
 ```bash
