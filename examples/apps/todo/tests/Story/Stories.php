@@ -39,6 +39,23 @@ final class Stories
                 'description' => '既にある名前「仕事」でリストを作ろうとすると 409 で断られる。',
                 'flow' => 'flow-user-split-lists',
             ],
+            'user writes a todo with a due date and priority' => [
+                'uri' => 'app://self/todos?listId=2#link=self:doCreateTodo?'
+                    . http_build_query(['title' => '歯医者の予約', 'dueDate' => '2026-01-20', 'priority' => 'high']),
+                'code' => 200,
+                'path' => '/todo',
+                'body' => [
+                    'listId' => 2,
+                    'title' => '歯医者の予約',
+                    'note' => null,
+                    'dueDate' => '2026-01-20',
+                    'priority' => 'high',
+                    'done' => false,
+                    'completedAt' => null,
+                ],
+                'description' => '利用者がリスト「私用」に、期日と優先度を付けた ToDo を足す。足した ToDo は未完了で、期日と優先度が出る。',
+                'flow' => 'flow-user-write-todo',
+            ],
         ];
     }
 }

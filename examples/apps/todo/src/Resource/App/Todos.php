@@ -10,9 +10,13 @@ use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use MyVendor\Todo\Entity\Todo;
 use MyVendor\Todo\Factory\TodoFactory;
+use MyVendor\Todo\Input\TodoCreateInput;
 use MyVendor\Todo\Query\ListQueryInterface;
+use MyVendor\Todo\Query\TodoCommandInterface;
 use MyVendor\Todo\Query\TodoQueryInterface;
+use MyVendor\Todo\Service\IdGeneratorInterface;
 use Ray\AuraSqlModule\Pagerfanta\Page;
+use Ray\InputQuery\Attribute\Input;
 
 use function array_map;
 use function assert;
@@ -28,22 +32,22 @@ class Todos extends ResourceObject
     public function __construct(
         private readonly ListQueryInterface $list,
         private readonly TodoQueryInterface $todo,
+        private readonly TodoCommandInterface $todoCmd,
         private readonly TodoFactory $todoFactory,
+        private readonly IdGeneratorInterface $idGenerator,
     ) {
     }
 
     /** @param int|null $done 1 for completed todos only, 0 for open ones only */
     #[Link(rel: 'goListIndex', href: 'app://self/lists')]
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
+    #[Link(rel: 'doCreateTodo', href: 'app://self/todos{?listId}', method: 'post')]
     #[JsonSchema('todoList.json')]
     public function onGet(int $listId, int|null $done = null, int $page = 1): static
     {
         $list = $this->list->item($listId);
         if ($list === null) {
-            $this->code = Code::NOT_FOUND;
-            $this->body = ['message' => 'List not found', 'listId' => $listId];
-
-            return $this;
+            return $this->listNotFound($listId);
         }
 
         $pages = $this->todo->list($listId, $done, self::PER_PAGE);
@@ -66,6 +70,32 @@ class Todos extends ResourceObject
                 'done' => $todo->done,
             ], $this->todoFactory->fromRows($rows)),
         ];
+
+        return $this;
+    }
+
+    #[JsonSchema(schema: 'todoRef.json', params: 'todo_create.json')]
+    public function onPost(#[Input]
+    TodoCreateInput $input,): static
+    {
+        if ($this->list->item($input->listId) === null) {
+            return $this->listNotFound($input->listId);
+        }
+
+        $todoId = $this->idGenerator->next();
+        $this->todoCmd->add($todoId, $input->listId, $input->title, $input->note, $input->dueDate, $input->priority);
+
+        $this->code = Code::CREATED;
+        $this->headers['Location'] = '/todo?todoId=' . $todoId;
+        $this->body = ['todoId' => $todoId, 'listId' => $input->listId];
+
+        return $this;
+    }
+
+    private function listNotFound(int $listId): static
+    {
+        $this->code = Code::NOT_FOUND;
+        $this->body = ['message' => 'List not found', 'listId' => $listId];
 
         return $this;
     }

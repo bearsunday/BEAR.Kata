@@ -25,7 +25,7 @@
                     "listName": {
                         "type": "string",
                         "description": "List name",
-                        "minLength": 2,
+                        "minLength": 1,
                         "maxLength": 50
                     },
                     "openCount": {

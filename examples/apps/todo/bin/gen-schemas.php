@@ -47,7 +47,8 @@ function str(array $rows, string $key, string $description): array
     return [
         'type' => $nullable ? ['string', 'null'] : 'string',
         'description' => $description,
-        'minLength' => min($lengths),
+        // The shortest value seen says only that the field is never empty; the lower bound an input schema allows is 1
+        'minLength' => min(1, min($lengths)),
         'maxLength' => ceilToNice(max($lengths)),
     ];
 }

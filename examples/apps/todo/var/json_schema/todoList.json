@@ -18,7 +18,7 @@
         "listName": {
             "type": "string",
             "description": "List name",
-            "minLength": 2,
+            "minLength": 1,
             "maxLength": 50
         },
         "page": {
@@ -47,7 +47,7 @@
                     "title": {
                         "type": "string",
                         "description": "Todo title",
-                        "minLength": 2,
+                        "minLength": 1,
                         "maxLength": 50
                     },
                     "dueDate": {
