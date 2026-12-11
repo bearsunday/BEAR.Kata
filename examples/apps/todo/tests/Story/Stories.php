@@ -169,6 +169,27 @@ final class Stories
                 'description' => '利用者がリスト「仕事」の完了した ToDo をまとめて消す。完了した ToDo だけを見ると 1 件も出ない。',
                 'flow' => 'flow-user-clean-up',
             ],
+            'user renames a list' => [
+                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'そのうち']) . ',self:goTodoList',
+                'code' => 200,
+                'path' => '/todos',
+                'body' => ['listId' => 7, 'listName' => 'そのうち'],
+                'description' => '利用者がリスト「いつかやる」の名前を「そのうち」に変える。',
+            ],
+            'user cannot rename a list to a used name' => [
+                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => '仕事']),
+                'code' => 409,
+                'path' => '/todos',
+                'body' => ['message' => 'List name is already used', 'listName' => '仕事'],
+                'description' => '既にある名前「仕事」には変えられず、409 で断られる。',
+            ],
+            'user deletes a list' => [
+                'uri' => 'app://self/todos?listId=6#link=self:doDeleteList,self:goListIndex',
+                'code' => 200,
+                'path' => '/lists',
+                'body' => ['lists.4.listName' => '旅行の準備', 'lists.5.listName' => 'いつかやる'],
+                'description' => '利用者がリスト「引っ越し」を消してリストの一覧に戻る。一覧に「引っ越し」は出ない。',
+            ],
         ];
     }
 }
