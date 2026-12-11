@@ -1,8 +1,7 @@
-link_request get 'app://self/todos#link=self:doRenameList,self:goTodoList'
+link_request get 'app://self/todos#link=self:doRenameList'
 ├── uri: app://self/todos
 ├── method: GET
 ├── links[0]: self:doRenameList
-├── links[1]: self:goTodoList
 ├── resource_request get 'app://self/todos?listId=7'
 │   ├── uri: app://self/todos
 │   ├── method: GET
@@ -18,7 +17,7 @@ link_request get 'app://self/todos#link=self:doRenameList,self:goTodoList'
 │   ├── params.listName: そのうち
 │   ├── replayable: true
 │   └── close resource_response
-│       ├── code: 200
+│       ├── code: 303
 │       └── durationMs: [volatile]
 ├── resource_request get 'app://self/todos?listId=7'
 │   ├── uri: app://self/todos

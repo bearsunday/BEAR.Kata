@@ -87,7 +87,7 @@ final class Stories
             ],
             'user edits a todo and keeps what was not sent' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?'
-                    . http_build_query(['title' => '見積もりを送り直す', 'priority' => 'high']) . ',self:goTodo',
+                    . http_build_query(['title' => '見積もりを送り直す', 'priority' => 'high']),
                 'code' => 200,
                 'path' => '/todo',
                 'body' => [
@@ -101,7 +101,7 @@ final class Stories
                 'flow' => 'flow-user-edit-todo',
             ],
             'user removes the due date of a todo' => [
-                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?dueDate=,self:goTodo',
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?dueDate=',
                 'code' => 200,
                 'path' => '/todo',
                 'body' => ['title' => '見積もりを送る', 'dueDate' => null, 'priority' => 'normal'],
@@ -109,7 +109,7 @@ final class Stories
                 'flow' => 'flow-user-edit-todo',
             ],
             'user marks a todo done' => [
-                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doCompleteTodo,self:goTodo',
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doCompleteTodo',
                 'code' => 200,
                 'path' => '/todo',
                 'body' => ['done' => true, 'completedAt' => '2026-01-15T09:00:00Z'],
@@ -118,7 +118,7 @@ final class Stories
             ],
             'user reopens a todo marked done by mistake' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a'
-                    . ',self:doCompleteTodo,self:goTodo,self:doReopenTodo,self:goTodo',
+                    . ',self:doCompleteTodo,self:doReopenTodo',
                 'code' => 200,
                 'path' => '/todo',
                 'body' => ['done' => false, 'completedAt' => null],
@@ -126,7 +126,7 @@ final class Stories
                 'flow' => 'flow-user-mark-done',
             ],
             'user marks a done todo done again' => [
-                'uri' => 'app://self/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd#link=self:doCompleteTodo,self:goTodo',
+                'uri' => 'app://self/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd#link=self:doCompleteTodo',
                 'code' => 200,
                 'path' => '/todo',
                 'body' => ['done' => true, 'completedAt' => '2026-01-04T03:33:08Z'],
@@ -146,7 +146,7 @@ final class Stories
                 'flow' => 'flow-user-mark-done',
             ],
             'user deletes a todo' => [
-                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo,self:goTodoList?listId=1',
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo',
                 'code' => 200,
                 'path' => '/todos',
                 'body' => ['todos.0.todoId' => 'd557f480-07eb-4a87-a5d7-bc3e148a55f2', 'todos.0.title' => '採用面接の準備'],
@@ -154,7 +154,7 @@ final class Stories
                 'flow' => 'flow-user-clean-up',
             ],
             'user cannot open a deleted todo' => [
-                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo,self:goTodoList?listId=1'
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo'
                     . ',self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a',
                 'code' => 404,
                 'path' => '/todo',
@@ -163,7 +163,7 @@ final class Stories
                 'flow' => 'flow-user-clean-up',
             ],
             'user clears the completed todos' => [
-                'uri' => 'app://self/todos?listId=1#link=self:doClearCompleted,self:goTodoList?listId=1&done=1',
+                'uri' => 'app://self/todos?listId=1#link=self:doClearCompleted,self:goTodoList?done=1',
                 'code' => 200,
                 'path' => '/todos',
                 'body' => ['listName' => '仕事', 'todos' => []],
@@ -171,7 +171,7 @@ final class Stories
                 'flow' => 'flow-user-clean-up',
             ],
             'user renames a list' => [
-                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'そのうち']) . ',self:goTodoList',
+                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'そのうち']),
                 'code' => 200,
                 'path' => '/todos',
                 'body' => ['listId' => 7, 'listName' => 'そのうち'],
@@ -185,7 +185,7 @@ final class Stories
                 'description' => '既にある名前「仕事」には変えられず、409 で断られる。',
             ],
             'user deletes a list' => [
-                'uri' => 'app://self/todos?listId=6#link=self:doDeleteList,self:goListIndex',
+                'uri' => 'app://self/todos?listId=6#link=self:doDeleteList',
                 'code' => 200,
                 'path' => '/lists',
                 'body' => ['lists.4.listName' => '旅行の準備', 'lists.5.listName' => 'いつかやる'],

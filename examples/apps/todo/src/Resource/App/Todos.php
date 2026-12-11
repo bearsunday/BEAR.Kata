@@ -102,7 +102,6 @@ class Todos extends ResourceObject
         return $this;
     }
 
-    #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[JsonSchema(schema: 'list.json', params: 'list_update.json')]
     public function onPut(int $listId, string $listName): static
     {
@@ -119,12 +118,13 @@ class Todos extends ResourceObject
         }
 
         $this->listCmd->update($listId, $listName);
-        $this->body = ['listId' => $listId, 'listName' => $listName];
+        $this->code = Code::SEE_OTHER;
+        $this->headers['Location'] = '/todos?listId=' . $listId;
+        $this->body = [];
 
         return $this;
     }
 
-    #[Link(rel: 'goListIndex', href: 'app://self/lists')]
     public function onDelete(int $listId): static
     {
         if ($this->list->item($listId) === null) {
@@ -132,7 +132,8 @@ class Todos extends ResourceObject
         }
 
         $this->listCmd->delete($listId);
-        $this->code = Code::NO_CONTENT;
+        $this->code = Code::SEE_OTHER;
+        $this->headers['Location'] = '/lists';
         $this->body = [];
 
         return $this;

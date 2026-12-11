@@ -48,7 +48,6 @@ class Todo extends ResourceObject
         return $this;
     }
 
-    #[Link(rel: 'goTodo', href: 'app://self/todo{?todoId}')]
     #[JsonSchema(schema: 'todoRef.json', params: 'todo_update.json')]
     public function onPut(#[Input]
     TodoUpdateInput $input,): static
@@ -66,20 +65,23 @@ class Todo extends ResourceObject
             $input->priority ?? $todo->priority->value,
         );
 
-        $this->body = ['todoId' => $todo->todoId, 'listId' => $todo->listId];
+        $this->code = Code::SEE_OTHER;
+        $this->headers['Location'] = '/todo?todoId=' . $todo->todoId;
+        $this->body = [];
 
         return $this;
     }
 
-    #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     public function onDelete(string $todoId): static
     {
-        if ($this->todo->item($todoId) === null) {
+        $todo = $this->todo->item($todoId);
+        if ($todo === null) {
             return $this->notFound($todoId);
         }
 
         $this->todoCmd->delete($todoId);
-        $this->code = Code::NO_CONTENT;
+        $this->code = Code::SEE_OTHER;
+        $this->headers['Location'] = '/todos?listId=' . $todo->listId;
         $this->body = [];
 
         return $this;

@@ -1,11 +1,9 @@
-link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo,self:goTodo,self:doReopenTodo,self:goTodo'
+link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo,self:doReopenTodo'
 ├── uri: app://self/todos
 ├── method: GET
 ├── links[0]: self:goTodo
 ├── links[1]: self:doCompleteTodo
-├── links[2]: self:goTodo
-├── links[3]: self:doReopenTodo
-├── links[4]: self:goTodo
+├── links[2]: self:doReopenTodo
 ├── resource_request get 'app://self/todos?listId=1'
 │   ├── uri: app://self/todos
 │   ├── method: GET
@@ -28,7 +26,7 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo,self:goT
 │   ├── params.todoId: d447aebc-2c14-4666-9879-41d2f4d6914a
 │   ├── replayable: true
 │   └── close resource_response
-│       ├── code: 200
+│       ├── code: 303
 │       └── durationMs: [volatile]
 ├── resource_request get 'app://self/todo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a'
 │   ├── uri: app://self/todo
@@ -44,7 +42,7 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo,self:goT
 │   ├── params.todoId: d447aebc-2c14-4666-9879-41d2f4d6914a
 │   ├── replayable: true
 │   └── close resource_response
-│       ├── code: 200
+│       ├── code: 303
 │       └── durationMs: [volatile]
 ├── resource_request get 'app://self/todo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a'
 │   ├── uri: app://self/todo

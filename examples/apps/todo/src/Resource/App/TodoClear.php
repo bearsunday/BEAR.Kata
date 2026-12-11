@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
-use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use MyVendor\Todo\Query\ListQueryInterface;
@@ -18,7 +17,6 @@ class TodoClear extends ResourceObject
     ) {
     }
 
-    #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     public function onDelete(int $listId): static
     {
         if ($this->list->item($listId) === null) {
@@ -29,7 +27,8 @@ class TodoClear extends ResourceObject
         }
 
         $this->todoCmd->clear($listId);
-        $this->code = Code::NO_CONTENT;
+        $this->code = Code::SEE_OTHER;
+        $this->headers['Location'] = '/todos?listId=' . $listId;
         $this->body = [];
 
         return $this;

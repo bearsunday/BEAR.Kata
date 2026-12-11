@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
-use BEAR\Resource\Annotation\JsonSchema;
-use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use MyVendor\Todo\Query\TodoCommandInterface;
@@ -19,9 +17,6 @@ class TodoReopen extends ResourceObject
     ) {
     }
 
-    #[Link(rel: 'goTodo', href: 'app://self/todo{?todoId}')]
-    #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
-    #[JsonSchema('todoRef.json')]
     public function onPut(string $todoId): static
     {
         $todo = $this->todo->item($todoId);
@@ -33,7 +28,9 @@ class TodoReopen extends ResourceObject
         }
 
         $this->todoCmd->reopen($todoId);
-        $this->body = ['todoId' => $todo->todoId, 'listId' => $todo->listId];
+        $this->code = Code::SEE_OTHER;
+        $this->headers['Location'] = '/todo?todoId=' . $todo->todoId;
+        $this->body = [];
 
         return $this;
     }

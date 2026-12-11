@@ -63,7 +63,7 @@ final class PersistedStoryTest extends AbstractStoryTest
     public function testDeletingAListDeletesItsTodos(): void
     {
         $resource = $this->resource();
-        $this->assertSame(204, $resource->delete('app://self/todos', ['listId' => 1])->code);
+        $this->assertSame(303, $resource->delete('app://self/todos', ['listId' => 1])->code);
 
         $this->assertSame(404, $resource->get('app://self/todo', ['todoId' => self::TODO_OF_LIST_1])->code);
         $this->assertSame(0, (int) $this->pdo?->fetchValue('SELECT COUNT(*) FROM todos WHERE list_id = 1'));
