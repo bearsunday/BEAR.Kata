@@ -10,8 +10,8 @@ link_request get 'app://self/todos#link=self:doRenameList'
 │   └── close resource_response
 │       ├── code: 200
 │       └── durationMs: [volatile]
-├── resource_request put 'app://self/todos?listId=7&listName=%E3%81%9D%E3%81%AE%E3%81%86%E3%81%A1'
-│   ├── uri: app://self/todos
+├── resource_request put 'app://self/list-rename?listId=7&listName=%E3%81%9D%E3%81%AE%E3%81%86%E3%81%A1'
+│   ├── uri: app://self/list-rename
 │   ├── method: PUT
 │   ├── params.listId: 7
 │   ├── params.listName: そのうち

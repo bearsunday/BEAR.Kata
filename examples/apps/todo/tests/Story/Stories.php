@@ -125,14 +125,6 @@ final class Stories
                 'description' => '利用者が間違えて付けた完了の印を外す。印と完了日時が消える。',
                 'flow' => 'flow-user-mark-done',
             ],
-            'user marks a done todo done again' => [
-                'uri' => 'app://self/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd#link=self:doCompleteTodo',
-                'code' => 200,
-                'path' => '/todo',
-                'body' => ['done' => true, 'completedAt' => '2026-01-04T03:33:08Z'],
-                'description' => '完了した ToDo にもう一度完了の印を付けても何も変わらない。完了日時は最初のまま出る。',
-                'flow' => 'flow-user-mark-done',
-            ],
             'user marks a todo done from the list' => [
                 'uri' => 'app://self/todos?listId=1#link=self:doCompleteTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:goTodoList',
                 'code' => 200,
@@ -180,7 +172,7 @@ final class Stories
             'user cannot rename a list to a used name' => [
                 'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => '仕事']),
                 'code' => 409,
-                'path' => '/todos',
+                'path' => '/list-rename',
                 'body' => ['message' => 'List name is already used', 'listName' => '仕事'],
                 'description' => '既にある名前「仕事」には変えられず、409 で断られる。',
             ],
@@ -190,6 +182,25 @@ final class Stories
                 'path' => '/lists',
                 'body' => ['lists.4.listName' => '旅行の準備', 'lists.5.listName' => 'いつかやる'],
                 'description' => '利用者がリスト「引っ越し」を消してリストの一覧に戻る。一覧に「引っ越し」は出ない。',
+            ],
+        ];
+    }
+
+    /**
+     * Stories of a link the pages do not offer: a page shows doCompleteTodo only on an open todo.
+     *
+     * @return array<string, Story>
+     */
+    public static function apiOnly(): array
+    {
+        return [
+            'user marks a done todo done again' => [
+                'uri' => 'app://self/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd#link=self:doCompleteTodo',
+                'code' => 200,
+                'path' => '/todo',
+                'body' => ['done' => true, 'completedAt' => '2026-01-04T03:33:08Z'],
+                'description' => '完了した ToDo にもう一度完了の印を付けても何も変わらない。完了日時は最初のまま出る。',
+                'flow' => 'flow-user-mark-done',
             ],
         ];
     }

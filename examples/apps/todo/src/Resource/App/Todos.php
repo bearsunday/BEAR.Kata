@@ -29,7 +29,6 @@ use function min;
 class Todos extends ResourceObject
 {
     private const int PER_PAGE = 20;
-    private const int CONFLICT = 409;
 
     public function __construct(
         private readonly ListQueryInterface $list,
@@ -49,7 +48,7 @@ class Todos extends ResourceObject
     #[Link(rel: 'doCompleteTodo', href: 'app://self/todo-complete{?todoId}', method: 'put')]
     #[Link(rel: 'doReopenTodo', href: 'app://self/todo-reopen{?todoId}', method: 'put')]
     #[Link(rel: 'doClearCompleted', href: 'app://self/todo-clear{?listId}', method: 'delete')]
-    #[Link(rel: 'doRenameList', href: 'app://self/todos{?listId}', method: 'put')]
+    #[Link(rel: 'doRenameList', href: 'app://self/list-rename{?listId}', method: 'put')]
     #[Link(rel: 'doDeleteList', href: 'app://self/todos{?listId}', method: 'delete')]
     #[JsonSchema('todoList.json')]
     public function onGet(int $listId, int|null $done = null, int $page = 1): static
@@ -98,29 +97,6 @@ class Todos extends ResourceObject
         $this->code = Code::CREATED;
         $this->headers['Location'] = '/todo?todoId=' . $todoId;
         $this->body = ['todoId' => $todoId, 'listId' => $input->listId];
-
-        return $this;
-    }
-
-    #[JsonSchema(schema: 'list.json', params: 'list_update.json')]
-    public function onPut(int $listId, string $listName): static
-    {
-        if ($this->list->item($listId) === null) {
-            return $this->listNotFound($listId);
-        }
-
-        $sameName = $this->list->byName($listName);
-        if ($sameName !== null && $sameName->listId !== $listId) {
-            $this->code = self::CONFLICT;
-            $this->body = ['message' => 'List name is already used', 'listName' => $listName];
-
-            return $this;
-        }
-
-        $this->listCmd->update($listId, $listName);
-        $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = '/todos?listId=' . $listId;
-        $this->body = [];
 
         return $this;
     }

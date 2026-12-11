@@ -54,6 +54,7 @@ final class PersistedStoryTest extends AbstractStoryTest
 
     /** @param array<string, mixed> $body */
     #[DataProviderExternal(Stories::class, 'followable')]
+    #[DataProviderExternal(Stories::class, 'apiOnly')]
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
         unset($meta);
