@@ -168,6 +168,7 @@ final class Stories
                 'path' => '/todos',
                 'body' => ['listId' => 7, 'listName' => 'そのうち'],
                 'description' => '利用者がリスト「いつかやる」の名前を「そのうち」に変える。',
+                'flow' => 'flow-user-reorganize-lists',
             ],
             'user cannot rename a list to a used name' => [
                 'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => '仕事']),
@@ -175,6 +176,7 @@ final class Stories
                 'path' => '/list-rename',
                 'body' => ['message' => 'List name is already used', 'listName' => '仕事'],
                 'description' => '既にある名前「仕事」には変えられず、409 で断られる。',
+                'flow' => 'flow-user-reorganize-lists',
             ],
             'user deletes a list' => [
                 'uri' => 'app://self/todos?listId=6#link=self:doDeleteList',
@@ -182,6 +184,7 @@ final class Stories
                 'path' => '/lists',
                 'body' => ['lists.4.listName' => '旅行の準備', 'lists.5.listName' => 'いつかやる'],
                 'description' => '利用者がリスト「引っ越し」を消してリストの一覧に戻る。一覧に「引っ越し」は出ない。',
+                'flow' => 'flow-user-reorganize-lists',
             ],
         ];
     }

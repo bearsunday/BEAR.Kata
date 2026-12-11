@@ -8,7 +8,7 @@
 
 | # | アプリ | 概要 | 語彙 / 状態 / 遷移 / ストーリー |
 |---|---|---|---|
-| 1 | [ToDo](todo/stories.md)（[ALPS](todo/alps.json)・[Kata](todo/kata.md)） | リストに分けてやることを書き、期日と優先度を付け、終わったら完了にする。 | 12 / 3 / 12 / 6 |
+| 1 | [ToDo](todo/stories.md)（[ALPS](todo/alps.json)・[Kata](todo/kata.md)） | リストに分けてやることを書き、期日と優先度を付け、終わったら完了にする。 | 12 / 3 / 12 / 7 |
 | 2 | [承認ワークフロー](approval/stories.md)（[ALPS](approval/alps.json)・[Kata](approval/kata.md)） | 申請者が稟議を起票して提出し、承認者が承認・却下・差し戻しを行う。誰がいつ何を決めたかを履歴として残す。 | 13 / 6 / 15 / 7 |
 
 ## Kata からアプリを引く
