@@ -1,0 +1,44 @@
+{
+    "lists": [
+        {
+            "listId": 1,
+            "listName": "仕事",
+            "openCount": 18
+        },
+        {
+            "listId": 2,
+            "listName": "私用",
+            "openCount": 7
+        },
+        {
+            "listId": 3,
+            "listName": "買い物",
+            "openCount": 2
+        },
+        {
+            "listId": 4,
+            "listName": "読書",
+            "openCount": 2
+        },
+        {
+            "listId": 5,
+            "listName": "旅行の準備",
+            "openCount": 3
+        },
+        {
+            "listId": 6,
+            "listName": "引っ越し",
+            "openCount": 0
+        },
+        {
+            "listId": 7,
+            "listName": "いつかやる",
+            "openCount": 0
+        },
+        {
+            "listId": 8,
+            "listName": "アイデア",
+            "openCount": 0
+        }
+    ]
+}
