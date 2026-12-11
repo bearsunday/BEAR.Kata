@@ -35,8 +35,8 @@
         "schema": "php bin/gen-schemas.php",
         "sqlite:up": [
             "rm -f var/db/todo.sqlite3",
-            "./vendor/bin/doctrine-migrations migrate --no-interaction",
-            "php bin/seed.php"
+            "TODO_DB_DSN=sqlite:var/db/todo.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "TODO_DB_DSN=sqlite:var/db/todo.sqlite3 php bin/seed.php"
         ],
         "sqlite:test": [
             "rm -f var/db/test.sqlite3",

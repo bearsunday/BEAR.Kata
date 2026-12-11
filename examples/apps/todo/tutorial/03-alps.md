@@ -313,15 +313,15 @@ ALPS の `type` と `doc` はアプリの約束で、kata は実装の型にす�
 | 関心 | 決めたこと |
 |---|---|
 | ログインと権限 | 作らない。使うのは 1 人（[stories.md](../stories.md) の「作らないもの」）。人ごとに分けるなら [`admin-session-login`](../../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../../kata/resource-permission-authorization.md)。 |
-| CSRF | 入れない。手元で 1 人が使う例として動かす。人に公開するなら、ページの POST を [`csrf-same-origin-protection`](../../../../kata/csrf-same-origin-protection.md) で守る。 |
+| CSRF | この教材では省略する。ブラウザから使うアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../../kata/csrf-same-origin-protection.md) で守る。 |
 | キャッシュ | 入れない。書き込みのたびに一覧が変わり、読むのも 1 人だけ。 |
 | 失敗の見せ方 | 404 と 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力が JSON Schema に合わないときと、無いページは、BEAR の既定の `application/vnd.error+json`（400・404）のまま。ブラウザはフォームの `required`・`maxlength` で、合わない入力を送らない。人に公開するなら [`error-status-mapping`](../../../../kata/error-status-mapping.md) でエラーページを作る。 |
 | 入口 | `/` のページは作らない（404）。最初に開くのは `/lists`。 |
 | 時刻 | 保存と API は UTC（API は RFC 3339）。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。期日は日付だけなので変換しない。 |
 
-進め方は、1 章の原則と同じである。利用者に聞くのは、1 章の 8 つ目の観点（使う人と数、ログイン、共有・公開、お金、法律・個人情報）だけである（[1 章](01-stories.md#4-受け取って校正する)）。このアプリは使うのが 1 人でログインがないので、ログインと CSRF は作らない。それ以外（キャッシュ、失敗の見せ方、入口、時刻）は利用者に聞かず、既定を決めて `kata.md` に書いた。
+利用者に聞くのは、[1 章](01-stories.md#4-受け取って校正する)の 8 つ目の観点（使う人と数、ログイン、共有・公開、お金、法律・個人情報）である。このアプリは個人用で、ログインは要件にない。キャッシュ、失敗の見せ方、入口、時刻については既定を決めて `kata.md` に書いた。
 
-人に公開するアプリは、この表の答えが変わる。ページの POST を [`csrf-same-origin-protection`](../../../../kata/csrf-same-origin-protection.md) で守る必要がある。ここで決めずに公開すると、あとからすべての書き込みページに手を入れることになる。
+CSRF 対策で見るのは、利用者の数ではなく POST の送信元である。手元の `127.0.0.1` だけで動かしても、同じブラウザで開いた別のサイトからフォームを送信できる。ログインがなくても、書き込みページでは同一オリジンからの送信かを検証する。
 
 ## 8. BDR の対応表を作る
 
