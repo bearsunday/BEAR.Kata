@@ -175,6 +175,7 @@ Claude Code で「記事一覧のページングを **kata に従って実装し
 - [docs/architecture.md](docs/architecture.md) — BDRレイアウトと設計根拠
 - [docs/conventions.md](docs/conventions.md) — 命名・Resourceパターン・Read/Write SQL契約
 - [docs/scope.md](docs/scope.md) — 実装範囲と意図的な除外事項
+- [docs/ja/story-driven.md](docs/ja/story-driven.md) — ストーリーからアプリを作るエージェント向け手順（日本語。利用者に技術を聞かない原則と、10 の手順）
 
 ## Links
 
