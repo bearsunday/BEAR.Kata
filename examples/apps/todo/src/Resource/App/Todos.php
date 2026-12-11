@@ -41,6 +41,7 @@ class Todos extends ResourceObject
     /** @param int|null $done 1 for completed todos only, 0 for open ones only */
     #[Link(rel: 'goListIndex', href: 'app://self/lists')]
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
+    #[Link(rel: 'goTodo', href: 'app://self/todo{?todoId}')]
     #[Link(rel: 'doCreateTodo', href: 'app://self/todos{?listId}', method: 'post')]
     #[JsonSchema('todoList.json')]
     public function onGet(int $listId, int|null $done = null, int $page = 1): static

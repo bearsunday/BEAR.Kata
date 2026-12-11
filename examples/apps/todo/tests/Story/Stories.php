@@ -56,6 +56,34 @@ final class Stories
                 'description' => '利用者がリスト「私用」に、期日と優先度を付けた ToDo を足す。足した ToDo は未完了で、期日と優先度が出る。',
                 'flow' => 'flow-user-write-todo',
             ],
+            'user sees open todos first, by due date' => [
+                'uri' => 'app://self/lists#link=self:goTodoList?listId=1',
+                'code' => 200,
+                'path' => '/todos',
+                'body' => [
+                    'listName' => '仕事',
+                    'page' => 1,
+                    'todos.0.done' => false,
+                    'todos.0.dueDate' => '2026-01-05',
+                    'todos.12.done' => false,
+                    'todos.12.dueDate' => '2026-02-08',
+                    'todos.13.done' => false,
+                    'todos.13.dueDate' => null,
+                    'todos.17.done' => false,
+                    'todos.18.done' => true,
+                    'todos.18.dueDate' => '2026-01-11',
+                ],
+                'description' => '利用者がリストの一覧からリスト「仕事」を開く。未完了の ToDo が期日の近い順に並び、期日のないものがその後、完了した ToDo が最後に並ぶ。',
+                'flow' => 'flow-user-pick-next',
+            ],
+            'user picks the next todo' => [
+                'uri' => 'app://self/lists#link=self:goTodoList?listId=1&done=0,self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a',
+                'code' => 200,
+                'path' => '/todo',
+                'body' => ['title' => '見積もりを送る', 'dueDate' => '2026-01-05', 'done' => false],
+                'description' => '利用者がリスト「仕事」の未完了の ToDo だけを見て、期日がいちばん近い ToDo を開く。',
+                'flow' => 'flow-user-pick-next',
+            ],
         ];
     }
 }
