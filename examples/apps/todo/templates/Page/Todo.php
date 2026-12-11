@@ -8,13 +8,14 @@
  * @var string $priority
  * @var bool $done
  * @var string|null $completedAt
+ * @var string|null $message
  */
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('title') ~}}Todo - Todo{{ endBlock() }}
-<?php if (! isset($todoId, $title)): ?>
+<?php if (isset($message)): ?>
   {{= render('partial/Message') }}
-<?php else: ?>
+<?php elseif (isset($todoId, $title)): ?>
 {{ setBlock('nav') ~}}<a href="/todos?listId={{h $listId }}" class="goTodoList" title="Open a list">Open a list</a>{{ endBlock() }}
 <article class="Todo">
   <span class="listId" hidden>{{h $listId }}</span>

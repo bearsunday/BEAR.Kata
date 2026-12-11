@@ -6,14 +6,15 @@
  * @var int $lastPage
  * @var int|null $doneFilter
  * @var list<array{todoId: string, title: string, dueDate: string|null, priority: string, done: bool}> $todos
+ * @var string|null $message
  */
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('title') ~}}Todo List - Todo{{ endBlock() }}
 {{ setBlock('nav') ~}}<a href="/lists" class="goListIndex" title="See my lists">See my lists</a>{{ endBlock() }}
-<?php if (! isset($todos)): ?>
+<?php if (isset($message)): ?>
   {{= render('partial/Message') }}
-<?php else: ?>
+<?php elseif (isset($todos)): ?>
 <?php $filtered = '/todos?' . http_build_query(['listId' => $listId, 'done' => $doneFilter]); ?>
 <section class="TodoList">
   <span class="listId" hidden>{{h $listId }}</span>

@@ -7,9 +7,9 @@
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('title') ~}}My Lists - Todo{{ endBlock() }}
-<?php if (! isset($lists)): ?>
+<?php if (isset($message)): ?>
   {{= render('partial/Message') }}
-<?php else: ?>
+<?php elseif (isset($lists)): ?>
 <section class="ListIndex">
   <h1>My Lists</h1>
   <ul>
