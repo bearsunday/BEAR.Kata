@@ -144,6 +144,31 @@ final class Stories
                 'description' => '利用者が一覧から ToDo に完了の印を付ける。その ToDo は未完了の ToDo の後ろ、完了した ToDo の先頭に移る。',
                 'flow' => 'flow-user-mark-done',
             ],
+            'user deletes a todo' => [
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo,self:goTodoList?listId=1',
+                'code' => 200,
+                'path' => '/todos',
+                'body' => ['todos.0.todoId' => 'd557f480-07eb-4a87-a5d7-bc3e148a55f2', 'todos.0.title' => '採用面接の準備'],
+                'description' => '利用者が要らなくなった ToDo を開いて消し、一覧に戻る。消した ToDo は出ず、次の ToDo が先頭に出る。',
+                'flow' => 'flow-user-clean-up',
+            ],
+            'user cannot open a deleted todo' => [
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo,self:goTodoList?listId=1'
+                    . ',self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a',
+                'code' => 404,
+                'path' => '/todo',
+                'body' => ['message' => 'Todo not found'],
+                'description' => '消した ToDo をもう一度開こうとすると 404 になる。',
+                'flow' => 'flow-user-clean-up',
+            ],
+            'user clears the completed todos' => [
+                'uri' => 'app://self/todos?listId=1#link=self:doClearCompleted,self:goTodoList?listId=1&done=1',
+                'code' => 200,
+                'path' => '/todos',
+                'body' => ['listName' => '仕事', 'todos' => []],
+                'description' => '利用者がリスト「仕事」の完了した ToDo をまとめて消す。完了した ToDo だけを見ると 1 件も出ない。',
+                'flow' => 'flow-user-clean-up',
+            ],
         ];
     }
 }

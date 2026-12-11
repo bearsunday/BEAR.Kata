@@ -25,6 +25,7 @@ class Todo extends ResourceObject
     #[Link(rel: 'doUpdateTodo', href: 'app://self/todo{?todoId}', method: 'put')]
     #[Link(rel: 'doCompleteTodo', href: 'app://self/todo-complete{?todoId}', method: 'put')]
     #[Link(rel: 'doReopenTodo', href: 'app://self/todo-reopen{?todoId}', method: 'put')]
+    #[Link(rel: 'doDeleteTodo', href: 'app://self/todo{?todoId}', method: 'delete')]
     #[JsonSchema('todo.json')]
     public function onGet(string $todoId): static
     {
@@ -66,6 +67,20 @@ class Todo extends ResourceObject
         );
 
         $this->body = ['todoId' => $todo->todoId, 'listId' => $todo->listId];
+
+        return $this;
+    }
+
+    #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
+    public function onDelete(string $todoId): static
+    {
+        if ($this->todo->item($todoId) === null) {
+            return $this->notFound($todoId);
+        }
+
+        $this->todoCmd->delete($todoId);
+        $this->code = Code::NO_CONTENT;
+        $this->body = [];
 
         return $this;
     }
