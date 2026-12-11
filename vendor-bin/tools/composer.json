@@ -10,7 +10,7 @@
     "require-dev": {
         "bear/conding-standard": "1.x-dev",
         "doctrine/coding-standard": "^14.0",
-        "phpmd/phpmd": "^2.15",
+        "phpmd/phpmd": "^3.0",
         "phpstan/phpstan": "^2.1",
         "squizlabs/php_codesniffer": "^4.0",
         "vimeo/psalm": "6.x-dev as 6.14.0",
