@@ -64,7 +64,7 @@ Write は Read の `<Entity>QueryInterface` と interface を分け、method は
 ## 着手前チェック（Before）
 
 - [ ] 削除前に存在確認を行い、未存在は404にすると決めたか。
-- [ ] 成功時は `Code::NO_CONTENT`（204）と空bodyを返すと決めたか。
+- [ ] 成功時は `Code::NO_CONTENT`（204）と空bodyを返すと決めたか。HTMLのformから削除するなら、App Resourceは204のままにし、Page Resourceが303 + `Location` を返す（[`admin-prg-form`](./admin-prg-form.md)）。
 
 ## Source
 
@@ -98,3 +98,4 @@ Write は Read の `<Entity>QueryInterface` と interface を分け、method は
 - [`not-found-response`](./not-found-response.md) — 404のidiom
 - [`cache-purge`](./cache-purge.md) — `#[Purge]` によるwrite時のcollection無効化
 - [`hypermedia-workflow-test`](./hypermedia-workflow-test.md) — create → … → delete → 404 のライフサイクルをstoryで検証する
+- [`admin-prg-form`](./admin-prg-form.md) — HTML formからwrite APIを呼び、Page Resourceが303で返す

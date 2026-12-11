@@ -147,6 +147,7 @@ ORDER BY a.published_at DESC, a.id DESC
 - [ ] 一覧methodを `list(...)` と命名し、SQLを `<entity>_list.sql` に置くと決めたか。
 - [ ] ページングを `#[Pager(perPage: 'perPage')]` と `PagesInterface` で扱う前提を理解したか（`perPage` はint固定値と引数名stringの両対応）。
 - [ ] `page` / `perPage` の範囲外入力をResource側でclampすると決めたか（`Articles::onGet()` はperPage上限100・範囲外pageは最終ページへ丸める）。
+- [ ] bodyのキーをアプリの語彙に合わせると決めたか。例の `page` / `perPage` / `count` / `totalCount` は `Articles` の語彙で、ALPSがあればそのdescriptor（例: `page` / `lastPage`）を使う。
 
 ## Source
 
