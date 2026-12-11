@@ -1,0 +1,43 @@
+link_request get 'app://self/todos#link=self:goTodo,self:doUpdateTodo,self:goTodo'
+├── uri: app://self/todos
+├── method: GET
+├── links[0]: self:goTodo
+├── links[1]: self:doUpdateTodo
+├── links[2]: self:goTodo
+├── resource_request get 'app://self/todos?listId=1'
+│   ├── uri: app://self/todos
+│   ├── method: GET
+│   ├── params.listId: 1
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/todo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a'
+│   ├── uri: app://self/todo
+│   ├── method: GET
+│   ├── params.todoId: d447aebc-2c14-4666-9879-41d2f4d6914a
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request put 'app://self/todo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a&title=%E8%A6%8B%E7%A9%8D%E3%82%82%E3%82%8A%E3%82%92%E9%80%81%E3%82%8A%E7%9B%B4%E3%81%99&priority=high'
+│   ├── uri: app://self/todo
+│   ├── method: PUT
+│   ├── params.todoId: d447aebc-2c14-4666-9879-41d2f4d6914a
+│   ├── params.title: 見積もりを送り直す
+│   ├── params.priority: high
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/todo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a'
+│   ├── uri: app://self/todo
+│   ├── method: GET
+│   ├── params.todoId: d447aebc-2c14-4666-9879-41d2f4d6914a
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]

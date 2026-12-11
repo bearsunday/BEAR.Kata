@@ -5,26 +5,30 @@ declare(strict_types=1);
 namespace MyVendor\Todo\Resource\App;
 
 use BEAR\Resource\Annotation\JsonSchema;
+use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use MyVendor\Todo\Input\TodoUpdateInput;
+use MyVendor\Todo\Query\TodoCommandInterface;
 use MyVendor\Todo\Query\TodoQueryInterface;
+use Ray\InputQuery\Attribute\Input;
 
 class Todo extends ResourceObject
 {
     public function __construct(
         private readonly TodoQueryInterface $todo,
+        private readonly TodoCommandInterface $todoCmd,
     ) {
     }
 
+    #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
+    #[Link(rel: 'doUpdateTodo', href: 'app://self/todo{?todoId}', method: 'put')]
     #[JsonSchema('todo.json')]
     public function onGet(string $todoId): static
     {
         $todo = $this->todo->item($todoId);
         if ($todo === null) {
-            $this->code = Code::NOT_FOUND;
-            $this->body = ['message' => 'Todo not found', 'todoId' => $todoId];
-
-            return $this;
+            return $this->notFound($todoId);
         }
 
         $this->body = [
@@ -37,6 +41,47 @@ class Todo extends ResourceObject
             'done' => $todo->done,
             'completedAt' => $todo->completedAt,
         ];
+
+        return $this;
+    }
+
+    #[Link(rel: 'goTodo', href: 'app://self/todo{?todoId}')]
+    #[JsonSchema(schema: 'todoRef.json', params: 'todo_update.json')]
+    public function onPut(#[Input]
+    TodoUpdateInput $input,): static
+    {
+        $todo = $this->todo->item($input->todoId);
+        if ($todo === null) {
+            return $this->notFound($input->todoId);
+        }
+
+        $this->todoCmd->update(
+            $todo->todoId,
+            $input->title ?? $todo->title,
+            $this->removable($input->note, $todo->note),
+            $this->removable($input->dueDate, $todo->dueDate),
+            $input->priority ?? $todo->priority->value,
+        );
+
+        $this->body = ['todoId' => $todo->todoId, 'listId' => $todo->listId];
+
+        return $this;
+    }
+
+    /** The value to store for a field that an empty string removes. */
+    private function removable(string|null $sent, string|null $current): string|null
+    {
+        if ($sent === null) {
+            return $current;
+        }
+
+        return $sent === '' ? null : $sent;
+    }
+
+    private function notFound(string $todoId): static
+    {
+        $this->code = Code::NOT_FOUND;
+        $this->body = ['message' => 'Todo not found', 'todoId' => $todoId];
 
         return $this;
     }

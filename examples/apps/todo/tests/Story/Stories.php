@@ -84,6 +84,29 @@ final class Stories
                 'description' => '利用者がリスト「仕事」の未完了の ToDo だけを見て、期日がいちばん近い ToDo を開く。',
                 'flow' => 'flow-user-pick-next',
             ],
+            'user edits a todo and keeps what was not sent' => [
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?'
+                    . http_build_query(['title' => '見積もりを送り直す', 'priority' => 'high']) . ',self:goTodo',
+                'code' => 200,
+                'path' => '/todo',
+                'body' => [
+                    'title' => '見積もりを送り直す',
+                    'priority' => 'high',
+                    'note' => '午前中に済ませる',
+                    'dueDate' => '2026-01-05',
+                    'done' => false,
+                ],
+                'description' => '利用者が ToDo の題名と優先度を直す。送らなかったメモと期日は前の値のまま出る。',
+                'flow' => 'flow-user-edit-todo',
+            ],
+            'user removes the due date of a todo' => [
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?dueDate=,self:goTodo',
+                'code' => 200,
+                'path' => '/todo',
+                'body' => ['title' => '見積もりを送る', 'dueDate' => null, 'priority' => 'normal'],
+                'description' => '利用者が ToDo の期日を空にして送り、期日を外す。題名と優先度は前の値のまま出る。',
+                'flow' => 'flow-user-edit-todo',
+            ],
         ];
     }
 }
