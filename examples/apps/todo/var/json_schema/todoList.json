@@ -7,6 +7,7 @@
         "listId",
         "listName",
         "page",
+        "lastPage",
         "todos"
     ],
     "properties": {
@@ -24,6 +25,11 @@
         "page": {
             "type": "integer",
             "description": "Page number",
+            "minimum": 1
+        },
+        "lastPage": {
+            "type": "integer",
+            "description": "Last page number",
             "minimum": 1
         },
         "todos": {

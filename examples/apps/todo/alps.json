@@ -16,6 +16,7 @@
       {"id": "completedAt", "title": "Completed At"},
       {"id": "openCount", "title": "Open Todo Count"},
       {"id": "page", "title": "Page Number"},
+      {"id": "lastPage", "title": "Last Page Number"},
 
       {"id": "ListIndex", "title": "My Lists", "doc": {"value": "All lists with the number of todos still open."}, "descriptor": [
         {"href": "#listId"},
@@ -33,6 +34,7 @@
         {"href": "#priority"},
         {"href": "#done"},
         {"href": "#page"},
+        {"href": "#lastPage"},
         {"href": "#goTodo"},
         {"href": "#doCreateTodo"},
         {"href": "#doCompleteTodo"},

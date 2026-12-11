@@ -10,6 +10,7 @@
     "completedAt": "Completed At",
     "openCount": "Open Todo Count",
     "page": "Page Number",
+    "lastPage": "Last Page Number",
     "ListIndex": "My Lists",
     "TodoList": "Todo List",
     "Todo": "Todo",

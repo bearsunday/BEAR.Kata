@@ -95,11 +95,12 @@ $schemas = [
         'title' => 'TodoList',
         'description' => 'Todos of one list, open ones first, then by due date.',
         'type' => 'object',
-        'required' => ['listId', 'listName', 'page', 'todos'],
+        'required' => ['listId', 'listName', 'page', 'lastPage', 'todos'],
         'properties' => [
             'listId' => id($lists, 'listId', 'List ID'),
             'listName' => str($lists, 'listName', 'List name'),
             'page' => ['type' => 'integer', 'description' => 'Page number', 'minimum' => 1],
+            'lastPage' => ['type' => 'integer', 'description' => 'Last page number', 'minimum' => 1],
             'todos' => [
                 'type' => 'array',
                 'maxItems' => 20,

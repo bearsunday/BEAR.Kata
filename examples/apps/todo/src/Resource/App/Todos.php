@@ -71,6 +71,7 @@ class Todos extends ResourceObject
             'listId' => $list->listId,
             'listName' => $list->listName,
             'page' => $page,
+            'lastPage' => $lastPage,
             'todos' => array_map(static fn (Todo $todo): array => [
                 'todoId' => $todo->todoId,
                 'title' => $todo->title,

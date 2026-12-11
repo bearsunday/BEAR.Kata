@@ -63,6 +63,7 @@ final class Stories
                 'body' => [
                     'listName' => '仕事',
                     'page' => 1,
+                    'lastPage' => 2,
                     'todos.0.done' => false,
                     'todos.0.dueDate' => '2026-01-05',
                     'todos.12.done' => false,

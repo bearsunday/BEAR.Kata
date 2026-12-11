@@ -1,14 +1,15 @@
 {
   "listId": 1,
   "listName": "仕事",
-  "page": 2,
+  "page": 1,
+  "lastPage": 2,
   "todos": [
     {"todoId": "d447aebc-2c14-4666-9879-41d2f4d6914a", "title": "見積もりを送る", "dueDate": "2026-01-05", "priority": "normal", "done": false},
     {"todoId": "d557f480-07eb-4a87-a5d7-bc3e148a55f2", "title": "採用面接の準備", "dueDate": "2026-01-05", "priority": "normal", "done": false},
     {"todoId": "0a85731b-741b-466b-8e2b-6553bf1da7bd", "title": "会議室を予約する（2回目）", "dueDate": "2026-01-11", "priority": "normal", "done": true}
   ],
   "_links": {
-    "self": {"href": "/todos?listId=1&page=2"},
+    "self": {"href": "/todos?listId=1"},
     "goListIndex": {"href": "/lists"},
     "goTodoList": {"href": "/todos{?listId,done,page}", "templated": true},
     "goTodo": {"href": "/todo{?todoId}", "templated": true},
