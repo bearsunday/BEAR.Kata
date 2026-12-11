@@ -1,0 +1,12 @@
+{
+  "lists": [
+    {"listId": 1, "listName": "仕事", "openCount": 18},
+    {"listId": 2, "listName": "私用", "openCount": 7},
+    {"listId": 6, "listName": "引っ越し", "openCount": 0}
+  ],
+  "_links": {
+    "self": {"href": "/lists"},
+    "goTodoList": {"href": "/todos{?listId}", "templated": true},
+    "doCreateList": {"href": "/lists"}
+  }
+}

@@ -1,0 +1,61 @@
+{
+    "name": "my-vendor/todo",
+    "type": "project",
+    "license": "MIT",
+    "description": "ToDo: the sample app of the story-driven tutorial",
+    "require": {
+        "php": "^8.5",
+        "bear/package": "^1.25",
+        "bear/qiq-module": "^2.0",
+        "bear/resource": "^1.37",
+        "bear/sunday": "^1.6",
+        "ray/aura-sql-module": "^1.17",
+        "ray/di": "^2.19",
+        "ray/input-query": "^1.0",
+        "ray/media-query": "^1.2"
+    },
+    "require-dev": {
+        "bear/devtools": "^1.9",
+        "doctrine/coding-standard": "^14.0",
+        "doctrine/migrations": "^3.9",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "MyVendor\\Todo\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MyVendor\\Todo\\": "tests/"
+        }
+    },
+    "scripts": {
+        "fake": "php bin/gen-fake.php",
+        "schema": "php bin/gen-schemas.php",
+        "sqlite:up": [
+            "rm -f var/db/todo.sqlite3",
+            "TODO_DB_DSN=sqlite:var/db/todo.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "TODO_DB_DSN=sqlite:var/db/todo.sqlite3 php bin/seed.php"
+        ],
+        "sqlite:test": [
+            "rm -f var/db/test.sqlite3",
+            "TODO_DB_DSN=sqlite:var/db/test.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "TODO_DB_DSN=sqlite:var/db/test.sqlite3 php bin/seed.php"
+        ],
+        "test": [
+            "@sqlite:test",
+            "./vendor/bin/phpunit"
+        ],
+        "serve": "php -S 127.0.0.1:8080 -t public",
+        "story:accept": "./vendor/bin/story-accept",
+        "cs": "./vendor/bin/phpcs",
+        "cs-fix": "./vendor/bin/phpcbf"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

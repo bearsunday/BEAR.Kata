@@ -1,0 +1,10 @@
+/vendor/
+/composer.lock
+/.phpunit.cache/
+/.phpcs-cache
+/var/tmp/
+/var/log/
+/var/db/*.sqlite3
+/tests/Http/log/
+/var/build/
+/docs/stories/

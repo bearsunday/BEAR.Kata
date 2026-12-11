@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo - Todo</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="listindex.html">Todo</a>
+    <nav>
+      <a href="todolist.html" class="goTodoList" title="Open a list">Open a list</a>
+    </nav>
+  </header>
+  <main>
+    <article class="Todo">
+      <span class="listId" hidden>1</span>
+      <span class="todoId" hidden>0a85731b-741b-466b-8e2b-6553bf1da7bd</span>
+      <h1 class="title">会議室を予約する（2回目）</h1>
+      <dl>
+        <div><dt>Note</dt><dd class="note">午前中に済ませる</dd></div>
+        <div><dt>Due Date</dt><dd><time class="dueDate" datetime="2026-01-11">2026-01-11</time></dd></div>
+        <div><dt>Priority</dt><dd class="priority">normal</dd></div>
+        <div><dt>Done Flag</dt><dd class="done">done</dd></div>
+        <div><dt>Completed At</dt><dd><time class="completedAt" datetime="2026-01-04T03:33:08Z">2026-01-04T03:33:08Z</time></dd></div>
+      </dl>
+
+      <form method="get" action="todo.html" class="doReopenTodo">
+        <input type="hidden" name="todoId" value="0a85731b-741b-466b-8e2b-6553bf1da7bd" class="todoId">
+        <button type="submit" title="Reopen">Reopen</button>
+      </form>
+
+      <form method="get" action="todo.html" class="doUpdateTodo">
+        <input type="hidden" name="todoId" value="0a85731b-741b-466b-8e2b-6553bf1da7bd" class="todoId">
+        <label>Todo Title <input type="text" name="title" value="会議室を予約する（2回目）" class="title" required></label>
+        <label>Note <textarea name="note" class="note">午前中に済ませる</textarea></label>
+        <label>Due Date <input type="date" name="dueDate" value="2026-01-11" class="dueDate"></label>
+        <label>Priority
+          <select name="priority" class="priority">
+            <option value="low">low</option>
+            <option value="normal" selected>normal</option>
+            <option value="high">high</option>
+          </select>
+        </label>
+        <button type="submit" title="Edit the todo">Edit the todo</button>
+      </form>
+
+      <form method="get" action="todolist.html" class="doDeleteTodo">
+        <input type="hidden" name="todoId" value="0a85731b-741b-466b-8e2b-6553bf1da7bd" class="todoId">
+        <button type="submit" title="Delete the todo">Delete the todo</button>
+      </form>
+    </article>
+  </main>
+  <footer>Mock generated from ALPS profile: Todo</footer>
+</body>
+</html>

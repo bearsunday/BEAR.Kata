@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo List - Todo</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="listindex.html">Todo</a>
+    <nav>
+      <a href="listindex.html" class="goListIndex" title="See my lists">See my lists</a>
+    </nav>
+  </header>
+  <main>
+    <section class="TodoList">
+      <span class="listId" hidden>1</span>
+      <h1 class="listName">仕事</h1>
+
+      <nav>
+        <a href="todolist.html" class="goTodoList" title="Open a list">All</a>
+        <a href="todolist.html?done=0" class="goTodoList" title="Open a list">Open</a>
+        <a href="todolist.html?done=1" class="goTodoList" title="Open a list">Done</a>
+      </nav>
+
+      <form method="get" action="todo.html" class="doCreateTodo">
+        <input type="hidden" name="listId" value="1" class="listId">
+        <label>Todo Title <input type="text" name="title" class="title" required></label>
+        <label>Note <textarea name="note" class="note"></textarea></label>
+        <label>Due Date <input type="date" name="dueDate" class="dueDate"></label>
+        <label>Priority
+          <select name="priority" class="priority">
+            <option value="low">low</option>
+            <option value="normal" selected>normal</option>
+            <option value="high">high</option>
+          </select>
+        </label>
+        <button type="submit" title="Add a todo">Add a todo</button>
+      </form>
+
+      <ul>
+        <li>
+          <span class="todoId" hidden>d447aebc-2c14-4666-9879-41d2f4d6914a</span>
+          <span class="done">open</span>
+          <a href="todo.html" class="goTodo" title="Open a todo"><span class="title">見積もりを送る</span></a>
+          <time class="dueDate" datetime="2026-01-05">2026-01-05</time>
+          <span class="priority">normal</span>
+          <form method="get" action="todo.html" class="doCompleteTodo">
+            <input type="hidden" name="todoId" value="d447aebc-2c14-4666-9879-41d2f4d6914a" class="todoId">
+            <button type="submit" title="Complete">Complete</button>
+          </form>
+        </li>
+        <li>
+          <span class="todoId" hidden>d557f480-07eb-4a87-a5d7-bc3e148a55f2</span>
+          <span class="done">open</span>
+          <a href="todo.html" class="goTodo" title="Open a todo"><span class="title">採用面接の準備</span></a>
+          <time class="dueDate" datetime="2026-01-05">2026-01-05</time>
+          <span class="priority">normal</span>
+          <form method="get" action="todo.html" class="doCompleteTodo">
+            <input type="hidden" name="todoId" value="d557f480-07eb-4a87-a5d7-bc3e148a55f2" class="todoId">
+            <button type="submit" title="Complete">Complete</button>
+          </form>
+        </li>
+        <li>
+          <span class="todoId" hidden>0a85731b-741b-466b-8e2b-6553bf1da7bd</span>
+          <span class="done">done</span>
+          <a href="todo.html" class="goTodo" title="Open a todo"><span class="title">会議室を予約する（2回目）</span></a>
+          <time class="dueDate" datetime="2026-01-11">2026-01-11</time>
+          <span class="priority">normal</span>
+          <form method="get" action="todo.html" class="doReopenTodo">
+            <input type="hidden" name="todoId" value="0a85731b-741b-466b-8e2b-6553bf1da7bd" class="todoId">
+            <button type="submit" title="Reopen">Reopen</button>
+          </form>
+        </li>
+      </ul>
+
+      <nav>
+        <span class="page">1</span> / <span class="lastPage">2</span>
+        <a href="todolist.html?page=2" class="goTodoList" title="Open a list">Next</a>
+      </nav>
+
+      <form method="get" action="todolist.html" class="doClearCompleted">
+        <input type="hidden" name="listId" value="1" class="listId">
+        <button type="submit" title="Clear completed todos">Clear completed todos</button>
+      </form>
+      <form method="get" action="todolist.html" class="doRenameList">
+        <input type="hidden" name="listId" value="1" class="listId">
+        <label>List Name <input type="text" name="listName" value="仕事" class="listName" required></label>
+        <button type="submit" title="Rename the list">Rename the list</button>
+      </form>
+      <form method="get" action="listindex.html" class="doDeleteList">
+        <input type="hidden" name="listId" value="1" class="listId">
+        <button type="submit" title="Delete the list">Delete the list</button>
+      </form>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Todo</footer>
+</body>
+</html>
