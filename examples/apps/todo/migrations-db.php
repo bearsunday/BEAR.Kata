@@ -14,7 +14,7 @@ if (str_starts_with($dsn, 'sqlite:')) {
 $params = [];
 foreach (array_filter(explode(';', $pairs)) as $pair) {
     [$key, $value] = explode('=', $pair, 2) + [1 => ''];
-    $params[$key] = $value;
+    $params[trim($key)] = $value;
 }
 
 return DriverManager::getConnection([
