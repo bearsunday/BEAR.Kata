@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MyVendor\Todo\Query;
 
 use Ray\MediaQuery\Annotation\DbQuery;
-use Ray\MediaQuery\Result\AffectedRows;
 
 interface TodoCommandInterface
 {
@@ -30,11 +29,11 @@ interface TodoCommandInterface
 
     /** Affects no row when the todo is already completed. */
     #[DbQuery('todo_complete')]
-    public function complete(string $todoId, string $completedAt): AffectedRows;
+    public function complete(string $todoId, string $completedAt): void;
 
     /** Affects no row when the todo is open. */
     #[DbQuery('todo_reopen')]
-    public function reopen(string $todoId): AffectedRows;
+    public function reopen(string $todoId): void;
 
     #[DbQuery('todo_delete')]
     public function delete(string $todoId): void;

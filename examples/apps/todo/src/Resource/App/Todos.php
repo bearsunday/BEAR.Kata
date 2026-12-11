@@ -43,6 +43,8 @@ class Todos extends ResourceObject
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[Link(rel: 'goTodo', href: 'app://self/todo{?todoId}')]
     #[Link(rel: 'doCreateTodo', href: 'app://self/todos{?listId}', method: 'post')]
+    #[Link(rel: 'doCompleteTodo', href: 'app://self/todo-complete{?todoId}', method: 'put')]
+    #[Link(rel: 'doReopenTodo', href: 'app://self/todo-reopen{?todoId}', method: 'put')]
     #[JsonSchema('todoList.json')]
     public function onGet(int $listId, int|null $done = null, int $page = 1): static
     {

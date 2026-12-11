@@ -23,6 +23,8 @@ class Todo extends ResourceObject
 
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[Link(rel: 'doUpdateTodo', href: 'app://self/todo{?todoId}', method: 'put')]
+    #[Link(rel: 'doCompleteTodo', href: 'app://self/todo-complete{?todoId}', method: 'put')]
+    #[Link(rel: 'doReopenTodo', href: 'app://self/todo-reopen{?todoId}', method: 'put')]
     #[JsonSchema('todo.json')]
     public function onGet(string $todoId): static
     {

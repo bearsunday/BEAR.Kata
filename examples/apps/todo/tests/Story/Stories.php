@@ -107,6 +107,43 @@ final class Stories
                 'description' => '利用者が ToDo の期日を空にして送り、期日を外す。題名と優先度は前の値のまま出る。',
                 'flow' => 'flow-user-edit-todo',
             ],
+            'user marks a todo done' => [
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doCompleteTodo,self:goTodo',
+                'code' => 200,
+                'path' => '/todo',
+                'body' => ['done' => true, 'completedAt' => '2026-01-15T09:00:00Z'],
+                'description' => '利用者が終わった ToDo に完了の印を付ける。ToDo に完了日時が出る。',
+                'flow' => 'flow-user-mark-done',
+            ],
+            'user reopens a todo marked done by mistake' => [
+                'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a'
+                    . ',self:doCompleteTodo,self:goTodo,self:doReopenTodo,self:goTodo',
+                'code' => 200,
+                'path' => '/todo',
+                'body' => ['done' => false, 'completedAt' => null],
+                'description' => '利用者が間違えて付けた完了の印を外す。印と完了日時が消える。',
+                'flow' => 'flow-user-mark-done',
+            ],
+            'user marks a done todo done again' => [
+                'uri' => 'app://self/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd#link=self:doCompleteTodo,self:goTodo',
+                'code' => 200,
+                'path' => '/todo',
+                'body' => ['done' => true, 'completedAt' => '2026-01-04T03:33:08Z'],
+                'description' => '完了した ToDo にもう一度完了の印を付けても何も変わらない。完了日時は最初のまま出る。',
+                'flow' => 'flow-user-mark-done',
+            ],
+            'user marks a todo done from the list' => [
+                'uri' => 'app://self/todos?listId=1#link=self:doCompleteTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:goTodoList',
+                'code' => 200,
+                'path' => '/todos',
+                'body' => [
+                    'todos.16.done' => false,
+                    'todos.17.todoId' => 'd447aebc-2c14-4666-9879-41d2f4d6914a',
+                    'todos.17.done' => true,
+                ],
+                'description' => '利用者が一覧から ToDo に完了の印を付ける。その ToDo は未完了の ToDo の後ろ、完了した ToDo の先頭に移る。',
+                'flow' => 'flow-user-mark-done',
+            ],
         ];
     }
 }
