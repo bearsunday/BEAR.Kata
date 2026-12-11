@@ -12,7 +12,7 @@
         "ray/aura-sql-module": "^1.17",
         "ray/di": "^2.19",
         "ray/input-query": "^1.0",
-        "ray/media-query": "^1.1"
+        "ray/media-query": "^1.2"
     },
     "require-dev": {
         "bear/devtools": "^1.9",

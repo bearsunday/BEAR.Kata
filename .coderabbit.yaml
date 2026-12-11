@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  path_filters:
+    - "!**/composer.lock"
+    - "!examples/apps/*/tests/Story/golden/**"
+    - "!examples/apps/*/var/fake/**"
+    - "!examples/apps/*/var/json_schema/**"
+    - "!examples/apps/*/mock/**"
+    - "!examples/apps/todo/public/css/**"

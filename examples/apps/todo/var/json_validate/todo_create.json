@@ -8,7 +8,7 @@
     "listId": {"type": "integer", "minimum": 1},
     "title": {"type": "string", "minLength": 1, "maxLength": 50},
     "note": {"type": ["string", "null"], "maxLength": 50},
-    "dueDate": {"anyOf": [{"type": "null"}, {"const": ""}, {"type": "string", "format": "date"}]},
+    "dueDate": {"anyOf": [{"type": "null"}, {"enum": [""]}, {"type": "string", "format": "date"}]},
     "priority": {"type": "string", "enum": ["low", "normal", "high"]}
   }
 }

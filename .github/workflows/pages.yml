@@ -68,7 +68,7 @@ jobs:
       - name: ToDo Story Docs with the logs and the screenshots
         working-directory: examples/apps/todo
         run: |
-          cp alps.json ../../../docs/apps/todo/alps.json
+          cp alps.json tags.html ../../../docs/apps/todo/
           ./vendor/bin/story-docs --out=../../../docs/apps/todo/stories --alps=../../../docs/apps/todo
       - name: Build catalog
         working-directory: docs

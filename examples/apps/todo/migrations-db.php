@@ -11,7 +11,11 @@ if (str_starts_with($dsn, 'sqlite:')) {
 }
 
 [$driver, $pairs] = explode(':', $dsn, 2);
-parse_str(str_replace(';', '&', $pairs), $params);
+$params = [];
+foreach (array_filter(explode(';', $pairs)) as $pair) {
+    [$key, $value] = explode('=', $pair, 2) + [1 => ''];
+    $params[trim($key)] = $value;
+}
 
 return DriverManager::getConnection([
     'driver' => 'pdo_' . $driver,

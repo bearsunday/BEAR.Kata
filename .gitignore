@@ -28,4 +28,5 @@ phpunit.xml
 /examples/apps/*/alps.html
 /docs/apps/*/alps.html
 /docs/apps/todo/alps.json
+/docs/apps/todo/tags.html
 /docs/apps/todo/stories/
