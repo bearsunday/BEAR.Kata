@@ -1,0 +1,53 @@
+name: ToDo app
+
+on:
+  push:
+    branches: [1.x]
+    paths:
+      - 'examples/apps/todo/**'
+      - '.github/workflows/todo-app.yml'
+  pull_request:
+    paths:
+      - 'examples/apps/todo/**'
+      - '.github/workflows/todo-app.yml'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: examples/apps/todo
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, mbstring, pdo_sqlite
+          coverage: none
+          tools: none
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-todo-composer-${{ hashFiles('examples/apps/todo/composer.json') }}
+          restore-keys: ${{ runner.os }}-todo-composer-
+
+      # composer.lock is ignored on purpose: the latest dependencies show upstream changes that break the example.
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run test suite
+        run: composer test
