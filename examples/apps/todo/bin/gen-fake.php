@@ -99,6 +99,7 @@ $todoList = [
     'listId' => 1,
     'listName' => $lists[0]['listName'],
     'page' => 1,
+    'lastPage' => max(1, (int) ceil(count($first) / PER_PAGE)),
     'todos' => array_map(static fn (array $t): array => [
         'todoId' => $t['todoId'],
         'title' => $t['title'],

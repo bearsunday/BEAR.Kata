@@ -39,7 +39,7 @@
 | リストの削除と ToDo | 外部キーは CASCADE にしない。`list_delete.sql` が ToDo、リストの順に 2 文で消す。Fake も同じ結果にする。 |
 | 一覧の並び | 未完了が先、次に期日の近い順（期日なしは後）、最後に `todoId`。 |
 | ページング | 1 ページ 20 件で固定。範囲外の `page` は最初か最後のページに丸める。body は `page` と `lastPage` を持つ。 |
-| 書き込みの応答 | PUT と DELETE は遷移の `rt` の状態へ `303` と `Location`、body は空。作成（POST）は `201` と `Location` で、body は作った資源の id だけ。404 と 409 は `message` を持つ body。 |
+| 書き込みの応答 | PUT と DELETE は遷移の `rt` の状態へ `303` と `Location`、body は空。作成（POST）は `201` と `Location` で、body は作った資源の id と、その親か名前（リストは `listId` と `listName`、ToDo は `todoId` と `listId`）。404 と 409 は `message` を持つ body。 |
 | 専用のパス | ページが POST する遷移は専用のパスを持つ。`doRenameList` は `/list-rename`、完了・再開・完了済みの一括削除は `/todo-complete`・`/todo-reopen`・`/todo-clear`。`doDeleteList`・`doDeleteTodo` は `DELETE /todos`・`DELETE /todo` のまま（失敗の行が無い）。 |
 | リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` ですべて宣言し、どれを見せるかはテンプレートが決める（完了済みの ToDo には Reopen だけ）。ページが出さない `doCompleteTodo`（完了済み）をたどる行は `Stories::apiOnly()` に置く。 |
 | `#[Embed]` | 使わない。body はリテラルの配列を代入する。 |
