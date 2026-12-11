@@ -112,7 +112,13 @@ asd の版は [README の前提](README.md#前提)のとおり 2.4.0 を使う�
 
 `asd --validate` は、語彙に無いタグを報告しない。`flow-user-split-lists` を `flow-user-typo` に書き換えた `alps.json` でも、同じ `✓ ALPS document is valid (0 warnings, 5 suggestions)` が出る。
 
-未定義のタグ（`W005`）を報告するのは、asd の MCP サーバー（`@alps-asd/mcp`）の `validate_alps` ツールに、語彙を渡したときだけ。サーバーは、プロジェクトの `.mcp.json` に `{"mcpServers": {"alps": {"command": "npx", "args": ["-y", "@alps-asd/mcp"]}}}` を書いて起動する（asd に同梱の `docs/ai-integration.md`）。引数は 2 つ。
+未定義のタグ（`W005`）を調べるには、asd の MCP サーバー（`@alps-asd/mcp`）の `validate_alps` にタグ語彙を渡す。ここでは MCP クライアントに Claude Code を使う。`alps.json` と同じディレクトリの `.mcp.json` に次の設定を置く。
+
+```json
+{"mcpServers": {"alps": {"command": "npx", "args": ["-y", "@alps-asd/mcp"]}}}
+```
+
+そのディレクトリで `claude` を起動し、`alps` サーバーの利用を許可する。`/mcp` で接続を確認してから、「`alps.json` の全文を `alps_content`、`tags.html` の絶対パスを `vocabulary` として、`alps` の `validate_alps` を実行し、警告を表示して」と入力する。
 
 | 引数 | 値 |
 |---|---|

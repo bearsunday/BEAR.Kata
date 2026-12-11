@@ -40,10 +40,11 @@ asd --version
 2.4.0
 ```
 
-npm の場合。
+npm の場合は、以降の章で使うシェルに次の関数を定義する。別の端末で続きを実行するときは、そこでも定義する。
 
 ```bash
-npx --yes @alps-asd/app-state-diagram@2.4.0 --version
+asd() { npx --yes @alps-asd/app-state-diagram@2.4.0 "$@"; }
+asd --version
 ```
 
 ```
