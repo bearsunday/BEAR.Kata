@@ -16,6 +16,7 @@
     "require-dev": {
         "bear/devtools": "^1.9",
         "doctrine/coding-standard": "^14.0",
+        "doctrine/migrations": "^3.9",
         "phpunit/phpunit": "^11.5"
     },
     "autoload": {
@@ -31,7 +32,20 @@
     "scripts": {
         "fake": "php bin/gen-fake.php",
         "schema": "php bin/gen-schemas.php",
-        "test": "./vendor/bin/phpunit",
+        "sqlite:up": [
+            "rm -f var/db/todo.sqlite3",
+            "./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "php bin/seed.php"
+        ],
+        "sqlite:test": [
+            "rm -f var/db/test.sqlite3",
+            "TODO_DB_DSN=sqlite:var/db/test.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "TODO_DB_DSN=sqlite:var/db/test.sqlite3 php bin/seed.php"
+        ],
+        "test": [
+            "@sqlite:test",
+            "./vendor/bin/phpunit"
+        ],
         "story:accept": "./vendor/bin/story-accept",
         "cs": "./vendor/bin/phpcs",
         "cs-fix": "./vendor/bin/phpcbf"

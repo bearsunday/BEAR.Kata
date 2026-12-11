@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Service;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Override;
-
-use function gmdate;
 
 final class SystemClock implements ClockInterface
 {
     #[Override]
-    public function now(): string
+    public function now(): DateTimeImmutable
     {
-        return gmdate('Y-m-d\TH:i:s\Z');
+        return new DateTimeImmutable('now', new DateTimeZone('UTC'));
     }
 }

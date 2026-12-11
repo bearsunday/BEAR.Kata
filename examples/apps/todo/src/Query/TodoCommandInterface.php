@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Query;
 
+use DateTimeInterface;
 use Ray\MediaQuery\Annotation\DbQuery;
 
 interface TodoCommandInterface
@@ -29,7 +30,7 @@ interface TodoCommandInterface
 
     /** Affects no row when the todo is already completed. */
     #[DbQuery('todo_complete')]
-    public function complete(string $todoId, string $completedAt): void;
+    public function complete(string $todoId, DateTimeInterface $completedAt): void;
 
     /** Affects no row when the todo is open. */
     #[DbQuery('todo_reopen')]

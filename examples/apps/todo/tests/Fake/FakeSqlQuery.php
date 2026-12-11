@@ -48,6 +48,8 @@ final class FakeSqlQuery implements SqlQueryInterface
         'todo_clear',
     ];
 
+    private const string RFC3339_UTC = 'Y-m-d\TH:i:s\Z';
+
     /** @var list<ListRow> */
     private array $lists;
 
@@ -151,7 +153,6 @@ final class FakeSqlQuery implements SqlQueryInterface
                 );
 
             case 'list_delete':
-                // The FOREIGN KEY of todos.list_id is ON DELETE CASCADE
                 $this->todos = $this->reject($this->todos, static fn (array $t): bool => $t['listId'] === $values['listId']);
                 $before = count($this->lists);
                 $this->lists = $this->reject($this->lists, static fn (array $l): bool => $l['listId'] === $values['listId']);
@@ -185,7 +186,7 @@ final class FakeSqlQuery implements SqlQueryInterface
             case 'todo_complete':
                 return $this->updateTodos(
                     static fn (array $t): bool => $t['todoId'] === $values['todoId'] && $t['completedAt'] === null,
-                    static fn (array $t): array => ['completedAt' => $values['completedAt']] + $t,
+                    static fn (array $t): array => ['completedAt' => $values['completedAt']->format(self::RFC3339_UTC)] + $t,
                 );
 
             case 'todo_reopen':
