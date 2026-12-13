@@ -24,6 +24,7 @@ use Ray\MediaQuery\SqlQueryInterface;
 
 use function array_filter;
 use function array_flip;
+use function array_is_list;
 use function array_map;
 use function array_values;
 use function count;
@@ -132,7 +133,14 @@ final class FakeSqlQuery implements SqlQueryInterface
     {
         /** @var list<array<string, mixed>> $rows */
         $rows = array_map(
-            static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+            static function (string $line) use ($path): array {
+                $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+                if (! is_array($row) || array_is_list($row)) {
+                    throw new LogicException("FakeSqlQuery: a line of {$path} is not a JSON object: {$line}");
+                }
+
+                return $row;
+            },
             file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
         );
 
