@@ -502,14 +502,24 @@ composer test                          # OK (51 tests, 246 assertions)
 
 `docs/stories/index.md` の末尾が `## Unfollowed Transitions (0)`（どの遷移も、400 未満で終わる row にたどられている）で、`grep -c Untagged docs/stories/index.md` が 0（`flow` の無い row が無い）であること。
 
-4xx の画面を、`composer serve` で動かしたアプリで確かめる。次の 4 つは、どれも応答が 4xx で、日本語の理由の 1 文と一覧へのリンクがあり、`.php`・`/vendor/`・`vnd.error` を含まないこと。`/` が最初の画面へ 303 で移ること。
+4xx の画面を、`composer serve` で動かしたアプリで確かめる。次の 4 つは、どれも応答が 4xx で、日本語の理由の 1 文と一覧へのリンクがあり、`.php`・`/vendor/`・`vnd.error` を含まないこと。`/` が最初の画面へ 303 で移ること。`probe` は、全部を満たすと `ok` を出す。つながらないときや、どれかが外れたときは、外れたものを出して止まる。禁じた文字列が 0 件なだけでは、合格にしない（つながらなくても 0 件になる）。
 
 ```bash
-curl -s -i -X POST http://127.0.0.1:8080/<フォームの送り先> -d '<必須の項目>=' | grep -c -e '\.php' -e '/vendor/' -e 'vnd.error'   # 0（空の項目）
-curl -s -i -X POST http://127.0.0.1:8080/<フォームの送り先> | grep -c -e '\.php' -e '/vendor/' -e 'vnd.error'                       # 0（必須の引数なし）
-curl -s -i 'http://127.0.0.1:8080/<一覧>?page=abc' | grep -c -e '\.php' -e '/vendor/' -e 'vnd.error'                              # 0（型の違う引数）
-curl -s -i http://127.0.0.1:8080/no-such-page | grep -c -e '\.php' -e '/vendor/' -e 'vnd.error'                                   # 0（無いパス）
-curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/                                                    # 303 .../<最初の画面>
+probe() {  # probe <状態> '<理由の文>' <curl の引数…>
+  local res code
+  res=$(mktemp)
+  code=$(curl -sS -i -o "$res" -w '%{http_code}' "${@:3}") || return 1
+  [ "$code" = "$1" ] || { echo "status $code"; return 1; }
+  grep -q -F -- "$2" "$res" || { echo 'no reason'; return 1; }
+  grep -q -F 'href="/<一覧>"' "$res" || { echo 'no list link'; return 1; }
+  ! grep -n -e '\.php' -e '/vendor/' -e 'vnd.error' "$res" || return 1
+  echo ok
+}
+probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先> -d '<必須の項目>='   # ok（空の項目）
+probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先>                     # ok（必須の引数なし）
+probe 400 '<理由の文>' 'http://127.0.0.1:8080/<一覧>?page=abc'                              # ok（型の違う引数）
+probe 404 '<理由の文>' http://127.0.0.1:8080/no-such-page                                  # ok（無いパス）
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/         # 303 .../<最初の画面>
 ```
 
 できた画面を、`mock/approved/` の絵と 1 枚ずつ全部見比べる。消えたフォームや項目があれば、最終報告の最初に書く。
