@@ -186,7 +186,7 @@ private function toList(array $list): TodoList
 
 ## 確かめる
 
-2 回作って、7 ファイルが同じことを確かめる。見本はスキーマに通ることも確かめる（`vendor/bin/phpunit tests/Schema`）。タイムゾーンを変えても同じになる。
+2 回作って、7 ファイルが同じことを確かめる。タイムゾーンを変えても同じになる。見本がスキーマに通ることは、composer プロジェクトができる 7 章で確かめる。
 
 ```bash
 cd examples/apps/todo

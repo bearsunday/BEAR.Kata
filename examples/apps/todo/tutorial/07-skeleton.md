@@ -16,6 +16,7 @@ composer プロジェクトと、Fake で動くモジュールを用意して、
 | [`src/Service/`](../src/Service) | 時計と ID の interface と本物 |
 | [`tests/Fake/`](../tests/Fake) | `FakeSqlQuery`、`FakePages`、`FakeClock`、`FakeIdGenerator` |
 | [`tests/Story/ResourceStoryTest.php`](../tests/Story/ResourceStoryTest.php)、[`tests/Story/Stories.php`](../tests/Story/Stories.php) | row を流す土台 |
+| [`tests/Schema/FakeSampleSchemaTest.php`](../tests/Schema/FakeSampleSchemaTest.php) | 5 章の応答の見本が、6 章のスキーマに通ることを確かめるテスト |
 
 本文に全文がないファイルは、完成版をコピーして中身を読む。`src/Entity/`、`src/Query/` の 4 interface、`tests/Fake/FakeSqlQuery.php`、`tests/Fake/FakePages.php`、`tests/Story/Stories.php` がそうである。本文には、要点と抜粋だけがある。
 
@@ -456,6 +457,16 @@ php vendor/bin/phpunit tests/Story/ResourceStoryTest.php
 | `Empty data set provided by data provider` | row を書いていない |
 | `assert(class_exists($appClass))` または `Ray\Di\Exception\NotFound: ...\Module\App` | `Module\App` が無い |
 | `Class ...FakePages contains 1 abstract method` | `getNbPages()` が無い |
+
+5 章の応答の見本（`var/fake/<名>.json`）が、6 章のスキーマ（`var/json_schema/<名>.json`）に通ることを確かめる。`tests/Schema/FakeSampleSchemaTest.php` は完成版をコピーする。
+
+```bash
+php vendor/bin/phpunit tests/Schema
+```
+
+```text
+OK (5 tests, 10 assertions)
+```
 
 コーディング規約は phpcs で確かめる。`phpcs.xml` を置いたうえで実行する。完成したアプリでは終了コード 0 になる。
 
