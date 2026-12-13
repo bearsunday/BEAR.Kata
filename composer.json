@@ -65,8 +65,7 @@
         "compile": "./vendor/bin/bear.compile 'BEAR\\Kata' prod-app ./",
         "doc": [
             "@setup:docs",
-            "mkdir -p docs/examples",
-            "cp var/fake/*.json docs/examples/",
+            "php bin/doc-examples.php",
             "./vendor/bin/apidoc",
             "npm run doc:alps --silent",
             "perl -0pi -e 's/## Findings/## Audit Scope\\nThis report checks the metadata fields used by the BEAR.ApiDoc audit pass. OpenAPI summaries can be derived separately, so a `Missing operation summary` finding can remain even when `docs\\/openapi.json` has a non-empty `summary`. Treat it as a prompt to add explicit source summaries for the audit pass.\\n\\n## Findings/' docs/audit.md",

@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+chdir(dirname(__DIR__));
+
+$examples = 'docs/examples';
+if (! is_dir($examples)) {
+    mkdir($examples, 0777, true);
+}
+
+foreach (glob('var/fake/*.json') ?: [] as $file) {
+    copy($file, $examples . '/' . basename($file));
+}
+
+// BEAR.ApiDoc reads only .json, so a .jsonl table goes in as a JSON list.
+foreach (glob('var/fake/*.jsonl') ?: [] as $file) {
+    $rows = array_map(
+        static fn (string $line): mixed => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+        file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [],
+    );
+    $json = json_encode($rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
+    file_put_contents($examples . '/' . basename($file, '.jsonl') . '.json', $json);
+}
