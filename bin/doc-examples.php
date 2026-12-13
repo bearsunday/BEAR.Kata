@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 chdir(dirname(__DIR__));
 
-// A failed mkdir, copy, read or write must fail the composer script, not leave stale examples.
+// The file functions only warn when they fail; a warning stops `composer doc` with a non-zero exit.
 set_error_handler(static function (int $severity, string $message, string $file, int $line): never {
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
