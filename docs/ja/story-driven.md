@@ -584,7 +584,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/
 | `var/json_schema/{listIndex,todoList,todo}.json`、`var/fake/observations.md` | 生成（`bin/gen-schemas.php` は手書き） | `composer schema` |
 | `var/json_schema/{list,todoRef}.json`、`var/json_validate/*.json` | 手書き | なし |
 | `tests/Story/Stories.php`（row） | 手書き | なし |
-| `tests/Story/golden/*.stree.txt` | 生成（人が読んで承認する） | `./vendor/bin/phpunit` → `composer story:accept`（`story-accept [filter]`） |
+| `tests/Story/golden/*.stree.txt` | 生成（人かエージェントが読んで承認する） | `./vendor/bin/phpunit` → `composer story:accept`（`story-accept [filter]`） |
 | `tests/Fake/FakeSqlQuery.php` | 手書き。SQL から生成されないので、並び順・件数の決まりは SQL と二重に持つ | なし |
 | `var/db/sql/*.sql`、マイグレーション | 手書き | なし。seed は `bin/seed.php`（`composer sqlite:up` が流す） |
 | `src/Resource/`、`templates/` | 手書き | なし |
@@ -639,7 +639,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 |---|---|---|
 | `asd --validate alps.json` | ALPS の形（`tag` が配列でないか、descriptor の参照など）。`✓ ALPS document is valid` | タグの綴り。`tags.html` の語彙との一致 |
 | `composer test`（`ResourceStoryTest`・`PersistedStoryTest`・`HtmlStoryTest`） | row の `uri`・`code`・`path`・`body` が、Fake・実 SQLite・HTML の 3 つで成り立つか。golden が出力と一致するか | row が決まりを網羅しているか。HTML の row は code と path しか見ない |
-| `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（人が読む） |
+| `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
 | `./vendor/bin/story-docs --alps=.` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
