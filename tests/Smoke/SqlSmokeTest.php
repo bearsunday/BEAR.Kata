@@ -40,7 +40,7 @@ use const PHP_BINARY;
  *
  * For every SQL file we look up bind values in tests/params/sql_params.php
  * and assert PDO::prepare() + execute() succeeds against a SQLite database
- * that has been migrated and seeded from var/fake/*.json. Each test runs
+ * that has been migrated and seeded from var/fake/*.jsonl. Each test runs
  * inside a transaction that is rolled back, so write SQLs leave no trace
  * and the seeded baseline is reused across cases.
  *

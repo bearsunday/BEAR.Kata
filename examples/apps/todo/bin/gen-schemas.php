@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Observes var/fake/*.json and writes one response schema per ALPS state to var/json_schema/.
+ * Observes var/fake/ (tables *.jsonl, samples *.json) and writes one response schema per ALPS state to var/json_schema/.
  * String lengths and integer minimums come from the data; enum, format and nullability are declared here.
  */
 
@@ -58,10 +58,13 @@ function id(array $rows, string $key, string $description): array
     return ['type' => 'integer', 'description' => $description, 'minimum' => min(array_column($rows, $key))];
 }
 
-$load = static fn (string $name): array => json_decode(file_get_contents($fake . '/' . $name), true, 512, JSON_THROW_ON_ERROR);
-$lists = $load('list.json');
-$todos = $load('todo.json');
-$listIndex = $load('listIndex.json');
+$loadTable = static fn (string $name): array => array_map(
+    static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+    file($fake . '/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
+);
+$lists = $loadTable('list.jsonl');
+$todos = $loadTable('todo.jsonl');
+$listIndex = json_decode(file_get_contents($fake . '/listIndex.json'), true, 512, JSON_THROW_ON_ERROR);
 
 $todoId = ['type' => 'string', 'description' => 'Todo ID', 'pattern' => UUID];
 $dueDate = ['type' => ['string', 'null'], 'description' => 'Due date; null when the todo has no deadline', 'format' => 'date'];

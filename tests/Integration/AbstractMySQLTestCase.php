@@ -32,7 +32,7 @@ use const PHP_BINARY;
  * Workflow on each setUp:
  *   1) connect, fail-fast skip if unreachable
  *   2) drop and recreate the schema (doctrine-migrations migrate:fresh-equivalent)
- *   3) seed from var/fake/*.json via bin/seed.php logic
+ *   3) seed from var/fake/*.jsonl via bin/seed.php logic
  */
 abstract class AbstractMySQLTestCase extends TestCase
 {

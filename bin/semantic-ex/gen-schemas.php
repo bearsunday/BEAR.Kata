@@ -97,15 +97,15 @@ function intFieldSchema(array $records, string $key, string $description, bool $
     return $schema;
 }
 
-$articles = json_decode(file_get_contents($fake . '/article.json'), true);
+$articles = array_map(static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($fake . '/article.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 $articles = array_values(array_filter(
     $articles,
     static fn (array $article): bool => ($article['slug'] ?? null) !== 'xss-regression',
 ));
-$categories = json_decode(file_get_contents($fake . '/category.json'), true);
-$tags = json_decode(file_get_contents($fake . '/tag.json'), true);
-$authors = json_decode(file_get_contents($fake . '/author.json'), true);
-$media = json_decode(file_get_contents($fake . '/media.json'), true);
+$categories = array_map(static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($fake . '/category.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+$tags = array_map(static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($fake . '/tag.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+$authors = array_map(static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($fake . '/author.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+$media = array_map(static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($fake . '/media.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 
 $articleSchema = [
     '$schema' => 'https://json-schema.org/draft/2020-12/schema',
@@ -270,7 +270,7 @@ $write('media.json', $mediaSchema);
 
 // observations.md (lightweight)
 $obs = "# Fake data observations (semantic-ex Phase 2)\n\n";
-$obs .= "Generated from var/fake/*.json — 50 records per atomic entity.\n\n";
+$obs .= "Generated from var/fake/*.jsonl — 50 records per atomic entity.\n\n";
 $logFields = [
     'Article' => [$articles, ['id','slug','title','body','excerpt','status','publishedAt','authorId','categoryId']],
     'Category' => [$categories, ['id','slug','name','description','parentId']],

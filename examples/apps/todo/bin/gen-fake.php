@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Generates var/fake/*.json: the tables (list, todo) and one sample of each
+ * Generates var/fake/: the tables (list.jsonl, todo.jsonl) and one sample of each
  * list projection (listIndex, todoList). Deterministic: mt_srand(42) and a fixed "today".
  */
 
@@ -112,8 +112,16 @@ $todoList = [
 $write = static function (string $name, mixed $data) use ($out): void {
     file_put_contents($out . '/' . $name, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
 };
-$write('list.json', $lists);
-$write('todo.json', $todos);
+$writeTable = static function (string $name, array $rows) use ($out): void {
+    $lines = '';
+    foreach ($rows as $row) {
+        $lines .= json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+    }
+
+    file_put_contents($out . '/' . $name, $lines);
+};
+$writeTable('list.jsonl', $lists);
+$writeTable('todo.jsonl', $todos);
 $write('listIndex.json', $listIndex);
 $write('todoList.json', $todoList);
 

@@ -24,7 +24,7 @@ use Ray\MediaQuery\SqlQueryInterface;
  * Swaps real-infra interfaces with deterministic in-memory fakes.
  *
  * Use context `fake-hal-api-app` (or `cli-fake-hal-api-app`) to run the app
- * without a real database / OAuth provider, backed by var/fake/*.json and
+ * without a real database / OAuth provider, backed by var/fake/*.jsonl and
  * a fixed user identity.
  *
  * @SuppressWarnings("PHPMD.CouplingBetweenObjects") composition root

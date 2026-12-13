@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Fills the migrated tables from var/fake/*.json, the data FakeSqlQuery serves.
+ * Fills the migrated tables from var/fake/*.jsonl, the data FakeSqlQuery serves.
  *
  * Usage: php bin/seed.php
  */
@@ -15,19 +15,17 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 $conn = require dirname(__DIR__) . '/migrations-db.php';
 assert($conn instanceof Connection);
 
-$load = static fn (string $name): array => json_decode(
-    (string) file_get_contents(dirname(__DIR__) . '/var/fake/' . $name),
-    true,
-    512,
-    JSON_THROW_ON_ERROR,
+$load = static fn (string $name): array => array_map(
+    static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+    file(dirname(__DIR__) . '/var/fake/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
 );
 
-$lists = $load('list.json');
+$lists = $load('list.jsonl');
 foreach ($lists as $row) {
     $conn->insert('lists', ['id' => $row['listId'], 'name' => $row['listName']]);
 }
 
-$todos = $load('todo.json');
+$todos = $load('todo.jsonl');
 foreach ($todos as $row) {
     $conn->insert('todos', [
         'id' => $row['todoId'],
