@@ -286,7 +286,8 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 
 1. ALPS の意味 descriptor と同じ名前のフィールドで、何度作っても同じ代表データを生成するスクリプトを書く。乱数は固定、「今日」も固定する。
 2. 決まり（手順 1）の境目が見える行を入れる。ページ送りが見えるなら 21 件以上のリスト、空リスト、全部完了のリスト。
-3. `openCount` や `done` のように書き込みで嘘になる値をデータに入れない。
+3. `openCount` や `done` のように書き込みで嘘になる値を、表（`.jsonl`）に入れない。
+4. `.jsonl` は表の行（Fake の SQL と seed が読む）、`.json` は応答の見本（docs と schema の検査に使う）。見本は schema ごとに `var/fake/<schema 名>.json` に置き、同名の `.jsonl` と並んでよい。
 
 **完了条件**:
 
