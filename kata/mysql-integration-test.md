@@ -55,7 +55,7 @@ protected function tearDown(): void
 
 ### setUp毎に全テーブルdrop → migrate → seed
 
-毎テスト状態をリセットする。migrate は `migrations.php` 設定の doctrine-migrations、seed は `var/fake/*.json` を流し込む `bin/seed.php`:
+毎テスト状態をリセットする。migrate は `migrations.php` 設定の doctrine-migrations、seed は `var/fake/*.jsonl` を流し込む `bin/seed.php`:
 
 ```php
 $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');

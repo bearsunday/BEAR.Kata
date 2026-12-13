@@ -94,7 +94,7 @@ private function normaliseDateTime(mixed $value): string|null
 
 ### テスト用のFake PDO
 
-正規形のテストは [`fake-sql-query`](./fake-sql-query.md) を使い回せるが、Raw PDO版はfake配線も自前になる。`sqlite::memory:` に `articles` schemaを作り、`var/fake/article.json` の行をINSERTして返すproviderを差し替える:
+正規形のテストは [`fake-sql-query`](./fake-sql-query.md) を使い回せるが、Raw PDO版はfake配線も自前になる。`sqlite::memory:` に `articles` schemaを作り、`var/fake/article.jsonl` の行をINSERTして返すproviderを差し替える:
 
 ```php
 /** @implements ProviderInterface<ExtendedPdoInterface> */

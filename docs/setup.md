@@ -87,7 +87,7 @@ composer serve:api       # HAL JSON API: http://127.0.0.1:8080
 ```bash
 composer test       # PHPUnit（MySQL なしでも実行可）
 composer tests      # cs + 静的解析 + PHPMD + PHPUnit
-composer fake       # var/fake/*.json を再生成
+composer fake       # var/fake/ を再生成（表は *.jsonl、応答の見本は *.json）
 composer schema     # var/json_schema/*.json を fake から再生成
 composer semantic   # fake → schema（semantic-ex フルパス）
 composer doc        # ApiDoc / OpenAPI / llms.txt / ALPS HTML+SVG を再生成

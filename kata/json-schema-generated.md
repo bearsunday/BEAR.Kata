@@ -12,7 +12,7 @@
 
 ### 導出規則（gen-schemas.php）
 
-制約は前もって決めず、`var/fake/*.json` の観測値から導出する。観測最大長は 50/100/200/500/1000… の nice 境界へ切り上げる:
+制約は前もって決めず、`var/fake/*.jsonl` の観測値から導出する。観測最大長は 50/100/200/500/1000… の nice 境界へ切り上げる:
 
 ```php
 function ceilToNice(int $n): int

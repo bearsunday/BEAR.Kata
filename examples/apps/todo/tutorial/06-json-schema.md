@@ -88,7 +88,7 @@ ALPS の状態 1 つに応答スキーマ 1 つを対応させる。状態の名
 |---|---|---|
 | `ListIndex` | `listIndex.json` | `var/fake/listIndex.json` |
 | `TodoList` | `todoList.json` | `var/fake/todoList.json` |
-| `Todo` | `todo.json` | `var/fake/todo.json`（表の行） |
+| `Todo` | `todo.json` | `var/fake/todo.jsonl`（表の行） |
 
 項目名は ALPS の descriptor の id（`listId`、`listName`、`todoId`）で、Fake のキーと同じである。リソースの body のキーもこの名前にするので、スキーマ・Fake・body が 1 つの語彙で揃う。
 

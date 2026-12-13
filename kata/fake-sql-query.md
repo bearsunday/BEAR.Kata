@@ -12,7 +12,7 @@
 
 ### FakeSqlQuery — in-memory の SqlQueryInterface
 
-`var/fake/*.json` をテーブルとして読み込み、public な `execLog` / `queryLog` でテストから発行内容をassertできる:
+`var/fake/*.jsonl`（1 行 1 行データ）をテーブルとして読み込み、public な `execLog` / `queryLog` でテストから発行内容をassertできる:
 
 ```php
 final class FakeSqlQuery implements SqlQueryInterface
@@ -28,8 +28,8 @@ final class FakeSqlQuery implements SqlQueryInterface
     ) {
         $fakeDir ??= dirname(__DIR__, 2) . '/var/fake';
         $this->tables = [
-            'article' => $this->load($fakeDir . '/article.json'),
-            'category' => $this->load($fakeDir . '/category.json'),
+            'article' => $this->load($fakeDir . '/article.jsonl'),
+            'category' => $this->load($fakeDir . '/category.jsonl'),
             // ...
         ];
     }
@@ -151,7 +151,7 @@ Fakeクラスは `Fake` prefix で `tests/Fake/`（namespace `BEAR\Kata\Fake`）
 - [`tests/Smoke/FakePostQueryRows.php`](../tests/Smoke/FakePostQueryRows.php)
 - [`src/Module/FakeModule.php`](../src/Module/FakeModule.php)
 - [`src/Module/TestModule.php`](../src/Module/TestModule.php)
-- [`var/fake/article.json`](../var/fake/article.json)
+- [`var/fake/article.jsonl`](../var/fake/article.jsonl)
 
 ## Tests
 
@@ -177,6 +177,6 @@ default PHPUnitはDBなしで動く。Fakeは便利データではなくQuery co
 - [`app-resource-test`](./app-resource-test.md) — このFakeの上でAppリソースをテストする
 - [`page-resource-test`](./page-resource-test.md) — Page/HTMLテストも同じFakeで動く
 - [`mysql-integration-test`](./mysql-integration-test.md) — Fakeで担保できない部分を実DBで検証する対
-- [`semantic-fake-data`](./semantic-fake-data.md) — Fakeの元データ `var/fake/*.json` の生成
+- [`semantic-fake-data`](./semantic-fake-data.md) — Fakeの元データ `var/fake/*.jsonl` の生成
 - [`db-command-write`](./db-command-write.md) — Fakeが代替するwrite側の本物のcontract
 - [`db-read-list-pager`](./db-read-list-pager.md) — getPages/FakePagesが支えるページング型

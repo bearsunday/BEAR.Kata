@@ -21,7 +21,7 @@ ALPS profile (`var/alps/profile.json`) を **唯一の意味論的ソース** �
 
 ```
 ALPS (Choreography 動詞 / Taxonomy 名詞)
-  └→ Fake データ (var/fake/*.json, mt_srand(42) で決定論的)
+  └→ Fake データ (var/fake/*.jsonl, *.json, mt_srand(42) で決定論的)
        └→ JSON Schema (var/json_schema/*.json, 観測から生成)
             └→ #[DbQuery] / #[Embed] / #[Link] / #[JsonSchema] のコード
                  └→ DB マイグレーション + シード
@@ -38,7 +38,7 @@ JSON Schema は **規定** ではなく **観測** から生成されるため�
 譲るが、要点は次の通り：
 
 - **FakeSqlQuery** (`tests/Fake/FakeSqlQuery.php`) — `SqlQueryInterface` の
-  本物の実装（モックではない）。`var/fake/*.json` の 50 件を載せ Read/Write を
+  本物の実装（モックではない）。`var/fake/*.jsonl` の 50 件を載せ Read/Write を
   PHP で完結。Resource は本物 PDO とフェイクで **同一レスポンス** を返す。
 - **SqlSmokeTest** (`tests/Smoke/SqlSmokeTest.php`) — `var/db/sql/*.sql` を
   実 SQLite に対し全件 `prepare` + `execute`。**SQL ファイル ↔ params の網羅性**
@@ -127,7 +127,7 @@ AGENTS.md は明示的に「これ以上 variation を増やすな」と釘を�
 
 | `composer` タスク | 出力 | 決定性 |
 | --- | --- | --- |
-| `composer fake` | `var/fake/*.json` (50 件 × 各エンティティ) | `mt_srand(42)` |
+| `composer fake` | `var/fake/*.jsonl`（表）と `*.json`（応答の見本） (50 件 × 各エンティティ) | `mt_srand(42)` |
 | `composer schema` | `var/json_schema/*.json` | fake から観測 |
 | `composer semantic` | 上記両方 | 同上 |
 | `composer doc` | `docs/openapi.json`, `docs/alps.html`, `docs/alps.svg`, `docs/llms.txt`, `docs/terms.html`, `docs/terms.md`, `docs/audit.md` | 属性から派生 |

@@ -280,7 +280,7 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 
 **入力**: `alps.json`。ページ送りが見える件数と、全部完了のリストなど、row が要る場面。
 
-**出力**: [`bin/gen-fake.php`](../../examples/apps/todo/bin/gen-fake.php)（手書き）と、それが作る `var/fake/*.json`（生成）。
+**出力**: [`bin/gen-fake.php`](../../examples/apps/todo/bin/gen-fake.php)（手書き）と、それが作る `var/fake/*.jsonl`（表）と `var/fake/*.json`（応答の見本）（生成）。
 
 **やること**:
 
@@ -310,7 +310,7 @@ git status --short var/fake      # 出力なし（2 回流しても同じ。comm
 <a id="step-6"></a>
 ## 手順 6 JSON Schema を作る
 
-**入力**: `var/fake/*.json`、手順 1 の決まり（長さ・必須・空にできるか）。
+**入力**: `var/fake/*.jsonl`・`var/fake/*.json`、手順 1 の決まり（長さ・必須・空にできるか）。
 
 **出力**:
 
@@ -537,7 +537,7 @@ composer test                          # OK (51 tests, 246 assertions)
 | `alps.json` | 手書き | なし。検査は `asd --validate alps.json`、図は `asd -o var/tmp/x.html alps.json` |
 | `kata.md` | 手書き | なし |
 | `mock/` | スキル `alps-to-mock` で生成、手で直せる | スキルに依頼 |
-| `var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
+| `var/fake/*.jsonl`、`var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
 | `var/json_schema/{listIndex,todoList,todo}.json`、`var/fake/observations.md` | 生成（`bin/gen-schemas.php` は手書き） | `composer schema` |
 | `var/json_schema/{list,todoRef}.json`、`var/json_validate/*.json` | 手書き | なし |
 | `tests/Story/Stories.php`（row） | 手書き | なし |

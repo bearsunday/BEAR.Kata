@@ -130,7 +130,7 @@ Note: `Page/Admin/*` is now behind an `AdminGuard` check backed by `UserInterfac
 
 | Command | Purpose |
 |---------|---------|
-| `composer fake` | Regenerate `var/fake/*.json` |
+| `composer fake` | Regenerate `var/fake/` (tables `*.jsonl`, response samples `*.json`) |
 | `composer schema` | Regenerate `var/json_schema/*.json` |
 | `composer semantic` | Both of the above |
 | `composer cli` | `bear-cli-gen` — generates `bin/cli/*` from `#[Cli]`-annotated resources |

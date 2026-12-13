@@ -9,8 +9,8 @@ ALPS の語彙で、何度作っても同じ代表データを生成する。
 | ファイル | 内容 |
 |---|---|
 | [`bin/gen-fake.php`](../bin/gen-fake.php) | データを作るスクリプト |
-| [`var/fake/list.json`](../var/fake/list.json) | エンティティ「リスト」の表（8 行） |
-| [`var/fake/todo.json`](../var/fake/todo.json) | エンティティ「ToDo」の表（50 行） |
+| [`var/fake/list.jsonl`](../var/fake/list.jsonl) | エンティティ「リスト」の表（8 行、1 行に 1 行データ） |
+| [`var/fake/todo.jsonl`](../var/fake/todo.jsonl) | エンティティ「ToDo」の表（50 行、1 行に 1 行データ） |
 | [`var/fake/listIndex.json`](../var/fake/listIndex.json) | 状態 `ListIndex` の応答の見本 |
 | [`var/fake/todoList.json`](../var/fake/todoList.json) | 状態 `TodoList` の応答の見本 |
 
@@ -45,11 +45,12 @@ php bin/gen-fake.php
 lists=8 todos=50
 ```
 
-リストごとの内訳を、生成した `var/fake/todo.json` から数える。
+リストごとの内訳を、生成した `var/fake/todo.jsonl` から数える。
 
 ```bash
-php -r '$t=json_decode(file_get_contents("var/fake/todo.json"),true);
-$l=json_decode(file_get_contents("var/fake/list.json"),true);
+php -r '$rows=fn($f)=>array_map(fn($s)=>json_decode($s,true),file($f,FILE_IGNORE_NEW_LINES));
+$t=$rows("var/fake/todo.jsonl");
+$l=$rows("var/fake/list.jsonl");
 foreach($l as $x){$n=0;$o=0;foreach($t as $r){if($r["listId"]===$x["listId"]){$n++;$o+=$r["completedAt"]===null;}}
 echo $x["listId"]," ",$x["listName"]," 全部=$n 未完了=$o\n";}'
 ```
@@ -168,16 +169,16 @@ private function toList(array $list): TodoList
 
 ## 5. ファイル名の付け方
 
-`var/fake/<状態>.json` という規則では、このアプリは名前が紛らわしい。
+表は `var/fake/<エンティティ>.jsonl`、応答の見本は `var/fake/<状態>.json` という規則である。このアプリは名前が紛らわしい。
 
 | ファイル | 中身 |
 |---|---|
-| `list.json` | エンティティ「リスト」の表 |
-| `todo.json` | エンティティ「ToDo」の表 |
+| `list.jsonl` | エンティティ「リスト」の表 |
+| `todo.jsonl` | エンティティ「ToDo」の表 |
 | `listIndex.json` | 状態 `ListIndex` の見本 |
 | `todoList.json` | 状態 `TodoList` の見本（1 つのリストの ToDo の一覧） |
 
-`todoList.json` は「ToDo のリスト」であって、エンティティ「リスト」の表ではない。取り違えやすいので、表は小文字 1 語（`list.json`）、状態の見本は状態名を lowerCamelCase にしたもの（`listIndex.json`）と覚える。
+`todoList.json` は「ToDo のリスト」であって、エンティティ「リスト」の表ではない。取り違えやすいので、表は小文字 1 語（`list.jsonl`）、状態の見本は状態名を lowerCamelCase にしたもの（`listIndex.json`）と覚える。
 
 ## 確かめる
 
@@ -185,19 +186,19 @@ private function toList(array $list): TodoList
 
 ```bash
 cd examples/apps/todo
-TZ=Asia/Tokyo php bin/gen-fake.php && md5 -q var/fake/list.json var/fake/todo.json var/fake/listIndex.json var/fake/todoList.json
-TZ=UTC php bin/gen-fake.php && md5 -q var/fake/list.json var/fake/todo.json var/fake/listIndex.json var/fake/todoList.json
+TZ=Asia/Tokyo php bin/gen-fake.php && md5 -q var/fake/list.jsonl var/fake/todo.jsonl var/fake/listIndex.json var/fake/todoList.json
+TZ=UTC php bin/gen-fake.php && md5 -q var/fake/list.jsonl var/fake/todo.jsonl var/fake/listIndex.json var/fake/todoList.json
 ```
 
 ```text
 lists=8 todos=50
-0a828c3f03e6fdfed52cfe747e7f57d6
-4568d4aeca5a58c28ec4390fef450c18
+b5927922218210973ea2883bf428e7de
+6a90512372d004c19a9bff21f28b4ab0
 41099a6c74d05eef46e8d7c2e396e7f4
 dcbc2b572a294481992fc717b7f74942
 lists=8 todos=50
-0a828c3f03e6fdfed52cfe747e7f57d6
-4568d4aeca5a58c28ec4390fef450c18
+b5927922218210973ea2883bf428e7de
+6a90512372d004c19a9bff21f28b4ab0
 41099a6c74d05eef46e8d7c2e396e7f4
 dcbc2b572a294481992fc717b7f74942
 ```
@@ -208,14 +209,14 @@ dcbc2b572a294481992fc717b7f74942
 
 - **「今日」を固定し忘れる。** `mt_srand` だけで安心すると、翌日に `dueDate` が変わって差分が出る。
 - **`openCount` や `done` をデータに足したくなる。** 書き込みのあとで嘘になる。数えるのは `FakeSqlQuery`。
-- **`list.json` と `todoList.json` を取り違える。** 前者は表、後者は応答の見本。
+- **`list.jsonl` と `todoList.json` を取り違える。** 前者は表、後者は応答の見本。
 - **件数だけ合わせて、要る行を落とす。** 50 行あっても、20 件を超えるリストが無ければ、ページ送りの row は書けない。
 
 ## 次の章へ
 
 次の章へ渡すもの。
 
-- `var/fake/list.json` と `var/fake/todo.json`。7 章の `FakeSqlQuery` と、9 章の seed の入力になる。
+- `var/fake/list.jsonl` と `var/fake/todo.jsonl`。7 章の `FakeSqlQuery` と、9 章の seed の入力になる。
 - `listIndex.json` と `todoList.json`。6 章でスキーマの形を観察する。
 - フィールド名は ALPS の id と同じなので、スキーマの項目名と一致する。
 
