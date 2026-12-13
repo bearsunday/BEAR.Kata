@@ -93,6 +93,11 @@ $loadJson = static fn (string $name) => array_map(
 
 $articles = $loadJson('article.jsonl');
 foreach ($articles as $row) {
+    $publishedAt = null;
+    if (! empty($row['publishedAt'])) {
+        $publishedAt = (new DateTimeImmutable($row['publishedAt']))->format('Y-m-d H:i:s');
+    }
+
     $conn->insert('articles', [
         'id' => $row['id'],
         'slug' => $row['slug'],
