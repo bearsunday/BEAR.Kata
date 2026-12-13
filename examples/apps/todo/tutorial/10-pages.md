@@ -366,7 +366,7 @@ protected function newResource(): ResourceInterface
 }
 ```
 
-このテストは `HttpResource` の第 3 引数で、`Sec-Fetch-Site: same-origin` を全リクエストに付ける。ブラウザが同一オリジンのリクエストに付けるヘッダを真似たものである。アプリはこのヘッダを参照しないので、外しても 51 件は通る。
+このテストは `HttpResource` の第 3 引数で、`Sec-Fetch-Site: same-origin` を全リクエストに付ける。ブラウザが同一オリジンのリクエストに付けるヘッダを真似たものである。アプリはこのヘッダを参照しないので、外しても 56 件は通る。
 
 [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php)
 
@@ -497,10 +497,10 @@ composer test
 ```
 
 ```text
-OK (51 tests, 246 assertions)
+OK (56 tests, 256 assertions)
 ```
 
-Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16 である。同じ row が、3 つの土台（Fake・実 SQLite・HTML）で成り立つ。
+Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16、応答の見本のスキーマ検査 5 である。同じ row が、3 つの土台（Fake・実 SQLite・HTML）で成り立つ。
 
 ## 入れなかったもの
 

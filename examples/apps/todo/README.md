@@ -31,7 +31,7 @@ composer test
 テスト用の DB を作り、ストーリーの 1 文ごとを API と HTML で流す。
 
 ```
-OK (51 tests, 246 assertions)
+OK (56 tests, 256 assertions)
 ```
 
 ## 設計

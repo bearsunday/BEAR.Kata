@@ -549,7 +549,7 @@ ls tests/Story/golden | wc -l
       17
 ```
 
-`composer test`（9 章の実 DB と 10 章の HTML を含む）は `OK (51 tests, 246 assertions)` になる。この章では `ResourceStoryTest` だけを見ればよい。
+`composer test`（9 章の実 DB と 10 章の HTML を含む）は `OK (56 tests, 256 assertions)` になる。この章では `ResourceStoryTest` だけを見ればよい。
 
 ## つまずきやすい所
 

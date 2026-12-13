@@ -456,7 +456,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 
 ```bash
 cd examples/apps/todo
-composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (51 tests, 246 assertions)）
+composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (56 tests, 256 assertions)）
 ```
 
 `composer test` はテスト用 DB を作り直してから PHPUnit を実行する。`phpunit` だけを直接呼ぶと `var/db/test.sqlite3` が無くて落ちる。
@@ -496,7 +496,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 ```bash
 cd examples/apps/todo
-composer test                          # OK (51 tests, 246 assertions)
+composer test                          # OK (56 tests, 256 assertions)
 ./vendor/bin/story-docs --alps=.       # Generated 18 files in .../docs/stories
 ```
 
