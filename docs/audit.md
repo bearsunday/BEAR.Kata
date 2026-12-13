@@ -1,11 +1,11 @@
 # API Documentation Audit
 
 ## Summary
-- Resources: 23
-- Operations: 39
-- Operations with response schema: 34
+- Resources: 24
+- Operations: 40
+- Operations with response schema: 35
 - Operations with request schema: 14
-- Operations with ALPS attributes: 30
+- Operations with ALPS attributes: 31
 
 ## Audit Scope
 This report checks the metadata fields used by the BEAR.ApiDoc audit pass. OpenAPI summaries can be derived separately, so a `Missing operation summary` finding can remain even when `docs/openapi.json` has a non-empty `summary`. Treat it as a prompt to add explicit source summaries for the audit pass.
@@ -52,6 +52,10 @@ This report checks the metadata fields used by the BEAR.ApiDoc audit pass. OpenA
 - Missing operation summary.
 
 ### PUT /author
+- Missing resource class summary.
+- Missing operation summary.
+
+### GET /authors
 - Missing resource class summary.
 - Missing operation summary.
 

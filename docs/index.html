@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>MyVendor.Cms API</title>
+<title>BEAR.Kata API</title>
 <link rel="profile" href="https://bearsunday.github.io/BEAR.ApiDoc/alps/apidoc.xml">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/3.0.1/github-markdown.min.css">
 <link rel="stylesheet" href="https://bearsunday.github.io/BEAR.ApiDoc/apidoc.css">
 </head>
 <body>
 <div class="markdown-body">
-<h1>MyVendor.Cms API</h1>
+<h1>BEAR.Kata API</h1>
 <p>API Document</p>
 
 <h2>Endpoints</h2>
@@ -444,6 +444,14 @@
 
     </div></td>
 
+</tr>
+<tr>
+  <td rowspan="1" class="path-cell" id="path-authors">/authors</td>
+  <td class="method-cell"><span class="ti safe"></span>GET<div class="method-alps"><a href="alps.html#goAuthorList" class="alps-link">goAuthorList</a></div></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td><a href="#AuthorList" class="schema-link">AuthorList</a></td>
 </tr>
 <tr>
   <td rowspan="1" class="path-cell" id="path-categories">/categories</td>
@@ -1405,6 +1413,43 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td>
     <div class="extra-info">
       <span class="badge href">href: app://self/articles</span>
+    </div>
+  </td>
+</tr>
+
+</tbody>
+</table>
+</div>
+<div class="object-section" id="AuthorList">
+<h3 class="object-name"><a href="schemas/authorList.json" class="schema-file-link" title="JSON Schema">📄</a>AuthorList</h3>
+<table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Description</th><th>Meta</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="prop-name">items</span></td>
+  <td><span class="badge type-array">array</span></td>
+  <td class="param-desc"></td>
+  <td><div class="extra-info">
+
+    </div></td>
+</tr>
+<tr>
+  <td><span class="prop-name">count</span></td>
+  <td><span class="badge type-int">int</span></td>
+  <td class="param-desc"></td>
+  <td><div class="extra-info">
+      <span class="badge constraint">minimum: 0</span>
+    </div></td>
+</tr>
+<tr class="link-row">
+  <td class="prop-name"><span class="ti safe"></span><a href="#Author">goAuthor</a></td>
+  <td><span class="badge link">link</span></td>
+  <td class="param-desc"></td>
+  <td>
+    <div class="extra-info">
+      <span class="badge href">href: app://self/author{?id}</span>
     </div>
   </td>
 </tr>
