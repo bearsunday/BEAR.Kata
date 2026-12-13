@@ -524,6 +524,43 @@ PHP-CS-Fixer) を検討してください。
 します。ハンドラより上にヘルパがあると、読み手は entry point に到達する前に
 内部 plumbing をスキップする必要が出てきます。
 
+### 処理は継承ではなく注入で共有する
+
+BEAR のクラスは、親クラスのメソッドを子クラスから呼びません。アプリケーションの
+クラスにも同じ原則を当てはめます。リソースが呼ぶメソッドを持つ基底クラスや trait
+（`$this->show(…)`、`parent::…()`）を作りません。共有したい処理ができたら、
+クラスにして注入します
+（[コーディングガイド](https://bearsunday.github.io/manuals/1.0/ja/coding-guide.html)）。
+
+- App を見せるだけの GET の Page は、`#[Embed(rel: '_self', src: 'app://self/…')]`
+  で宣言します。App の body と status code は Embed が Page に写すので、ヘルパーは
+  要りません。
+- POST の Page は、App の結果から 303 と `Location` を自分で書きます。数行なので、
+  1 か所にまとめずに各 Page に書きます。
+
+```php
+public function onPost(string $todoId): static
+{
+    $app = $this->resource->put('app://self/todo-complete', ['todoId' => $todoId]);
+    $this->code = $app->code;
+    $this->body = $app->body;
+    if ($app->code === Code::SEE_OTHER) {
+        $this->headers['Location'] = $app->headers['Location'];
+    }
+
+    return $this;
+}
+```
+
+App が 201 を返すときは、Page が同じ `Location` への 303 に変えます
+（`examples/apps/todo/src/Resource/Page/Lists.php`）。
+
+フレームワークが拡張点として用意した基底クラスと trait は対象外です。Ray.Di の
+`AbstractModule`（`$this->bind()`）、Qiq の `HtmlHelpers`、bear/streamer の
+`StreamTransferInject`、例外の `parent::__construct()`。テストも対象外です。
+テストケースは基底のテストケースを継承し、`AbstractWorkflowTestCase` の
+`follow()` のようなヘルパーを呼んでかまいません。
+
 ## 5. Read/Write SQL contract
 
 - `SELECT` のカラム順は entity の `__construct` の positional 引数順と
