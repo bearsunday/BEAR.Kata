@@ -16,7 +16,7 @@
         "bear/csrf": "^0.1",
         "bear/package": "^1.14",
         "bear/qiq-module": "^2.0",
-        "bear/query-repository": "1.x-dev",
+        "bear/query-repository": "^1.20.2",
         "bear/resource": "1.x-dev",
         "bear/streamer": "^1.4",
         "bear/sunday": "^1.6",
