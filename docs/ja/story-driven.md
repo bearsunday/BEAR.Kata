@@ -569,6 +569,7 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/ 
 | `alps.json` | 手書き | なし。検査は `asd --validate alps.json`、図は `asd -o var/tmp/x.html alps.json` |
 | `kata.md` | 手書き | なし |
 | `mock/` | スキル `alps-to-mock` で生成、手で直せる | スキルに依頼 |
+| `mock/approved/` | 利用者が承認した絵（コミットする） | なし。承認したときに `mock/preview/` から移す |
 | `var/fake/*.jsonl`、`var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
 | `var/json_schema/{listIndex,todoList,todo}.json`、`var/fake/observations.md` | 生成（`bin/gen-schemas.php` は手書き） | `composer schema` |
 | `var/json_schema/{list,todoRef}.json`、`var/json_validate/*.json` | 手書き | なし |
@@ -578,7 +579,7 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/ 
 | `var/db/sql/*.sql`、マイグレーション | 手書き | なし。seed は `bin/seed.php`（`composer sqlite:up` が流す） |
 | `src/Resource/`、`templates/` | 手書き | なし |
 | `README.md` | 手書き | なし |
-| `docs/stories/`、スクリーンショット | 生成（コミットしない） | `./vendor/bin/story-screens`、`./vendor/bin/story-docs --alps=.` |
+| `docs/stories/`、`story-screens` のスクリーンショット | 生成（コミットしない） | `./vendor/bin/story-screens`、`./vendor/bin/story-docs --alps=.` |
 
 ### 変更の種類 × 影響する成果物
 
