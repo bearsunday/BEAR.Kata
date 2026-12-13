@@ -15,6 +15,14 @@ if ($samples === [] && $tables === []) {
     throw new RuntimeException('No fake data in var/fake.');
 }
 
+$clashes = array_intersect(
+    array_map(static fn (string $file): string => basename($file, '.json'), $samples),
+    array_map(static fn (string $file): string => basename($file, '.jsonl'), $tables),
+);
+if ($clashes !== []) {
+    throw new RuntimeException('Both <name>.json and <name>.jsonl in var/fake would write docs/examples/<name>.json: ' . implode(', ', $clashes));
+}
+
 $examples = 'docs/examples';
 if (! is_dir($examples)) {
     mkdir($examples, 0777, true);
