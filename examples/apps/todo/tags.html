@@ -36,20 +36,30 @@
         <p data-role="goal">ToDo の内容が新しい予定に合っている。</p>
         <p data-role="evidence">ToDo に直した内容が出て、送らなかった項目は前の値のまま出る。</p>
       </dd>
-      <dt id="flow-user-mark-done" data-actor="user" data-spans="feature-todo feature-done">終わった印を付け外しする</dt>
-      <dd>利用者が終わった ToDo に完了の印を付け、間違えたら外す。
+      <dt id="flow-user-mark-done" data-actor="user" data-spans="feature-todo feature-done">終わった印を付ける</dt>
+      <dd>利用者が終わった ToDo に完了の印を付ける。印の付いた ToDo にもう一度付けても変わらない。
+        <p data-role="goal">終わった ToDo に完了の印が付いている。</p>
+        <p data-role="evidence">完了の印を付けた ToDo には完了日時が出る。もう一度付けても完了日時は最初のまま出る。</p>
+      </dd>
+      <dt id="flow-user-unmark-done" data-actor="user" data-spans="feature-todo feature-done">間違えた印を外す</dt>
+      <dd>利用者が間違えて付けた完了の印を外す。
         <p data-role="goal">ToDo の完了の印が進み具合と合っている。</p>
-        <p data-role="evidence">完了の印を付けた ToDo には完了日時が出て、外すと印と完了日時が消える。</p>
+        <p data-role="evidence">印を外した ToDo から、印と完了日時が消える。</p>
       </dd>
       <dt id="flow-user-clean-up" data-actor="user" data-spans="feature-todo feature-done">一覧を片付ける</dt>
       <dd>利用者が要らなくなった ToDo を消し、終わった ToDo をまとめて消す。
         <p data-role="goal">要らない ToDo と終わった ToDo がリストから消えている。</p>
         <p data-role="evidence">リストの ToDo 一覧に、消した ToDo が出ない。</p>
       </dd>
-      <dt id="flow-user-reorganize-lists" data-actor="user" data-spans="feature-list">リストを組み直す</dt>
-      <dd>利用者がリストの名前を直し、要らなくなったリストを消す。別のリストと同じ名前には直せない。
-        <p data-role="goal">リストの名前と数が、今の分け方に合っている。</p>
-        <p data-role="evidence">リストに新しい名前が出る。消したリストは、リストの一覧に出ない。</p>
+      <dt id="flow-user-rename-list" data-actor="user" data-spans="feature-list">リストの名前を直す</dt>
+      <dd>利用者がリストの名前を直す。別のリストと同じ名前には直せない。
+        <p data-role="goal">リストの名前が、今の分け方に合っている。</p>
+        <p data-role="evidence">リストに新しい名前が出る。使われている名前には直せず、断られる。</p>
+      </dd>
+      <dt id="flow-user-delete-list" data-actor="user" data-spans="feature-list">要らないリストを消す</dt>
+      <dd>利用者が要らなくなったリストを消す。リストの中の ToDo も一緒に消える。
+        <p data-role="goal">リストの一覧が、要るリストだけになっている。</p>
+        <p data-role="evidence">消したリストは、リストの一覧に出ない。</p>
       </dd>
     </dl>
   </section>

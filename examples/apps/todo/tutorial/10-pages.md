@@ -461,17 +461,18 @@ Took 44 screenshots of 16 stories in /.../tests/Http/log/screen
 Generated 18 files in /.../docs/stories
 ```
 
-`--alps=.` が要るのは、`alps.json` がアプリの直下にあるためである。`--alps` の既定は `<projectRoot>/docs` である。出力先の既定は `docs/stories` で、`index.md` と、row ごとのページ 17 枚が入る。`index.md` の見出しは `Story (17) · Flow (7)` である。
+`--alps=.` が要るのは、`alps.json` がアプリの直下にあるためである。`--alps` の既定は `<projectRoot>/docs` である。出力先の既定は `docs/stories` で、`index.md` と、row ごとのページ 17 枚が入る。`index.md` の見出しは `Story (17) · Flow (9)` である。
 
-`index.md` は、フローごとに row を並べる。フローは 7 つで、すべての row がどれかのフローに入る。フローのタグが無い row があると、`Untagged` の見出しに出る。今は出ない。
+`index.md` は、フローごとに row を並べる。フローは 9 つで、すべての row がどれかのフローに入る。フローのタグが無い row があると、`Untagged` の見出しに出る。今は出ない。
 
 ```text
 | Story | Flow |
 | --- | --- |
 ...
-| **flow-user-reorganize-lists** | |
+| **flow-user-rename-list** | |
 | [user renames a list](user-renames-a-list.md) | /todos<br>/list\-rename (1)<br>/todos `200` |
 | [user cannot rename a list to a used name](user-cannot-rename-a-list-to-a-used-name.md) | /todos<br>/list\-rename `409` |
+| **flow-user-delete-list** | |
 | [user deletes a list](user-deletes-a-list.md) | /todos<br>/lists `200` |
 
 ## Unfollowed Transitions (0)

@@ -82,18 +82,18 @@
 |---|---|---|---|
 | `goListIndex` | `safe` | `#ListIndex` | `actor-user feature-list flow-user-split-lists flow-user-pick-next` |
 | `doCreateList` | `unsafe` | `#TodoList` | `actor-user feature-list flow-user-split-lists` |
-| `doRenameList` | `idempotent` | `#TodoList` | `actor-user feature-list flow-user-reorganize-lists` |
-| `doDeleteList` | `idempotent` | `#ListIndex` | `actor-user feature-list flow-user-reorganize-lists` |
-| `goTodoList` | `safe` | `#TodoList` | `actor-user feature-todo flow-user-write-todo flow-user-pick-next flow-user-edit-todo flow-user-mark-done flow-user-clean-up` |
-| `goTodo` | `safe` | `#Todo` | `actor-user feature-todo flow-user-pick-next flow-user-edit-todo flow-user-mark-done flow-user-clean-up` |
+| `doRenameList` | `idempotent` | `#TodoList` | `actor-user feature-list flow-user-rename-list` |
+| `doDeleteList` | `idempotent` | `#ListIndex` | `actor-user feature-list flow-user-delete-list` |
+| `goTodoList` | `safe` | `#TodoList` | `actor-user feature-todo flow-user-write-todo flow-user-pick-next flow-user-edit-todo flow-user-mark-done flow-user-unmark-done flow-user-clean-up` |
+| `goTodo` | `safe` | `#Todo` | `actor-user feature-todo flow-user-pick-next flow-user-edit-todo flow-user-mark-done flow-user-unmark-done flow-user-clean-up` |
 | `doCreateTodo` | `unsafe` | `#Todo` | `actor-user feature-todo flow-user-write-todo` |
 | `doUpdateTodo` | `idempotent` | `#Todo` | `actor-user feature-todo flow-user-edit-todo` |
-| `doCompleteTodo` | `idempotent` | `#Todo` | `actor-user feature-done flow-user-mark-done` |
-| `doReopenTodo` | `idempotent` | `#Todo` | `actor-user feature-done flow-user-mark-done` |
+| `doCompleteTodo` | `idempotent` | `#Todo` | `actor-user feature-done flow-user-mark-done flow-user-unmark-done` |
+| `doReopenTodo` | `idempotent` | `#Todo` | `actor-user feature-done flow-user-unmark-done` |
 | `doDeleteTodo` | `idempotent` | `#TodoList` | `actor-user feature-done flow-user-clean-up` |
 | `doClearCompleted` | `idempotent` | `#TodoList` | `actor-user feature-done flow-user-clean-up` |
 
-どの遷移にも `flow-*` が付く。遷移にフローが付かないのは、ストーリーが足りないしるしである。このアプリでは、リスト名の変更（`doRenameList`）と削除（`doDeleteList`）がそうだった。利用者に提案して 7 本目のストーリーを足し、2 つの遷移に `flow-user-reorganize-lists` を付けた（[1 章](01-stories.md#4-受け取って校正する)）。
+どの遷移にも `flow-*` が付く。遷移にフローが付かないのは、ストーリーが足りないしるしである。このアプリでは、リスト名の変更（`doRenameList`）と削除（`doDeleteList`）がそうだった。利用者に提案して名前を直すストーリーと消すストーリーを足し、2 つの遷移に `flow-user-rename-list` と `flow-user-delete-list` を 1 つずつ付けた（[1 章](01-stories.md#4-受け取って校正する)）。
 
 ## 4. 検査する
 

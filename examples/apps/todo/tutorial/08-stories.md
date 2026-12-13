@@ -265,7 +265,7 @@ OK (17 tests, 105 assertions)
 | `flow-user-write-todo` | `doCreateTodo`（`LinkRelException`） | `Todos::onPost`、`Todo::onGet`、`TodoCreateInput` |
 | `flow-user-pick-next` | 1 row 目は red にならず、golden がないという失敗だけ。2 row 目は `goTodo` | `goTodo` の `#[Link]` |
 | `flow-user-edit-todo` | `doUpdateTodo` | `Todo::onPut`、`TodoUpdateInput` |
-| `flow-user-mark-done` | `doCompleteTodo` | `TodoComplete`、`TodoReopen`、`#[Link]` |
+| `flow-user-mark-done`、`flow-user-unmark-done` | `doCompleteTodo` | `TodoComplete`、`TodoReopen`、`#[Link]` |
 | `flow-user-clean-up` | `doDeleteTodo`、`doClearCompleted` | `Todo::onDelete`、`TodoClear` |
 
 ### red にならない row
@@ -387,9 +387,9 @@ row は 1 つのリクエストの鎖で閉じる。「前の row で作った�
 
 直したのは次のとおりである。
 
-- 7 本目のストーリー「リストの名前を直し、要らなくなったリストを消したい」と、その決まり（同じ名前には直せない、消すと ToDo も消える、戻せない）を [`stories.md`](../stories.md) に足した。
-- `tags.html` に `flow-user-reorganize-lists` を足し、`doRenameList` と `doDeleteList` に付けた。
-- 3 本の row に `'flow' => 'flow-user-reorganize-lists'` を付けた。
+- ストーリー「リストの名前を直したい」「要らなくなったリストを消したい」と、その決まり（同じ名前には直せない、消すと ToDo も消える、戻せない）を [`stories.md`](../stories.md) に足した。
+- `tags.html` に `flow-user-rename-list` と `flow-user-delete-list` を足し、`doRenameList` と `doDeleteList` に 1 つずつ付けた。
+- 3 本の row に `'flow' => 'flow-user-rename-list'`（2 本）と `'flow' => 'flow-user-delete-list'`（1 本）を付けた。
 
 ```php
 'user renames a list' => [
@@ -398,7 +398,7 @@ row は 1 つのリクエストの鎖で閉じる。「前の row で作った�
     'path' => '/todos',
     'body' => ['listId' => 7, 'listName' => 'そのうち'],
     'description' => '利用者がリスト「いつかやる」の名前を「そのうち」に変える。',
-    'flow' => 'flow-user-reorganize-lists',
+    'flow' => 'flow-user-rename-list',
 ],
 ```
 

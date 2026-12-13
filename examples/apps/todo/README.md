@@ -1,6 +1,6 @@
 # ToDo
 
-リストに分けてやることを書き、期日と優先度を付け、終わったら完了にするアプリ。7 本のユーザーストーリー（[stories.md](stories.md)）から作った。
+リストに分けてやることを書き、期日と優先度を付け、終わったら完了にするアプリ。9 本のユーザーストーリー（[stories.md](stories.md)）から作った。
 
 画面の流れとスクリーンショットは [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) で見られる。
 
