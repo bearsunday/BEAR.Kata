@@ -112,6 +112,7 @@ This index reports lexical identifier matches only; it does not prove semantic e
 
 - usages:
   - schema property: articleList.json#/properties/count
+  - schema property: authorList.json#/properties/count
   - schema property: cache_article_tags.json#/properties/count
 
 ### `dependencyUri`
@@ -234,6 +235,7 @@ This index reports lexical identifier matches only; it does not prove semantic e
 
 - usages:
   - schema property: articleList.json#/properties/items
+  - schema property: authorList.json#/properties/items
   - schema property: cache_article_tags.json#/properties/items
   - schema property: categoryList.json#/properties/items
   - schema property: tagList.json#/properties/items

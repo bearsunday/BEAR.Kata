@@ -556,6 +556,23 @@
                 }
             }
         },
+        "/authors": {
+            "get": {
+                "operationId": "goAuthorList",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthorList"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/categories": {
             "get": {
                 "operationId": "goCategoryList",
@@ -1819,6 +1836,25 @@
                         "description": "Optional biography",
                         "minLength": 0,
                         "maxLength": 50
+                    }
+                }
+            },
+            "AuthorList": {
+                "title": "AuthorList",
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Author"
+                        }
+                    },
+                    "count": {
+                        "type": "integer",
+                        "minimum": 0
                     }
                 }
             },

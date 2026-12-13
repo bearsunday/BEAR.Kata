@@ -2,7 +2,7 @@
 
 API Document
 
-## Routes (23)
+## Routes (24)
 
 | HTTP Route | Methods | Resource |
 |------------|---------|----------|
@@ -11,6 +11,7 @@ API Document
 | /articles | GET | App/Articles |
 | /auth | GET, POST | App/Auth |
 | /author | GET, POST, PUT | App/Author |
+| /authors | GET | App/Authors |
 | /categories | GET | App/Categories |
 | /category | GET, POST, PUT, DELETE | App/Category |
 | /media | GET, POST, DELETE | App/Media |
@@ -30,7 +31,7 @@ API Document
 | /variations/article-sql-query | GET | App/Variations/ArticleSqlQuery |
 | /variations/media-stream | GET | App/Variations/MediaStream |
 
-## ResourceObjects (23)
+## ResourceObjects (24)
 
 ### App/Article
 `/article`
@@ -72,6 +73,13 @@ API Document
 | GET | id* | href(goArticleList) |
 | POST | name*, email*, bio | - |
 | PUT | id*, name*, email*, bio | - |
+
+### App/Authors
+`/authors`
+
+| Method | Parameters | Links |
+|--------|------------|-------|
+| GET | - | href(goAuthor) |
 
 ### App/Categories
 `/categories`
@@ -209,7 +217,7 @@ API Document
 |--------|------------|-------|
 | GET | id* | - |
 
-## Responses (17)
+## Responses (18)
 
 | Response | Schema | Properties |
 |----------|--------|------------|
@@ -219,6 +227,7 @@ API Document
 | Auth_authorization | auth_authorization.json | authorizationUrl |
 | Auth_response | auth_response.json | id, provider, subject, email, name, message, reason |
 | Author | author.json | id, name, email, bio |
+| AuthorList | authorList.json | items, count |
 | CategoryList | categoryList.json | items, totalCount |
 | Category | category.json | id, slug, name, description, parentId |
 | Media | media.json | id, filename, mimeType, url, alt, width, height |
