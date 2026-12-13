@@ -124,7 +124,7 @@ $uuid = static fn (): string => sprintf(
 
 ## 3. フィールド名は ALPS の id
 
-`list.json` の `listId` `listName`、`todo.json` の `todoId` `title` `note` `dueDate` `priority` は、ALPS の descriptor id と同じ綴りにする。
+`list.jsonl` の `listId` `listName`、`todo.jsonl` の `todoId` `title` `note` `dueDate` `priority` は、ALPS の descriptor id と同じ綴りにする。
 
 ```json
 {
@@ -137,16 +137,16 @@ $uuid = static fn (): string => sprintf(
 
 BEAR.Kata 本体の fake は主キーを `id` と書く。それは本体の ALPS が `id` だから。このアプリの ALPS は `listId` と `todoId` なので、そちらに合わせる。
 
-`todo.json` の `completedAt` は、ALPS の意味 descriptor `completedAt` に対応する。`done` という列は持たない（次の節）。
+`todo.jsonl` の `completedAt` は、ALPS の意味 descriptor `completedAt` に対応する。`done` という列は持たない（次の節）。
 
 ## 4. 計算で出る値は焼き込まない
 
 `openCount` と `done` は、書き込みで変わる値。データに焼き込むと、`doCompleteTodo` のあとで嘘になる。
 
-- `todo.json` に `done` 列は無い。完了は `completedAt` が null かどうかで表す。
-- `list.json` に `openCount` は無い。
+- `todo.jsonl` に `done` 列は無い。完了は `completedAt` が null かどうかで表す。
+- `list.jsonl` に `openCount` は無い。
 
-読むたびに数えるのは、`FakeSqlQuery` の役目になる。テストの [`FakeSqlQuery`](../tests/Fake/FakeSqlQuery.php) は、`list.json` と `todo.json` をメモリ上の表として読み、未完了の ToDo を数えて返す。
+読むたびに数えるのは、`FakeSqlQuery` の役目になる。テストの [`FakeSqlQuery`](../tests/Fake/FakeSqlQuery.php) は、`list.jsonl` と `todo.jsonl` をメモリ上の表として読み、未完了の ToDo を数えて返す。
 
 ```php
 private function toList(array $list): TodoList
