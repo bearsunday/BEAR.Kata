@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2347b27791d5f14700700af712c0d099",
+    "content-hash": "8fd7b7b47ff55281a3a13021f44da6ad",
     "packages": [
         {
             "name": "aura/cli",
@@ -589,40 +589,36 @@
         },
         {
             "name": "bear/query-repository",
-            "version": "1.x-dev",
+            "version": "1.20.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.QueryRepository.git",
-                "reference": "55b683c4dd3f8b2d338c164250a35358355c4380"
+                "reference": "7e9305f013efa844755d3232c1e1fb351a040784"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.QueryRepository/zipball/55b683c4dd3f8b2d338c164250a35358355c4380",
-                "reference": "55b683c4dd3f8b2d338c164250a35358355c4380",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.QueryRepository/zipball/7e9305f013efa844755d3232c1e1fb351a040784",
+                "reference": "7e9305f013efa844755d3232c1e1fb351a040784",
                 "shasum": ""
             },
             "require": {
-                "bear/resource": "^1.36",
-                "bear/sunday": "^1.10",
-                "ext-zlib": "*",
+                "bear/resource": "^1.34.2",
+                "bear/sunday": "^1.5",
                 "koriym/semantic-logger": "^0.11.1",
                 "php": "^8.2",
                 "psr/cache": "^1.0 || ^2.0 || ^3.0",
                 "psr/log": "^2.0 || ^3.0",
                 "ray/aop": "^2.19.1",
-                "ray/di": "^2.25",
-                "ray/input-query": "^1.1",
+                "ray/di": "^2.23",
                 "ray/psr-cache-module": "^1.6",
-                "symfony/cache": "^6.4.12 || ^7.3 || ^8.0",
+                "symfony/cache": "^6.0 || ^7.3 || ^8.0",
                 "symfony/polyfill-php83": "^v1.32.0"
-            },
-            "conflict": {
-                "ray/compiler": "<1.17"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8",
                 "bear/fastly-module": "^1.0",
                 "madapaja/twig-module": "^2.6",
+                "mobiledetect/mobiledetectlib": "^3.74 || ^4.8",
                 "phpunit/phpunit": "^11.0",
                 "predis/predis": "^2.4",
                 "ray/compiler": "^1.17",
@@ -632,10 +628,9 @@
             "suggest": {
                 "bear/fastly-module": "Required for FastlyModule (Fastly CDN purge)",
                 "ext-memcached": "Required for Memcached cache storage backend",
-                "ext-pdo": "Required for PDO cache storage backend (StoragePdoModule, requires symfony/cache ^8.2)",
-                "ext-redis": "Required for Redis cache storage backend"
+                "ext-redis": "Required for Redis cache storage backend",
+                "mobiledetect/mobiledetectlib": "Required for MobileEtagModule (device-aware ETags)"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -647,7 +642,6 @@
                 "psr-4": {
                     "BEAR\\QueryRepository\\": [
                         "src/",
-                        "src/Module/",
                         "src-deprecated/"
                     ],
                     "BEAR\\RepositoryModule\\Annotation\\": [
@@ -675,10 +669,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bearsunday/BEAR.QueryRepository/issues",
-                "source": "https://github.com/bearsunday/BEAR.QueryRepository/tree/1.x"
+                "source": "https://github.com/bearsunday/BEAR.QueryRepository/tree/1.20.2"
             },
-            "time": "2026-12-08T14:11:14+00:00",
-            "published-time": "2026-12-08T14:11:20+00:00"
+            "time": "2026-11-13T14:17:58+00:00",
+            "published-time": "2026-11-13T14:20:45+00:00"
         },
         {
             "name": "bear/resource",
@@ -10069,7 +10063,6 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "bear/query-repository": 20,
         "bear/resource": 20,
         "roave/security-advisories": 20
     },

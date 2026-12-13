@@ -59,6 +59,7 @@ final class CacheTest extends TestCase
     {
         $ro = $this->resource->get('app://self/articles');
         $this->assertSame(200, $ro->code);
+        $this->assertArrayHasKey('ETag', $ro->headers);
 
         $events = $this->cacheEvents();
         $this->assertContains('app://self/articles', $events['put_donut'] ?? []);

@@ -69,6 +69,7 @@ $this->logger = $injector->getInstance(SemanticLoggerInterface::class, CacheLog:
 
 $ro = $this->resource->get('app://self/articles');
 $this->assertSame(200, $ro->code);
+$this->assertArrayHasKey('ETag', $ro->headers);
 
 $events = $this->cacheEvents(); // event type => URIs, from $this->logger->flush()
 $this->assertContains('app://self/articles', $events['put_donut'] ?? []);
@@ -112,7 +113,7 @@ item ↔ collection はclass名の単複で対にする — Query methodの `ite
 
 ## マスター確認（After）
 
-- [ ] GETでキャッシュログ（`#[CacheLog]` の SemanticLogger）に対象URIの `put_donut` / `save_donut` が出ることを `CacheTest.php` 相当で green。
+- [ ] GETでキャッシュログ（`#[CacheLog]` の SemanticLogger）に対象URIの `put_donut` / `save_donut` が出て、応答が `ETag` を持つことを `CacheTest.php` 相当で green。
 
 ## See also
 
