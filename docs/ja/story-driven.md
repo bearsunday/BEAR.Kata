@@ -466,7 +466,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 **入力**: App リソース、`mock/` の markup。
 
-**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Page/*.php`）、`public/index.php`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`。Story Docs（`docs/stories/`、生成。コミットしない）。
+**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Page/*.php`）、`public/index.php`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
 
 **やること**:
 
@@ -476,6 +476,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 4. 失敗（見つからない・名前が使われている）は `partial/Message` で、理由と一覧へのリンクを出す。手順 1 の観点 7 の既定。入力の検査で断ったときは、決まりの文（「題名は 50 文字まで」）を固定で出す。例外のメッセージを画面に出さない。サーバのファイルのパスが画面に出る。
 5. `tests/Http/html-index.php` が、PHP の警告を例外にして 500 にする（`set_error_handler`）。これで警告が出るテンプレートは row で落ちる。
 6. 同じ row（`followable()` だけ）を HTML で流す。
+7. `README.md` を書く。1 行目に何のアプリかを利用者の言葉で書き、動かすコマンドとテストのコマンドを、流して出た出力と一緒に書く。ストーリー・ALPS・Story Docs は写さず、リンクにする（[`app-readme`](../../kata/app-readme.md)）。
 
 **完了条件**:
 
@@ -545,6 +546,7 @@ composer test                          # OK (51 tests, 246 assertions)
 | `tests/Fake/FakeSqlQuery.php` | 手書き。SQL から生成されないので、並び順・件数の決まりは SQL と二重に持つ | なし |
 | `var/db/sql/*.sql`、マイグレーション | 手書き | なし。seed は `bin/seed.php`（`composer sqlite:up` が流す） |
 | `src/Resource/`、`templates/` | 手書き | なし |
+| `README.md` | 手書き | なし |
 | `docs/stories/`、スクリーンショット | 生成（コミットしない） | `./vendor/bin/story-screens`、`./vendor/bin/story-docs --alps=.` |
 
 ### 変更の種類 × 影響する成果物

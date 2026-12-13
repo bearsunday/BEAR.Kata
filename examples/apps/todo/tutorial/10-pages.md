@@ -22,6 +22,7 @@ cd examples/apps/todo
 | [`public/index.php`](../public/index.php)・[`public/css/`](../public/css/) | 入口と CSS |
 | [`tests/Http/html-index.php`](../tests/Http/html-index.php) | HTML の row が叩くサーバーの入口 |
 | [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php) | 同じ row を HTML で流すテスト |
+| [`README.md`](../README.md) | アプリの入口。何のアプリか、動かし方、設計の在りか |
 
 Page リソースとテンプレートは、本文に抜粋がある。全文は完成版をコピーして読む。
 
@@ -483,6 +484,10 @@ Generated 18 files in /.../docs/stories
 コミットするのは、Story Docs の元になる `stories.md`・`Stories.php`・golden・テンプレートだけである。公開する Story Docs は、1.x に merge したときに CI（[`pages.yml`](../../../../.github/workflows/pages.yml)）が同じ手順で作り、Kata の GitHub Pages の[サンプルアプリ](https://bearsunday.github.io/BEAR.Kata/apps/)に出す。pull request では、サイトが組めることだけを確かめる。
 
 Screen Log で、row の最初の画面の見出しはパス（`/todos`）になる。リンクで着いた画面だけが、ALPS の状態名の見出しになる。
+
+## 10. README を書く
+
+アプリの入口に [`README.md`](../README.md) を置く。読むのは、ストーリーを書いた利用者と、clone して動かす人である。1 行目に何のアプリかをストーリーの言葉で書き、動かすコマンドとテストのコマンドを、流して出た出力と一緒に書く。ストーリー・ALPS・Story Docs は写さず、リンクにする（Kata [`app-readme`](../../../../kata/app-readme.md)）。
 
 ## 確かめる
 
