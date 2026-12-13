@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\Page;
 
+use BEAR\Resource\Annotation\Embed;
+use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
+use BEAR\Resource\ResourceObject;
 
 use function array_filter;
 
-class Todo extends AbstractPage
+class Todo extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
     ) {
     }
 
+    #[Embed(rel: '_self', src: 'app://self/todo{?todoId}')]
     public function onGet(string $todoId): static
     {
-        return $this->show($this->resource->get('app://self/todo', ['todoId' => $todoId]));
+        return $this;
     }
 
     public function onPost(
@@ -32,6 +36,13 @@ class Todo extends AbstractPage
             static fn (string|null $value): bool => $value !== null,
         );
 
-        return $this->show($this->resource->put('app://self/todo', ['todoId' => $todoId] + $sent));
+        $app = $this->resource->put('app://self/todo', ['todoId' => $todoId] + $sent);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers['Location'] = $app->headers['Location'];
+        }
+
+        return $this;
     }
 }
