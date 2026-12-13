@@ -28,7 +28,7 @@
 
 ### composer doc
 
-`composer doc` が fake data のコピー → apidoc 実行 → ALPS HTML 生成を束ねる（後段に audit.md / HTML の整形もある）。apidoc は `.json` しか読まないので、`bin/doc-examples.php` は `.jsonl` の表を JSON の配列にしてコピーする:
+`composer doc` が fake data のコピー → apidoc 実行 → ALPS HTML 生成を束ねる（後段に audit.md / HTML の整形もある）。apidoc は `.json` しか読まないので、`bin/doc-examples.php` は応答の見本 `var/fake/*.json` だけをコピーする（`.jsonl` は表の行で、docs には出さない）:
 
 ```json
 "doc": [

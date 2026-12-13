@@ -13,12 +13,15 @@ ALPS の語彙で、何度作っても同じ代表データを生成する。
 | [`var/fake/todo.jsonl`](../var/fake/todo.jsonl) | エンティティ「ToDo」の表（50 行、1 行に 1 行データ） |
 | [`var/fake/listIndex.json`](../var/fake/listIndex.json) | 状態 `ListIndex` の応答の見本 |
 | [`var/fake/todoList.json`](../var/fake/todoList.json) | 状態 `TodoList` の応答の見本 |
+| `var/fake/list.json`、`todo.json`、`todoRef.json` | 同名のスキーマの応答の見本（`list.json` はリスト 1 件、`todo.json` は ToDo 1 件、`todoRef.json` は書き込みの応答） |
 
-コピーするのは `bin/gen-fake.php` だけである。`var/fake/` の 4 ファイルは、これを実行すると生成される。
+`.jsonl` は表の行（`FakeSqlQuery` と seed が読む）、`.json` は応答の見本（スキーマの検査に使う）。見本は `var/json_schema/<名>.json` と同じ名前で、`list.jsonl` と `list.json` のように並ぶ。`done` は表に無く、見本の `todo.json` では `completedAt` から出す。
+
+コピーするのは `bin/gen-fake.php` だけである。`var/fake/` の 7 ファイルは、これを実行すると生成される。
 
 [`semantic-fake-data`](../../../../kata/semantic-fake-data.md) の `mt_srand(42)` の形に従う。
 
-`bin/gen-fake.php` は 119 行ある。この章は要点だけを抜き出す。次の「確かめる」の md5 は題名の候補、`note`、優先度、ループまで全部に依存するので、手で書き直さず、ファイルをそのままコピーする。`composer fake` が同じスクリプトを走らせる。
+`bin/gen-fake.php` は 141 行ある。この章は要点だけを抜き出す。次の「確かめる」の md5 は題名の候補、`note`、優先度、ループまで全部に依存するので、手で書き直さず、ファイルをそのままコピーする。`composer fake` が同じスクリプトを走らせる。
 
 ## 1. 件数ではなく、要る行を決める
 
@@ -169,7 +172,7 @@ private function toList(array $list): TodoList
 
 ## 5. ファイル名の付け方
 
-表は `var/fake/<エンティティ>.jsonl`、応答の見本は `var/fake/<状態>.json` という規則である。このアプリは名前が紛らわしい。
+表は `var/fake/<エンティティ>.jsonl`、応答の見本は `var/fake/<スキーマ名>.json` という規則である。このアプリは名前が紛らわしい。
 
 | ファイル | 中身 |
 |---|---|
@@ -177,17 +180,18 @@ private function toList(array $list): TodoList
 | `todo.jsonl` | エンティティ「ToDo」の表 |
 | `listIndex.json` | 状態 `ListIndex` の見本 |
 | `todoList.json` | 状態 `TodoList` の見本（1 つのリストの ToDo の一覧） |
+| `list.json`、`todo.json` | スキーマ `list.json`、`todo.json` の見本（表と同じ名前で、1 件の応答） |
 
 `todoList.json` は「ToDo のリスト」であって、エンティティ「リスト」の表ではない。取り違えやすいので、表は小文字 1 語（`list.jsonl`）、状態の見本は状態名を lowerCamelCase にしたもの（`listIndex.json`）と覚える。
 
 ## 確かめる
 
-2 回作って、4 ファイルが同じことを確かめる。タイムゾーンを変えても同じになる。
+2 回作って、7 ファイルが同じことを確かめる。見本はスキーマに通ることも確かめる（`vendor/bin/phpunit tests/Schema`）。タイムゾーンを変えても同じになる。
 
 ```bash
 cd examples/apps/todo
-TZ=Asia/Tokyo php bin/gen-fake.php && md5 -q var/fake/list.jsonl var/fake/todo.jsonl var/fake/listIndex.json var/fake/todoList.json
-TZ=UTC php bin/gen-fake.php && md5 -q var/fake/list.jsonl var/fake/todo.jsonl var/fake/listIndex.json var/fake/todoList.json
+TZ=Asia/Tokyo php bin/gen-fake.php && md5 -q var/fake/list.jsonl var/fake/todo.jsonl var/fake/listIndex.json var/fake/todoList.json var/fake/list.json var/fake/todo.json var/fake/todoRef.json
+TZ=UTC php bin/gen-fake.php && md5 -q var/fake/list.jsonl var/fake/todo.jsonl var/fake/listIndex.json var/fake/todoList.json var/fake/list.json var/fake/todo.json var/fake/todoRef.json
 ```
 
 ```text
@@ -196,11 +200,17 @@ b5927922218210973ea2883bf428e7de
 6a90512372d004c19a9bff21f28b4ab0
 41099a6c74d05eef46e8d7c2e396e7f4
 dcbc2b572a294481992fc717b7f74942
+2186225131fd2366f8056599dd61a133
+aaba5afd4710cd6f32d6c8fad16a6899
+457239e55d1d44904b14bc2f8e95445a
 lists=8 todos=50
 b5927922218210973ea2883bf428e7de
 6a90512372d004c19a9bff21f28b4ab0
 41099a6c74d05eef46e8d7c2e396e7f4
 dcbc2b572a294481992fc717b7f74942
+2186225131fd2366f8056599dd61a133
+aaba5afd4710cd6f32d6c8fad16a6899
+457239e55d1d44904b14bc2f8e95445a
 ```
 
 （Linux では `md5sum` を使う。）`git status` に差分が出なければ、リポジトリにあるファイルと同じ。

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Semantic-ex Phase 1 — generate 50 realistic fake records per atomic entity
- * with referential integrity. Tables go to var/fake/<entity>.jsonl (one row per line); response samples to var/fake/<state>.json.
+ * with referential integrity. Tables go to var/fake/<entity>.jsonl (one row per line); response samples to var/fake/<schema>.json.
  *
  * Deterministic: mt_srand(42).
  *
@@ -294,7 +294,7 @@ for ($i = 1; $i <= 50; $i++) {
 
 // -------- write --------
 $write = static function (string $name, mixed $data) use ($out): void {
-    file_put_contents($out . '/' . $name, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
+    file_put_contents($out . '/' . $name, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
 };
 
 $writeTable = static function (string $name, array $rows) use ($out): void {
@@ -307,13 +307,19 @@ $writeTable = static function (string $name, array $rows) use ($out): void {
 };
 
 $writeTable('author.jsonl', $authors);
+$write('author.json', $authors[0]);
 $writeTable('category.jsonl', $categories);
+$write('category.json', $categories[0]);
 $writeTable('tag.jsonl', $tags);
+$write('tag.json', $tags[0]);
 $writeTable('article.jsonl', $articles);
+$write('article.json', $articles[0]);
+$articleListItems = array_map(static fn ($a) => array_diff_key($a, ['body' => true]), array_slice($articleListArticles, 0, 20));
 $write('articleList.json', [
-    'items' => array_map(static fn ($a) => array_diff_key($a, ['body' => true]), array_slice($articleListArticles, 0, 20)),
+    'items' => $articleListItems,
     'page' => 1,
     'perPage' => 20,
+    'count' => count($articleListItems),
     'totalCount' => count($articleListArticles),
 ]);
 $writeTable('articleTag.jsonl', $articleTags);
@@ -325,6 +331,7 @@ $write('tagList.json', [
     'items' => $tags, 'page' => 1, 'perPage' => 50, 'totalCount' => count($tags),
 ]);
 $writeTable('media.jsonl', $media);
+$write('media.json', $media[0]);
 
 printf(
     "authors=%d categories=%d tags=%d articles=%d articleTags=%d media=%d\n",
