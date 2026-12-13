@@ -86,14 +86,12 @@ Generated from var/fake/*.jsonl — 50 records per atomic entity.
 
 ```php
 $fakeDir = dirname(__DIR__) . '/var/fake';
-$loadJson = static fn (string $name) => json_decode(
-    (string) file_get_contents($fakeDir . '/' . $name),
-    true,
-    512,
-    JSON_THROW_ON_ERROR,
+$loadJson = static fn (string $name) => array_map(
+    static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+    file($fakeDir . '/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
 );
 
-$articles = $loadJson('article.json');
+$articles = $loadJson('article.jsonl');
 foreach ($articles as $row) {
     $conn->insert('articles', [
         'id' => $row['id'],

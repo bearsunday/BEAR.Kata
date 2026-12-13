@@ -17,7 +17,7 @@ cd examples/apps/todo
 | ファイル | 役割 |
 |---|---|
 | [`src/Module/HtmlModule.php`](../src/Module/HtmlModule.php) | Qiq のテンプレートの場所 |
-| [`src/Resource/Page/`](../src/Resource/Page/) | Page リソース 10 本（`AbstractPage` と 9 つのページ） |
+| [`src/Resource/Page/`](../src/Resource/Page/) | Page リソース 9 本 |
 | [`templates/`](../templates/) | `layout/Default.php`、`partial/Message.php`、`Page/*.php` |
 | [`public/index.php`](../public/index.php)・[`public/css/`](../public/css/) | 入口と CSS |
 | [`tests/Http/html-index.php`](../tests/Http/html-index.php) | HTML の row が叩くサーバーの入口 |
@@ -65,55 +65,49 @@ row の `path` は、最後の応答のパスである。書き込みが失敗�
 
 ## 3. Page は app リソースを呼ぶ
 
-Page は Query ではなく、`ResourceInterface` 越しに app リソースを呼ぶ。body の出どころが app リソース 1 つになるので、JsonSchema の検査もそこで効く。ページは app の応答を写すだけなので、row が app とページで同じ結果になる。
-
-共通の部分は `AbstractPage` にある。
-
-```php
-protected function show(ResourceObject $app): static
-{
-    if (in_array($app->code, [Code::CREATED, Code::SEE_OTHER], true)) {
-        $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = $app->headers['Location'];
-        $this->body = [];
-
-        return $this;
-    }
-
-    $this->code = $app->code;
-    $this->body = is_array($app->body) ? $app->body : [];
-
-    return $this;
-}
-```
-
-[`src/Resource/Page/AbstractPage.php`](../src/Resource/Page/AbstractPage.php)
-
-app が 201 か 303 で答えたら、ページは app と同じ `Location` を付けて 303 を返す。これが PRG（Post/Redirect/Get）である。それ以外は、コードと body をそのまま持つ。app が書き込みを 303 で答える理由は [3 章 6.3](03-alps.md#63-書き込みは-303--location-で行き先を示す)に書いた。
+Page は Query ではなく、app リソースを呼ぶ。body の出どころが app リソース 1 つになるので、JsonSchema の検査もそこで効く。ページは app の応答を写すだけなので、row が app とページで同じ結果になる。
 
 一覧のページは GET と POST を持つ。
 
 ```php
-class Lists extends AbstractPage
+class Lists extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
     ) {
     }
 
+    #[Embed(rel: '_self', src: 'app://self/lists')]
     public function onGet(): static
     {
-        return $this->show($this->resource->get('app://self/lists'));
+        return $this;
     }
 
     public function onPost(string $listName): static
     {
-        return $this->show($this->resource->post('app://self/lists', ['listName' => $listName]));
+        $app = $this->resource->post('app://self/lists', ['listName' => $listName]);
+        if ($app->code === Code::CREATED) {
+            $this->code = Code::SEE_OTHER;
+            $this->headers['Location'] = $app->headers['Location'];
+
+            return $this;
+        }
+
+        $this->code = $app->code;
+        $this->body = $app->body;
+
+        return $this;
     }
 }
 ```
 
 [`src/Resource/Page/Lists.php`](../src/Resource/Page/Lists.php)
+
+GET は `#[Embed(rel: '_self')]` で app リソースを埋め込む。`_self` の埋め込みは、`onGet` が動く前に、app の body とコードをページに写す。
+
+POST は `ResourceInterface` 越しに app を呼び、その応答をページに写す。app が 201 で答えたら、ページは app と同じ `Location` を付けて 303 を返す。これが PRG（Post/Redirect/Get）である。それ以外は、コードと body をそのまま持つ。
+
+ページは親クラスの補助メソッドを持たない。どのページも `ResourceObject` を直接継承し、応答の写し方は各ページに書く（[コーディング規約](../../../../docs/ja/conventions.md#処理は継承ではなく注入で共有する)）。
 
 `Todos`（GET と POST）と `Todo`（GET と、更新の POST）も同じ形である。`Todos::onGet` は、app の body に `doneFilter` を足す。`TodoList` の body は絞り込みの値を返さないので、「Open」「Done」から次のページへ `done` を持ち越すには、ページが値を知っている必要がある。
 
@@ -132,11 +126,20 @@ public function onPost(
         static fn (string|null $value): bool => $value !== null,
     );
 
-    return $this->show($this->resource->put('app://self/todo', ['todoId' => $todoId] + $sent));
+    $app = $this->resource->put('app://self/todo', ['todoId' => $todoId] + $sent);
+    $this->code = $app->code;
+    $this->body = $app->body;
+    if ($app->code === Code::SEE_OTHER) {
+        $this->headers['Location'] = $app->headers['Location'];
+    }
+
+    return $this;
 }
 ```
 
 [`src/Resource/Page/Todo.php`](../src/Resource/Page/Todo.php)
+
+app は更新を 303 で答える。ページはそのコードと `Location` を写す。app が書き込みを 303 で答える理由は [3 章 6.3](03-alps.md#63-書き込みは-303--location-で行き先を示す)に書いた。
 
 `null` は「送られなかった」、空文字は「送られた（消す）」である。この区別があるので、期日だけを送る更新は題名や優先度に触らず、空の `dueDate` は期日を外す。
 
@@ -145,7 +148,7 @@ public function onPost(
 HTML のフォームは `GET` と `POST` しか送れない。PUT で送る `idempotent` の遷移と、DELETE で送る遷移は、ページでは POST になる。それぞれ POST だけのページを持つ。
 
 ```php
-class TodoComplete extends AbstractPage
+class TodoComplete extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -154,7 +157,14 @@ class TodoComplete extends AbstractPage
 
     public function onPost(string $todoId): static
     {
-        return $this->show($this->resource->put('app://self/todo-complete', ['todoId' => $todoId]));
+        $app = $this->resource->put('app://self/todo-complete', ['todoId' => $todoId]);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers['Location'] = $app->headers['Location'];
+        }
+
+        return $this;
     }
 }
 ```
