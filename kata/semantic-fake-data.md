@@ -12,7 +12,7 @@
 
 ### 決定的生成（Phase 1）
 
-`composer fake` が `bin/semantic-ex/gen-fake.php` を実行する。`mt_srand(42)` で seed するため、何度実行しても `var/fake/*.json` は同一になる:
+`composer fake` が `bin/semantic-ex/gen-fake.php` を実行する。`mt_srand(42)` で seed するため、何度実行しても `var/fake/` は同一になる:
 
 ```php
 mt_srand(42);
@@ -72,7 +72,7 @@ $articles = array_values(array_filter(
 ```markdown
 # Fake data observations (semantic-ex Phase 2)
 
-Generated from var/fake/*.json — 50 records per atomic entity.
+Generated from var/fake/*.jsonl — 50 records per atomic entity.
 
 ## Article
 - `slug` (str): min_len=3 max_len=48 typical=32 nulls=0/50
@@ -82,19 +82,22 @@ Generated from var/fake/*.json — 50 records per atomic entity.
 
 ### Seed — real DBへの共通入力
 
-`bin/seed.php` は同じ `var/fake/*.json` を real DB に流し込む。Fake と real seed が同一データになる:
+`bin/seed.php` は同じ `var/fake/*.jsonl` を real DB に流し込む。Fake と real seed が同一データになる:
 
 ```php
 $fakeDir = dirname(__DIR__) . '/var/fake';
-$loadJson = static fn (string $name) => json_decode(
-    (string) file_get_contents($fakeDir . '/' . $name),
-    true,
-    512,
-    JSON_THROW_ON_ERROR,
+$loadJson = static fn (string $name) => array_map(
+    static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+    file($fakeDir . '/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
 );
 
-$articles = $loadJson('article.json');
+$articles = $loadJson('article.jsonl');
 foreach ($articles as $row) {
+    $publishedAt = null;
+    if (! empty($row['publishedAt'])) {
+        $publishedAt = (new DateTimeImmutable($row['publishedAt']))->format('Y-m-d H:i:s');
+    }
+
     $conn->insert('articles', [
         'id' => $row['id'],
         'slug' => $row['slug'],
@@ -115,8 +118,8 @@ fake ファイルは ALPS の state 名、フィールドは descriptor 名に�
 
 | 対象 | 命名 | 例 |
 |---|---|---|
-| entity fake | `var/fake/<state>.json` | `article.json`, `author.json` |
-| list fake | `<state>List.json` | `articleList.json`, `tagList.json` |
+| entity fake（表。1 行 1 行データ） | `var/fake/<entity>.jsonl` | `article.jsonl`, `author.jsonl` |
+| list fake（応答の見本） | `<state>List.json` | `articleList.json`, `tagList.json` |
 | フィールド | ALPS descriptor と同じ camelCase | `publishedAt`, `mimeType` |
 | 参照キー | `<entity>Id`（他entityのidentityを指す） | `authorId`, `categoryId`, `parentId` |
 
@@ -131,8 +134,8 @@ fake ファイルは ALPS の state 名、フィールドは descriptor 名に�
 
 - [`bin/semantic-ex/gen-fake.php`](../bin/semantic-ex/gen-fake.php)
 - [`bin/semantic-ex/gen-schemas.php`](../bin/semantic-ex/gen-schemas.php)
-- [`var/fake/article.json`](../var/fake/article.json)
-- [`var/fake/author.json`](../var/fake/author.json)
+- [`var/fake/article.jsonl`](../var/fake/article.jsonl)
+- [`var/fake/author.jsonl`](../var/fake/author.jsonl)
 - [`var/fake/observations.md`](../var/fake/observations.md)
 - [`bin/seed.php`](../bin/seed.php)
 
@@ -147,11 +150,11 @@ fake dataは決定的で、参照整合性を持ち、Fakeとreal seedの共通�
 
 ## Do not
 
-- testごとに意味の違うfixtureを散らさない — 代表データは `var/fake/*.json` の1つの決定的corpusに集約する。testが個別データを持ち始めると、no-DBテストとreal seedの等価性が崩れる。
+- testごとに意味の違うfixtureを散らさない — 代表データは `var/fake/*.jsonl` の1つの決定的corpusに集約する。testが個別データを持ち始めると、no-DBテストとreal seedの等価性が崩れる。
 
 ## マスター確認（After）
 
-- [ ] `composer fake` を2回実行しても出力 `var/fake/*.json` が同一（決定的）。
+- [ ] `composer fake` を2回実行しても出力 `var/fake/` が同一（決定的）。
 - [ ] 同じfakeで no-DB テストと seed が成立する。
 
 ## See also

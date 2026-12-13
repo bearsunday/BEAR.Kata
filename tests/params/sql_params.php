@@ -12,7 +12,7 @@ declare(strict_types=1);
  * `vendor/bin/sql-quality analyze --params=tests/params/sql_params.php`
  * if the latter is added to the dev toolchain.
  *
- * Values reference rows that bin/seed.php loads from var/fake/*.json,
+ * Values reference rows that bin/seed.php loads from var/fake/*.jsonl,
  * so SELECTs return real rows and FK-constrained INSERTs succeed.
  * Each smoke run wraps the execute in a transaction and rolls back,
  * so write SQLs do not have to use unique keys.

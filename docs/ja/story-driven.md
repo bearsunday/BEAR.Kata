@@ -280,7 +280,7 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 
 **入力**: `alps.json`。ページ送りが見える件数と、全部完了のリストなど、row が要る場面。
 
-**出力**: [`bin/gen-fake.php`](../../examples/apps/todo/bin/gen-fake.php)（手書き）と、それが作る `var/fake/*.json`（生成）。
+**出力**: [`bin/gen-fake.php`](../../examples/apps/todo/bin/gen-fake.php)（手書き）と、それが作る `var/fake/*.jsonl`（表）と `var/fake/*.json`（応答の見本）（生成）。
 
 **やること**:
 
@@ -310,7 +310,7 @@ git status --short var/fake      # 出力なし（2 回流しても同じ。comm
 <a id="step-6"></a>
 ## 手順 6 JSON Schema を作る
 
-**入力**: `var/fake/*.json`、手順 1 の決まり（長さ・必須・空にできるか）。
+**入力**: `var/fake/*.jsonl`・`var/fake/*.json`、手順 1 の決まり（長さ・必須・空にできるか）。
 
 **出力**:
 
@@ -466,7 +466,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 **入力**: App リソース、`mock/` の markup。
 
-**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Page/*.php`）、`public/index.php`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`。Story Docs（`docs/stories/`、生成。コミットしない）。
+**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Page/*.php`）、`public/index.php`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
 
 **やること**:
 
@@ -476,6 +476,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 4. 失敗（見つからない・名前が使われている）は `partial/Message` で、理由と一覧へのリンクを出す。手順 1 の観点 7 の既定。入力の検査で断ったときは、決まりの文（「題名は 50 文字まで」）を固定で出す。例外のメッセージを画面に出さない。サーバのファイルのパスが画面に出る。
 5. `tests/Http/html-index.php` が、PHP の警告を例外にして 500 にする（`set_error_handler`）。これで警告が出るテンプレートは row で落ちる。
 6. 同じ row（`followable()` だけ）を HTML で流す。
+7. `README.md` を書く。1 行目に何のアプリかを利用者の言葉で書き、動かすコマンドとテストのコマンドを、流して出た出力と一緒に書く。ストーリー・ALPS・Story Docs は写さず、リンクにする（[`app-readme`](../../kata/app-readme.md)）。
 
 **完了条件**:
 
@@ -537,7 +538,7 @@ composer test                          # OK (51 tests, 246 assertions)
 | `alps.json` | 手書き | なし。検査は `asd --validate alps.json`、図は `asd -o var/tmp/x.html alps.json` |
 | `kata.md` | 手書き | なし |
 | `mock/` | スキル `alps-to-mock` で生成、手で直せる | スキルに依頼 |
-| `var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
+| `var/fake/*.jsonl`、`var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
 | `var/json_schema/{listIndex,todoList,todo}.json`、`var/fake/observations.md` | 生成（`bin/gen-schemas.php` は手書き） | `composer schema` |
 | `var/json_schema/{list,todoRef}.json`、`var/json_validate/*.json` | 手書き | なし |
 | `tests/Story/Stories.php`（row） | 手書き | なし |
@@ -545,6 +546,7 @@ composer test                          # OK (51 tests, 246 assertions)
 | `tests/Fake/FakeSqlQuery.php` | 手書き。SQL から生成されないので、並び順・件数の決まりは SQL と二重に持つ | なし |
 | `var/db/sql/*.sql`、マイグレーション | 手書き | なし。seed は `bin/seed.php`（`composer sqlite:up` が流す） |
 | `src/Resource/`、`templates/` | 手書き | なし |
+| `README.md` | 手書き | なし |
 | `docs/stories/`、スクリーンショット | 生成（コミットしない） | `./vendor/bin/story-screens`、`./vendor/bin/story-docs --alps=.` |
 
 ### 変更の種類 × 影響する成果物

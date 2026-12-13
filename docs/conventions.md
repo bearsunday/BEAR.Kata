@@ -790,6 +790,45 @@ Refinements from measurement:
 - App does **not** reflect a render failure into its own state
   (`code`).
 
+### Share code by injection, not inheritance
+
+BEAR's own classes do not call methods a parent class provides, and an
+application class follows the same rule. Do not write a base class or a
+trait whose methods a resource calls (`$this->show(…)`,
+`parent::…()`). When code needs sharing, make it a class and inject it
+([coding guide](https://bearsunday.github.io/manuals/1.0/en/coding-guide.html)).
+
+- A GET Page that only shows an App resource declares it with
+  `#[Embed(rel: '_self', src: 'app://self/…')]`. The embed copies the
+  App body and status code into the Page, so no helper is needed.
+- A POST Page writes the 303 and its `Location` from the App result
+  itself. It is a few lines; write them in each Page instead of
+  gathering them in one place.
+
+```php
+public function onPost(string $todoId): static
+{
+    $app = $this->resource->put('app://self/todo-complete', ['todoId' => $todoId]);
+    $this->code = $app->code;
+    $this->body = $app->body;
+    if ($app->code === Code::SEE_OTHER) {
+        $this->headers['Location'] = $app->headers['Location'];
+    }
+
+    return $this;
+}
+```
+
+When the App answers 201, the Page turns it into a 303 to the same
+`Location` (`examples/apps/todo/src/Resource/Page/Lists.php`).
+
+Base classes and traits a framework provides as an extension point
+are out of scope: Ray.Di's `AbstractModule` (`$this->bind()`), Qiq's
+`HtmlHelpers`, bear/streamer's `StreamTransferInject`, and
+`parent::__construct()` in an exception. Tests are out of scope too: a
+test case may extend a base test case and call its helpers, such as
+`follow()` in `AbstractWorkflowTestCase`.
+
 ## 5. Read/Write SQL contract
 
 - `SELECT` column order **must** match the Entity's `__construct`
@@ -809,7 +848,7 @@ Refinements from measurement:
 | Doctrine migrations | `var/db/migrations/Version<timestamp>.php` |
 | Response JSON Schema | `var/json_schema/<entity>.json` (flat, no subdirs) |
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
-| Fake data | `var/fake/<entity>.json` (deterministic, `mt_srand(42)`) |
+| Fake data | `var/fake/<entity>.jsonl` for tables (one row per line), `var/fake/<state>.json` for response samples (deterministic, `mt_srand(42)`) |
 | ALPS profile | `var/alps/profile.json` (single source of truth for semantics) |
 | Generated apidoc | `docs/index.html`, `docs/alps.html`, `docs/alps.svg`, `docs/openapi.json`, `docs/llms.txt`, `docs/terms.html`, `docs/terms.md`, `docs/audit.md`, `docs/examples/*`, `docs/schemas/*` |
 | README spec | `docs/readme-spec.md` (shared top-level README shape) |

@@ -283,7 +283,7 @@ return sprintf('00000000-0000-4000-8000-%012d', ++$this->count);
 
 ## 6. `FakeSqlQuery` と `FakePages`
 
-[`FakeSqlQuery`](../tests/Fake/FakeSqlQuery.php) と `FakePages` は、kata [`fake-sql-query`](../../../../kata/fake-sql-query.md) の形を写し、表と SQL の id をこのアプリのものに替えた。全体はリンク先にある。`FakeSqlQuery` は、`var/fake/list.json` と `todo.json` をメモリ上の表として読み、SQL の id ごとに答える。
+[`FakeSqlQuery`](../tests/Fake/FakeSqlQuery.php) と `FakePages` は、kata [`fake-sql-query`](../../../../kata/fake-sql-query.md) の形を写し、表と SQL の id をこのアプリのものに替えた。全体はリンク先にある。`FakeSqlQuery` は、`var/fake/list.jsonl` と `todo.jsonl` をメモリ上の表として読み、SQL の id ごとに答える。
 
 ```php
 return match ($sqlId) {

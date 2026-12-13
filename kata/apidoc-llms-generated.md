@@ -28,13 +28,12 @@
 
 ### composer doc
 
-`composer doc` が fake data のコピー → apidoc 実行 → ALPS HTML 生成を束ねる（後段に audit.md / HTML の整形もある）:
+`composer doc` が fake data のコピー → apidoc 実行 → ALPS HTML 生成を束ねる（後段に audit.md / HTML の整形もある）。apidoc は `.json` しか読まないので、`bin/doc-examples.php` は `.jsonl` の表を JSON の配列にしてコピーする:
 
 ```json
 "doc": [
     "@setup:docs",
-    "mkdir -p docs/examples",
-    "cp var/fake/*.json docs/examples/",
+    "php bin/doc-examples.php",
     "./vendor/bin/apidoc",
     "npm run doc:alps --silent"
 ]

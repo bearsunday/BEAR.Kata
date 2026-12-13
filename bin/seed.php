@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Seed the database from var/fake/*.json (same data that backs FakeSqlQuery).
+ * Seed the database from var/fake/*.jsonl (same data that backs FakeSqlQuery).
  *
  * Usage: php bin/seed.php [--truncate]
  *
@@ -20,11 +20,9 @@ $conn = require dirname(__DIR__) . '/migrations-db.php';
 assert($conn instanceof Connection);
 
 $fakeDir = dirname(__DIR__) . '/var/fake';
-$loadJson = static fn (string $name) => json_decode(
-    (string) file_get_contents($fakeDir . '/' . $name),
-    true,
-    512,
-    JSON_THROW_ON_ERROR,
+$loadJson = static fn (string $name) => array_map(
+    static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+    file($fakeDir . '/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
 );
 
 $truncate = in_array('--truncate', $argv, true);
@@ -38,7 +36,7 @@ if ($truncate) {
     fwrite(STDOUT, "Truncated existing tables.\n");
 }
 
-$authors = $loadJson('author.json');
+$authors = $loadJson('author.jsonl');
 foreach ($authors as $row) {
     $conn->insert('authors', [
         'id' => $row['id'],
@@ -51,7 +49,7 @@ foreach ($authors as $row) {
 fwrite(STDOUT, sprintf("Seeded %d authors.\n", count($authors)));
 
 // Categories: insert parentless first to satisfy FK self-reference
-$categories = $loadJson('category.json');
+$categories = $loadJson('category.jsonl');
 usort($categories, static fn ($a, $b) => ($a['parentId'] ?? 0) <=> ($b['parentId'] ?? 0));
 foreach ($categories as $row) {
     $conn->insert('categories', [
@@ -65,7 +63,7 @@ foreach ($categories as $row) {
 
 fwrite(STDOUT, sprintf("Seeded %d categories.\n", count($categories)));
 
-$tags = $loadJson('tag.json');
+$tags = $loadJson('tag.jsonl');
 foreach ($tags as $row) {
     $conn->insert('tags', [
         'id' => $row['id'],
@@ -76,7 +74,7 @@ foreach ($tags as $row) {
 
 fwrite(STDOUT, sprintf("Seeded %d tags.\n", count($tags)));
 
-$articles = $loadJson('article.json');
+$articles = $loadJson('article.jsonl');
 foreach ($articles as $row) {
     $publishedAt = null;
     if (! empty($row['publishedAt'])) {
@@ -98,7 +96,7 @@ foreach ($articles as $row) {
 
 fwrite(STDOUT, sprintf("Seeded %d articles.\n", count($articles)));
 
-$articleTags = $loadJson('articleTag.json');
+$articleTags = $loadJson('articleTag.jsonl');
 foreach ($articleTags as $row) {
     $conn->insert('article_tags', [
         'article_id' => $row['articleId'],
@@ -108,7 +106,7 @@ foreach ($articleTags as $row) {
 
 fwrite(STDOUT, sprintf("Seeded %d article_tags links.\n", count($articleTags)));
 
-$authIdentities = $loadJson('authIdentity.json');
+$authIdentities = $loadJson('authIdentity.jsonl');
 foreach ($authIdentities as $row) {
     $conn->insert('auth_identities', [
         'id' => $row['id'],
@@ -122,7 +120,7 @@ foreach ($authIdentities as $row) {
 
 fwrite(STDOUT, sprintf("Seeded %d auth_identities.\n", count($authIdentities)));
 
-$media = $loadJson('media.json');
+$media = $loadJson('media.jsonl');
 foreach ($media as $row) {
     $conn->insert('media', [
         'id' => $row['id'],

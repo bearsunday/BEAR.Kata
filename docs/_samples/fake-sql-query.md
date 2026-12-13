@@ -118,7 +118,7 @@ final class FakeSqlQuery implements SqlQueryInterface
 - `DbQueryInterceptor` routes writes through `getRow` / `getRowList`; the fake must mirror that contract.
 - Unknown SQL ids should throw immediately so missing fake coverage is visible.
 - Real SQL still needs smoke tests; the fake proves Resource behavior, not database syntax.
-- The fake reads `var/fake/*.json`, so generated data, tests, and docs share one source.
+- The fake reads the tables `var/fake/*.jsonl`, so generated data, tests, and docs share one source.
 
 </section>
 

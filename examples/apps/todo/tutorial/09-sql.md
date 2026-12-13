@@ -16,7 +16,7 @@ cd examples/apps/todo
 |---|---|
 | [`migrations.php`](../migrations.php)・[`migrations-db.php`](../migrations-db.php) | doctrine/migrations の設定と接続 |
 | [`var/db/migrations/Version20260115000001.php`](../var/db/migrations/Version20260115000001.php) | `lists` と `todos` のテーブル |
-| [`bin/seed.php`](../bin/seed.php) | `var/fake/*.json` をテーブルへ入れる（seed、初期データ） |
+| [`bin/seed.php`](../bin/seed.php) | `var/fake/*.jsonl` をテーブルへ入れる（seed、初期データ） |
 | [`var/db/sql/*.sql`](../var/db/sql/) | Query インターフェイスが呼ぶ SQL（14 本） |
 | [`tests/Story/PersistedModule.php`](../tests/Story/PersistedModule.php) | Fake の SQL を外し、時計と ID は固定したままにする束縛 |
 | [`tests/Story/PersistedStoryTest.php`](../tests/Story/PersistedStoryTest.php) | 同じ row を実 SQLite で流すテスト |
@@ -98,7 +98,7 @@ $todos->addForeignKeyConstraint('lists', ['list_id'], ['id'], [], 'fk_todos_list
 
 ## 3. seed
 
-Fake と実 DB が同じデータで始まるよう、`bin/seed.php` は [5 章](05-fake-data.md)で作った `var/fake/list.json`・`todo.json` をそのまま入れる。
+Fake と実 DB が同じデータで始まるよう、`bin/seed.php` は [5 章](05-fake-data.md)で作った `var/fake/list.jsonl`・`todo.jsonl` をそのまま入れる。
 
 ```php
 $conn->insert('todos', [

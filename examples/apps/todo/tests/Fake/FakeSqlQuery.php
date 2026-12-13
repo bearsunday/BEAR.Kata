@@ -16,20 +16,24 @@ use Ray\MediaQuery\Result\PostQueryInterface;
 use Ray\MediaQuery\SqlQueryInterface;
 
 use function array_filter;
+use function array_is_list;
 use function array_map;
 use function array_values;
 use function count;
 use function dirname;
-use function file_get_contents;
+use function file;
 use function in_array;
+use function is_array;
 use function json_decode;
 use function max;
 use function usort;
 
+use const FILE_IGNORE_NEW_LINES;
+use const FILE_SKIP_EMPTY_LINES;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * var/fake/list.json and todo.json as in-memory tables, answering each SQL id of var/db/sql.
+ * var/fake/list.jsonl and todo.jsonl as in-memory tables, answering each SQL id of var/db/sql.
  *
  * @psalm-type ListRow = array{listId: int, listName: string}
  * @psalm-type TodoRow = array{todoId: string, listId: int, title: string, note: string|null, dueDate: string|null, priority: string, completedAt: string|null}
@@ -60,8 +64,24 @@ final class FakeSqlQuery implements SqlQueryInterface
         private readonly TodoFactory $todoFactory,
     ) {
         $fakeDir = dirname(__DIR__, 2) . '/var/fake';
-        $this->lists = json_decode((string) file_get_contents($fakeDir . '/list.json'), true, 512, JSON_THROW_ON_ERROR);
-        $this->todos = json_decode((string) file_get_contents($fakeDir . '/todo.json'), true, 512, JSON_THROW_ON_ERROR);
+        $this->lists = $this->load($fakeDir . '/list.jsonl');
+        $this->todos = $this->load($fakeDir . '/todo.jsonl');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function load(string $path): array
+    {
+        return array_map(
+            static function (string $line) use ($path): array {
+                $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+                if (! is_array($row) || array_is_list($row)) {
+                    throw new LogicException("FakeSqlQuery: a line of {$path} is not a JSON object: {$line}");
+                }
+
+                return $row;
+            },
+            file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
+        );
     }
 
     /** {@inheritDoc} */

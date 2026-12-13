@@ -24,11 +24,12 @@ use Ray\MediaQuery\SqlQueryInterface;
 
 use function array_filter;
 use function array_flip;
+use function array_is_list;
 use function array_map;
 use function array_values;
 use function count;
 use function dirname;
-use function file_get_contents;
+use function file;
 use function in_array;
 use function is_array;
 use function json_decode;
@@ -37,10 +38,12 @@ use function str_replace;
 use function strcmp;
 use function usort;
 
+use const FILE_IGNORE_NEW_LINES;
+use const FILE_SKIP_EMPTY_LINES;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * In-memory fake SqlQueryInterface backed by var/fake/*.json.
+ * In-memory fake SqlQueryInterface backed by var/fake/*.jsonl.
  *
  * Lets the whole Read + Write stack run end-to-end without a real database.
  * Write ops update the in-memory tables and are also recorded to execLog
@@ -101,13 +104,13 @@ final class FakeSqlQuery implements SqlQueryInterface
     ) {
         $fakeDir ??= dirname(__DIR__, 2) . '/var/fake';
         $this->tables = [
-            'article' => $this->load($fakeDir . '/article.json'),
-            'category' => $this->load($fakeDir . '/category.json'),
-            'tag' => $this->load($fakeDir . '/tag.json'),
-            'author' => $this->load($fakeDir . '/author.json'),
-            'authIdentity' => $this->load($fakeDir . '/authIdentity.json'),
-            'media' => $this->load($fakeDir . '/media.json'),
-            'articleTag' => $this->load($fakeDir . '/articleTag.json'),
+            'article' => $this->load($fakeDir . '/article.jsonl'),
+            'category' => $this->load($fakeDir . '/category.jsonl'),
+            'tag' => $this->load($fakeDir . '/tag.jsonl'),
+            'author' => $this->load($fakeDir . '/author.jsonl'),
+            'authIdentity' => $this->load($fakeDir . '/authIdentity.jsonl'),
+            'media' => $this->load($fakeDir . '/media.jsonl'),
+            'articleTag' => $this->load($fakeDir . '/articleTag.jsonl'),
         ];
         $this->nextId = [];
         foreach (['article', 'category', 'tag', 'author', 'authIdentity', 'media'] as $t) {
@@ -129,7 +132,17 @@ final class FakeSqlQuery implements SqlQueryInterface
     private function load(string $path): array
     {
         /** @var list<array<string, mixed>> $rows */
-        $rows = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        $rows = array_map(
+            static function (string $line) use ($path): array {
+                $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+                if (! is_array($row) || array_is_list($row)) {
+                    throw new LogicException("FakeSqlQuery: a line of {$path} is not a JSON object: {$line}");
+                }
+
+                return $row;
+            },
+            file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
+        );
 
         return $rows;
     }

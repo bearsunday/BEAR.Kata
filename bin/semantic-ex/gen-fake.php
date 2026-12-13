@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Semantic-ex Phase 1 — generate 50 realistic fake records per atomic entity
- * with referential integrity. Output to var/fake/*.json.
+ * with referential integrity. Tables go to var/fake/<entity>.jsonl (one row per line); response samples to var/fake/<state>.json.
  *
  * Deterministic: mt_srand(42).
  *
@@ -297,17 +297,26 @@ $write = static function (string $name, mixed $data) use ($out): void {
     file_put_contents($out . '/' . $name, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
 };
 
-$write('author.json', $authors);
-$write('category.json', $categories);
-$write('tag.json', $tags);
-$write('article.json', $articles);
+$writeTable = static function (string $name, array $rows) use ($out): void {
+    $lines = '';
+    foreach ($rows as $row) {
+        $lines .= json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+    }
+
+    file_put_contents($out . '/' . $name, $lines);
+};
+
+$writeTable('author.jsonl', $authors);
+$writeTable('category.jsonl', $categories);
+$writeTable('tag.jsonl', $tags);
+$writeTable('article.jsonl', $articles);
 $write('articleList.json', [
     'items' => array_map(static fn ($a) => array_diff_key($a, ['body' => true]), array_slice($articleListArticles, 0, 20)),
     'page' => 1,
     'perPage' => 20,
     'totalCount' => count($articleListArticles),
 ]);
-$write('articleTag.json', $articleTags);
+$writeTable('articleTag.jsonl', $articleTags);
 $write('categoryList.json', [
     'items' => array_slice($categories, 0, 30),
     'page' => 1, 'perPage' => 30, 'totalCount' => count($categories),
@@ -315,7 +324,7 @@ $write('categoryList.json', [
 $write('tagList.json', [
     'items' => $tags, 'page' => 1, 'perPage' => 50, 'totalCount' => count($tags),
 ]);
-$write('media.json', $media);
+$writeTable('media.jsonl', $media);
 
 printf(
     "authors=%d categories=%d tags=%d articles=%d articleTags=%d media=%d\n",

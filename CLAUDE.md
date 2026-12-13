@@ -77,7 +77,7 @@ Switching contexts loads/removes modules by keyword prefix; see
 ## Regenerating fakes and schemas
 
 ```bash
-php bin/semantic-ex/gen-fake.php         # writes var/fake/*.json
+php bin/semantic-ex/gen-fake.php         # writes var/fake/*.jsonl (tables) and var/fake/*.json (samples)
 php bin/semantic-ex/gen-schemas.php      # writes var/json_schema/*.json
 ```
 

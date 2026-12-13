@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\Page;
 
+use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
+use BEAR\Resource\ResourceObject;
 
-class ListRename extends AbstractPage
+class ListRename extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -15,6 +17,13 @@ class ListRename extends AbstractPage
 
     public function onPost(int $listId, string $listName): static
     {
-        return $this->show($this->resource->put('app://self/list-rename', ['listId' => $listId, 'listName' => $listName]));
+        $app = $this->resource->put('app://self/list-rename', ['listId' => $listId, 'listName' => $listName]);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers['Location'] = $app->headers['Location'];
+        }
+
+        return $this;
     }
 }

@@ -1,6 +1,6 @@
 # Fake data observations (semantic-ex Phase 2)
 
-Generated from var/fake/*.json — 50 records per atomic entity.
+Generated from var/fake/*.jsonl — 50 records per atomic entity.
 
 ## Article
 - `id` (int): min=1 max=50 nulls=0/50

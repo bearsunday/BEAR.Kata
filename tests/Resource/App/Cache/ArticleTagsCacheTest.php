@@ -51,7 +51,7 @@ final class ArticleTagsCacheTest extends TestCase
         $this->assertArrayHasKey(Header::ETAG, $ro->headers);
         $this->assertArrayHasKey(Header::SURROGATE_KEY, $ro->headers);
 
-        // Fixture (var/fake/articleTag.json): article 3 has tags 14, 18, 20, 47.
+        // Fixture (var/fake/articleTag.jsonl): article 3 has tags 14, 18, 20, 47.
         // The whole Surrogate-Key value is the fromAssoc-built dependency set;
         // each tag URI must appear as a token.
         foreach (['_cache_tag_id=14', '_cache_tag_id=18', '_cache_tag_id=20', '_cache_tag_id=47'] as $tagToken) {

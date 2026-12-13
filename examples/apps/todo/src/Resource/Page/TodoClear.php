@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\Page;
 
+use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
+use BEAR\Resource\ResourceObject;
 
-class TodoClear extends AbstractPage
+class TodoClear extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -15,6 +17,13 @@ class TodoClear extends AbstractPage
 
     public function onPost(int $listId): static
     {
-        return $this->show($this->resource->delete('app://self/todo-clear', ['listId' => $listId]));
+        $app = $this->resource->delete('app://self/todo-clear', ['listId' => $listId]);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers['Location'] = $app->headers['Location'];
+        }
+
+        return $this;
     }
 }

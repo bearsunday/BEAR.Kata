@@ -106,34 +106,7 @@ flowchart TD
 
 ## 完成したアプリを動かす
 
-[`composer.json`](../composer.json) のスクリプトを使う。`examples/apps/todo` で実行する。
-
-```bash
-cd examples/apps/todo
-composer install
-composer sqlite:up
-```
-
-`sqlite:up` は SQLite のファイルを作り直し、マイグレーションと seed を流す。
-
-```
-Seeded 8 lists and 50 todos.
-```
-
-テストは `composer test` である。テスト用の DB を作ってから PHPUnit を動かす。
-
-```
-OK (51 tests, 246 assertions)
-```
-
-サーバーは `composer serve` で `127.0.0.1:8080` に立つ。リストの一覧は `http://127.0.0.1:8080/lists` を開く。`/` に入口のページはなく 404 を返す。
-
-| スクリプト | 動作 |
-|---|---|
-| `composer install` | 依存のインストール |
-| `composer sqlite:up` | 開発用 DB の作り直しと seed |
-| `composer test` | テスト用 DB を作り、PHPUnit を実行 |
-| `composer serve` | 組み込みサーバーを `127.0.0.1:8080` で起動 |
+動かし方とテストのコマンドは、アプリの [README](../README.md#動かす) にある。
 
 ## 読み進め方
 

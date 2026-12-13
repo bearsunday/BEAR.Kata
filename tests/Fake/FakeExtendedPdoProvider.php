@@ -8,10 +8,13 @@ use Aura\Sql\ExtendedPdo;
 use Aura\Sql\ExtendedPdoInterface;
 use Ray\Di\ProviderInterface;
 
+use function array_map;
 use function dirname;
-use function file_get_contents;
+use function file;
 use function json_decode;
 
+use const FILE_IGNORE_NEW_LINES;
+use const FILE_SKIP_EMPTY_LINES;
 use const JSON_THROW_ON_ERROR;
 
 /** @implements ProviderInterface<ExtendedPdoInterface> */
@@ -35,11 +38,9 @@ CREATE TABLE articles (
 SQL);
 
         /** @var list<array<string, mixed>> $rows */
-        $rows = json_decode(
-            (string) file_get_contents(dirname(__DIR__, 2) . '/var/fake/article.json'),
-            true,
-            512,
-            JSON_THROW_ON_ERROR,
+        $rows = array_map(
+            static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+            file(dirname(__DIR__, 2) . '/var/fake/article.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
         );
 
         foreach ($rows as $row) {

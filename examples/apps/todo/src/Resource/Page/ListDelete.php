@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\Page;
 
+use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
+use BEAR\Resource\ResourceObject;
 
-class ListDelete extends AbstractPage
+class ListDelete extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -15,6 +17,13 @@ class ListDelete extends AbstractPage
 
     public function onPost(int $listId): static
     {
-        return $this->show($this->resource->delete('app://self/todos', ['listId' => $listId]));
+        $app = $this->resource->delete('app://self/todos', ['listId' => $listId]);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers['Location'] = $app->headers['Location'];
+        }
+
+        return $this;
     }
 }

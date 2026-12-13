@@ -19,7 +19,7 @@
 ## どうコードに流れ込むか
 
 ```
-profile.json → semantic-ex Phase 1 (Experience)   → var/fake/*.json
+profile.json → semantic-ex Phase 1 (Experience)   → var/fake/*.jsonl, *.json
              → semantic-ex Phase 2 (Examples)     → var/fake/observations.md
              → semantic-ex Phase 3 (Constraints)  → var/json_schema/*.json
              → HAL resources                      → src/Resource/App/*
