@@ -1,6 +1,6 @@
 # 05. Fake データ
 
-ALPS の語彙で、何度作っても同じ代表データを生成する。
+ALPS の語彙で、何度作っても同じ代表データを生成する。その値を 4 章の画面に入れ、利用者に見せて承認してもらう。
 
 手順書では[手順 5 Fake データを作る](../../../../docs/ja/story-driven.md#step-5)にあたる。
 
@@ -184,6 +184,17 @@ private function toList(array $list): TodoList
 
 `todoList.json` は「ToDo のリスト」であって、エンティティ「リスト」の表ではない。取り違えやすいので、表は小文字 1 語（`list.jsonl`）、状態の見本は状態名を lowerCamelCase にしたもの（`listIndex.json`）と覚える。
 
+## 6. 画面に見本の値を入れる
+
+4 章の `mock/html/` に出る値を、見本の値にそろえる。全部の行を並べなくてよい。決まりの境目が見える行を選ぶ。
+
+| 画面 | 見本 | 出す行 |
+|---|---|---|
+| [`listindex.html`](../mock/html/listindex.html) | `listIndex.json` | 8 件のうち 3 件。「仕事」18、「私用」7、全部完了の「引っ越し」0 |
+| [`todolist.html`](../mock/html/todolist.html) | `todoList.json` | 「仕事」の ToDo。題名・期日・優先度は見本の行の値 |
+
+見本に無い値を画面に書かない。画面に入れたい値が見本に無いなら、`bin/gen-fake.php` に行を足す。
+
 ## 確かめる
 
 2 回作って、7 ファイルが同じことを確かめる。タイムゾーンを変えても同じになる。見本がスキーマに通ることは、composer プロジェクトができる 7 章で確かめる。
@@ -215,6 +226,12 @@ aaba5afd4710cd6f32d6c8fad16a6899
 
 （Linux では `md5sum` を使う。）`git status` に差分が出なければ、リポジトリにあるファイルと同じ。
 
+## 利用者に画面を見せる
+
+値を入れた `mock/html/*.html` の、全部の画面のスクリーンショットを撮って、利用者に見せる。利用者が画面とデータを最初に目にする時である。一覧が空の画面も見せる。「こんな画面ではない」と言われたら、1 章に戻る。
+
+承認されたら、見せたスクリーンショットを `mock/approved/` に置く。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。スキーマ、骨組み、リソースは、この承認のあとに作る。
+
 ## つまずきやすい所
 
 - **「今日」を固定し忘れる。** `mt_srand` だけで安心すると、翌日に `dueDate` が変わって差分が出る。
@@ -229,5 +246,6 @@ aaba5afd4710cd6f32d6c8fad16a6899
 - `var/fake/list.jsonl` と `var/fake/todo.jsonl`。7 章の `FakeSqlQuery` と、9 章の seed の入力になる。
 - `listIndex.json` と `todoList.json`。6 章でスキーマの形を観察する。
 - フィールド名は ALPS の id と同じなので、スキーマの項目名と一致する。
+- 利用者が承認したスクリーンショット（`mock/approved/`）。
 
 [06. JSON Schema](06-json-schema.md)へ進む。

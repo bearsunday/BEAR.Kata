@@ -45,6 +45,34 @@
 | `#[Embed]` | 使わない。body はリテラルの配列を代入する。 |
 | link rel | ALPS の遷移の id をそのまま使う。 |
 
+## BDR の対応表
+
+- エンティティ: `TodoList(listId, listName, openCount)`、`Todo(todoId, listId, title, note, dueDate, priority, done, completedAt)`
+- テーブル: `lists(id, name UNIQUE)`、`todos(id, list_id FK, title, note, due_date, priority, completed_at)`
+
+### 読み取り側（状態 → 読む SQL）
+
+| 状態 | 読む SQL（Query のメソッド → SQL id） | 持つ値 |
+|---|---|---|
+| `ListIndex` | `ListQueryInterface::list()` → `list_list` | リストごとに `listId` `listName` `openCount`（`completed_at IS NULL` の件数） |
+| `TodoList` | `ListQueryInterface::item()` → `list_item`、`TodoQueryInterface::list()` → `todo_list` | リストの名前、ToDo の一覧（未完了が先・期日順）、`page` |
+| `Todo` | `TodoQueryInterface::item()` → `todo_item` | 1 件の全項目。`done` は `completed_at` から導く |
+| （状態ではない） | `ListQueryInterface::byName()` → `list_by_name` | `doCreateList` の後に id を読み戻す |
+
+### 書き込み側（遷移 → Command と、DB が守る不変条件）
+
+| 遷移 | Command → SQL id | DB が守ること | 繰り返したとき |
+|---|---|---|---|
+| `doCreateList` | `ListCommandInterface::add()` → `list_add` | `name` が一意（`uq_lists_name`） | 409 |
+| `doRenameList` | `ListCommandInterface::update()` → `list_update` | `name` が一意 | 同じ名前なら同じ結果 |
+| `doDeleteList` | `ListCommandInterface::delete()` → `list_delete` | `todos` の外部キー。`list_delete.sql` が ToDo を先に消す | 404 |
+| `doCreateTodo` | `TodoCommandInterface::add()` → `todo_add` | `list_id` が実在する（外部キー） | ToDo がもう 1 件できる |
+| `doUpdateTodo` | `TodoCommandInterface::update()` → `todo_update` | 無し | 同じ結果 |
+| `doCompleteTodo` | `TodoCommandInterface::complete()` → `todo_complete` | `WHERE completed_at IS NULL`。完了日時を上書きしない | `completedAt` は最初の値のまま |
+| `doReopenTodo` | `TodoCommandInterface::reopen()` → `todo_reopen` | `WHERE completed_at IS NOT NULL` | 同じ結果 |
+| `doDeleteTodo` | `TodoCommandInterface::delete()` → `todo_delete` | 無し | 404 |
+| `doClearCompleted` | `TodoCommandInterface::clear()` → `todo_clear` | `WHERE list_id = :listId AND completed_at IS NOT NULL` | 0 件でも成功 |
+
 ## 横断する Kata
 
 どの遷移にもかかわる関心ごとに、Kata を使うかどうかを決めた。使わないものは、使う日が来たときの Kata を書いておく。
@@ -52,7 +80,7 @@
 | 関心 | 決めたこと |
 |---|---|
 | ログインと権限 | 作らない。使うのは 1 人（[stories.md](stories.md) の「作らないもの」）。人ごとに分けるなら [`admin-session-login`](../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../kata/resource-permission-authorization.md)。 |
-| CSRF | この教材では省略する。ブラウザから使うアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。 |
+| CSRF | 教材を短くするため、入れていない。手元の `127.0.0.1` で動かしても、同じブラウザで開いた別のサイトからフォームを送信できる。ページが POST するアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。 |
 | キャッシュ | 入れない。書き込みのたびに一覧が変わり、読むのも 1 人だけ。 |
 | 失敗の見せ方 | 404 と 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力が JSON Schema に合わないときと、無いページは、BEAR の既定の `application/vnd.error+json`（400・404）のまま。ブラウザはフォームの `required`・`maxlength` で、合わない入力を送らない。人に公開するなら [`error-status-mapping`](../../../kata/error-status-mapping.md) でエラーページを作る。 |
 | 入口 | `/` のページは作らない（404）。最初に開くのは `/lists`。 |
