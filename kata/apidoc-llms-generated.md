@@ -28,13 +28,15 @@
 
 ### composer doc
 
-`composer doc` が fake data のコピー → apidoc 実行 → ALPS HTML 生成を束ねる（後段に audit.md / HTML の整形もある）。apidoc は `.json` しか読まないので、`bin/doc-examples.php` は応答の見本 `var/fake/*.json` だけをコピーする（`.jsonl` は表の行で、docs には出さない）:
+`composer doc` が fake data のコピー → apidoc 実行 → API の HTML を `api.html` へ移す → ALPS HTML 生成を束ねる（後段に audit.md / HTML の整形もある）。apidoc は `.json` しか読まないので、`bin/doc-examples.php` は応答の見本 `var/fake/*.json` だけをコピーする（`.jsonl` は表の行で、docs には出さない）。apidoc は HTML を `docs/index.html` に書くが、公開サイトのトップは `docs/index.md` なので、`api.html` へ移して `terms.html` のリンクも合わせる。`vendor/bin/apidoc` を直接走らせると `docs/index.html` が残り、Pages のビルドが止まる:
 
 ```json
 "doc": [
     "@setup:docs",
     "php bin/doc-examples.php",
     "./vendor/bin/apidoc",
+    "mv docs/index.html docs/api.html",
+    "perl -pi -e 's/href=\"index\\.html\"/href=\"api.html\"/' docs/terms.html",
     "npm run doc:alps --silent"
 ]
 ```

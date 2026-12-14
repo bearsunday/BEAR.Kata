@@ -26,6 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check that the API docs are api.html
+        run: |
+          test -f docs/api.html || { echo "::error file=docs/api.html::Missing. Run composer doc and commit docs/api.html."; exit 1; }
+          test ! -e docs/index.html || { echo "::error file=docs/index.html::It replaces the home page. Run composer doc, which moves it to docs/api.html."; exit 1; }
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
