@@ -139,7 +139,7 @@
 
 ```bash
 cd examples/apps/todo
-grep -c '^- .*として' stories.md        # 9（アクター名はストーリーに合わせる）
+grep -c '^- .*として、.*たい。.*ため。$' stories.md   # 9（「〜として、〜たい。〜ため。」の行）
 grep -c '決まり:' stories.md           # 20
 ```
 
@@ -175,7 +175,7 @@ grep -c '決まり:' stories.md           # 20
 
 ```bash
 cd examples/apps/todo
-grep -c '^- 利用者として' stories.md        # 9
+grep -c '^- .*として、.*たい。.*ため。$' stories.md   # 9
 grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 ```
 
@@ -517,7 +517,7 @@ probe() {  # probe <状態> '<理由の文>' <curl の引数…>
 }
 probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先> -d '<必須の項目>=' &&   # ok（空の項目）
 probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先> &&                     # ok（必須の引数なし）
-probe 400 '<理由の文>' 'http://127.0.0.1:8080/<一覧>?page=abc' &&                              # ok（型の違う引数）
+probe 400 '<理由の文>' 'http://127.0.0.1:8080/<画面>?<番号の引数>=abc' &&                       # ok（番号に文字。ほかの必須の引数も付ける）
 probe 404 '<理由の文>' http://127.0.0.1:8080/no-such-page &&                                  # ok（無いパス）
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/         # 303 .../<最初の画面>
 ```
@@ -649,7 +649,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 
 ```bash
 cd examples/apps/todo
-grep -c '^- 利用者として' stories.md                                    # ストーリー数
+grep -c '^- .*として、.*たい。.*ため。$' stories.md                    # ストーリー数
 grep -c '<dt id="flow-' tags.html                                       # tags.html のフロー数
 jq -r '.alps.descriptor[]|select(.tag)|.tag' alps.json | tr ' ' '\n' | grep '^flow-' | sort -u | wc -l   # alps.json が使うフロー数
 grep -o "'flow' => 'flow-[a-z-]*'" tests/Story/Stories.php | sort -u | wc -l                             # row が使うフロー数
