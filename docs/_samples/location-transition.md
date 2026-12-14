@@ -108,6 +108,6 @@ public function testReadsBackTheNewArticle(ResourceObject $created): ResourceObj
 
 ### Links
 
-- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Resource/App/Article.php){: .goSource }
-- Test: [`tests/Hypermedia/EditorManagesArticleTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Hypermedia/EditorManagesArticleTest.php){: .goTest }
-- Convention: [`docs/conventions.md#71-hypermedia-workflow-tests`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/conventions.md#71-hypermedia-workflow-tests){: .goConvention }
+- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Resource/App/Article.php){: .goSource }
+- Test: [`tests/Hypermedia/EditorManagesArticleTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Hypermedia/EditorManagesArticleTest.php){: .goTest }
+- Convention: [`docs/conventions.md#71-hypermedia-workflow-tests`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/conventions.md#71-hypermedia-workflow-tests){: .goConvention }

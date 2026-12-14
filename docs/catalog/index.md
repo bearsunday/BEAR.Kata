@@ -8,7 +8,7 @@ permalink: /catalog/
 
 # Executable Pattern Catalog
 
-This is a catalog of canonical BEAR.Sunday implementation shapes in MyVendor.Cms. It is for humans and AI agents that want to copy working patterns from source and tests; pattern diffs are canonical rewrite shapes, not historical git diffs.
+This is a catalog of canonical BEAR.Sunday implementation shapes in BEAR.Kata. It is for humans and AI agents that want to copy working patterns from source and tests; pattern diffs are canonical rewrite shapes, not historical git diffs.
 
 {% assign samples = site.samples | sort: "order" %}
 {% for sample in samples %}

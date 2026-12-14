@@ -118,6 +118,6 @@ public function onGet(int $id): static
 
 ### Links
 
-- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Resource/App/Article.php){: .goSource }
-- Test: [`tests/Hypermedia/HalEnvelopeContractTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Hypermedia/HalEnvelopeContractTest.php){: .goTest }
-- Convention: [`docs/conventions.md`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/conventions.md){: .goConvention }
+- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Resource/App/Article.php){: .goSource }
+- Test: [`tests/Hypermedia/HalEnvelopeContractTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Hypermedia/HalEnvelopeContractTest.php){: .goTest }
+- Convention: [`docs/conventions.md`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/conventions.md){: .goConvention }

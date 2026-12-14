@@ -140,8 +140,8 @@ final class ArticleTags extends ResourceObject
 
 ### Links
 
-- Source A: [`src/Resource/App/Cache/AuthorProfile.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Resource/App/Cache/AuthorProfile.php){: .goSource }
-- Source B: [`src/Resource/App/Cache/ArticleTags.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Resource/App/Cache/ArticleTags.php){: .goSource }
-- Test A: [`tests/Resource/App/Cache/AuthorProfileCacheTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Resource/App/Cache/AuthorProfileCacheTest.php){: .goTest }
-- Test B: [`tests/Resource/App/Cache/ArticleTagsCacheTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Resource/App/Cache/ArticleTagsCacheTest.php){: .goTest }
-- Convention: [`docs/conventions.md`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/conventions.md){: .goConvention }
+- Source A: [`src/Resource/App/Cache/AuthorProfile.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Resource/App/Cache/AuthorProfile.php){: .goSource }
+- Source B: [`src/Resource/App/Cache/ArticleTags.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Resource/App/Cache/ArticleTags.php){: .goSource }
+- Test A: [`tests/Resource/App/Cache/AuthorProfileCacheTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Resource/App/Cache/AuthorProfileCacheTest.php){: .goTest }
+- Test B: [`tests/Resource/App/Cache/ArticleTagsCacheTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Resource/App/Cache/ArticleTagsCacheTest.php){: .goTest }
+- Convention: [`docs/conventions.md`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/conventions.md){: .goConvention }

@@ -141,11 +141,11 @@ interface ArticleQueryInterface
 
 ### Links
 
-- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Resource/App/Article.php){: .goSource }
-- Entity: [`src/Entity/Article.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Entity/Article.php){: .goSource }
-- Query: [`src/Query/ArticleQueryInterface.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Query/ArticleQueryInterface.php){: .goSource }
-- Command: [`src/Query/ArticleCommandInterface.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Query/ArticleCommandInterface.php){: .goSource }
-- SQL: [`var/db/sql/article_item.sql`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/var/db/sql/article_item.sql){: .goSource }
-- Test: [`tests/Resource/App/ArticleTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Resource/App/ArticleTest.php){: .goTest }
-- Smoke: [`tests/Smoke/MediaQuerySmokeTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Smoke/MediaQuerySmokeTest.php){: .goTest }
-- Convention: [`docs/architecture.md`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/architecture.md#bdr-pattern-bound--domain--resource){: .goConvention }
+- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Resource/App/Article.php){: .goSource }
+- Entity: [`src/Entity/Article.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Entity/Article.php){: .goSource }
+- Query: [`src/Query/ArticleQueryInterface.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Query/ArticleQueryInterface.php){: .goSource }
+- Command: [`src/Query/ArticleCommandInterface.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Query/ArticleCommandInterface.php){: .goSource }
+- SQL: [`var/db/sql/article_item.sql`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/var/db/sql/article_item.sql){: .goSource }
+- Test: [`tests/Resource/App/ArticleTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Resource/App/ArticleTest.php){: .goTest }
+- Smoke: [`tests/Smoke/MediaQuerySmokeTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Smoke/MediaQuerySmokeTest.php){: .goTest }
+- Convention: [`docs/architecture.md`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/architecture.md#bdr-pattern-bound--domain--resource){: .goConvention }

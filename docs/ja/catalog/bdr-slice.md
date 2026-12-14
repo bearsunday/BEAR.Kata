@@ -14,7 +14,7 @@ permalink: /ja/catalog/bdr-slice/
 
 ## 意図
 
-MyVendor.Cms の正規の縦断スライスを示します。URI は Bound で受け、Domain の不変データ形に写し、Resource の問い合わせ境界から SQL へ進みます。重要なのは略語ではなく、各層の責務が小さく、ソースとテストで追えることです。
+BEAR.Kata の正規の縦断スライスを示します。URI は Bound で受け、Domain の不変データ形に写し、Resource の問い合わせ境界から SQL へ進みます。重要なのは略語ではなく、各層の責務が小さく、ソースとテストで追えることです。
 
 </section>
 
@@ -128,14 +128,14 @@ interface ArticleQueryInterface
 
 ## リンク
 
-- ソース: [`src/Resource/App/Article.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Resource/App/Article.php){: .goSource }
-- エンティティ: [`src/Entity/Article.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Entity/Article.php){: .goSource }
-- クエリ: [`src/Query/ArticleQueryInterface.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Query/ArticleQueryInterface.php){: .goSource }
-- コマンド: [`src/Query/ArticleCommandInterface.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Query/ArticleCommandInterface.php){: .goSource }
-- SQL: [`var/db/sql/article_item.sql`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/var/db/sql/article_item.sql){: .goSource }
-- テスト: [`tests/Resource/App/ArticleTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Resource/App/ArticleTest.php){: .goTest }
-- スモークテスト: [`tests/Smoke/MediaQuerySmokeTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Smoke/MediaQuerySmokeTest.php){: .goTest }
-- 規約: [`docs/ja/architecture.md`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/ja/architecture.md#bdr-pattern-bound--domain--resource){: .goConvention }
-- 規約: [`docs/ja/conventions.md`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/ja/conventions.md){: .goConvention }
+- ソース: [`src/Resource/App/Article.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Resource/App/Article.php){: .goSource }
+- エンティティ: [`src/Entity/Article.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Entity/Article.php){: .goSource }
+- クエリ: [`src/Query/ArticleQueryInterface.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Query/ArticleQueryInterface.php){: .goSource }
+- コマンド: [`src/Query/ArticleCommandInterface.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Query/ArticleCommandInterface.php){: .goSource }
+- SQL: [`var/db/sql/article_item.sql`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/var/db/sql/article_item.sql){: .goSource }
+- テスト: [`tests/Resource/App/ArticleTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Resource/App/ArticleTest.php){: .goTest }
+- スモークテスト: [`tests/Smoke/MediaQuerySmokeTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Smoke/MediaQuerySmokeTest.php){: .goTest }
+- 規約: [`docs/ja/architecture.md`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/ja/architecture.md#bdr-pattern-bound--domain--resource){: .goConvention }
+- 規約: [`docs/ja/conventions.md`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/ja/conventions.md){: .goConvention }
 
 </article>
