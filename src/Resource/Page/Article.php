@@ -49,24 +49,32 @@ class Article extends ResourceObject
             return $this;
         }
 
-        $this->body['author'] = $this->materialise($this->body['author']);
-        $this->body['category'] = $this->materialise($this->body['category']);
+        $author = $this->materialise($this->body['author']);
+        $category = $this->materialise($this->body['category']);
         $tagListBody = $this->materialise($this->body['tagList']);
-        $this->body['tags'] = $tagListBody['items'] ?? [];
         unset($this->body['tagList']);
 
         // Pure presentation derivatives (conventions §4 exception list).
         $body = (string) $this->body['body'];
         $excerpt = $this->body['excerpt'];
         $publishedAt = $this->body['publishedAt'];
-        $this->body['bodyHtml'] = $this->markdown->render($body);
-        $this->body['publishedAtLabel'] = $this->body['status'] === 'published' && $publishedAt !== null
+        $plain = trim(strip_tags($body));
+        $publishedAtLabel = $this->body['status'] === 'published' && $publishedAt !== null
             ? substr((string) $publishedAt, 0, 10)
             : null;
-        $plain = trim(strip_tags($body));
-        $this->body['summary'] = $excerpt !== null && $excerpt !== ''
+        $summary = $excerpt !== null && $excerpt !== ''
             ? (string) $excerpt
             : ($plain === '' ? null : mb_substr($plain, 0, 120) . '…');
+
+        // The left side wins: the materialised arrays replace the embedded Requests.
+        $this->body = [
+            'author' => $author,
+            'category' => $category,
+            'tags' => $tagListBody['items'] ?? [],
+            'bodyHtml' => $this->markdown->render($body),
+            'publishedAtLabel' => $publishedAtLabel,
+            'summary' => $summary,
+        ] + $this->body;
 
         return $this;
     }

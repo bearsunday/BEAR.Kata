@@ -96,10 +96,9 @@ class MediaStream extends ResourceObject
     {
         $this->code = Code::NOT_FOUND;
         $this->headers['Content-Type'] = 'application/json';
-        $this->body = ['message' => $message, 'id' => $id];
-        if ($filename !== null) {
-            $this->body['filename'] = $filename;
-        }
+        $this->body = $filename === null
+            ? ['message' => $message, 'id' => $id]
+            : ['message' => $message, 'id' => $id, 'filename' => $filename];
 
         return $this;
     }
