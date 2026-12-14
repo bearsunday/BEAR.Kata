@@ -6,7 +6,7 @@
       "value": "ALPS profile for a BEAR.Sunday reference CMS. App-resource only (no admin/UI). Covers articles, categories, tags, authors and media with read and write transitions."
     },
     "link": [
-      {"rel": "apidoc", "href": "https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/index.html"},
+      {"rel": "apidoc", "href": "https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/api.html"},
       {"rel": "alps", "href": "https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/alps.html"},
       {"rel": "diagram", "href": "https://raw.githubusercontent.com/bearsunday/BEAR.Kata/1.x/docs/alps.svg"},
       {"rel": "openapi", "href": "https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/openapi.json"},

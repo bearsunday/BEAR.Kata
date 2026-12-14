@@ -94,14 +94,14 @@ Routes / ResourceObjects / Responses / Query Interfaces / SQL / Entities を1フ
 ## 着手前チェック（Before）
 
 - [ ] ドキュメントを手書きで固定せず、Resource/schema/ALPS から生成すると決めたか。
-- [ ] 出力の役割分担を理解したか — 人間向けは `docs/index.html`（ApiDoc HTML）、ツールチェーン統合用は `docs/openapi.json`（OpenAPI 3.1）、AI向け入口は `docs/llms.txt`。
+- [ ] 出力の役割分担を理解したか — 人間向けは `docs/api.html`（ApiDoc HTML）、ツールチェーン統合用は `docs/openapi.json`（OpenAPI 3.1）、AI向け入口は `docs/llms.txt`。
 
 ## Source
 
 - [`apidoc.xml`](../apidoc.xml)
 - [`docs/openapi.json`](../docs/openapi.json)
 - [`docs/llms.txt`](../docs/llms.txt)
-- [`docs/index.html`](../docs/index.html)
+- [`docs/api.html`](../docs/api.html)
 - [`docs/audit.md`](../docs/audit.md)
 - [`composer.json`](../composer.json)
 
@@ -115,7 +115,7 @@ Routes / ResourceObjects / Responses / Query Interfaces / SQL / Entities を1フ
 
 ## Do not
 
-- 生成物（`docs/openapi.json` / `docs/llms.txt` / `docs/index.html`）を手で直さない — 次の `composer doc` で上書きされる。手書きドキュメントだけを正とせず、Resource / schema / ALPS 側を修正して再生成し、同期を保つ。
+- 生成物（`docs/openapi.json` / `docs/llms.txt` / `docs/api.html`）を手で直さない — 次の `composer doc` で上書きされる。手書きドキュメントだけを正とせず、Resource / schema / ALPS 側を修正して再生成し、同期を保つ。
 
 ## マスター確認（After）
 

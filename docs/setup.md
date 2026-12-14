@@ -108,7 +108,7 @@ bin/cli/article-list -s published -n 5
 
 `composer doc` で `docs/` 以下に生成される:
 
-- [index.html](index.html) — URI / request / response / `_links` / `_embedded` マップ
+- [api.html](api.html) — URI / request / response / `_links` / `_embedded` マップ
 - [alps.html](alps.html) / [alps.svg](alps.svg) — ALPS セマンティックプロファイルと状態遷移図
 - [openapi.json](openapi.json) — OpenAPI 仕様
 - [llms.txt](llms.txt) — LLM向け API サマリー
