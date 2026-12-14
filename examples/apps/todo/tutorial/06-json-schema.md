@@ -117,8 +117,8 @@ read it back => BEAR\Resource\Exception\JsonSchemaResponseException: [title] Mus
 
 | 項目 | 入力スキーマ | 応答スキーマ |
 |---|---|---|
-| `title` | `minLength: 1`、`maxLength: 50` | `minLength: 1`、`maxLength: 50` |
-| `listName` | `minLength: 1`、`maxLength: 50` | `minLength: 1`、`maxLength: 50` |
+| `title` | `minLength: 1`、`maxLength: 50`、`pattern: "\\S"` | `minLength: 1`、`maxLength: 50` |
+| `listName` | `minLength: 1`、`maxLength: 50`、`pattern: "\\S"` | `minLength: 1`、`maxLength: 50` |
 | `note` | `maxLength: 50`（空文字は「消す」） | `["string", "null"]`、`minLength: 1`、`maxLength: 50` |
 
 `maxLength` は入力も応答も 50 に揃えてある。入力で通る長さが、応答で落ちることは無い。
@@ -138,7 +138,7 @@ read it back => BEAR\Resource\Exception\JsonSchemaResponseException: [title] Mus
   "required": ["listId", "title"],
   "properties": {
     "listId": {"type": "integer", "minimum": 1},
-    "title": {"type": "string", "minLength": 1, "maxLength": 50},
+    "title": {"type": "string", "minLength": 1, "maxLength": 50, "pattern": "\\S"},
     "note": {"type": ["string", "null"], "maxLength": 50},
     "dueDate": {"anyOf": [{"type": "null"}, {"enum": [""]}, {"type": "string", "format": "date"}]},
     "priority": {"type": "string", "enum": ["low", "normal", "high"]}
@@ -149,6 +149,7 @@ read it back => BEAR\Resource\Exception\JsonSchemaResponseException: [title] Mus
 決めたことは次のとおり。
 
 - 必須は、無いと処理できないもの。ToDo の作成では `listId` と `title`。
+- 名前と題名は、空白だけの文字列も断る。`minLength: 1` は空白だけの文字列を通すので、`"pattern": "\\S"`（空白でない文字を 1 つは含む）を足す。
 - 長さの上限は、応答のスキーマの上限（50）に合わせる。
 - `priority` を省くと `normal` になる。入力側の既定値は、リソースの入力クラスが持つ。
 
@@ -193,7 +194,7 @@ $this->dueDate = $dueDate === '' ? null : $dueDate;
 ```text
 create title=a => 201 {"todoId":"00000000-0000-4000-8000-000000000001","listId":2}
 read it back => 200 {"todoId":"00000000-0000-4000-8000-000000000001","listId":2,"title":"a","note":null,"dueDate":null,"priority":"normal","done":false,"completedAt":null}
-create title="" => BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 characters long; by .../todo/var/json_validate/todo_create.json
+create title="" => BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 characters long; [title] Does not match the regex pattern \S; by .../todo/var/json_validate/todo_create.json
 ```
 
 空の `note` は読み戻すと `null` になる。応答の `note` は `minLength: 1` なので、空文字が応答に出ないことも、このスキーマが守っている。
@@ -257,8 +258,8 @@ $try('create duplicate', static fn () => $resource->post('app://self/lists', ['l
 ```text
 create title=a => 201 {"todoId":"00000000-0000-4000-8000-000000000001","listId":2}
 read it back => 200 {"todoId":"00000000-0000-4000-8000-000000000001","listId":2,"title":"a","note":null,"dueDate":null,"priority":"normal","done":false,"completedAt":null}
-create title="" => BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 characters long; by .../todo/var/json_validate/todo_create.json
-create listName="" => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at least 1 characters long; by .../todo/var/json_validate/list_create.json
+create title="" => BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 characters long; [title] Does not match the regex pattern \S; by .../todo/var/json_validate/todo_create.json
+create listName="" => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at least 1 characters long; [listName] Does not match the regex pattern \S; by .../todo/var/json_validate/list_create.json
 create 51 chars => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at most 50 characters long; by .../todo/var/json_validate/list_create.json
 create listName=勉強 => 201 {"listId":9,"listName":"勉強"}
 create duplicate => 409 {"message":"List name is already used","listName":"仕事"}
@@ -308,7 +309,7 @@ if ($ro->code === 200 || $ro->code === 201) {
 入力は、`params:` を付けたメソッドの呼び出し前に検査される。`probe.php` の `list_create.json` への入力は、次のように止まる。
 
 ```text
-create listName="" => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at least 1 characters long; by .../todo/var/json_validate/list_create.json
+create listName="" => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at least 1 characters long; [listName] Does not match the regex pattern \S; by .../todo/var/json_validate/list_create.json
 create 51 chars => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at most 50 characters long; by .../todo/var/json_validate/list_create.json
 ```
 

@@ -7,6 +7,9 @@
     <testsuite name="schema">
       <directory>tests/Schema</directory>
     </testsuite>
+    <testsuite name="http">
+      <directory>tests/Http</directory>
+    </testsuite>
   </testsuites>
   <source>
     <include>

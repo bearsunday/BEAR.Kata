@@ -431,7 +431,7 @@ catch (Throwable $e) { echo get_class($e), ": ", $e->getMessage(), "\n"; }'
 ```
 
 ```
-BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 characters long; by /.../var/json_validate/todo_create.json
+BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 characters long; [title] Does not match the regex pattern \S; by /.../var/json_validate/todo_create.json
 ```
 
 パスはプロジェクトの絶対パスで出る。ここでは `...` に略した。
@@ -549,7 +549,7 @@ ls tests/Story/golden | wc -l
       17
 ```
 
-`composer test`（9 章の実 DB と 10 章の HTML を含む）は `OK (56 tests, 256 assertions)` になる。この章では `ResourceStoryTest` だけを見ればよい。
+`composer test`（9 章の実 DB と 10 章の HTML を含む）は `OK (61 tests, 276 assertions)` になる。この章では `ResourceStoryTest` だけを見ればよい。
 
 ## つまずきやすい所
 
