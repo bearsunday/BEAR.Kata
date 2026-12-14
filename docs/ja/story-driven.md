@@ -323,9 +323,11 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 ```bash
 cd examples/apps/todo
 rm -rf var/tmp/fake && mkdir -p var/tmp && cp -R var/fake var/tmp/fake
-rm -f var/fake/*.jsonl var/fake/*.json   # 作られなくなったファイルを残さない
-TZ=UTC php bin/gen-fake.php && diff -r var/tmp/fake var/fake          # 出力なし
-TZ=Asia/Tokyo php bin/gen-fake.php && diff -r var/tmp/fake var/fake   # 出力なし（時間帯を変えても同じ）
+regen() {  # 作られなくなったファイルを残さないよう、消してから作る
+  rm -f var/fake/*.jsonl var/fake/*.json && TZ=$1 php bin/gen-fake.php && diff -r var/tmp/fake var/fake
+}
+regen UTC          # diff の出力なし
+regen Asia/Tokyo   # diff の出力なし（時間帯を変えても同じ）
 ```
 
 利用者が画面を確認し、承認したスクリーンショットが `mock/approved/` にある。空の一覧のスクリーンショットもある。
