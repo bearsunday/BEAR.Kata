@@ -4,6 +4,9 @@
     <testsuite name="story">
       <directory>tests/Story</directory>
     </testsuite>
+    <testsuite name="schema">
+      <directory>tests/Schema</directory>
+    </testsuite>
   </testsuites>
   <source>
     <include>

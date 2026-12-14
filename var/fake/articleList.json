@@ -203,5 +203,6 @@
     ],
     "page": 1,
     "perPage": 20,
+    "count": 20,
     "totalCount": 50
 }

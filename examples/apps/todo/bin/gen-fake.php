@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Generates var/fake/: the tables (list.jsonl, todo.jsonl) and one sample of each
- * list projection (listIndex, todoList). Deterministic: mt_srand(42) and a fixed "today".
+ * Generates var/fake/: the tables (list.jsonl, todo.jsonl, rows of the database) and one response sample
+ * per schema in var/json_schema (<schema>.json). Deterministic: mt_srand(42) and a fixed "today".
  */
 
 mt_srand(42);
@@ -95,6 +95,16 @@ $listIndex = [
 $first = array_values(array_filter($todos, static fn (array $t): bool => $t['listId'] === 1));
 usort($first, static fn (array $a, array $b): int => [$a['completedAt'] !== null, $a['dueDate'] === null, $a['dueDate'], $a['todoId']]
     <=> [$b['completedAt'] !== null, $b['dueDate'] === null, $b['dueDate'], $b['todoId']]);
+$todoSample = static fn (array $t): array => [
+    'todoId' => $t['todoId'],
+    'listId' => $t['listId'],
+    'title' => $t['title'],
+    'note' => $t['note'],
+    'dueDate' => $t['dueDate'],
+    'priority' => $t['priority'],
+    'done' => $t['completedAt'] !== null,
+    'completedAt' => $t['completedAt'],
+];
 $todoList = [
     'listId' => 1,
     'listName' => $lists[0]['listName'],
@@ -122,6 +132,9 @@ $writeTable = static function (string $name, array $rows) use ($out): void {
 };
 $writeTable('list.jsonl', $lists);
 $writeTable('todo.jsonl', $todos);
+$write('list.json', $lists[0]);
+$write('todo.json', $todoSample($todos[0]));
+$write('todoRef.json', ['todoId' => $todos[0]['todoId'], 'listId' => $todos[0]['listId']]);
 $write('listIndex.json', $listIndex);
 $write('todoList.json', $todoList);
 

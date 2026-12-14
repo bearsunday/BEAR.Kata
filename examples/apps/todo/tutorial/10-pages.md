@@ -307,7 +307,7 @@ exit((new Bootstrap())('html-app', $GLOBALS, $_SERVER));
 
 [`public/index.php`](../public/index.php)
 
-CSS は `mock/css/level1–3.css` を `public/css/` にコピーしただけである。レイアウトは `/css/level1.css` を固定で読む（`level3.css` はコメントだけ）。
+CSS は `mock/css/level1–3.css` を `public/css/` にコピーしただけである。レイアウトは `/css/level3.css` を固定で読む。
 
 ```bash
 composer serve
@@ -366,7 +366,7 @@ protected function newResource(): ResourceInterface
 }
 ```
 
-このテストは `HttpResource` の第 3 引数で、`Sec-Fetch-Site: same-origin` を全リクエストに付ける。ブラウザが同一オリジンのリクエストに付けるヘッダを真似たものである。アプリはこのヘッダを参照しないので、外しても 51 件は通る。
+このテストは `HttpResource` の第 3 引数で、`Sec-Fetch-Site: same-origin` を全リクエストに付ける。ブラウザが同一オリジンのリクエストに付けるヘッダを真似たものである。アプリはこのヘッダを参照しないので、外しても 56 件は通る。
 
 [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php)
 
@@ -461,17 +461,18 @@ Took 44 screenshots of 16 stories in /.../tests/Http/log/screen
 Generated 18 files in /.../docs/stories
 ```
 
-`--alps=.` が要るのは、`alps.json` がアプリの直下にあるためである。`--alps` の既定は `<projectRoot>/docs` である。出力先の既定は `docs/stories` で、`index.md` と、row ごとのページ 17 枚が入る。`index.md` の見出しは `Story (17) · Flow (7)` である。
+`--alps=.` が要るのは、`alps.json` がアプリの直下にあるためである。`--alps` の既定は `<projectRoot>/docs` である。出力先の既定は `docs/stories` で、`index.md` と、row ごとのページ 17 枚が入る。`index.md` の見出しは `Story (17) · Flow (9)` である。
 
-`index.md` は、フローごとに row を並べる。フローは 7 つで、すべての row がどれかのフローに入る。フローのタグが無い row があると、`Untagged` の見出しに出る。今は出ない。
+`index.md` は、フローごとに row を並べる。フローは 9 つで、すべての row がどれかのフローに入る。フローのタグが無い row があると、`Untagged` の見出しに出る。今は出ない。
 
 ```text
 | Story | Flow |
 | --- | --- |
 ...
-| **flow-user-reorganize-lists** | |
+| **flow-user-rename-list** | |
 | [user renames a list](user-renames-a-list.md) | /todos<br>/list\-rename (1)<br>/todos `200` |
 | [user cannot rename a list to a used name](user-cannot-rename-a-list-to-a-used-name.md) | /todos<br>/list\-rename `409` |
+| **flow-user-delete-list** | |
 | [user deletes a list](user-deletes-a-list.md) | /todos<br>/lists `200` |
 
 ## Unfollowed Transitions (0)
@@ -496,16 +497,16 @@ composer test
 ```
 
 ```text
-OK (51 tests, 246 assertions)
+OK (56 tests, 256 assertions)
 ```
 
-Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16 である。同じ row が、3 つの土台（Fake・実 SQLite・HTML）で成り立つ。
+Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16、応答の見本のスキーマ検査 5 である。同じ row が、3 つの土台（Fake・実 SQLite・HTML）で成り立つ。
 
 ## 入れなかったもの
 
 - **入口のページ `/`。** ALPS に入口の状態が無いので、`/` は 404 である。足すなら ALPS に戻って入口の状態を決める。
 - **`<link rel="profile">`。** `alps.json` を `public/` から配っていない。
-- **CSS のレベル切り替え。** level1 に固定している。切り替えには共通の変数を足す独自のレンダラが要る。
+- **CSS のレベル切り替え。** level3 に固定している。切り替えには共通の変数を足す独自のレンダラが要る。
 - **検証エラーの HTML ページ。** 入力の検査で落ちると、HTML のコンテキストでも JSON のエラーが返る。
 - **CSRF 対策。** この教材の書き込みページは POST の送信元を検証しない。実際に使うときは、ローカルで使う場合も[3 章 7.5 の Kata](03-alps.md#75-横断する-kata) で同一オリジンからの送信かを検証する。
 
