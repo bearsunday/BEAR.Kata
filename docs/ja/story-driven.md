@@ -15,6 +15,7 @@
 
 - BEAR.Kata を clone し、この文書とリンク先（`examples/apps/todo`、`kata/`）を手元で読む。clone は、アプリを作るディレクトリの外（一時ディレクトリなど）に置く。
 - アプリは、エージェントを起動したディレクトリに作る。
+- 手順のコマンドは、clone の中の例（`cd examples/apps/todo`）で流して確かめたものである。自分のアプリでは `cd` を除き、アプリのディレクトリで流す。
 - 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.4.0、`jq`、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。
 
 ## 進め方の原則
@@ -322,8 +323,9 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 ```bash
 cd examples/apps/todo
 rm -rf var/tmp/fake && mkdir -p var/tmp && cp -R var/fake var/tmp/fake
-TZ=UTC composer fake && diff -r var/tmp/fake var/fake          # 出力なし
-TZ=Asia/Tokyo composer fake && diff -r var/tmp/fake var/fake   # 出力なし（時間帯を変えても同じ）
+rm -f var/fake/*.jsonl var/fake/*.json   # 作られなくなったファイルを残さない
+TZ=UTC php bin/gen-fake.php && diff -r var/tmp/fake var/fake          # 出力なし
+TZ=Asia/Tokyo php bin/gen-fake.php && diff -r var/tmp/fake var/fake   # 出力なし（時間帯を変えても同じ）
 ```
 
 利用者が画面を確認し、承認したスクリーンショットが `mock/approved/` にある。空の一覧のスクリーンショットもある。
@@ -362,7 +364,7 @@ TZ=Asia/Tokyo composer fake && diff -r var/tmp/fake var/fake   # 出力なし（
 ```bash
 cd examples/apps/todo
 rm -rf var/tmp/json_schema && mkdir -p var/tmp && cp -R var/json_schema var/tmp/json_schema
-composer schema
+php bin/gen-schemas.php
 diff -r var/tmp/json_schema var/json_schema   # 出力なし
 for f in var/json_schema/*.json var/json_validate/*.json; do
   php -r 'json_decode(file_get_contents($argv[1]), false, 512, JSON_THROW_ON_ERROR); echo "ok ", $argv[1], "\n";' "$f"
@@ -547,7 +549,7 @@ probe 404 '<理由の文>' http://127.0.0.1:8080/no-such-page &&                
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/         # 303 .../<最初の画面>
 ```
 
-できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名で `var/tmp/screens/` に撮る。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`）、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
 
 ```bash
 comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
@@ -675,7 +677,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
 | 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
-| 手順 5・6 の `composer fake`・`composer schema` と `diff -r` | 生成物が再生成で変わらないか | |
+| 手順 5・6 の `php bin/gen-fake.php`・`php bin/gen-schemas.php` と `diff -r` | 生成物が再生成で変わらないか | |
 
 ### 数を突き合わせるコマンド（手で流す）
 
