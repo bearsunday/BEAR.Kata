@@ -28,7 +28,6 @@
 - HTML (Page/Qiq) contexts:
   - `html-hal-app` and `cli-html-hal-app` install `HtmlModule` over the real database.
   - `html-test-hal-api-app` composes `TestModule` and `HtmlModule` so Page tests render against `FakeSqlQuery`.
-- If module bindings change, clear the DI cache for every context that was used: `rm -rf var/tmp/*-hal-app var/tmp/*-hal-api-app`.
 
 ## Development Commands
 
