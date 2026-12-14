@@ -109,7 +109,7 @@ Switched 3 files to level1.css
 Switched 3 files to level2.css
 ```
 
-**レビューは level2 で行う。** level3 は、利用者が level2 の画面を承認してから作る。このアプリの [`level3.css`](../mock/css/level3.css) は、コメント 1 行だけの空ファイルのままにしてある。
+**レビューは level2 で行う。** level3 は、利用者が level2 の画面を承認してから作る。このアプリの [`level3.css`](../mock/css/level3.css) も、選択子は要素と ALPS の id だけで、HTML には手を入れていない。
 
 ### 利用者に画面を見せる
 

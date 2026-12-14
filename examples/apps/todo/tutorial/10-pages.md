@@ -307,7 +307,7 @@ exit((new Bootstrap())('html-app', $GLOBALS, $_SERVER));
 
 [`public/index.php`](../public/index.php)
 
-CSS は `mock/css/level1–3.css` を `public/css/` にコピーしただけである。レイアウトは `/css/level1.css` を固定で読む（`level3.css` はコメントだけ）。
+CSS は `mock/css/level1–3.css` を `public/css/` にコピーしただけである。レイアウトは `/css/level3.css` を固定で読む。
 
 ```bash
 composer serve
@@ -506,7 +506,7 @@ Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16�
 
 - **入口のページ `/`。** ALPS に入口の状態が無いので、`/` は 404 である。足すなら ALPS に戻って入口の状態を決める。
 - **`<link rel="profile">`。** `alps.json` を `public/` から配っていない。
-- **CSS のレベル切り替え。** level1 に固定している。切り替えには共通の変数を足す独自のレンダラが要る。
+- **CSS のレベル切り替え。** level3 に固定している。切り替えには共通の変数を足す独自のレンダラが要る。
 - **検証エラーの HTML ページ。** 入力の検査で落ちると、HTML のコンテキストでも JSON のエラーが返る。
 - **CSRF 対策。** この教材の書き込みページは POST の送信元を検証しない。実際に使うときは、ローカルで使う場合も[3 章 7.5 の Kata](03-alps.md#75-横断する-kata) で同一オリジンからの送信かを検証する。
 
