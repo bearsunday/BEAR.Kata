@@ -175,6 +175,22 @@ taxonomy インスタンスだからです。名前空間を分けて保って�
       // ...
   ];
   ```
+- **embed のスロットを置き換える `onGet`** (埋め込まれた `Request` を
+  テンプレート用の配列にする Page など): 値を先に変数へ取り出し、
+  `$this->body = [...] + $this->body;` で 1 回だけ代入します。リテラルの
+  キーがスロットを置き換え、`+ $this->body` が残りをそのまま足します。
+  リテラルには shape だけが残り、`$this->body` を読むのは置き換える前だけに
+  なります:
+  ```php
+  $author = $this->materialise($this->body['author']);
+  $category = $this->materialise($this->body['category']);
+
+  $this->body = [
+      'author' => $author,
+      'category' => $category,
+      // ...
+  ] + $this->body;
+  ```
 - **`#[Embed]` なしの `onGet`、`onPost`、`onPut`、`onDelete`、エラーパス**:
   リテラルの `$this->body = [...]`。shape が JSON として上から下まで読めます。
 - **逐次的な `$this->body['k'] = $v;` は使いません。** これは多数の行に

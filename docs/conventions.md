@@ -197,6 +197,22 @@ This split is also enforced from the test side — see
       // ...
   ];
   ```
+- **`onGet` that replaces embed slots** (a Page that turns the embedded
+  `Request`s into arrays for its template): compute each value into a
+  variable first, then assign once with `$this->body = [...] + $this->body;`.
+  The keys of the literal replace the slots and `+ $this->body` adds the
+  rest unchanged. The literal shows only the shape, and `$this->body` is
+  read only before it is replaced:
+  ```php
+  $author = $this->materialise($this->body['author']);
+  $category = $this->materialise($this->body['category']);
+
+  $this->body = [
+      'author' => $author,
+      'category' => $category,
+      // ...
+  ] + $this->body;
+  ```
 - **`onGet` without `#[Embed]`, `onPost`, `onPut`, `onDelete`, error
   paths**: literal `$this->body = [...]`. The shape is readable
   top-to-bottom as JSON.

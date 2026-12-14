@@ -49,6 +49,8 @@ class Article extends ResourceObject
             return $this;
         }
 
+        $author = $this->materialise($this->body['author']);
+        $category = $this->materialise($this->body['category']);
         $tagListBody = $this->materialise($this->body['tagList']);
         unset($this->body['tagList']);
 
@@ -57,19 +59,21 @@ class Article extends ResourceObject
         $excerpt = $this->body['excerpt'];
         $publishedAt = $this->body['publishedAt'];
         $plain = trim(strip_tags($body));
+        $publishedAtLabel = $this->body['status'] === 'published' && $publishedAt !== null
+            ? substr((string) $publishedAt, 0, 10)
+            : null;
+        $summary = $excerpt !== null && $excerpt !== ''
+            ? (string) $excerpt
+            : ($plain === '' ? null : mb_substr($plain, 0, 120) . '…');
 
         // The left side wins: the materialised arrays replace the embedded Requests.
         $this->body = [
-            'author' => $this->materialise($this->body['author']),
-            'category' => $this->materialise($this->body['category']),
+            'author' => $author,
+            'category' => $category,
             'tags' => $tagListBody['items'] ?? [],
             'bodyHtml' => $this->markdown->render($body),
-            'publishedAtLabel' => $this->body['status'] === 'published' && $publishedAt !== null
-                ? substr((string) $publishedAt, 0, 10)
-                : null,
-            'summary' => $excerpt !== null && $excerpt !== ''
-                ? (string) $excerpt
-                : ($plain === '' ? null : mb_substr($plain, 0, 120) . '…'),
+            'publishedAtLabel' => $publishedAtLabel,
+            'summary' => $summary,
         ] + $this->body;
 
         return $this;

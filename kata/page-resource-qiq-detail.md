@@ -35,16 +35,19 @@ public function onGet(int $id): static
         return $this;
     }
 
+    $author = $this->materialise($this->body['author']);
+    $category = $this->materialise($this->body['category']);
     $tagListBody = $this->materialise($this->body['tagList']);
     unset($this->body['tagList']);
 
     // Pure presentation derivatives (conventions §4 exception list).
     $body = (string) $this->body['body'];
+    // ...
 
     // The left side wins: the materialised arrays replace the embedded Requests.
     $this->body = [
-        'author' => $this->materialise($this->body['author']),
-        'category' => $this->materialise($this->body['category']),
+        'author' => $author,
+        'category' => $category,
         'tags' => $tagListBody['items'] ?? [],
         'bodyHtml' => $this->markdown->render($body),
         // ...
