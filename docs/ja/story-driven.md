@@ -7,8 +7,9 @@
 - **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、56 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
 - **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.4.0（ALPS の検査と図）、`bear/devtools` 1.9 以上（`story-accept`、`story-docs`）。PHP 8.5 以上が要る。
 
-この文書は日本語だけである。
+この文書は日本語だけである。作るアプリと成果物の言語は、利用者に合わせる（[始める前に](#before)）。
 
+<a id="before"></a>
 ## 始める前に
 
 この文書の URL とストーリーだけを渡されたときも、次のとおりに始める。利用者には聞かない。
@@ -17,6 +18,13 @@
 - アプリは、エージェントを起動したディレクトリに作る。
 - 手順のコマンドは、clone の中の例（`cd examples/apps/todo`）で流して確かめたものである。自分のアプリでは `cd` を除き、アプリのディレクトリで流す。
 - 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.4.0、`jq`、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。
+- 成果物（`stories.md`、`tags.html` の目的と根拠、`kata.md`、画面の文言、README）と報告は、利用者がストーリーを書いた言語で書く。検査の `grep` が読む印は、言語ごとに次のとおりである。ほかの言語では、同じ役の印をその言語で決め、`grep` をその印に替える。`kata.md` の BDR の表の見出しは、どの言語でも `BDR` で始める（[手順 3](#step-3) の検査が `## BDR` で探す）。
+
+| 印 | 日本語（todo） | 英語 |
+|---|---|---|
+| ストーリーの行 | `- 利用者として、〜たい。〜ため。` | `- As a user, I want to … so that ….` |
+| 決まりの行 | `  - 決まり: …` | `  - Rule: …` |
+| 数える `grep` | `'^- .*として、.*たい。.*ため。$'`、`'決まり:'` | `'^- As .*, I want .* so that .*\.$'`、`'Rule:'` |
 
 ## 進め方の原則
 
@@ -252,7 +260,7 @@ comm -23 <(jq -r '.alps.descriptor[]|select(.tag)|.tag' alps.json | tr ' ' '\n' 
 
 ```bash
 comm -23 <(jq -r '.alps.descriptor[]|select(.type=="unsafe" or .type=="idempotent")|.id' alps.json | sort) \
-  <(sed -n '/^## BDR の対応表/,/^## 横断する Kata/p' kata.md | awk -F'|' '/^\|/{print $2}' | grep -o '`[^`]*`' | tr -d '`' | sort -u) | wc -l   # 0
+  <(sed -n '/^## BDR/,/^## /p' kata.md | awk -F'|' '/^\|/{print $2}' | grep -o '`[^`]*`' | tr -d '`' | sort -u) | wc -l   # 0
 ```
 
 **兆候と戻り先**:
@@ -512,8 +520,8 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 1. Page リソースは app リソースを呼ぶ。ページのパスは app と同じにする。
 2. テンプレートは `mock/` の markup から作る。ページのリソース 1 つにテンプレートを 1 つ作る。POST だけを受ける専用のパス（`/list-delete`）も、303 と 4xx の応答を描くのでテンプレートが要る。無いと、その POST はすべて 500 になる。**変数は `isset` で守る。** 303 と 4xx でも同じテンプレートが描かれるので、`$message` や `$title` が無い応答で未定義変数の警告が出ないようにする。
 3. 書き込みは PRG（POST → 303 → GET）にする。
-4. 失敗（見つからない・名前が使われている・今の状態ではできない、など操作を断る画面）は `partial/Message` で、理由と一覧へのリンクを出す。手順 1 の観点 7 の既定。文は `stories.md` の決まりの文（日本語）を出す。リソースが返す `message` は英語になりがちなので、そのまま画面に出さない。
-5. **HTML のコンテキストでは、4xx をすべて、日本語の 1 文と一覧へのリンクで出す。** 入力が JSON Schema に合わないとき（空の名前）だけでなく、必須の引数が無い POST（`ParameterException`）、形の違う引数（番号に文字を渡したときの `BadRequestException`）、無いパス（`ResourceNotFoundException`、404）も同じである。BEAR の既定のままだと、英語の JSON（`application/vnd.error+json`）とサーバのファイルのパスが画面に出る。[`error-status-mapping`](../../kata/error-status-mapping.md) の `HtmlThrowableHandler` を HTML のコンテキストで束縛し、文は `stories.md` の決まりの文（「名前を入れてください」「題名は 50 文字まで」）を固定で出す。例外の `message` は画面に出さない。`ThrowableHandlerInterface` を自分で実装するときは、4xx 以外の例外を BEAR 既定の `ThrowableHandler` に渡し、`ThrowableHandler` の束縛も足す（無いと `Untargeted`）。フォームの `required`・`maxlength` だけに頼らない（空白だけの名前や、URL を直に開いた要求は通る）。todo はこれをしていない（`kata.md` の「失敗の見せ方」）。新しいアプリでは倣わない。
+4. 失敗（見つからない・名前が使われている・今の状態ではできない、など操作を断る画面）は `partial/Message` で、理由と一覧へのリンクを出す。手順 1 の観点 7 の既定。文は `stories.md` の決まりの文を出す。リソースが返す `message` は利用者に向けた文ではないので、そのまま画面に出さない。
+5. **HTML のコンテキストでは、4xx をすべて、利用者の言語の 1 文と一覧へのリンクで出す。** 入力が JSON Schema に合わないとき（空の名前）だけでなく、必須の引数が無い POST（`ParameterException`）、形の違う引数（番号に文字を渡したときの `BadRequestException`）、無いパス（`ResourceNotFoundException`、404）も同じである。BEAR の既定のままだと、エラーの JSON（`application/vnd.error+json`）とサーバのファイルのパスが画面に出る。[`error-status-mapping`](../../kata/error-status-mapping.md) の `HtmlThrowableHandler` を HTML のコンテキストで束縛し、文は `stories.md` の決まりの文（「名前を入れてください」「題名は 50 文字まで」）を固定で出す。例外の `message` は画面に出さない。`ThrowableHandlerInterface` を自分で実装するときは、4xx 以外の例外を BEAR 既定の `ThrowableHandler` に渡し、`ThrowableHandler` の束縛も足す（無いと `Untargeted`）。フォームの `required`・`maxlength` だけに頼らない（空白だけの名前や、URL を直に開いた要求は通る）。todo はこれをしていない（`kata.md` の「失敗の見せ方」）。新しいアプリでは倣わない。
 6. 入口: `/` を開いたら、最初の画面（手順 1 の観点 6）へ 303 で移す。`/` のページリソースは `Location` を返すだけで、テンプレートも ALPS の状態も持たない。テンプレートを持たないページは `$this->view = '';` を置く。無いと Qiq の `FileNotFound` で 500 になる。
 7. `tests/Http/html-index.php` が、PHP の警告を例外にして 500 にする（`set_error_handler`）。これで警告が出るテンプレートは row で落ちる。
 8. 今日に依存する row があるなら、`tests/Http/html-index.php` が使うコンテキストでも時計を固定する。SQL は実物のまま、時計だけを Fake に束縛するモジュールを足す（`PersistedModule` と同じ考え）。実時計のままだと、Fake の今日を前提にした row が、日がたつと落ちる。
@@ -531,7 +539,7 @@ composer test                          # OK (56 tests, 256 assertions)
 
 `docs/stories/index.md` の末尾が `## Unfollowed Transitions (0)`（どの遷移も、400 未満で終わる row にたどられている）で、`grep -c Untagged docs/stories/index.md` が 0（`flow` の無い row が無い）であること。
 
-4xx の画面を、`composer serve` で動かしたアプリで確かめる。次の 4 つは、どれも応答が 4xx で、日本語の理由の 1 文と一覧へのリンクがあり、`.php`・`/vendor/`・`vnd.error` を含まないこと。`/` が最初の画面へ 303 で移ること。`probe` は、全部を満たすと `ok` を出す。つながらないときや、どれかが外れたときは、外れたものを出して止まる。禁じた文字列が 0 件なだけでは、合格にしない（つながらなくても 0 件になる）。
+4xx の画面を、`composer serve` で動かしたアプリで確かめる。次の 4 つは、どれも応答が 4xx で、利用者の言語の理由の 1 文と一覧へのリンクがあり、`.php`・`/vendor/`・`vnd.error` を含まないこと。`/` が最初の画面へ 303 で移ること。`probe` は、全部を満たすと `ok` を出す。つながらないときや、どれかが外れたときは、外れたものを出して止まる。禁じた文字列が 0 件なだけでは、合格にしない（つながらなくても 0 件になる）。
 
 ```bash
 probe() {  # probe <状態> '<理由の文>' <curl の引数…>
@@ -647,7 +655,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 
 ### 直す順
 
-1. **`stories.md`**: 利用者に見せて承認を得る（原則 4）。変えた行を先に見せる。操作を足すときは、誰が、どの状態のときにその操作をできるかの既定を決まりに書いて、一緒に承認を取る。新しい決まりが古い決まりと食い違うときは、古い決まりを書き換える（足さない）。先に、古い語句を `stories.md`・`kata.md`・`tags.html` で `grep` する。決まりの数（`grep -c '決まり:'`）は、既存の行を直しただけでは変わらない。
+1. **`stories.md`**: 利用者に見せて承認を得る（原則 4）。変えた行を先に見せる。操作を足すときは、誰が、どの状態のときにその操作をできるかの既定を決まりに書いて、一緒に承認を取る。新しい決まりが古い決まりと食い違うときは、古い決まりを書き換える（足さない）。先に、古い語句を `stories.md`・`kata.md`・`tags.html` で `grep` する。決まりの数（手順 1 の `grep -c`）は、既存の行を直しただけでは変わらない。
 2. **`tags.html`**: フローの目的と根拠を直す。ストーリーの数とフローの数を合わせる。
 3. **`alps.json`**: 状態・遷移・descriptor・タグを直す。`asd --validate alps.json`。
 4. **`mock/`**: 変わった画面の HTML を直し、手順 4 の `comm` を流す。
