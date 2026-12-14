@@ -17,7 +17,7 @@ use function mkdir;
  */
 final class ErrorPageTest extends TestCase
 {
-    private const string BAD_INPUT = 'That could not be done. A list name and a title are required, and names, titles and notes can be up to 50 characters.';
+    private const string BAD_INPUT = 'That could not be done. Check what you entered: list names and titles are required, and names, titles and notes can be up to 50 characters.';
     private const string NOT_FOUND = 'That page does not exist.';
     private const string SERVER_DETAIL = '#\.php|/vendor/|vnd\.error#';
 

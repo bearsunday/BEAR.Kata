@@ -310,7 +310,7 @@ HTTP/1.1 404 Not Found
 <?php
 /** @var int $code */
 $sentence = match ($code) {
-    400 => 'That could not be done. A list name and a title are required, and names, titles and notes can be up to 50 characters.',
+    400 => 'That could not be done. Check what you entered: list names and titles are required, and names, titles and notes can be up to 50 characters.',
     404 => 'That page does not exist.',
     default => 'Something went wrong. Please try again later.',
 };
@@ -331,7 +331,7 @@ $ curl -s -i -X POST --data-urlencode 'listName=  ' http://127.0.0.1:8080/lists
 HTTP/1.1 400 Bad Request
 ...
   <main>
-    <p role="alert">That could not be done. A list name and a title are required, and names, titles and notes can be up to 50 characters.</p>
+    <p role="alert">That could not be done. Check what you entered: list names and titles are required, and names, titles and notes can be up to 50 characters.</p>
 <p><a href="/lists" class="goListIndex" title="See my lists">See my lists</a></p>
   </main>
 ```
