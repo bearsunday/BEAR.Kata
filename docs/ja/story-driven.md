@@ -213,8 +213,7 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 **出力**:
 
 - [`alps.json`](../../examples/apps/todo/alps.json): 状態（画面）、遷移、意味 descriptor、フロータグ。
-- [`kata.md`](../../examples/apps/todo/kata.md): 遷移ごとのリソースと kata、「実装の前に決めたこと」、「横断する Kata」。
-- BDR（読み取りと書き込みを分けるパターン）の対応表: 状態ごとに読む SQL と、遷移ごとの Command。
+- [`kata.md`](../../examples/apps/todo/kata.md): 遷移ごとのリソースと kata、「実装の前に決めたこと」、「BDR の対応表」（読み取りと書き込みを分けるパターン。状態ごとに読む SQL と、遷移ごとの Command）、「横断する Kata」。
 
 **やること**:
 
@@ -226,8 +225,9 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    - 同じ操作の 2 回目: ALPS の `type` を `idempotent` にし、`doc` で「繰り返しても変わらない」と約束した遷移は、2 回目も 303 で返す（観点 3 の既定）。2 回目を断る決まりがある遷移（「予約済みの枠はもう予約できない」）は `unsafe` にし、409 で断る。
 3. 遷移ごとに kata を選ぶ。[`index.md`](../../index.md) の Use when だけで選ばず、選んだ kata の「着手前チェック」（Before）と Do not を全部読み、答えを `kata.md` の「実装の前に決めたこと」に書く。ぴったりの kata が無い場面は、いちばん近い kata に従い、自分で決めたこと（ページの境目で並びを安定させる最後の鍵、時計の注入など）を `kata.md` に書く。
 4. 手順 1 の「決まり」を、`kata.md` の決めたことの行に写す。決まり 1 つにつき、少なくとも 1 行が、どう実現するかを持つ（例: 「同じ名前のリストは 2 つ作れない」→ 一意索引 `uq_lists_name`、409）。
-5. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）も含めて [`error-status-mapping`](../../kata/error-status-mapping.md) を使う（手順 10）。
-6. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
+5. `kata.md` の「BDR の対応表」に、状態ごとに読む SQL（Query のメソッドと SQL id）と、状態を変える遷移ごとの Command を書く。遷移の行には、DB が守る不変条件と、繰り返したときの結果も書く。手順 9 は、この表から SQL を書く。
+6. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）も含めて [`error-status-mapping`](../../kata/error-status-mapping.md) を使う（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストも入れる。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
+7. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
 
 **完了条件**:
 
@@ -245,6 +245,13 @@ asd --validate alps.json
 ```bash
 comm -23 <(jq -r '.alps.descriptor[]|select(.tag)|.tag' alps.json | tr ' ' '\n' | grep '^flow-' | sort -u) \
   <(grep -o '<dt id="flow-[a-z-]*"' tags.html | sed 's/<dt id="//;s/"//' | sort -u) | wc -l   # 0
+```
+
+状態を変える遷移が、すべて「BDR の対応表」にあることを確かめる。
+
+```bash
+comm -23 <(jq -r '.alps.descriptor[]|select(.type=="unsafe" or .type=="idempotent")|.id' alps.json | sort) \
+  <(sed -n '/^## BDR の対応表/,/^## 横断する Kata/p' kata.md | grep -o '`do[A-Za-z]*`' | tr -d '`' | sort -u) | wc -l   # 0
 ```
 
 **兆候と戻り先**:
@@ -667,6 +674,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 | `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
 | `./vendor/bin/story-docs --alps=.` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
+| 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
 | 手順 5・6 の `composer fake`・`composer schema` と `diff -r` | 生成物が再生成で変わらないか | |
 

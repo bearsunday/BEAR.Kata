@@ -321,7 +321,7 @@ ALPS の `type` と `doc` はアプリの約束で、kata は実装の型にす�
 | 関心 | 決めたこと |
 |---|---|
 | ログインと権限 | 作らない。使うのは 1 人（[stories.md](../stories.md) の「作らないもの」）。人ごとに分けるなら [`admin-session-login`](../../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../../kata/resource-permission-authorization.md)。 |
-| CSRF | この教材では省略する。ブラウザから使うアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../../kata/csrf-same-origin-protection.md) で守る。 |
+| CSRF | 教材を短くするため、入れていない。手元の `127.0.0.1` で動かしても、同じブラウザで開いた別のサイトからフォームを送信できる。ページが POST するアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../../kata/csrf-same-origin-protection.md) で守る。 |
 | キャッシュ | 入れない。書き込みのたびに一覧が変わり、読むのも 1 人だけ。 |
 | 失敗の見せ方 | 404 と 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力が JSON Schema に合わないときと、無いページは、BEAR の既定の `application/vnd.error+json`（400・404）のまま。ブラウザはフォームの `required`・`maxlength` で、合わない入力を送らない。人に公開するなら [`error-status-mapping`](../../../../kata/error-status-mapping.md) でエラーページを作る。 |
 | 入口 | `/` のページは作らない（404）。最初に開くのは `/lists`。 |
@@ -335,7 +335,7 @@ CSRF 対策で見るのは、利用者の数ではなく POST の送信元であ
 
 [BDR パターン](https://github.com/ray-di/Ray.MediaQuery/blob/1.x/BDR_PATTERN-ja.md)は、読み取りの側（状態ごとに読む SQL）と書き込みの側（遷移に対する Command）を分ける。ALPS から表を作ると、SQL とテストの対象が決まる。
 
-表の前に、エンティティとテーブルの形が要る。ALPS の意味 descriptor から決める。
+表は [`kata.md`](../kata.md) の「BDR の対応表」に置く。表の前に、エンティティとテーブルの形が要る。ALPS の意味 descriptor から決める。
 
 - エンティティ: `TodoList(listId, listName, openCount)`、`Todo(todoId, listId, title, note, dueDate, priority, done, completedAt)`
 - テーブル: `lists(id, name UNIQUE)`、`todos(id, list_id FK, title, note, due_date, priority, completed_at)`
@@ -392,6 +392,7 @@ asd --validate alps.json
 - 遷移の `tag` が、すべて `tags.html` の `id` にある。
 - `doRenameList` など、ページが POST する遷移に専用のパスがある。
 - `kata.md` の「実装の前に決めたこと」に、選んだ kata の着手前チェックの答えが全部ある。
+- `kata.md` の「BDR の対応表」に、状態を変えるすべての遷移がある。
 - `kata.md` の「横断する Kata」に、ログインと権限・CSRF・キャッシュ・失敗の見せ方・入口・時刻の答えがある。
 - どの遷移にも `flow-*` が付いている。付かない遷移があれば、ストーリーが足りない（[1 章](01-stories.md#4-受け取って校正する)）。
 
@@ -410,4 +411,4 @@ asd --validate alps.json
 - 状態 3 つ、遷移 12、フロータグを持つ `alps.json`
 - リソースとパス、書き込みの応答の形
 - `kata.md`（遷移ごとの kata と、実装の前に決めたこと）
-- BDR の対応表（SQL id の一覧）
+- `kata.md` の BDR の対応表（SQL id の一覧）
