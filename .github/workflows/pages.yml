@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/pages.yml'
+      - 'bin/pages-source-links.php'
       - 'docs/**'
       - 'examples/apps/**'
       - 'package.json'
@@ -70,6 +71,8 @@ jobs:
         run: |
           cp alps.json tags.html ../../../docs/apps/todo/
           ./vendor/bin/story-docs --out=../../../docs/apps/todo/stories --alps=../../../docs/apps/todo
+      - name: Point links to unpublished files at GitHub
+        run: php bin/pages-source-links.php "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}"
       - name: Build catalog
         working-directory: docs
         run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
