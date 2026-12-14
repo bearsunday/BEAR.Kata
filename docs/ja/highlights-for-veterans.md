@@ -1,7 +1,5 @@
 # 久しぶりに BEAR.Sunday を触る人のための見どころガイド
 
-[English](../en/highlights-for-veterans.md)
-
 このガイドは BEAR.Sunday を以前触ったことがあるが、最近のバージョン
 （Resource 1.31+ / MediaQuery / InputQuery / Cli / ApiDoc 1.9+ など）を
 追えていない読者向けの "差分ツアー" です。BEAR 101 ではなく **「以前はこう
