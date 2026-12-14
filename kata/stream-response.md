@@ -64,10 +64,9 @@ private function notFound(int $id, string $message, string|null $filename = null
 {
     $this->code = Code::NOT_FOUND;
     $this->headers['Content-Type'] = 'application/json';
-    $this->body = ['message' => $message, 'id' => $id];
-    if ($filename !== null) {
-        $this->body['filename'] = $filename;
-    }
+    $this->body = $filename === null
+        ? ['message' => $message, 'id' => $id]
+        : ['message' => $message, 'id' => $id, 'filename' => $filename];
 
     return $this;
 }

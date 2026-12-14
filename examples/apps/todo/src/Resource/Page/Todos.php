@@ -20,7 +20,7 @@ class Todos extends ResourceObject
     #[Embed(rel: '_self', src: 'app://self/todos{?listId,done,page}')]
     public function onGet(int $listId, int|null $done = null, int $page = 1): static
     {
-        $this->body['doneFilter'] = $done;
+        $this->body += ['doneFilter' => $done];
 
         return $this;
     }

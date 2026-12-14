@@ -81,7 +81,10 @@ public function onGet(int $id): static
 {
     // ...
     $body = (string) $this->body['body'];
-    $this->body['bodyHtml'] = $this->markdown->render($body);
+    $this->body = [
+        // ...
+        'bodyHtml' => $this->markdown->render($body),
+    ] + $this->body;
 
     return $this;
 }
