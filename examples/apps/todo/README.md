@@ -23,7 +23,7 @@ composer serve
 Open http://127.0.0.1:8080/lists in a browser.
 
 ```bash
-composer test
+composer tests
 composer run-script --list
 ```
 

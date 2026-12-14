@@ -24,7 +24,7 @@ others. Write the README in English; a translation such as
 |---|---|
 | `Description` | What the app does, in one or two sentences. One more sentence for what it deliberately does not do, if that matters to the reader. |
 | `Setup` | Requirements (the PHP version from `require.php`, external services) and the commands from `composer install` to a ready database. |
-| `Usage` | The commands to use the app: a resource request, the server and the URL to open, the tests, then `composer run-script --list` for the rest. |
+| `Usage` | The commands to use the app: a resource request, the server and the URL to open, `composer tests`, then `composer run-script --list` for the rest. |
 | `Documentation` | Links to the stories, the ALPS profile, the generated API docs, and guides. |
 | `Links` | BEAR.Sunday and related packages or repositories. |
 
@@ -55,6 +55,9 @@ others. Write the README in English; a translation such as
 - If the app has `page` or `app` scripts, the first command is a
   resource request such as `composer page get /`. The CLI returns the
   same resource as HTTP.
+- Show the checks as `composer tests`, the script that runs every check
+  the app has (coding standard, static analysis, tests). An app without
+  it adds it.
 - Write each command by its composer script name. A step that is not a
   script becomes one first.
 - Describe each script in `scripts-descriptions` in `composer.json`.

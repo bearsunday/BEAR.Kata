@@ -49,7 +49,7 @@ Open http://127.0.0.1:8080/lists in a browser.
 ```json
 "scripts-descriptions": {
     "sqlite:up": "Recreate the development database var/db/todo.sqlite3 with sample data",
-    "test": "Recreate the test database and run the tests",
+    "tests": "Check the coding standard and run the tests",
     "serve": "Start the built-in server at http://127.0.0.1:8080"
 }
 ```
