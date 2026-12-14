@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <title>{% if page.title and page.title != site.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
   <link rel="profile" href="{{ '/catalog/catalog.alps.json' | relative_url }}">
   <style>
     :root {
@@ -116,11 +116,13 @@
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="{{ '/catalog/' | relative_url }}">{{ site.title }}</a>
-      <nav aria-label="Catalog navigation">
+      <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <nav aria-label="Site navigation">
+        <a href="{{ '/ja/story-driven.html' | relative_url }}">Story-driven</a>
+        <a href="{{ '/apps/' | relative_url }}">Sample apps</a>
         <a href="{{ '/catalog/' | relative_url }}">Catalog</a>
         <a href="{{ '/llms-catalog/' | relative_url }}">LLM index</a>
-        <a href="{{ '/index.html' | relative_url }}">API docs</a>
+        <a href="{{ '/api.html' | relative_url }}">API docs</a>
         <a href="{{ '/alps.html' | relative_url }}">ALPS</a>
         <a href="{{ '/openapi.json' | relative_url }}">OpenAPI</a>
         <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
