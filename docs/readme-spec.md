@@ -1,84 +1,86 @@
-# README Spec v1
+# README Spec v2
 
-README spec v1 gives BEAR.Sunday-aligned projects a shared first-page
-shape. It is meant for Skeleton, Hello, BEAR.Cms, and similar reference
-projects so readers can move between repositories without relearning the
-entry points each time.
+The README of a BEAR.Sunday application is its front door. It answers
+four questions and links to everything else:
 
-The repository README is the front door, not the manual, API reference,
-or decision log. It should answer four questions in this order:
+1. What is this?
+2. How do I set it up?
+3. How do I run it?
+4. Where do I read next?
 
-1. What is this project?
-2. How do I run it?
-3. Where do I read next?
-4. Which related projects or upstream references matter?
+The content lives elsewhere: what the app can do in the stories, the
+vocabulary and transitions in the ALPS profile, the API in the generated
+API docs, and each command in `composer.json`. The README points to them.
 
-## Required Shape
+Example: [`examples/apps/todo/README.md`](../examples/apps/todo/README.md).
 
-A conforming README starts with the project name as `# <Project>` and
-may include a language switch before the title. After that, use these
-top-level sections in order. Localized READMEs may translate the section
-labels, but must keep the same order and meaning.
+## Sections
 
-| Section | Required content |
+Start with `# <Project>`, then these five sections in this order, and no
+others. Write the README in English; a translation such as
+`README.ja.md` translates the body and keeps the English headings.
+
+| Section | Holds |
 |---|---|
-| `Description` | One-sentence project identity, project scope, key capabilities, and the context in which the project was built. |
-| `Setup` | The shortest working path first, then database or platform-specific variants, runtime contexts, useful commands, and test commands. |
-| `Reference` | Reading order, generated API or semantic artefacts, question-oriented index, and journal or background material when relevant. |
-| `Links` | Upstream BEAR.Sunday references, related packages, generated profiles, related repositories, and upstream issues or PRs that explain active gaps. |
+| `Description` | What the app does, in one or two sentences. One more sentence for what it deliberately does not do, if that matters to the reader. |
+| `Setup` | Requirements (the PHP version from `require.php`, external services) and the commands from `composer install` to a ready database. |
+| `Usage` | The commands to use the app: a resource request, the server and the URL to open, the tests, then `composer run-script --list` for the rest. |
+| `Documentation` | Links to the stories, the ALPS profile, the generated API docs, and guides. |
+| `Links` | BEAR.Sunday and related packages or repositories. |
 
-Do not add unrelated top-level sections. Project-specific material should
-be nested under one of the four required sections.
+## Never write
 
-## Section Rules
+- How or why the project was built. That belongs in a tutorial or the
+  commit log.
+- Numbers that change with the code: stories, tests, seeded rows.
+- Command output.
+- What the app lacks. Fix the app instead.
+- Copies of the content: story lists, endpoint tables, directory trees.
+
+## Section rules
 
 ### Description
 
-- Identify the project directly: "`<Project>` is ...".
-- State what is intentionally in scope and out of scope.
-- For reference implementations, explain the construction context: for
-  example ALPS-first, BDR-oriented, app-resource only, or tutorial code.
-- Keep capability lists compact. Use a table only when it improves scan
-  speed.
-- Link to deeper architecture material instead of carrying design
-  rationale in the README.
+- Use the words of the people who asked for the app, not the names of
+  frameworks, formats or databases.
 
 ### Setup
 
-- Put the lowest-friction path first. If a fake or in-memory path exists,
-  it comes before database-backed paths.
-- Keep each setup path executable as pasted.
-- Show the canonical runtime contexts when the project has more than one.
-- Include the small command set readers need repeatedly: test, full
-  checks, generated artefacts, local server, and CLI/demo commands.
-- If integration tests require external services, say how they are
-  enabled and what happens when the service is missing.
+- Every block runs as pasted in a fresh clone.
+- If a fake or in-memory path exists, it comes first. Other paths
+  (a real database, Docker) go under `###` headings.
 
-### Reference
+### Usage
 
-- Give a reading order for both humans and coding agents.
-- Include an "index by question" table for convention-heavy projects.
-- Point to generated API docs and semantic artefacts from here, not from
-  a separate top-level section.
-- Keep journals and build logs clearly marked as background, not API
-  surface.
+- If the app has `page` or `app` scripts, the first command is a
+  resource request such as `composer page get /`. The CLI returns the
+  same resource as HTTP.
+- Write each command by its composer script name. A step that is not a
+  script becomes one first.
+- Describe each script in `scripts-descriptions` in `composer.json`.
+  `composer run-script --list` shows them, so the README does not.
+- If the app runs in more than one context, name them here.
+
+### Documentation
+
+- One line per link: the link, then what the reader finds there.
+- Link a set of documents by its entry page. For the API docs that is
+  the ApiDoc index, which links OpenAPI, `llms.txt`, the ALPS diagram
+  and the schemas. Link a document separately only when no entry page
+  reaches it.
+- Mark generated documents as generated. Link to their published URL,
+  or name the command that generates them.
+- Mark journals and decision logs as background.
 
 ### Links
 
-- Prefer durable upstream project URLs over transient blog or release
-  links.
-- Link generated local artefacts when they are part of the reference
-  surface, such as an ALPS profile or OpenAPI document.
-- Link upstream issues or pull requests only when they explain a current
-  constraint or compatibility decision.
+- Durable upstream URLs only. No blog posts or release announcements.
 
-## Conformance Checklist
+## Checks
 
-- The top-level section order is `Description`, `Setup`, `Reference`,
-  `Links`.
-- Every setup block can be pasted into a fresh checkout.
-- Links are valid repository-relative paths or durable upstream URLs.
-- Generated artefacts are identified as generated.
-- Project journals are background material and are not presented as the
-  runtime contract.
-- Localized READMEs preserve the same structure as the primary README.
+- `grep '^## ' README.md` prints exactly `Description`, `Setup`,
+  `Usage`, `Documentation`, `Links`, in this order.
+- Every `composer <script>` in the README is a key of `scripts` in
+  `composer.json`, with an entry in `scripts-descriptions`.
+- Every block in `Setup` and `Usage` was run in a fresh clone.
+- Every link opens.

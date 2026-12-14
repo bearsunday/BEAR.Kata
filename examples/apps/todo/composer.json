@@ -52,6 +52,17 @@
         "cs": "./vendor/bin/phpcs",
         "cs-fix": "./vendor/bin/phpcbf"
     },
+    "scripts-descriptions": {
+        "fake": "Generate the fake tables and response samples in var/fake",
+        "schema": "Generate the response JSON Schemas in var/json_schema from var/fake",
+        "sqlite:up": "Recreate the development database var/db/todo.sqlite3 with sample data",
+        "sqlite:test": "Recreate the test database var/db/test.sqlite3 with sample data",
+        "test": "Recreate the test database and run the tests",
+        "serve": "Start the built-in server at http://127.0.0.1:8080",
+        "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
+        "cs": "Check the coding standard",
+        "cs-fix": "Fix the coding standard"
+    },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
