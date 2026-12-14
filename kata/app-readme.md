@@ -28,6 +28,7 @@ Keep to-dos in separate lists, give each a due date and a priority, and mark the
 Requires PHP 8.5 or later and Composer.
 
 ```bash
+cd examples/apps/todo
 composer install
 composer sqlite:up
 ```
@@ -82,7 +83,7 @@ README は入口で、中身は持たない。コードと一緒に変わるも�
 
 - [ ] `grep '^## ' README.md` が `Description`、`Setup`、`Usage`、`Documentation`、`Links` の順に出る。
 - [ ] clone した直後から `Setup` と `Usage` のコマンドを上から流すと動き、書いた URL が開く。
-- [ ] README の `composer <script>` が、すべて `composer.json` の `scripts` にあり、`scripts-descriptions` に説明がある。
+- [ ] README が流すスクリプト（`composer <script>`。`install` など Composer 自身のコマンドは除く）が、すべて `composer.json` の `scripts` にあり、`scripts-descriptions` に説明がある。
 - [ ] 要るものの版が、`composer.json` の `require.php` と合っている。
 - [ ] リンクがすべて開く。
 

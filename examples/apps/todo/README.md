@@ -9,6 +9,7 @@ Keep to-dos in separate lists, give each a due date and a priority, and mark the
 Requires PHP 8.5 or later and Composer.
 
 ```bash
+cd examples/apps/todo
 composer install
 composer sqlite:up
 ```

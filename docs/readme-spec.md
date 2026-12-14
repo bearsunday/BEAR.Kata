@@ -80,7 +80,8 @@ others. Write the README in English; a translation such as
 
 - `grep '^## ' README.md` prints exactly `Description`, `Setup`,
   `Usage`, `Documentation`, `Links`, in this order.
-- Every `composer <script>` in the README is a key of `scripts` in
-  `composer.json`, with an entry in `scripts-descriptions`.
+- Every script the README runs (`composer <script>`, not Composer's own
+  commands such as `install`) is a key of `scripts` in `composer.json`,
+  with an entry in `scripts-descriptions`.
 - Every block in `Setup` and `Usage` was run in a fresh clone.
 - Every link opens.
