@@ -308,17 +308,17 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 4. `.jsonl` は表の行（Fake の SQL と seed が読む）、`.json` は応答の見本（docs と schema の検査に使う）。見本は schema ごとに `var/fake/<schema 名>.json` に置き、同名の `.jsonl` と並んでよい。
 5. `mock/html/` の画面に出る値を、見本（`var/fake/<schema 名>.json`）の値にそろえる。全部の行を並べなくてよい。一覧が空の画面は、空の行（空リストなど）の値で描く。
 6. **利用者に画面を見せる。** 利用者が画面とデータを見る最初の機会である（原則 4）。見せ方: `mock/html/*.html` の全部の画面のスクリーンショットを撮って渡す。利用者がブラウザで開けるときも撮る。手順 10 で、できた画面と比べるからである。スクリーンショットはページの下まで入る高さで撮り、撮った画像を開いて、下が切れていないことを確かめる。一覧が空のときの画面も撮る。承認までのスクリーンショットは `mock/preview/` に置く。ブラウザの headless 実行（`--headless=new --screenshot=<出力先> <html のパス>`）で撮れる。利用者が違和感を言ったら、手順 1 に戻る。
-7. 利用者が承認したら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移して commit する。手順 10 と最終報告で、できた画面をこのスクリーンショットと比べる。
+7. 利用者が承認したら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。手順 10 と最終報告で、できた画面をこのスクリーンショットと比べる。
 
 **完了条件**:
 
 ```bash
 cd examples/apps/todo
-composer fake
-git status --short var/fake      # 出力なし（2 回流しても同じ。commit 済みの var/fake と比べる）
+TZ=UTC composer fake
+rm -rf var/tmp/fake && mkdir -p var/tmp && cp -R var/fake var/tmp/fake
+TZ=Asia/Tokyo composer fake
+diff -r var/tmp/fake var/fake    # 出力なし（2 回流しても、時間帯を変えても同じ）
 ```
-
-`TZ=UTC` と `TZ=Asia/Tokyo` の両方で同じ出力になること。
 
 利用者が画面を確認し、承認したスクリーンショットが `mock/approved/` にある。空の一覧のスクリーンショットもある。
 
@@ -355,8 +355,9 @@ git status --short var/fake      # 出力なし（2 回流しても同じ。comm
 
 ```bash
 cd examples/apps/todo
+rm -rf var/tmp/json_schema && mkdir -p var/tmp && cp -R var/json_schema var/tmp/json_schema
 composer schema
-git status --short var           # 出力なし
+diff -r var/tmp/json_schema var/json_schema   # 出力なし
 for f in var/json_schema/*.json var/json_validate/*.json; do
   php -r 'json_decode(file_get_contents($argv[1]), false, 512, JSON_THROW_ON_ERROR); echo "ok ", $argv[1], "\n";' "$f"
 done
@@ -592,7 +593,7 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 
 利用者がストーリーや決まりを変えたら、変更の種類に応じて、影響を受ける一番前の成果物から順に直す。直したら、そこから下流の生成物を作り直す。`stories.md` を直したら、利用者の承認まで止まる（原則 4）。
 
-手書きの成果物（`alps.json`、`tags.html`、`stories.md`、`kata.md`）は、変える行だけを手で書き換える。`jq` や `json_encode` で読み直して書き出さない。書式（字下げ、キーの並び、1 行に書いた配列）が変わり、承認する差分が読めなくなる。直したら `git diff --stat` で、変えた行の数だけが変わったことを確かめる。
+手書きの成果物（`alps.json`、`tags.html`、`stories.md`、`kata.md`）は、変える行だけを手で書き換える。`jq` や `json_encode` で読み直して書き出さない。書式（字下げ、キーの並び、1 行に書いた配列）が変わり、承認する差分が読めなくなる。直す前に `var/tmp/` へ写しを取り、直したら `diff` で、変えた行だけが変わったことを確かめる。
 
 ### 成果物が生成か手書きか
 
@@ -603,7 +604,7 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 | `alps.json` | 手書き | なし。検査は `asd --validate alps.json`、図は `asd -o var/tmp/x.html alps.json` |
 | `kata.md` | 手書き | なし |
 | `mock/` | スキル `alps-to-mock` で生成、手で直せる | スキルに依頼 |
-| `mock/approved/` | 利用者が承認したスクリーンショット（コミットする） | なし。承認したときに `mock/preview/` から移す |
+| `mock/approved/` | 利用者が承認したスクリーンショット | なし。承認したときに `mock/preview/` から移す |
 | `var/fake/*.jsonl`、`var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
 | `var/json_schema/{listIndex,todoList,todo}.json`、`var/fake/observations.md` | 生成（`bin/gen-schemas.php` は手書き） | `composer schema` |
 | `var/json_schema/{list,todoRef}.json`、`var/json_validate/*.json` | 手書き | なし |
@@ -645,7 +646,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 7. **スキーマ**: `bin/gen-schemas.php` と手書きのスキーマを直し、`composer schema`。項目が 1 件の応答だけにあるときは、共通の項目の定義を一覧と 1 件で共有し、1 件のスキーマにだけ足す。
 8. **row**: `Stories.php` を直す。`phpunit`（red を確かめる）。並び順の変更は、同順位を作る row を足す。古い並びの鍵で同順位になり、新しい鍵で違いが出る ToDo を作って一覧を取り、その位置を確かめる。`ResourceStoryTest`（Fake）と `PersistedStoryTest`（実 SQLite）の両方で red になること。ID は、Fake は先頭に並ぶ値、実 DB は乱数なので、新しい ToDo が古い並びで最後になる例（優先度の低いもの）を選ぶか、2 回流す。古い SQL に戻して red を確かめてから受け入れる。
 9. **リソース・SQL・テンプレート**: 実装して green にする。`composer test`。列を足すときは新しいマイグレーションを足し、既存のマイグレーションは書き換えない。項目を足すと、一覧の `body` を配列で比べている row も落ちる。落ちた row の期待値に項目を足す。SQLite の真偽値は int で届く。Fake と実 SQL で型が合うよう、受ける側で bool に直す。
-10. **golden**: `var/tmp/story-received` を消してから `phpunit` を流し、作られた木を**読んで**から `composer story:accept`（引数なしは、前の試行で残った木も全部承認する。`composer story:accept -- <slug>` で絞るか、`git status` で想定外の golden が増えていないか見る）。row を消したら、その golden も消す。golden は ToDo の並びを映さないので、並びを確かめるのは row の本体だけである。
+10. **golden**: `var/tmp/story-received` を消してから `phpunit` を流し、作られた木を**読んで**から `composer story:accept`（引数なしは、前の試行で残った木も全部承認する。`composer story:accept -- <slug>` で絞るか、`ls tests/Story/golden | wc -l` が row と同数かを見る）。row を消したら、その golden も消す。golden は ToDo の並びを映さないので、並びを確かめるのは row の本体だけである。
 11. **Story Docs**: `./vendor/bin/story-docs --alps=.`。変えた画面は、手順 10 の 4xx の確かめと `mock/approved/` との見比べも流し直す。
 
 ### 変更の影響が大きいもの
@@ -667,7 +668,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 | `./vendor/bin/story-docs --alps=.` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
-| 手順 5・6 の `composer fake`・`composer schema` と `git status` | 生成物が再生成で変わらないか | |
+| 手順 5・6 の `composer fake`・`composer schema` と `diff -r` | 生成物が再生成で変わらないか | |
 
 ### 数を突き合わせるコマンド（手で流す）
 
