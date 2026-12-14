@@ -78,17 +78,18 @@ function sourceLinks(string $markdown, string $dir, array $excluded, string $sou
     $lines = preg_split('/(?<=\n)/', $markdown) ?: [];
     $fence = null;
     foreach ($lines as $i => $line) {
-        if (preg_match('/^\s*(`{3,}|~{3,})/', $line, $open)) {
-            if ($fence === null) {
-                $fence = $open[1][0];
-            } elseif ($open[1][0] === $fence) {
+        if ($fence !== null) {
+            // A fence closes only on a bare run of its own character at least as long as the opening one.
+            if (preg_match('/^[ \t]*' . preg_quote($fence[0], '/') . '{' . strlen($fence) . ',}[ \t]*\R?$/', $line)) {
                 $fence = null;
             }
 
             continue;
         }
 
-        if ($fence !== null) {
+        if (preg_match('/^[ \t]*(`{3,}|~{3,})/', $line, $open)) {
+            $fence = $open[1];
+
             continue;
         }
 
@@ -143,7 +144,8 @@ function sourceUrl(string $target, string $dir, array $excluded, string $sourceU
     }
 
     $repoPath = implode('/', $segments) . (str_ends_with($path, '/') ? '/' : '');
-    if (str_starts_with($repoPath, 'docs/') && isPublished(substr($repoPath, strlen('docs/')), $excluded)) {
+    $inDocs = $repoPath === 'docs' || str_starts_with($repoPath, 'docs/');
+    if ($inDocs && isPublished(substr($repoPath, strlen('docs/')), $excluded)) {
         return null;
     }
 
