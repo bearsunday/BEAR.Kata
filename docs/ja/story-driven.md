@@ -4,7 +4,7 @@
 
 - **入力**: 利用者のストーリー（散文。`stories.md` の形）。技術の知識は前提にしない。
 - **出力**: 同じ row（ストーリーの 1 件を実行するテスト）が、Fake・実 SQLite・HTML の 3 つの土台で通る BEAR.Sunday アプリ。途中の成果物（`stories.md`、`tags.html`、`alps.json`、`kata.md`、Fake データ、JSON Schema、`Stories.php`、golden、SQL、テンプレート）はすべてリポジトリに残る。
-- **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、51 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
+- **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、56 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
 - **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.4.0（ALPS の検査と図）、`bear/devtools` 1.9 以上（`story-accept`、`story-docs`）。PHP 8.5 以上が要る。
 
 この文書は日本語だけである。
@@ -139,7 +139,7 @@
 
 ```bash
 cd examples/apps/todo
-grep -c '^- .*として' stories.md        # 7（アクター名はストーリーに合わせる）
+grep -c '^- .*として' stories.md        # 9（アクター名はストーリーに合わせる）
 grep -c '決まり:' stories.md           # 20
 ```
 
@@ -162,7 +162,7 @@ grep -c '決まり:' stories.md           # 20
 
 **入力**: 承認済みの `stories.md`。
 
-**出力**: [`tags.html`](../../examples/apps/todo/tags.html)。アクター 1、フロー（1 ストーリー = 1 フロー、7）、機能領域 3 のタグ語彙。各フローが「目的（goal）」と「根拠（evidence）」を持つ。
+**出力**: [`tags.html`](../../examples/apps/todo/tags.html)。アクター 1、フロー（1 ストーリー = 1 フロー、9）、機能領域 3 のタグ語彙。各フローが「目的（goal）」と「根拠（evidence）」を持つ。
 
 **やること**:
 
@@ -175,8 +175,8 @@ grep -c '決まり:' stories.md           # 20
 
 ```bash
 cd examples/apps/todo
-grep -c '^- 利用者として' stories.md        # 7
-grep -c '<dt id="flow-' tags.html          # 7（ストーリーと同数）
+grep -c '^- 利用者として' stories.md        # 9
+grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 ```
 
 2 つの数が同じであること。数えるのは人（あなた）である。機械の検査はない（[同期の検査](#sync)）。
@@ -515,10 +515,10 @@ probe() {  # probe <状態> '<理由の文>' <curl の引数…>
   ! grep -n -e '\.php' -e '/vendor/' -e 'vnd.error' "$res" || return 1
   echo ok
 }
-probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先> -d '<必須の項目>='   # ok（空の項目）
-probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先>                     # ok（必須の引数なし）
-probe 400 '<理由の文>' 'http://127.0.0.1:8080/<一覧>?page=abc'                              # ok（型の違う引数）
-probe 404 '<理由の文>' http://127.0.0.1:8080/no-such-page                                  # ok（無いパス）
+probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先> -d '<必須の項目>=' &&   # ok（空の項目）
+probe 400 '<理由の文>' -X POST http://127.0.0.1:8080/<フォームの送り先> &&                     # ok（必須の引数なし）
+probe 400 '<理由の文>' 'http://127.0.0.1:8080/<一覧>?page=abc' &&                              # ok（型の違う引数）
+probe 404 '<理由の文>' http://127.0.0.1:8080/no-such-page &&                                  # ok（無いパス）
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/         # 303 .../<最初の画面>
 ```
 
@@ -655,7 +655,7 @@ jq -r '.alps.descriptor[]|select(.tag)|.tag' alps.json | tr ' ' '\n' | grep '^fl
 grep -o "'flow' => 'flow-[a-z-]*'" tests/Story/Stories.php | sort -u | wc -l                             # row が使うフロー数
 ```
 
-todo では 4 つとも 7 になる。ずれたら、どれかが欠けている。数は種類の数で、綴りの一致は見ない（綴りは手順 3 の `comm`）。4 行目は `flow` を文字列で書いた row だけを数える。todo は文字列だけ。`flow` を配列で書いたら grep を直す。
+todo では 4 つとも 9 になる。ずれたら、どれかが欠けている。数は種類の数で、綴りの一致は見ない（綴りは手順 3 の `comm`）。4 行目は `flow` を文字列で書いた row だけを数える。todo は文字列だけ。`flow` を配列で書いたら grep を直す。
 
 ### まだ無い検査
 
