@@ -527,7 +527,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 8. 今日に依存する row があるなら、`tests/Http/html-index.php` が使うコンテキストでも時計を固定する。SQL は実物のまま、時計だけを Fake に束縛するモジュールを足す（`PersistedModule` と同じ考え）。実時計のままだと、Fake の今日を前提にした row が、日がたつと落ちる。
 9. 同じ row（`followable()` だけ）を HTML で流す。
 10. row で書けない決まり（4xx の画面の文言、パスが出ないこと）は、PHPUnit の通常のテストで HTML の応答を確かめる。断られた画面（400・404・409）ごとに、`stories.md` の決まりの文が出ていて、`.php`・`/vendor/`・`vnd.error` を含まないことを見る。決まりごとに、どの row かテストで確かめたかを、最終報告に書く。自分で `HttpResource::create` を使うテストは、ログのディレクトリを先に作る。無いと `file_put_contents` の警告が出る。
-11. `README.md` を書く。1 行目に何のアプリかを利用者の言葉で書き、動かすコマンドとテストのコマンドを、流して出た出力と一緒に書く。ストーリー・ALPS・Story Docs は写さず、リンクにする（[`app-readme`](../../kata/app-readme.md)）。
+11. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
 
 **完了条件**:
 

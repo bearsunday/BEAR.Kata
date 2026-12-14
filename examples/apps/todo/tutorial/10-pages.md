@@ -22,7 +22,7 @@ cd examples/apps/todo
 | [`public/index.php`](../public/index.php)・[`public/css/`](../public/css/) | 入口と CSS |
 | [`tests/Http/html-index.php`](../tests/Http/html-index.php) | HTML の row が叩くサーバーの入口 |
 | [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php) | 同じ row を HTML で流すテスト |
-| [`README.md`](../README.md) | アプリの入口。何のアプリか、動かし方、設計の在りか |
+| [`README.md`](../README.md) | アプリの入口。何のアプリか、セットアップと実行、ドキュメントの在りか |
 
 Page リソースとテンプレートは、本文に抜粋がある。全文は完成版をコピーして読む。
 
@@ -488,7 +488,7 @@ Screen Log で、row の最初の画面の見出しはパス（`/todos`）にな
 
 ## 10. README を書く
 
-アプリの入口に [`README.md`](../README.md) を置く。読むのは、ストーリーを書いた利用者と、clone して動かす人である。1 行目に何のアプリかをストーリーの言葉で書き、動かすコマンドとテストのコマンドを、流して出た出力と一緒に書く。ストーリー・ALPS・Story Docs は写さず、リンクにする（Kata [`app-readme`](../../../../kata/app-readme.md)）。
+アプリの入口に [`README.md`](../README.md) を英語で置く。読むのは、ストーリーを書いた利用者と、clone して動かす人である。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかをストーリーの言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。コードを変えるたびに古くなるからである。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置き、`composer run-script --list` で出す（Kata [`app-readme`](../../../../kata/app-readme.md)）。
 
 ## 確かめる
 

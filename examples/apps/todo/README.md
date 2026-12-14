@@ -1,45 +1,41 @@
 # ToDo
 
-リストに分けてやることを書き、期日と優先度を付け、終わったら完了にするアプリ。9 本のユーザーストーリー（[stories.md](stories.md)）から作った。
+## Description
 
-画面の流れとスクリーンショットは [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) で見られる。
+Keep to-dos in separate lists, give each a due date and a priority, and mark them done when finished.
 
-## 動かす
+## Setup
 
-PHP 8.5 以上と Composer が要る。コマンドはこのディレクトリ（`examples/apps/todo`）で流す。
+Requires PHP 8.5 or later and Composer.
 
 ```bash
+cd examples/apps/todo
 composer install
 composer sqlite:up
+```
+
+## Usage
+
+```bash
 composer serve
 ```
 
-`sqlite:up` は SQLite のファイルを作り直し、サンプルのデータを入れる。
-
-```
-Seeded 8 lists and 50 todos.
-```
-
-ブラウザで http://127.0.0.1:8080/lists を開く。`/` に入口のページはなく、404 を返す。
-
-## テスト
+Open http://127.0.0.1:8080/lists in a browser.
 
 ```bash
-composer test
+composer tests
+composer run-script --list
 ```
 
-テスト用の DB を作り、ストーリーの 1 文ごとを API と HTML で流す。
+## Documentation
 
-```
-OK (56 tests, 256 assertions)
-```
+- [User stories](stories.md) — what the app does (Japanese)
+- [ALPS profile](alps.json) and its [state diagram](https://bearsunday.github.io/BEAR.Kata/apps/todo/alps.html) — vocabulary and transitions
+- [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) — every story run against the app, with screenshots (generated)
+- [Kata map](kata.md) — the Kata used for each transition (Japanese)
+- [Tutorial](tutorial/README.md) — building this app from the stories, step by step (Japanese)
 
-## 設計
+## Links
 
-| 知りたいこと | どこ |
-|---|---|
-| 何ができるか | [stories.md](stories.md) |
-| 語彙・状態・遷移 | [alps.json](alps.json)、[状態遷移図](https://bearsunday.github.io/BEAR.Kata/apps/todo/alps.html) |
-| ストーリーを流した記録 | [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) |
-| 遷移ごとに使った Kata と、実装の前に決めたこと | [kata.md](kata.md) |
-| 作り方 | [チュートリアル](tutorial/README.md) |
+- [BEAR.Sunday](https://bearsunday.github.io/)
+- [BEAR.Kata](../../../README.md) — the implementation patterns this app uses
