@@ -17,6 +17,7 @@
       {"id": "comment", "title": "Decision Comment", "doc": {"value": "Reason given by the approver"}},
       {"id": "decision", "title": "Decision", "doc": {"value": "approved, rejected or returned."}},
       {"id": "attachment", "title": "Attached File"},
+      {"id": "attachmentId", "title": "Attachment ID", "def": "https://schema.org/identifier"},
       {"id": "page", "title": "Page Number"},
 
       {"id": "MyRequestList", "title": "My Requests", "doc": {"value": "The applicant's own requests in every status, newest first."}, "descriptor": [
@@ -39,6 +40,7 @@
         {"href": "#applicantName"},
         {"href": "#submittedAt"},
         {"href": "#attachment"},
+        {"href": "#goAttachment"},
         {"href": "#comment"},
         {"href": "#doUpdateRequest"},
         {"href": "#doAttachFile"},
@@ -67,6 +69,7 @@
         {"href": "#applicantName"},
         {"href": "#submittedAt"},
         {"href": "#attachment"},
+        {"href": "#goAttachment"},
         {"href": "#goApproveConfirm"},
         {"href": "#doRejectRequest"},
         {"href": "#doReturnRequest"},
@@ -94,6 +97,7 @@
 
       {"id": "goMyRequestList", "type": "safe", "rt": "#MyRequestList", "title": "List my requests", "doc": {"value": "The first page the app opens."}, "tag": "actor-applicant feature-request flow-applicant-draft-request flow-applicant-fix-draft flow-applicant-attach-evidence flow-applicant-discard-draft flow-applicant-submit-request flow-applicant-withdraw-request flow-applicant-track-requests flow-trace-decisions", "descriptor": [{"href": "#page"}]},
       {"id": "goRequest", "type": "safe", "rt": "#Request", "title": "Open my request", "doc": {"value": "Only the applicant may open it."}, "tag": "actor-applicant feature-request flow-applicant-fix-draft flow-applicant-attach-evidence flow-applicant-discard-draft flow-applicant-submit-request flow-applicant-withdraw-request flow-applicant-track-requests flow-trace-decisions", "descriptor": [{"href": "#requestId"}]},
+      {"id": "goAttachment", "type": "safe", "rt": "#attachment", "title": "Open an attached file", "doc": {"value": "Returns the file itself. Whoever may open the request may open its files."}, "tag": "actor-applicant actor-approver feature-request feature-review flow-applicant-attach-evidence flow-approver-check-request", "descriptor": [{"href": "#attachmentId"}]},
       {"id": "doCreateRequest", "type": "unsafe", "rt": "#Request", "title": "Draft a request", "doc": {"value": "Creates a draft owned by the applicant."}, "tag": "actor-applicant feature-request flow-applicant-draft-request", "descriptor": [{"href": "#title"}, {"href": "#body"}, {"href": "#amount"}]},
       {"id": "doUpdateRequest", "type": "idempotent", "rt": "#Request", "title": "Edit the draft", "doc": {"value": "Allowed only while draft or returned. Omitted fields keep their value."}, "tag": "actor-applicant feature-request flow-applicant-fix-draft", "descriptor": [{"href": "#requestId"}, {"href": "#title"}, {"href": "#body"}, {"href": "#amount"}]},
       {"id": "doAttachFile", "type": "unsafe", "rt": "#Request", "title": "Attach a file", "doc": {"value": "Allowed only while draft or returned. Up to five PDF or image files of 10 MB each."}, "tag": "actor-applicant feature-request flow-applicant-attach-evidence", "descriptor": [{"href": "#requestId"}, {"href": "#attachment"}]},

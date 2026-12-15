@@ -9,7 +9,7 @@
 | # | アプリ | 概要 | 語彙 / 状態 / 遷移 / ストーリー |
 |---|---|---|---|
 | 1 | [ToDo](todo/README.md)（[ストーリー](todo/stories.md)・[ALPS](todo/alps.json)・[Kata](todo/kata.md)・[チュートリアル](todo/tutorial/README.md)） | リストに分けてやることを書き、期日と優先度を付け、終わったら完了にする。 | 12 / 3 / 12 / 9 |
-| 2 | [承認ワークフロー](approval/stories.md)（[ALPS](approval/alps.json)・[Kata](approval/kata.md)） | 申請者が稟議を起票して提出し、承認者が承認・却下・差し戻しを行う。誰がいつ何を決めたかを履歴として残す。 | 13 / 6 / 15 / 13 |
+| 2 | [承認ワークフロー](approval/stories.md)（[ALPS](approval/alps.json)・[Kata](approval/kata.md)） | 申請者が稟議を起票して提出し、承認者が承認・却下・差し戻しを行う。誰がいつ何を決めたかを履歴として残す。 | 14 / 6 / 16 / 13 |
 
 ## Kata からアプリを引く
 
@@ -42,3 +42,4 @@
 | [`page-resource-qiq-detail`](../../kata/page-resource-qiq-detail.md) | [todo](todo/kata.md) |
 | [`resource-permission-authorization`](../../kata/resource-permission-authorization.md) | [approval](approval/kata.md) |
 | [`semantic-fake-data`](../../kata/semantic-fake-data.md) | [todo](todo/kata.md) |
+| [`stream-response`](../../kata/stream-response.md) | [approval](approval/kata.md) |
