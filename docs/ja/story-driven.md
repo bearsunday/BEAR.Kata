@@ -479,7 +479,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 
 **入力**: green の row、BDR の対応表。
 
-**出力**: マイグレーション（`var/db/migrations/`）、`bin/seed.php`、`var/db/sql/*.sql`（14 本）、`tests/Story/PersistedModule.php`、`tests/Story/PersistedStoryTest.php`。
+**出力**: マイグレーション（`var/db/migrations/`）、`bin/seed.php`、`var/db/sql/*.sql`（14 本）、`tests/Story/PersistedModule.php`、`tests/Story/PersistedStoryTest.php`、`tests/Http/index.php`、`tests/Story/HttpStoryTest.php`。
 
 **やること**:
 
@@ -488,6 +488,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 3. 時計と ID だけを固定し、SQL は実物にする束縛（`PersistedModule`）で、同じ row を実 SQLite で流す。
 4. Fake と実 SQL が食い違う所（並び順、連鎖削除、`openCount`）は、実 DB の row で突き合わせる。
 5. 日付で状態が変わるデータ（期日など）は、`bin/seed.php` が開発用の DB（`composer sqlite:up`）に入れるときだけ、「実行した日 − Fake の今日」だけずらす。ずらさないと、`composer serve` で開いたアプリでは、Fake の今日より前の日付がすべて過ぎた日になる（期日のあるものがすべて期限切れに見える）。テスト用の DB（`composer sqlite:test`）はずらさない。row は固定の時計で流す。
+6. 同じ row を HTTP の API で流す（`HttpStoryTest`）。Story Docs の「HTTP Log (API)」は、このテストが書く `tests/Http/log/http/` から作られる。入口（`tests/Http/index.php`）のコンテキストは、row の `uri` が `app://` なら `hal-api-app` にする。DB は row ごとに `var/db/test.sqlite3` のコピーを使う。サーバーは実の時計と ID で動くので、body は比べず、コードとパスだけを見る。
 
 **完了条件**:
 
@@ -681,7 +682,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 | コマンド | 何を検査するか | 見つけないもの |
 |---|---|---|
 | `asd --validate alps.json` | ALPS の形（`tag` が配列でないか、descriptor の参照など）。`✓ ALPS document is valid` | タグの綴り。`tags.html` の語彙との一致 |
-| `composer test`（`ResourceStoryTest`・`PersistedStoryTest`・`HtmlStoryTest`） | row の `uri`・`code`・`path`・`body` が、Fake・実 SQLite・HTML の 3 つで成り立つか。golden が出力と一致するか | row が決まりを網羅しているか。HTML の row は code と path しか見ない |
+| `composer test`（`ResourceStoryTest`・`PersistedStoryTest`・`HttpStoryTest`・`HtmlStoryTest`） | row の `uri`・`code`・`path`・`body` が、Fake・実 SQLite・HTTP の API・HTML の 4 つで成り立つか。golden が出力と一致するか | row が決まりを網羅しているか。HTTP の API と HTML の row は code と path しか見ない |
 | `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
 | `./vendor/bin/story-docs --alps=.` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |

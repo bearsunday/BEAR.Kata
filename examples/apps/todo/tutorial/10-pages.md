@@ -497,7 +497,7 @@ composer test
 Took 44 screenshots of 16 stories in /.../tests/Http/log/screen
 ```
 
-`story-docs` は、Stories のメタデータ・golden・HTTP ログ・スクリーンショットから Markdown を作る。
+`story-docs` は、Stories のメタデータ・golden・HTTP ログ（API の `tests/Http/log/http/` と HTML の `tests/Http/log/html/`）・スクリーンショットから Markdown を作る。
 
 ```text
 Generated 18 files in /.../docs/stories
@@ -539,10 +539,10 @@ composer test
 ```
 
 ```text
-OK (61 tests, 276 assertions)
+OK (78 tests, 310 assertions)
 ```
 
-Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5 である。同じ row が、3 つの土台（Fake・実 SQLite・HTML）で成り立つ。
+Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5 である。同じ row が、4 つの土台（Fake・実 SQLite・HTTP の API・HTML）で成り立つ。
 
 ## 入れなかったもの
 

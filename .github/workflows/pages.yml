@@ -55,11 +55,11 @@ jobs:
       - name: Install the ToDo app
         working-directory: examples/apps/todo
         run: composer install --no-interaction --prefer-dist --no-progress
-      - name: ToDo HTML stories
+      - name: ToDo API and HTML stories over HTTP
         working-directory: examples/apps/todo
         run: |
           composer sqlite:test
-          ./vendor/bin/phpunit --filter HtmlStoryTest
+          ./vendor/bin/phpunit --filter 'HttpStoryTest|HtmlStoryTest'
       - name: Japanese fonts for the screenshots
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Screenshots of the ToDo story screens
