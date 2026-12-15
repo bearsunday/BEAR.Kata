@@ -20,6 +20,8 @@ cd examples/apps/todo
 | [`var/db/sql/*.sql`](../var/db/sql/) | Query インターフェイスが呼ぶ SQL（14 本） |
 | [`tests/Story/PersistedModule.php`](../tests/Story/PersistedModule.php) | Fake の SQL を外し、時計と ID は固定したままにする束縛 |
 | [`tests/Story/PersistedStoryTest.php`](../tests/Story/PersistedStoryTest.php) | 同じ row を実 SQLite で流すテスト |
+| [`tests/Http/index.php`](../tests/Http/index.php) | API の row が叩くサーバーの入口 |
+| [`tests/Story/HttpStoryTest.php`](../tests/Story/HttpStoryTest.php) | 同じ row を HTTP の API で流すテスト |
 
 マイグレーションの本体と SQL 14 本のうち、本文に全文があるのは一部である。全文がないものは、完成版をコピーして中身を読む。
 
@@ -372,6 +374,23 @@ TypeError: strtoupper(): Argument #1 ($string) must be of type string, DateTimeI
 
 `onXxx` メソッドの実行中に起きた `\TypeError` は、引数の束縛に限らず、すべて `BadRequestException('Invalid parameter type')`（400）になる。メッセージからは原因が分からない。原因は `getPrevious()` にある。400 の `Invalid parameter type` を見たら、まず `getPrevious()` を読む。
 
+## 10. 同じ row を HTTP の API で流す
+
+[`tests/Story/HttpStoryTest.php`](../tests/Story/HttpStoryTest.php) は、同じ row を HTTP で流す。テストが PHP の組み込みサーバーを立て、[`tests/Http/index.php`](../tests/Http/index.php) を入口にして、リンクを HTTP で辿る。要求と応答は `tests/Http/log/http/` に `curl` の形で残る。Story Docs の「HTTP Log (API)」は、このログから作られる（[10 章](10-pages.md)）。BEAR.Skeleton の `tests/Story/HttpStoryTest.php` と同じ役のテストである。
+
+```php
+putenv('TODO_DB_DSN=sqlite:' . dirname(__DIR__, 2) . '/var/db/http.sqlite3');
+exit((new Bootstrap())('hal-api-app', $GLOBALS, $_SERVER));
+```
+
+[`tests/Http/index.php`](../tests/Http/index.php)
+
+Skeleton のものと違うのは、次の 3 点である。
+
+- 入口のコンテキストは `hal-api-app` にする。row の `uri` は `app://self/...` である。`hal-app` の入口は `/todos` を `page://self/todos` に回すので、ページの応答にない `doDeleteList` などを探して `LinkRelException` で落ちた。
+- 入口が使う DB は、row ごとに `var/db/test.sqlite3` をコピーした `var/db/http.sqlite3` である。要求ごとにサーバーのプロセスが変わるので、メモリの Fake では、書き込みが次の要求に残らない。
+- body は比べず、コードとパスだけを見る。サーバーは実の時計と UUID で動く。body を比べると、完了日時を見る「user marks a todo done」が、Fake の時計の値と合わずに落ちた。body は Fake の土台と実 DB の row が見る。
+
 ## 確かめる
 
 ```bash
@@ -382,12 +401,13 @@ composer test
 Seeded 8 lists and 50 todos.
 PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
 
-........................................................          56 / 56 (100%)
+................................................................. 65 / 78 ( 83%)
+.............                                                     78 / 78 (100%)
 
-OK (56 tests, 256 assertions)
+OK (78 tests, 310 assertions)
 ```
 
-56 件の内訳は、Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16、応答の見本のスキーマ検査 5 である。HTML の 16 件は [10 章](10-pages.md)で足すテストである。
+78 件の内訳は、Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5 である。HTML の row 16 件と断られた画面の 5 件は、[10 章](10-pages.md)で足すテストである。
 
 開発用の DB も作れる。
 
@@ -418,9 +438,10 @@ SQL を壊して、Fake と実 DB の差を見る。`todo_list.sql` の `ORDER B
 
 ## 次の章へ
 
-次の章に渡すものは、次の 3 つである。
+次の章に渡すものは、次の 4 つである。
 
 - 実 DB で通る SQL と、seed を入れた `var/db/test.sqlite3`（`composer sqlite:test`）
+- API の HTTP ログ（`tests/Http/log/http/`）。Story Docs が読む
 - 時計と ID を固定した `PersistedModule`。HTML の row は時計と ID を固定せず、`SystemClock` と UUID のまま流す（10 章）
 - `followable()` と `apiOnly()` の 2 つのプロバイダ。HTML の row は `followable()` だけを読む
 

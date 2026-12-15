@@ -16,12 +16,13 @@ cd examples/apps/todo
 
 | ファイル | 役割 |
 |---|---|
-| [`src/Module/HtmlModule.php`](../src/Module/HtmlModule.php) | Qiq のテンプレートの場所 |
+| [`src/Module/HtmlModule.php`](../src/Module/HtmlModule.php) | Qiq のテンプレートの場所と、例外を描くエラーページ |
 | [`src/Resource/Page/`](../src/Resource/Page/) | Page リソース 9 本 |
-| [`templates/`](../templates/) | `layout/Default.php`、`partial/Message.php`、`Page/*.php` |
+| [`templates/`](../templates/) | `layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php` |
 | [`public/index.php`](../public/index.php)・[`public/css/`](../public/css/) | 入口と CSS |
 | [`tests/Http/html-index.php`](../tests/Http/html-index.php) | HTML の row が叩くサーバーの入口 |
 | [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php) | 同じ row を HTML で流すテスト |
+| [`tests/Http/ErrorPageTest.php`](../tests/Http/ErrorPageTest.php) | 断られた画面に、決まりの文と一覧へのリンクが出ることを確かめるテスト |
 | [`README.md`](../README.md) | アプリの入口。何のアプリか、セットアップと実行、ドキュメントの在りか |
 
 Page リソースとテンプレートは、本文に抜粋がある。全文は完成版をコピーして読む。
@@ -32,7 +33,7 @@ Page リソースとテンプレートは、本文に抜粋がある。全文は
 composer require bear/qiq-module:^2.0
 ```
 
-`qiq/qiq` 3.0.1 が入る。モジュールは、テンプレートのディレクトリを渡して install するだけである。
+`qiq/qiq` 3.0.1 が入る。モジュールは、テンプレートのディレクトリを渡して install するだけである。`QiqErrorModule` は、例外で止まった要求を HTML のエラーページで描く（5 節）。
 
 ```php
 final class HtmlModule extends AbstractModule
@@ -41,6 +42,7 @@ final class HtmlModule extends AbstractModule
     protected function configure(): void
     {
         $this->install(new QiqModule(dirname(__DIR__, 2) . '/templates'));
+        $this->install(new QiqErrorModule());
     }
 }
 ```
@@ -298,6 +300,46 @@ HTTP/1.1 404 Not Found
 
 既にある名前でリストを作ると、`409` で `List name is already used` が出る。
 
+### 例外で止まった要求は `templates/Error.php` で描く
+
+ページのリソースが応答を作る前に、例外で止まる要求がある。入力が JSON Schema に合わない（空の名前）、必須の引数が無い POST、番号に文字を渡した要求（どれも 400）と、無いパス（404）である。BEAR の既定のままだと、HTML のコンテキストでもエラーの JSON（`application/vnd.error+json`）が返り、サーバのファイルのパスが画面に出る。
+
+`HtmlModule` が install した `QiqErrorModule` は、この例外を `templates/Error.php` で描く。テンプレートには状態コード `$code` が渡る。文は `$code` ごとに、`stories.md` の決まり（名前と題名は必ず書く、50 文字まで）から書く。例外の `message` は使わない。
+
+```php
+<?php
+/** @var int $code */
+$sentence = match ($code) {
+    400 => 'That could not be done. Check what you entered: list names and titles are required, and names, titles and notes can be up to 50 characters.',
+    404 => 'That page does not exist.',
+    default => 'Something went wrong. Please try again later.',
+};
+?>
+{{ setLayout('layout/Default') }}
+{{ setBlock('title') ~}}Todo{{ endBlock() }}
+{{= render('partial/Message', ['message' => $sentence]) }}
+```
+
+[`templates/Error.php`](../templates/Error.php)
+
+400 と 404 以外の例外は 503 になり、`default` の文が出る。
+
+空白だけの名前は、[6 章](06-json-schema.md#4-入力のスキーマ)の入力スキーマの `"pattern": "\\S"` が断り、同じページになる。
+
+```text
+$ curl -s -i -X POST --data-urlencode 'listName=  ' http://127.0.0.1:8080/lists
+HTTP/1.1 400 Bad Request
+...
+  <main>
+    <p role="alert">That could not be done. Check what you entered: list names and titles are required, and names, titles and notes can be up to 50 characters.</p>
+<p><a href="/lists" class="goListIndex" title="See my lists">See my lists</a></p>
+  </main>
+```
+
+フォームの `required` と `maxlength` だけでは守れない。空白だけの名前はブラウザも送り、URL を直に開いた要求はフォームを通らない。
+
+HTML の row は状態コードとパスしか見ないので、文とリンクは確かめられない（8-3）。[`tests/Http/ErrorPageTest.php`](../tests/Http/ErrorPageTest.php) が、断られる要求を 5 つ送り、状態コード・決まりの文・一覧へのリンクがあることと、`.php`・`/vendor/`・`vnd.error` を含まないことを確かめる。
+
 ## 6. 入口と CSS
 
 ```php
@@ -334,7 +376,7 @@ HTTP/1.1 303 See Other
 Location: /todo?todoId=33052ee9-d116-4549-97d8-3461cba67c9b
 ```
 
-空の `title` は 400 で、`application/vnd.error+json` の JSON が返る。HTML のエラーページではない。入力の検査で落ちたときの HTML のページと、フォームへの差し戻しは、このアプリに入れていない。
+空の `title` は 400 で、5 節の `templates/Error.php` のページになる。入れた値を残してフォームに差し戻すことは、このアプリに入れていない。
 
 `/` は 404 である。入口のページは作っていない（後述）。
 
@@ -366,7 +408,7 @@ protected function newResource(): ResourceInterface
 }
 ```
 
-このテストは `HttpResource` の第 3 引数で、`Sec-Fetch-Site: same-origin` を全リクエストに付ける。ブラウザが同一オリジンのリクエストに付けるヘッダを真似たものである。アプリはこのヘッダを参照しないので、外しても 56 件は通る。
+このテストは `HttpResource` の第 3 引数で、`Sec-Fetch-Site: same-origin` を全リクエストに付ける。ブラウザが同一オリジンのリクエストに付けるヘッダを真似たものである。アプリはこのヘッダを参照しないので、外しても HTML の row は通る。
 
 [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php)
 
@@ -455,7 +497,7 @@ composer test
 Took 44 screenshots of 16 stories in /.../tests/Http/log/screen
 ```
 
-`story-docs` は、Stories のメタデータ・golden・HTTP ログ・スクリーンショットから Markdown を作る。
+`story-docs` は、Stories のメタデータ・golden・HTTP ログ（API の `tests/Http/log/http/` と HTML の `tests/Http/log/html/`）・スクリーンショットから Markdown を作る。
 
 ```text
 Generated 18 files in /.../docs/stories
@@ -497,17 +539,17 @@ composer test
 ```
 
 ```text
-OK (56 tests, 256 assertions)
+OK (78 tests, 310 assertions)
 ```
 
-Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTML の row 16、応答の見本のスキーマ検査 5 である。同じ row が、3 つの土台（Fake・実 SQLite・HTML）で成り立つ。
+Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5 である。同じ row が、4 つの土台（Fake・実 SQLite・HTTP の API・HTML）で成り立つ。
 
 ## 入れなかったもの
 
 - **入口のページ `/`。** ALPS に入口の状態が無いので、`/` は 404 である。足すなら ALPS に戻って入口の状態を決める。
 - **`<link rel="profile">`。** `alps.json` を `public/` から配っていない。
 - **CSS のレベル切り替え。** level3 に固定している。切り替えには共通の変数を足す独自のレンダラが要る。
-- **検証エラーの HTML ページ。** 入力の検査で落ちると、HTML のコンテキストでも JSON のエラーが返る。
+- **フォームへの差し戻し。** 入力の誤りは `templates/Error.php` の 1 文で断り、入れた値を残したフォームには戻さない。
 - **CSRF 対策。** この教材の書き込みページは POST の送信元を検証しない。実際に使うときは、ローカルで使う場合も[3 章 7.5 の Kata](03-alps.md#75-横断する-kata) で同一オリジンからの送信かを検証する。
 
 ## つまずきやすい所

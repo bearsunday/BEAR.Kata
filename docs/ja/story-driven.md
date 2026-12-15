@@ -4,7 +4,7 @@
 
 - **入力**: 利用者のストーリー（散文。`stories.md` の形）。技術の知識は前提にしない。
 - **出力**: 同じ row（ストーリーの 1 件を実行するテスト）が、Fake・実 SQLite・HTML の 3 つの土台で通る BEAR.Sunday アプリ。途中の成果物（`stories.md`、`tags.html`、`alps.json`、`kata.md`、Fake データ、JSON Schema、`Stories.php`、golden、SQL、テンプレート）はすべてリポジトリに残る。
-- **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、56 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
+- **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、61 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
 - **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.4.0（ALPS の検査と図）、`bear/devtools` 1.9 以上（`story-accept`、`story-docs`）。PHP 8.5 以上が要る。
 
 この文書は日本語だけである。作るアプリと成果物の言語は、利用者に合わせる（[始める前に](#before)）。
@@ -142,7 +142,7 @@
 | 4 消したとき | 消すと、中身も消えますか。元に戻せますか。消した（取り消した）ものは、一覧や履歴に残りますか | 中身も一緒に消す。戻せない。どこにも残さず、履歴は作らない。戻せる機能と履歴は「作らないもの」に書く。「取り消した」状態を残すのは、消すこととは別の決めなので、残すかどうかも既定を書く。使われている最中のものは消せない | 先に作る | リストを消すと中の ToDo も消える（9 章の SQL）。戻せない |
 | 5 並びと件数 | 一覧は何の順ですか。1 ページに何件出しますか。同じ値のものの並びは | 終わっていないものが先、次に期日の近い順、期日なしは後ろ。件数が増え続ける一覧は 1 ページ 20 件。範囲が日や持ち主で絞られる一覧（例: 今日の予約）は全件を 1 ページに出す。同順位の並びは決めないと明記する | 先に作る | 同じ期日の ToDo の並びは決まっていない。ID が乱数のため、実質ランダム。優先度は並びに使わない |
 | 6 最初の画面 | アプリを開いて最初に見えるのは何ですか | 一覧のうち最もよく使うもの。入口専用のページは作らない。`/` を開いたら、その一覧へ移す | 先に作る | 最初のページは `/lists`（`kata.md` の「入口」）。todo の `/` は 404 のままで、開いた人はどこから入るかが分からない。新しいアプリでは倣わない |
-| 7 失敗の見せ方 | 見つからないとき、名前がぶつかったとき、入れたものが足りないとき、何と出しますか | 理由の 1 文と、一覧に戻るリンクを出す。入力の誤り（空の名前、形の違う番号）も同じ | 先に作る | 「見つからない」「名前が使われている」は、メッセージと一覧へのリンク（`kata.md` の「失敗の見せ方」）。入力の誤りは BEAR の既定のまま、英語の JSON とサーバのファイルパスが出る。新しいアプリでは倣わない（[手順 10](#step-10)） |
+| 7 失敗の見せ方 | 見つからないとき、名前がぶつかったとき、入れたものが足りないとき、何と出しますか | 理由の 1 文と、一覧に戻るリンクを出す。入力の誤り（空の名前、形の違う番号）も同じ | 先に作る | 「見つからない」「名前が使われている」は、メッセージと一覧へのリンク（`kata.md` の「失敗の見せ方」）。入力の誤り（空の名前、形の違う番号）と無いパスは、`templates/Error.php` の 1 文と一覧へのリンク（[手順 10](#step-10)） |
 | 8 使う人とデータの持ち主 | ログインは要りますか。ほかの人のものを変えられますか。使う人の数は、ストーリーの言い回し（アクターの書き方、「自分の」）から読める間は聞かない。共有・公開と、お金・個人情報は、ストーリーや前提（社外の人、決済の語）が示すときだけ聞く | 使う人とログインは既定を置かず、答えを待つ。共有・公開と、お金・個人情報は、示すものが無ければ「社内だけ、お金も個人情報も扱わない」と書いて報告する | **聞く** | 1 人で使い、ログインなし。stories.md のアクター行に書いた。答えが「複数人」だと、認証・権限・データの切り分け・CSRF が要る（`kata.md` の「横断する Kata」） |
 | 9 時間と日付 | 日時はどこの時刻で出しますか。何時から何時まで使えますか。時刻の刻みは。どのくらい先まで予約・登録できますか。1 回の長さの上限は。過ぎた日や時刻を選べますか。「今日」はいつを指しますか | 画面の日時は利用者の国の時刻、30 分刻み、9:00〜18:00（その会社の現地時間）、過ぎた時刻は選べない、先は決めた期間まで、1 回の長さに上限あり。日数で決まる期限は 14 日 | 先に作る | todo では、過ぎた日も期日にできること、終わった日時を日本の時刻で出すことを決まりに書いた。予約のように時間を扱うアプリでは、刻み・営業時間・過去日・上限を決まりに書く |
 
@@ -235,7 +235,7 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 3. 遷移ごとに kata を選ぶ。[`index.md`](../../index.md) の Use when だけで選ばず、選んだ kata の「着手前チェック」（Before）と Do not を全部読み、答えを `kata.md` の「実装の前に決めたこと」に書く。ぴったりの kata が無い場面は、いちばん近い kata に従い、自分で決めたこと（ページの境目で並びを安定させる最後の鍵、時計の注入など）を `kata.md` に書く。
 4. 手順 1 の「決まり」を、`kata.md` の決めたことの行に写す。決まり 1 つにつき、少なくとも 1 行が、どう実現するかを持つ（例: 「同じ名前のリストは 2 つ作れない」→ 一意索引 `uq_lists_name`、409）。
 5. `kata.md` の「BDR の対応表」に、状態ごとに読む SQL（Query のメソッドと SQL id）と、状態を変える遷移ごとの Command を書く。遷移の行は最初の列に遷移の id をコードの書式（`doCreateList`）で書き、DB が守る不変条件と、繰り返したときの結果も書く。手順 9 は、この表から SQL を書く。
-6. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）も含めて [`error-status-mapping`](../../kata/error-status-mapping.md) を使う（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストも入れる。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
+6. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）と無いパス（404）も、`QiqErrorModule` と `templates/Error.php` で 1 文と一覧へのリンクにする（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストも入れる。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
 7. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
 
 **完了条件**:
@@ -364,7 +364,7 @@ regen Asia/Tokyo   # diff の出力なし（時間帯を変えても同じ）
 **やること**:
 
 1. Fake を観察して応答スキーマを生成する。`enum`・`format`・null かどうかは生成スクリプトに宣言する。
-2. 入力のスキーマに、手順 1 の決まり（必須・文字数・空にできるか）を写す。決まりが変わるとここが変わる。
+2. 入力のスキーマに、手順 1 の決まり（必須・文字数・空にできるか）を写す。決まりが変わるとここが変わる。必須の名前は `"pattern": "\\S"` も付け、空白だけの文字列を断る（`minLength: 1` は通す）。
 3. 応答の `minLength` は、入力が許す下限に揃える（観察した最小長をそのまま使わない）。
 4. フォームの空欄は空文字で届く。入力のスキーマでは通し、入力クラスで null に直す。
 5. `#[JsonSchema(params:)]` を使うときは `schema:` を組にする。
@@ -479,7 +479,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 
 **入力**: green の row、BDR の対応表。
 
-**出力**: マイグレーション（`var/db/migrations/`）、`bin/seed.php`、`var/db/sql/*.sql`（14 本）、`tests/Story/PersistedModule.php`、`tests/Story/PersistedStoryTest.php`。
+**出力**: マイグレーション（`var/db/migrations/`）、`bin/seed.php`、`var/db/sql/*.sql`（14 本）、`tests/Story/PersistedModule.php`、`tests/Story/PersistedStoryTest.php`、`tests/Http/index.php`、`tests/Story/HttpStoryTest.php`。
 
 **やること**:
 
@@ -488,12 +488,13 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 3. 時計と ID だけを固定し、SQL は実物にする束縛（`PersistedModule`）で、同じ row を実 SQLite で流す。
 4. Fake と実 SQL が食い違う所（並び順、連鎖削除、`openCount`）は、実 DB の row で突き合わせる。
 5. 日付で状態が変わるデータ（期日など）は、`bin/seed.php` が開発用の DB（`composer sqlite:up`）に入れるときだけ、「実行した日 − Fake の今日」だけずらす。ずらさないと、`composer serve` で開いたアプリでは、Fake の今日より前の日付がすべて過ぎた日になる（期日のあるものがすべて期限切れに見える）。テスト用の DB（`composer sqlite:test`）はずらさない。row は固定の時計で流す。
+6. 同じ row を HTTP の API で流す（`HttpStoryTest`）。Story Docs の「HTTP Log (API)」は、このテストが書く `tests/Http/log/http/` から作られる。入口（`tests/Http/index.php`）のコンテキストは、row の `uri` が `app://` なら `hal-api-app` にする。DB は row ごとに `var/db/test.sqlite3` のコピーを使う。サーバーは実の時計と ID で動くので、body は比べず、コードとパスだけを見る。
 
 **完了条件**:
 
 ```bash
 cd examples/apps/todo
-composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (56 tests, 256 assertions)）
+composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (61 tests, 276 assertions)）
 ```
 
 `composer test` はテスト用 DB を作り直してから PHPUnit を実行する。`phpunit` だけを直接呼ぶと `var/db/test.sqlite3` が無くて落ちる。
@@ -513,7 +514,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 **入力**: App リソース、`mock/` の markup。
 
-**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Page/*.php`）、`public/index.php`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
+**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php`）、`public/index.php`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
 
 **やること**:
 
@@ -521,19 +522,19 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 2. テンプレートは `mock/` の markup から作る。ページのリソース 1 つにテンプレートを 1 つ作る。POST だけを受ける専用のパス（`/list-delete`）も、303 と 4xx の応答を描くのでテンプレートが要る。無いと、その POST はすべて 500 になる。**変数は `isset` で守る。** 303 と 4xx でも同じテンプレートが描かれるので、`$message` や `$title` が無い応答で未定義変数の警告が出ないようにする。
 3. 書き込みは PRG（POST → 303 → GET）にする。
 4. 失敗（見つからない・名前が使われている・今の状態ではできない、など操作を断る画面）は `partial/Message` で、理由と一覧へのリンクを出す。手順 1 の観点 7 の既定。文は `stories.md` の決まりの文を出す。リソースが返す `message` は利用者に向けた文ではないので、そのまま画面に出さない。
-5. **HTML のコンテキストでは、4xx をすべて、利用者の言語の 1 文と一覧へのリンクで出す。** 入力が JSON Schema に合わないとき（空の名前）だけでなく、必須の引数が無い POST（`ParameterException`）、形の違う引数（番号に文字を渡したときの `BadRequestException`）、無いパス（`ResourceNotFoundException`、404）も同じである。BEAR の既定のままだと、エラーの JSON（`application/vnd.error+json`）とサーバのファイルのパスが画面に出る。[`error-status-mapping`](../../kata/error-status-mapping.md) の `HtmlThrowableHandler` を HTML のコンテキストで束縛し、文は `stories.md` の決まりの文（「名前を入れてください」「題名は 50 文字まで」）を固定で出す。例外の `message` は画面に出さない。`ThrowableHandlerInterface` を自分で実装するときは、4xx 以外の例外を BEAR 既定の `ThrowableHandler` に渡し、`ThrowableHandler` の束縛も足す（無いと `Untargeted`）。フォームの `required`・`maxlength` だけに頼らない（空白だけの名前や、URL を直に開いた要求は通る）。todo はこれをしていない（`kata.md` の「失敗の見せ方」）。新しいアプリでは倣わない。
+5. **HTML のコンテキストでは、4xx をすべて、利用者の言語の 1 文と一覧へのリンクで出す。** 入力が JSON Schema に合わないとき（空の名前）だけでなく、必須の引数が無い POST（`ParameterException`）、形の違う引数（番号に文字を渡したときの `BadRequestException`）、無いパス（`ResourceNotFoundException`、404）も同じである。BEAR の既定のままだと、エラーの JSON（`application/vnd.error+json`）とサーバのファイルのパスが画面に出る。`HtmlModule` で `QiqErrorModule`（`bear/qiq-module`）を install し、`templates/Error.php` で、渡される `$code` ごとに `stories.md` の決まりの文を出す。`$code` だけではどの決まりに外れたかが分からないので、400 の文は決まりをまとめた 1 文にする。例外の `message` は画面に出さない。空白だけの名前は、JSON Schema の `"pattern": "\\S"` で断る。フォームの `required`・`maxlength` だけに頼らない（空白だけの名前や、URL を直に開いた要求は通る）。実例は todo の `src/Module/HtmlModule.php` と `templates/Error.php`（[10 章](../../examples/apps/todo/tutorial/10-pages.md)の 5 節）。
 6. 入口: `/` を開いたら、最初の画面（手順 1 の観点 6）へ 303 で移す。`/` のページリソースは `Location` を返すだけで、テンプレートも ALPS の状態も持たない。テンプレートを持たないページは `$this->view = '';` を置く。無いと Qiq の `FileNotFound` で 500 になる。
 7. `tests/Http/html-index.php` が、PHP の警告を例外にして 500 にする（`set_error_handler`）。これで警告が出るテンプレートは row で落ちる。
 8. 今日に依存する row があるなら、`tests/Http/html-index.php` が使うコンテキストでも時計を固定する。SQL は実物のまま、時計だけを Fake に束縛するモジュールを足す（`PersistedModule` と同じ考え）。実時計のままだと、Fake の今日を前提にした row が、日がたつと落ちる。
 9. 同じ row（`followable()` だけ）を HTML で流す。
-10. row で書けない決まり（4xx の画面の文言、パスが出ないこと）は、PHPUnit の通常のテストで HTML の応答を確かめる。断られた画面（400・404・409）ごとに、`stories.md` の決まりの文が出ていて、`.php`・`/vendor/`・`vnd.error` を含まないことを見る。決まりごとに、どの row かテストで確かめたかを、最終報告に書く。自分で `HttpResource::create` を使うテストは、ログのディレクトリを先に作る。無いと `file_put_contents` の警告が出る。
+10. row で書けない決まり（4xx の画面の文言、パスが出ないこと）は、PHPUnit の通常のテストで HTML の応答を確かめる（todo の `tests/Http/ErrorPageTest.php`）。断られた画面（400・404・409）ごとに、`stories.md` の決まりの文が出ていて、`.php`・`/vendor/`・`vnd.error` を含まないことを見る。決まりごとに、どの row かテストで確かめたかを、最終報告に書く。自分で `HttpResource::create` を使うテストは、ログのディレクトリを先に作る。無いと `file_put_contents` の警告が出る。
 11. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
 
 **完了条件**:
 
 ```bash
 cd examples/apps/todo
-composer test                          # OK (56 tests, 256 assertions)
+composer test                          # OK (61 tests, 276 assertions)
 ./vendor/bin/story-docs --alps=.       # Generated 18 files in .../docs/stories
 ```
 
@@ -681,7 +682,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 | コマンド | 何を検査するか | 見つけないもの |
 |---|---|---|
 | `asd --validate alps.json` | ALPS の形（`tag` が配列でないか、descriptor の参照など）。`✓ ALPS document is valid` | タグの綴り。`tags.html` の語彙との一致 |
-| `composer test`（`ResourceStoryTest`・`PersistedStoryTest`・`HtmlStoryTest`） | row の `uri`・`code`・`path`・`body` が、Fake・実 SQLite・HTML の 3 つで成り立つか。golden が出力と一致するか | row が決まりを網羅しているか。HTML の row は code と path しか見ない |
+| `composer test`（`ResourceStoryTest`・`PersistedStoryTest`・`HttpStoryTest`・`HtmlStoryTest`） | row の `uri`・`code`・`path`・`body` が、Fake・実 SQLite・HTTP の API・HTML の 4 つで成り立つか。golden が出力と一致するか | row が決まりを網羅しているか。HTTP の API と HTML の row は code と path しか見ない |
 | `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
 | `./vendor/bin/story-docs --alps=.` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
@@ -718,7 +719,7 @@ todo では 4 つとも 9 になる。ずれたら、どれかが欠けている
 <a id="not-covered"></a>
 ## 作らないもの・確かめていないこと
 
-- **完成した例は 1 つだけ。** todo アプリの 1 例で組み立てた手順である。別の題材で、手順 1〜10 と、決まりの変更 1 回を 3 度試し、見つかった欠けをこの文書に足した（入力の誤りの画面、専用のパスのテンプレート、HTML の時計、入口、承認したスクリーンショットからのずれ、など）。その試行のアプリはリポジトリに無い。todo は、入力の誤り（400）と入口（`/`）をこの文書の既定に合わせていない。認証のあるアプリ、外部サービスと連携するアプリ、複数の人が同じデータを触るアプリでは、確かめていない。
+- **完成した例は 1 つだけ。** todo アプリの 1 例で組み立てた手順である。別の題材で、手順 1〜10 と、決まりの変更 1 回を 3 度試し、見つかった欠けをこの文書に足した（入力の誤りの画面、専用のパスのテンプレート、HTML の時計、入口、承認したスクリーンショットからのずれ、など）。その試行のアプリはリポジトリに無い。todo は、入口（`/`）をこの文書の既定に合わせていない。認証のあるアプリ、外部サービスと連携するアプリ、複数の人が同じデータを触るアプリでは、確かめていない。
 - **DB は SQLite だけ。** MySQL では動かしていない。SQL の式（`ORDER BY completed_at IS NOT NULL, due_date IS NULL`）は SQLite で確かめた。
 - **非機能の範囲は「横断する Kata」の表まで。** ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口、時刻について、使うか使わないかを決めている。性能、監視、デプロイ、バックアップ、アクセシビリティは扱っていない。
 - **「聞く」ものは使う人とデータの持ち主だけ。** お金・法律・個人情報は、答えが「ある」ならこの文書の範囲を超える。
