@@ -458,7 +458,7 @@ public function testStory(string $uri, int $code, string $path, array $body, mix
 }
 ```
 
-`apiOnly()` を読まないのは、ページが出さないリンクを辿る row があるためである。「user marks a done todo done again」は、完了済みの ToDo で `doCompleteTodo` を辿る。テンプレートは完了済みの ToDo に Reopen だけを出すので、HTML では辿れず、実行すると `LinkRelException: rel:doCompleteTodo` で落ちた。この row を `Stories::apiOnly()` に移した。`ResourceStoryTest` と `PersistedStoryTest` は両方のプロバイダを読み、`HtmlStoryTest` は `followable()` だけを読む。
+`apiOnly()` を読まないのは、ページが出さないリンクを辿る row があるためである。「利用者が印の付いた ToDo にもう一度印を付ける」は、完了済みの ToDo で `doCompleteTodo` を辿る。テンプレートは完了済みの ToDo に Reopen だけを出すので、HTML では辿れず、実行すると `LinkRelException: rel:doCompleteTodo` で落ちた。この row を `Stories::apiOnly()` に移した。`ResourceStoryTest` と `PersistedStoryTest` は両方のプロバイダを読み、`HtmlStoryTest` は `followable()` だけを読む。
 
 どちらに置くかは、row を書く時点で決められる。「ページが出すリンクだけを辿る row」か「API だけの row」かである（[8 章](08-stories.md)）。
 
@@ -512,10 +512,10 @@ Generated 18 files in /.../docs/stories
 | --- | --- |
 ...
 | **flow-user-rename-list** | |
-| [user renames a list](user-renames-a-list.md) | /todos<br>/list\-rename (1)<br>/todos `200` |
-| [user cannot rename a list to a used name](user-cannot-rename-a-list-to-a-used-name.md) | /todos<br>/list\-rename `409` |
+| [利用者がリストの名前を直す](利用者がリストの名前を直す.md) | /todos<br>/list\-rename (1)<br>/todos `200` |
+| [利用者はリストの名前をほかのリストと同じ名前に直せない](利用者はリストの名前をほかのリストと同じ名前に直せない.md) | /todos<br>/list\-rename `409` |
 | **flow-user-delete-list** | |
-| [user deletes a list](user-deletes-a-list.md) | /todos<br>/lists `200` |
+| [利用者が要らなくなったリストを消す](利用者が要らなくなったリストを消す.md) | /todos<br>/lists `200` |
 
 ## Unfollowed Transitions (0)
 ```

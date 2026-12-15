@@ -34,7 +34,7 @@
 
 ALPS にもストーリーにも、リスト名が一意とは書いていなかった。このアプリは `listName` を一意にし、作った直後のリストを `byName()` で読み戻す形にした。「同じ名前のリストは 2 つ作れない」は利用者に見えることなので、1 章に戻って [`stories.md`](../stories.md) の決まりに書いた。
 
-変えたもの: 決めたことを [`kata.md`](../kata.md) の「実装の前に決めたこと」に書いた（どうするか。409 と `uq_lists_name`）。見えることは `stories.md` の決まりに足した（何を）。`alps.json` もストーリーの文も直していない。重複を断る row `user cannot reuse a list name` を 8 章で足した（コミット `0320e99`、[`Stories.php`](../tests/Story/Stories.php)）。一意索引は [`Version20260115000001.php`](../var/db/migrations/Version20260115000001.php) の `uq_lists_name`。
+変えたもの: 決めたことを [`kata.md`](../kata.md) の「実装の前に決めたこと」に書いた（どうするか。409 と `uq_lists_name`）。見えることは `stories.md` の決まりに足した（何を）。`alps.json` もストーリーの文も直していない。重複を断る row `利用者は同じ名前のリストを 2 つ作れない` を 8 章で足した（コミット `0320e99`、[`Stories.php`](../tests/Story/Stories.php)）。一意索引は [`Version20260115000001.php`](../var/db/migrations/Version20260115000001.php) の `uq_lists_name`。
 
 防ぐ規則: 利用者に見える値の決まりは、1 章の校正で `stories.md` に書く（[1 章 4 節](01-stories.md#4-受け取って校正する)の観点 2）。kata の着手前チェックの答えを 3 章で決め、`kata.md` と row が持つ。3 章 5 節の「この章で決めて、kata.md に残す」表の先頭が `listName` の一意である。[3 章 5 節](03-alps.md#この章で決めてkatamd-に残す)。kata の Before が決めさせたことは [3 章 7.2](03-alps.md#72-before-が決めさせたこと)。
 
@@ -68,7 +68,7 @@ ALPS にもストーリーにも、リスト名が一意とは書いていなか
 
 見つけた場所: ワイヤーフレームを作ったとき。このアプリでは最初、ワイヤーフレームを 8 章（row とリソース）のあとに作った。`TodoList` のページ送りを描くと、`page` だけでは「次へ」を出してよいか決まらなかった。row はページ送りを 1 度もたどらないので、row からは欠けとして現れなかった。
 
-変えたもの（コミット `2141eab`）: [`alps.json`](../alps.json) に意味 descriptor `lastPage` を足し、`TodoList` に入れた。[`Todos::onGet()`](../src/Resource/App/Todos.php) の body、[`bin/gen-schemas.php`](../bin/gen-schemas.php)、`var/json_schema/todoList.json`、row `user sees open todos first, by due date`（`lastPage => 2`）、mock を更新した。golden は body を持たないので変わらない。
+変えたもの（コミット `2141eab`）: [`alps.json`](../alps.json) に意味 descriptor `lastPage` を足し、`TodoList` に入れた。[`Todos::onGet()`](../src/Resource/App/Todos.php) の body、[`bin/gen-schemas.php`](../bin/gen-schemas.php)、`var/json_schema/todoList.json`、row `利用者が終わっていない ToDo を期日の近い順に先に見る`（`lastPage => 2`）、mock を更新した。golden は body を持たないので変わらない。
 
 防ぐ規則: ワイヤーフレームを ALPS の直後に置く。[4 章 1 節](04-wireframe.md#1-なぜ-alps-の直後に作るか)。5 章の Fake データと 6 章のスキーマに、最初から `lastPage` が入る。
 
@@ -90,7 +90,7 @@ ALPS にもストーリーにも、リスト名が一意とは書いていなか
 
 ## B8 リスト名の変更のパス
 
-見つけた場所: 10 章。row `user cannot rename a list to a used name`（409）は `path: /todos` を期待していた。ページは `POST /todos` を `doCreateTodo` に使っているので、名前の変更は別のパスに POST する。その 409 の `path` が API と食い違った。
+見つけた場所: 10 章。row `利用者はリストの名前をほかのリストと同じ名前に直せない`（409）は `path: /todos` を期待していた。ページは `POST /todos` を `doCreateTodo` に使っているので、名前の変更は別のパスに POST する。その 409 の `path` が API と食い違った。
 
 変えたもの（コミット `7ed092e`）: [`ListRename`](../src/Resource/App/ListRename.php)（`PUT app://self/list-rename`）を作り、`Todos::onPut` を消した。`doRenameList` の `#[Link]` の href と、409 の row の `path` を `/list-rename` に変えた。golden 2 本は uri の 2 行だけ変わった。
 
@@ -100,7 +100,7 @@ ALPS にもストーリーにも、リスト名が一意とは書いていなか
 
 ## B9 ページが出さないリンクをたどる row
 
-見つけた場所: 10 章。row `user marks a done todo done again` は、完了済みの ToDo で `doCompleteTodo` をたどる。テンプレートは完了済みの ToDo に Reopen だけを出すので、HTML では `LinkRelException`（`rel:doCompleteTodo`）になった。
+見つけた場所: 10 章。row `利用者が印の付いた ToDo にもう一度印を付ける` は、完了済みの ToDo で `doCompleteTodo` をたどる。テンプレートは完了済みの ToDo に Reopen だけを出すので、HTML では `LinkRelException`（`rel:doCompleteTodo`）になった。
 
 変えたもの（コミット `7ed092e`）: この row を `Stories::followable()` から `Stories::apiOnly()` に移した。`ResourceStoryTest` と `PersistedStoryTest` は両方の provider を読み、`HtmlStoryTest` は `followable` だけを読む。
 

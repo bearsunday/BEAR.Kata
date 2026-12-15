@@ -90,7 +90,7 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 根拠は [8 章](08-stories.md)で row の期待値になる。たとえば「リストの一覧に、作ったリストが未完了 0 件で出る」は、そのまま row の assert になっている。
 
 ```php
-'user splits todos into lists' => [
+'利用者がやることをリストに分ける' => [
     'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => '勉強']) . ',self:goListIndex',
     'code' => 200,
     'path' => '/lists',

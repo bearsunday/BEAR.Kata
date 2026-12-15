@@ -18,7 +18,7 @@
 - アプリは、エージェントを起動したディレクトリに作る。
 - 手順のコマンドは、clone の中の例（`cd examples/apps/todo`）で流して確かめたものである。自分のアプリでは `cd` を除き、アプリのディレクトリで流す。
 - 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.4.0、`jq`、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。
-- 成果物（`stories.md`、`tags.html`、`kata.md`、row の `description`、見本データ、画面の文言）と報告は、利用者がストーリーを書いた言語で書く。README は英語で書く（[`app-readme`](../../kata/app-readme.md)）。検査の `grep` が読む印は、言語ごとに次のとおりである。ほかの言語では、同じ役の印をその言語で決め、`grep` をその印に替える。`kata.md` の BDR の表の見出しは、どの言語でも `BDR` で始める（[手順 3](#step-3) の検査が `## BDR` で探す）。
+- 成果物（`stories.md`、`tags.html`、`kata.md`、row の名前と `description`、見本データ、画面の文言）と報告は、利用者がストーリーを書いた言語で書く。README は英語で書く（[`app-readme`](../../kata/app-readme.md)）。検査の `grep` が読む印は、言語ごとに次のとおりである。ほかの言語では、同じ役の印をその言語で決め、`grep` をその印に替える。`kata.md` の BDR の表の見出しは、どの言語でも `BDR` で始める（[手順 3](#step-3) の検査が `## BDR` で探す）。
 
 | 印 | 日本語（todo） | 英語 |
 |---|---|---|
