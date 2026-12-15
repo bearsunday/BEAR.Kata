@@ -438,7 +438,7 @@ BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 c
 
 `code` が 400 の row を書いて流しても、同じ例外でテストが落ちる。`assertStory()` は `code` を受け取る前に例外を受けるからである。`listId=abc` のような型の違いも、`BadRequestException: Invalid parameter type`（400）という例外になる。`onXxx` の実行中に出る `\TypeError` は、引数の束縛に限らず、すべてこの例外に包まれる。原因は `getPrevious()` にある。
 
-フローの根拠に「途中で失敗して終わる」ものがあっても、row にできる失敗は、リソースが自分で code を返す 404 と 409 だけである。入力検証の失敗は、このアプリのテストに入れていない。確かめるなら、kata [`json-schema-validation`](../../../../kata/json-schema-validation.md) の形で、例外を `expectException` で受けるテストを別に書く。
+フローの根拠に「途中で失敗して終わる」ものがあっても、row にできる失敗は、リソースが自分で code を返す 404 と 409 だけである。入力検証の失敗は row にしない。HTML で返る 400 の画面（空や空白だけのリスト名、文字の `listId`）は、10 章の [`tests/Http/ErrorPageTest.php`](../tests/Http/ErrorPageTest.php) が HTTP で確かめる。例外そのものは確かめていない。確かめるなら、kata [`json-schema-validation`](../../../../kata/json-schema-validation.md) の形で、例外を `expectException` で受けるテストを別に書く。
 
 ### PUT と DELETE の 404
 
