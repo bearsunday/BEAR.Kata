@@ -27,6 +27,22 @@ composer tests
 composer run-script --list
 ```
 
+### In the browser
+
+[Try it](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. To build it, with Node.js 24.5 or later:
+
+```bash
+composer sqlite:wasm
+composer install --no-dev
+composer compile
+cd wasm
+npm ci
+npm run smoke
+npm run build
+```
+
+`wasm/dist/` is the site; serve it from any path.
+
 ## Documentation
 
 - [User stories](stories.md) — what the app does (Japanese)

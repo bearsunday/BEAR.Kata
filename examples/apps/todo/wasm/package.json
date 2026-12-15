@@ -1,0 +1,19 @@
+{
+  "name": "todo-wasm",
+  "private": true,
+  "description": "Runs the ToDo app.phar in the browser with php-cgi-wasm",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "php-cgi-wasm": "^0.2.0",
+    "php-wasm-mbstring": "^0.2.0",
+    "php-wasm-phar": "^0.2.0",
+    "php-wasm-sqlite": "^0.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

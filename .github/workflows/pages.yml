@@ -70,11 +70,30 @@ jobs:
         run: |
           cp alps.json tags.html ../../../docs/apps/todo/
           ./vendor/bin/story-docs --out=../../../docs/apps/todo/stories --alps=../../../docs/apps/todo
+      - name: Compile the ToDo app into app.phar
+        working-directory: examples/apps/todo
+        run: |
+          composer sqlite:wasm
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          composer compile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: examples/apps/todo/wasm/package-lock.json
+      - name: Run app.phar in PHP WebAssembly and bundle it for the browser
+        working-directory: examples/apps/todo/wasm
+        run: |
+          npm ci
+          npm run smoke
+          npm run build
       - name: Build catalog
         working-directory: docs
         run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
+      - name: Add the ToDo app that runs in the browser
+        run: cp -R examples/apps/todo/wasm/dist _site/apps/todo/play
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
