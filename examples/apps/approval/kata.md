@@ -9,7 +9,7 @@
 | `doCreateRequest` | `POST app://self/requests` | [`db-command-write`](../../../kata/db-command-write.md) [`json-schema-validation`](../../../kata/json-schema-validation.md) |
 | `doUpdateRequest` | `PUT app://self/request-edit` | [`db-command-write`](../../../kata/db-command-write.md) [`json-schema-validation`](../../../kata/json-schema-validation.md) [`not-found-response`](../../../kata/not-found-response.md) |
 | `doAttachFile` | `POST app://self/request-attach` | [`file-upload-input`](../../../kata/file-upload-input.md) [`db-command-write`](../../../kata/db-command-write.md) [`not-found-response`](../../../kata/not-found-response.md) |
-| `doDeleteRequest` | `DELETE app://self/request-discard` | [`api-delete-no-content`](../../../kata/api-delete-no-content.md) [`db-transactional`](../../../kata/db-transactional.md) [`not-found-response`](../../../kata/not-found-response.md) |
+| `doDeleteRequest` | `DELETE app://self/request-discard` | [`api-delete-no-content`](../../../kata/api-delete-no-content.md) [`not-found-response`](../../../kata/not-found-response.md) |
 | `doSubmitRequest` `doWithdrawRequest` | `PUT app://self/request-submit` `PUT app://self/request-withdraw` | [`state-transition-resource`](../../../kata/state-transition-resource.md) [`not-found-response`](../../../kata/not-found-response.md) |
 | `goApprovalInbox` | `GET app://self/inbox` | [`db-read-list-pager`](../../../kata/db-read-list-pager.md) [`resource-permission-authorization`](../../../kata/resource-permission-authorization.md) [`hal-link`](../../../kata/hal-link.md) |
 | `goReview` | `GET app://self/review` | [`api-get-hal-resource`](../../../kata/api-get-hal-resource.md) [`db-read-one-entity`](../../../kata/db-read-one-entity.md) [`not-found-response`](../../../kata/not-found-response.md) [`resource-permission-authorization`](../../../kata/resource-permission-authorization.md) |
@@ -33,10 +33,11 @@
 | 状態の遷移 | フィールドの直し（`request-edit`）と分け、遷移ごとのリソースにする。SQL の `WHERE` で今の状態を確かめ、更新が 0 行なら読み直す。すでに行き先の状態なら `Location` へ 303（ALPS が idempotent。Kata は 409）、ほかの状態なら 409、無ければ 404。 |
 | 判断と履歴 | 状態の更新と判断の行の追加を、`#[Transactional]` で 1 つのトランザクションにする。判断の行を足すのは、状態の更新が 1 行あったときだけ。判断の行を直す SQL と消す SQL は作らない。 |
 | 2 人の承認者が同時に判断したとき | `WHERE status = 'submitted'` を通るのは 1 人だけ。もう 1 人は、同じ判断なら 303（履歴は増えない）、違う判断なら 409。 |
+| 確かめたあとに出し直された稟議 | 判断の 3 つの遷移は、承認者が見た `submittedAt` を受け取り、`WHERE submitted_at = :submittedAt` で比べる。差し戻しのあとに出し直されていれば 409 で、出し直された内容を見せる。 |
 | 提出日時 | `request-submit` が `submitted_at` を書く。もう一度提出しても上書きしない。差し戻しのあとの提出では、出し直した日時で上書きする。 |
 | 資料 | `#[InputFile]` で 10MB まで、`application/pdf`・`image/png`・`image/jpeg` に限る（SVG は入れない）。保存名は乱数にする。6 つ目と、下書き・差し戻し以外への添付は 409。DB に書けなかったら保存したファイルを消す。応答は稟議へ 303（資料は単独で開かないので。Kata は 201）。 |
-| 捨てる | 消す（状態として残さない）。下書きは判断されていないので、消える履歴は無い。`request_delete.sql` が資料の行、稟議の順に 2 文で消し、保存したファイルはコミットのあとに消す。下書きでなければ 409、無ければ 404。あれば `/requests` へ 303（Kata は 204）。 |
-| ほかの人の稟議 | 404 と、見つからないときと同じ `message`（あるかどうかを明かさない。Kata `admin-auth-boundary` は 403）。承認者が、判断待ちでない稟議か自分の稟議を `review`・`approve-confirm`・判断の遷移で開いたときも 404。 |
+| 捨てる | 消す（状態として残さない）。下書きは判断されていないので、消える履歴は無い。`request_delete.sql` は稟議を `WHERE status = 'draft'` の 1 文で消し、資料の行は外部キーの `ON DELETE CASCADE` で一緒に消える。保存したファイルは、先に名前を読んでおき、稟議が消えたら消す。下書きでなければ 409、無ければ 404。あれば `/requests` へ 303（Kata は 204）。 |
+| ほかの人の稟議 | 404 と、見つからないときと同じ `message`（あるかどうかを明かさない。Kata `admin-auth-boundary` は 403）。承認者が、判断待ちでない稟議か自分の稟議を `review`・`approve-confirm` で開いたときも 404。判断の遷移では、自分の稟議と下書きが 404 で、そのほかは「状態の遷移」の決まり（303 か 409）に従う。 |
 | 承認者だけの操作 | `inbox`・`review`・`approve-confirm` と判断の 3 つの遷移に、`#[RequiredPermission]` を付ける。付け忘れたメソッドは拒む（fail-closed）。承認者でなければ 403 と「この画面は承認者だけが使えます」。 |
 | ログインしていないとき | 401。ページはログインへ送る。 |
 | 一覧の並び | 自分の一覧は書いた日時の新しい順、判断待ちの一覧は提出日時の古い順。最後に `requestId` で並べ、ページの境目で並びがぶれないようにする。 |
@@ -45,7 +46,7 @@
 | 名前 | `applicantName` と `approverName` は、使う人の表から読む。出すのは、その人が開けるリソースの中だけ。 |
 | 書き込みの応答 | 作成（POST `requests`）は `201` と `Location`。そのほかの書き込みは、遷移の `rt` の状態へ `303` と `Location`、body は空。判断の 3 つは `/inbox`、捨てるのは `/requests`、そのほかは `/request?requestId=`。403・404・409 は `message` を持つ body。 |
 | 専用のパス | ページが POST する遷移は、すべて専用のパスを持つ（`request-edit`・`request-attach`・`request-discard`・`request-submit`・`request-withdraw`・`request-approve`・`request-reject`・`request-return`）。どれも、状態によって 409 になる失敗がある。 |
-| 承認の確認 | 確認は独立したリソース（`approve-confirm`）。ページの POST は `request-approve` に渡し、決まりを書き直さない。確認から承認までの間にほかの承認者が判断していたら、409 のまま確認の画面に戻して理由を出す。 |
+| 承認の確認 | 確認は独立したリソース（`approve-confirm`）。ページの POST は `request-approve` に渡し、決まりを書き直さない。確認から承認までの間に、ほかの承認者が承認以外の判断をしていたり、取り下げや出し直しがあったりしたら、409 のまま確認の画面に戻して理由を出す。 |
 | リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` ですべて宣言し、どれを見せるかは状態と役割でテンプレートが決める（判断待ちの稟議には取り下げだけ、承認者でなければ判断待ちの一覧へのリンクを出さない）。 |
 | `#[Embed]` | 使わない。body はリテラルの配列を代入する。 |
 | link rel | ALPS の遷移の id をそのまま使う。 |
@@ -53,7 +54,7 @@
 ## BDR の対応表
 
 - エンティティ: `Request(requestId, applicantName, title, body, amount, status, submittedAt)`、`Attachment(attachmentId, requestId, fileName, mediaType, size)`、`Decision(decisionId, requestId, approverName, decision, comment, decidedAt)`
-- テーブル: `users(id, name, is_approver, email, provider, subject)`、`requests(id, applicant_id FK, title, body, amount, status, created_at, submitted_at)`、`attachments(id, request_id FK, file_name, media_type, size, stored_name)`、`decisions(id, request_id FK, approver_id FK, decision, comment, decided_at)`
+- テーブル: `users(id, name, is_approver, email, provider, subject)`、`requests(id, applicant_id FK, title, body, amount, status, created_at, submitted_at)`、`attachments(id, request_id FK ON DELETE CASCADE, file_name, media_type, size, stored_name)`、`decisions(id, request_id FK, approver_id FK, decision, comment, decided_at)`
 
 ### 読み取り側（状態 → 読む SQL）
 
@@ -73,10 +74,10 @@
 | `doCreateRequest` | `RequestCommandInterface::add()` → `request_add` | `status` は `draft` で始まる | 稟議がもう 1 件できる |
 | `doUpdateRequest` | `RequestCommandInterface::update()` → `request_update` | `WHERE status IN ('draft', 'returned')` | 同じ結果 |
 | `doAttachFile` | `AttachmentCommandInterface::add()` → `attachment_add` | `request_id` が実在する（外部キー）。5 つまでかはリソースが数える | 資料がもう 1 つ増える（6 つ目は 409） |
-| `doDeleteRequest` | `RequestCommandInterface::delete()` → `request_delete` | `WHERE status = 'draft'`。資料の行を先に消す | 404 |
+| `doDeleteRequest` | `RequestCommandInterface::delete()` → `request_delete` | `WHERE status = 'draft'`。資料の行は `ON DELETE CASCADE` で一緒に消える | 404 |
 | `doSubmitRequest` | `RequestCommandInterface::submit()` → `request_submit` | `WHERE status IN ('draft', 'returned')` | `submittedAt` は最初の値のまま |
 | `doWithdrawRequest` | `RequestCommandInterface::withdraw()` → `request_withdraw` | `WHERE status IN ('submitted', 'returned')` | 同じ結果 |
-| `doApproveRequest` `doRejectRequest` `doReturnRequest` | `RequestCommandInterface::decide()` → `request_decide`、`DecisionCommandInterface::add()` → `decision_add`（同じトランザクション） | `WHERE status = 'submitted' AND applicant_id <> :approverId` | 同じ判断なら同じ結果で、判断の行は増えない |
+| `doApproveRequest` `doRejectRequest` `doReturnRequest` | `RequestCommandInterface::decide()` → `request_decide`、`DecisionCommandInterface::add()` → `decision_add`（同じトランザクション） | `WHERE status = 'submitted' AND submitted_at = :submittedAt AND applicant_id <> :approverId` | 同じ判断なら同じ結果で、判断の行は増えない |
 
 ## 横断する Kata
 
