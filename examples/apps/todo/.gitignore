@@ -8,3 +8,6 @@
 /tests/Http/log/
 /var/build/
 /docs/stories/
+/app.phar
+/autoload.php
+/preload.php
