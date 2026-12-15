@@ -36,8 +36,8 @@
 | 2 人の承認者が同時に判断したとき | `WHERE status = 'submitted'` を通るのは 1 人だけ。もう 1 人は、同じ判断なら 303（履歴は増えない）、違う判断なら 409。 |
 | 確かめたあとに出し直された稟議 | `submittedAt` を提出の版として使う（マイクロ秒まで持ち、出し直すたびに変わる）。`review` が出した `submittedAt` を、`approve-confirm` と判断の 3 つの遷移が受け取る。`approve-confirm` は今の値と違えば 409。判断の SQL は `WHERE submitted_at = :submittedAt` でも比べ、0 行で読み直したときは、303 か 409 かを決める前に `submittedAt` を比べ、違えば 409。 |
 | 提出日時 | `request-submit` が `submitted_at` を書く。もう一度提出しても上書きしない。差し戻しのあとの提出では、出し直した日時で上書きする。 |
-| 資料 | `#[InputFile]` で 10MB まで、`application/pdf`・`image/png`・`image/jpeg` に限る（SVG は入れない）。中身は `attachments` の行に持つ（Kata はファイルに保存する）。稟議を捨てると、DB が行と一緒に消す。6 つ目と、下書き・差し戻し以外への添付は 409。応答は稟議へ 303（資料は単独で開かないので。Kata は 201）。 |
-| 資料を開く | `attachment` は `attachment_item` で中身と `media_type` を読み、その `Content-Type` と `Content-Disposition: attachment` で返す。開けるのは、その稟議を開ける人だけで、ほかは 404。 |
+| 資料 | `#[InputFile]` で 10MB まで、`application/pdf`・`image/png`・`image/jpeg` に限る（SVG は入れない）。中身は `attachments` の行に持つ（Kata はファイルに保存する）。稟議を捨てると、DB が行と一緒に消す。6 つ目と、下書き・差し戻し以外への添付は 409。応答は稟議へ 303（添付したあとは稟議の画面で続けるので。Kata は 201）。 |
+| 資料を開く | `Request` と `Review` は、資料ごとに `attachmentId` と `goAttachment` のリンクを出す。`attachment` は `attachment_item` で中身と `media_type` を読み、その `Content-Type` と `Content-Disposition: attachment` で返す。開けるのは、その稟議を開ける人だけで、ほかは 404。 |
 | 捨てる | 消す（状態として残さない）。下書きは判断されていないので、消える履歴は無い。`request_delete.sql` は稟議を `WHERE status = 'draft'` の 1 文で消し、資料は外部キーの `ON DELETE CASCADE` で一緒に消える。下書きでなければ 409、無ければ 404。あれば `/requests` へ 303（Kata は 204）。 |
 | ほかの人の稟議 | 404 と、見つからないときと同じ `message`（あるかどうかを明かさない。Kata `admin-auth-boundary` は 403）。承認者が、判断待ちでない稟議か自分の稟議を `review`・`approve-confirm` で開いたときも 404。判断の遷移では、自分の稟議と下書きが 404 で、そのほかは「状態の遷移」の決まり（303 か 409）に従う。 |
 | 承認者だけの操作 | `inbox`・`review`・`approve-confirm` と判断の 3 つの遷移に、`#[RequiredPermission]` を付ける。付け忘れたメソッドは拒む（fail-closed）。承認者でなければ 403 と「この画面は承認者だけが使えます」。 |
