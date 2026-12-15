@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>承認ワークフロー タグ語彙</title></head>
+<body>
+  <h1>承認ワークフロー タグ語彙</h1>
+  <p><a href="alps.json"><code>alps.json</code></a> の <code>tag</code> に使うタグの定義。形式は asd の <a href="https://github.com/alps-asd/app-state-diagram/blob/v2.4.0/docs/tag-vocabulary.md">ALPS Tag Vocabulary</a> で、各タグは <code>&lt;dt&gt;</code> の <code>id</code>。</p>
+
+  <section data-facet="actor">
+    <h2>アクター（<code>actor-*</code>）</h2>
+    <dl>
+      <dt id="actor-applicant">申請者</dt><dd>自分の稟議を書いて提出し、取り下げる。</dd>
+      <dt id="actor-approver">承認者</dt><dd>ほかの人の判断待ちの稟議を確かめ、承認・却下・差し戻しをする。自分の稟議は判断できない。</dd>
+    </dl>
+  </section>
+
+  <section data-facet="flow">
+    <h2>ユーザーストーリー（<code>flow-*</code>）</h2>
+    <p>利用者が 1 つの目的を果たそうとして辿る遷移のまとまりで、途中で失敗して終わる所も含む。目的への道筋にない遷移は、状態を変えるものでもストーリーに入れない。</p>
+    <dl>
+      <dt id="flow-applicant-draft-request" data-actor="applicant" data-spans="feature-request">稟議を下書きする</dt>
+      <dd>申請者が、題名・内容・金額を書いて稟議を書き留める。
+        <p data-role="goal">稟議が下書きとして残っている。</p>
+        <p data-role="evidence">自分の稟議の一覧に、書いた稟議が下書きの状態で出る。題名が空のとき、題名が 50 文字・内容が 1,000 文字を超えるとき、金額が 0 円から 10 億円の整数でないときは、断られる。</p>
+      </dd>
+      <dt id="flow-applicant-fix-draft" data-actor="applicant" data-spans="feature-request">下書きを直す</dt>
+      <dd>申請者が、下書きか差し戻された稟議を開いて、内容を直す。
+        <p data-role="goal">稟議の内容が、出したい内容に合っている。</p>
+        <p data-role="evidence">稟議に直した内容が出て、直さなかった項目は前のまま出る。判断待ち・承認・却下・取り下げの稟議を直そうとすると、断られる。</p>
+      </dd>
+      <dt id="flow-applicant-attach-evidence" data-actor="applicant" data-spans="feature-request">根拠の資料を添える</dt>
+      <dd>申請者が、下書きか差し戻された稟議に、PDF や画像の資料を添える。
+        <p data-role="goal">判断の根拠になる資料が、稟議に添えられている。</p>
+        <p data-role="evidence">稟議に添えた資料が出る。6 つ目の資料、10MB を超える資料、PDF でも画像でもない資料は断られる。</p>
+      </dd>
+      <dt id="flow-applicant-discard-draft" data-actor="applicant" data-spans="feature-request">要らない下書きを捨てる</dt>
+      <dd>申請者が、要らなくなった下書きを捨てる。添えた資料も一緒に消える。
+        <p data-role="goal">自分の稟議の一覧が、要る稟議だけになっている。</p>
+        <p data-role="evidence">捨てた下書きは、自分の稟議の一覧に出ない。下書きでない稟議を捨てようとすると、断られる。</p>
+      </dd>
+      <dt id="flow-applicant-submit-request" data-actor="applicant" data-spans="feature-request">稟議を提出する</dt>
+      <dd>申請者が、下書きか差し戻された稟議を提出し、承認者の判断を待つ。
+        <p data-role="goal">稟議が承認者の判断を待っている。</p>
+        <p data-role="evidence">稟議が判断待ちの状態になり、提出日時が日本の時刻で分まで出る。もう一度提出しても、提出日時は最初のまま出る。差し戻された稟議を出し直すと、提出日時は出し直した日時になる。</p>
+      </dd>
+      <dt id="flow-applicant-withdraw-request" data-actor="applicant" data-spans="feature-request">提出した稟議を取り下げる</dt>
+      <dd>申請者が、判断待ちか差し戻された稟議を取り下げる。取り下げた稟議は出し直せない。
+        <p data-role="goal">誤った内容の稟議が、判断されずに止まっている。</p>
+        <p data-role="evidence">稟議が取り下げの状態で、自分の稟議の一覧に残る。もう一度取り下げても同じ。承認・却下された稟議を取り下げようとすると、断られる。</p>
+      </dd>
+      <dt id="flow-applicant-track-requests" data-actor="applicant" data-spans="feature-request">申請の今を知る</dt>
+      <dd>申請者が、自分の稟議の一覧で、どの稟議がどの状態かを見る。却下・差し戻しの稟議は開いて理由を見る。
+        <p data-role="goal">止まっている稟議と、その理由が分かっている。</p>
+        <p data-role="evidence">アプリを開くと、自分の稟議の一覧が出る。どの状態の稟議も、新しく書いた順に 1 ページ 20 件まで並び、状態が分かる。却下・差し戻しの稟議を開くと、理由が出る。</p>
+      </dd>
+      <dt id="flow-approver-find-pending" data-actor="approver" data-spans="feature-review">判断すべき申請を見つける</dt>
+      <dd>承認者が、判断待ちの一覧を開く。
+        <p data-role="goal">判断すべき稟議を、漏れなく見ている。</p>
+        <p data-role="evidence">判断待ちの一覧に、提出された稟議だけが、提出の古い順に 1 ページ 20 件まで並び、題名・申請者・金額・提出日時が出る。判断した稟議と、自分の稟議は出ない。承認者でない人が開くと、断られる。</p>
+      </dd>
+      <dt id="flow-approver-check-request" data-actor="approver" data-spans="feature-review">申請の内容を確かめる</dt>
+      <dd>承認者が、判断待ちの一覧から稟議を開き、内容と資料を確かめる。
+        <p data-role="goal">判断の前に、稟議の内容と金額を正しく読んでいる。</p>
+        <p data-role="evidence">題名・内容・金額・申請者・提出日時と、添えられた資料が出る。判断待ちでない稟議は、見つからないと出る。</p>
+      </dd>
+      <dt id="flow-approver-approve-request" data-actor="approver" data-spans="feature-review">確かめた申請を承認する</dt>
+      <dd>承認者が、確認の画面で題名と金額をもう一度見てから、承認する。理由は書いても書かなくてもよい。
+        <p data-role="goal">稟議が承認され、申請者が先に進める。</p>
+        <p data-role="evidence">承認の前に、題名と金額がもう一度出る。承認した稟議は判断待ちの一覧から消え、申請者の稟議は承認の状態になり、履歴に承認者・結果・日時が出る。もう一度承認しても履歴は増えない。却下・差し戻し済みの稟議の承認は断られる。</p>
+      </dd>
+      <dt id="flow-approver-reject-request" data-actor="approver" data-spans="feature-review">認められない申請を却下する</dt>
+      <dd>承認者が、理由を書いて稟議を却下する。却下は最終で、出し直せない。
+        <p data-role="goal">稟議が通らないことが、理由とともに申請者に伝わる状態になっている。</p>
+        <p data-role="evidence">理由を書かずに却下すると、断られる。却下した稟議は判断待ちの一覧から消え、申請者が開くと却下の状態と理由が出る。もう一度却下しても履歴は増えない。</p>
+      </dd>
+      <dt id="flow-approver-return-request" data-actor="approver" data-spans="feature-review">直せば通る申請を差し戻す</dt>
+      <dd>承認者が、理由を書いて稟議を差し戻す。申請者は直して出し直せる。
+        <p data-role="goal">申請者が、何を直せばよいかを知って直せる状態になっている。</p>
+        <p data-role="evidence">理由を書かずに差し戻すと、断られる。差し戻した稟議は判断待ちの一覧から消え、申請者が開くと差し戻しの状態と理由が出て、直して提出できる。もう一度差し戻しても履歴は増えない。</p>
+      </dd>
+      <dt id="flow-trace-decisions" data-actor="applicant approver" data-spans="feature-history">誰がいつ何を決めたかをたどる</dt>
+      <dd>申請者は自分の稟議から、承認者は判断待ちの稟議から、判断の履歴を開く。
+        <p data-role="goal">稟議の経緯を、あとから説明できる。</p>
+        <p data-role="evidence">履歴に、承認者の判断（承認・却下・差し戻し）だけが古い順に並び、判断した人・結果・コメント・日時が出る。履歴を直す操作も消す操作も無い。</p>
+      </dd>
+    </dl>
+  </section>
+
+  <section data-facet="feature">
+    <h2>機能領域（<code>feature-*</code>）</h2>
+    <p>図を絞り込むための機能のまとまり。状態を変える遷移は、どれか 1 つの機能領域に入る。</p>
+    <dl>
+      <dt id="feature-request">申請</dt><dd>自分の稟議の一覧と詳細、稟議の下書き・直し・資料・捨てる・提出・取り下げ。</dd>
+      <dt id="feature-review">判断</dt><dd>判断待ちの一覧、稟議の確認、承認・却下・差し戻し。</dd>
+      <dt id="feature-history">履歴</dt><dd>承認者の判断の履歴。</dd>
+    </dl>
+  </section>
+</body>
+</html>
