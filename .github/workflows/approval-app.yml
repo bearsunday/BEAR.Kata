@@ -54,9 +54,6 @@ jobs:
           key: ${{ runner.os }}-approval-composer-${{ matrix.php }}-${{ hashFiles('examples/apps/approval/composer.json') }}
           restore-keys: ${{ runner.os }}-approval-composer-${{ matrix.php }}-
 
-      - name: Take the unreleased libraries from their 1.x branches
-        run: ../../../.github/scripts/unreleased-libs.sh
-
       # composer.lock is ignored on purpose: the latest dependencies show upstream changes that break the example.
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist

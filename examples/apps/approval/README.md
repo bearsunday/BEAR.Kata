@@ -8,8 +8,6 @@ Requesters draft a request and submit it. Approvers approve, reject or send it b
 
 Requires PHP 8.4 or later and Composer.
 
-Until bear/package 1.28.0, bear/resource 1.37.1 and ray/media-query 1.2.1 are on Packagist, run `../../../.github/scripts/unreleased-libs.sh` before `composer install`.
-
 ```bash
 cd examples/apps/approval
 composer install

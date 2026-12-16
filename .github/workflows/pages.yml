@@ -58,9 +58,6 @@ jobs:
             mkdir -p "docs/apps/$slug"
             cp "$f" "docs/apps/$slug/alps.html"
           done
-      - name: Take the unreleased libraries from their 1.x branches
-        working-directory: examples/apps/todo
-        run: ../../../.github/scripts/unreleased-libs.sh
       - name: Install the ToDo app
         working-directory: examples/apps/todo
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -85,9 +82,6 @@ jobs:
           composer sqlite:wasm
           composer install --no-dev --no-interaction --prefer-dist --no-progress
           composer compile
-      - name: Take the unreleased libraries from their 1.x branches for the Approval app
-        working-directory: examples/apps/approval
-        run: ../../../.github/scripts/unreleased-libs.sh
       - name: Compile the Approval app into app.phar
         working-directory: examples/apps/approval
         run: |
