@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Types\Types;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -19,26 +20,30 @@ $load = static fn (string $name): array => array_map(
     static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
     file(dirname(__DIR__) . '/var/fake/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
 );
-$utc = static fn (string|null $time): string|null => $time === null
-    ? null
-    : (new DateTimeImmutable($time))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 
 $users = $load('user.jsonl');
 foreach ($users as $row) {
-    $conn->insert('users', ['id' => $row['userId'], 'name' => $row['userName'], 'is_approver' => (int) $row['isApprover']]);
+    $conn->insert('users', [
+        'id' => $row['id'],
+        'name' => $row['name'],
+        'is_approver' => (int) $row['isApprover'],
+        'email' => $row['email'],
+        'provider' => $row['provider'],
+        'subject' => $row['subject'],
+    ]);
 }
 
 $requests = $load('request.jsonl');
 foreach ($requests as $row) {
     $conn->insert('requests', [
         'id' => $row['requestId'],
-        'requester_id' => $row['requesterId'],
+        'applicant_id' => $row['applicantId'],
         'title' => $row['title'],
+        'body' => $row['body'],
         'amount' => $row['amount'],
-        'description' => $row['description'],
         'status' => $row['status'],
-        'submitted_at' => $utc($row['submittedAt']),
-        'updated_at' => $utc($row['updatedAt']),
+        'created_at' => $row['createdAt'],
+        'submitted_at' => $row['submittedAt'],
     ]);
 }
 
@@ -48,26 +53,28 @@ foreach ($attachments as $row) {
         'id' => $row['attachmentId'],
         'request_id' => $row['requestId'],
         'file_name' => $row['fileName'],
-        'file_size' => $row['fileSize'],
-        'stored_name' => $row['storedName'] ?? $row['fileName'],
-    ]);
+        'media_type' => $row['mediaType'],
+        'size' => $row['size'],
+        'content' => base64_decode($row['content'], true),
+    ], ['content' => Types::BLOB]);
 }
 
-$events = $load('requestEvent.jsonl');
-foreach ($events as $row) {
-    $conn->insert('request_events', [
+$decisions = $load('decision.jsonl');
+foreach ($decisions as $row) {
+    $conn->insert('decisions', [
+        'id' => $row['decisionId'],
         'request_id' => $row['requestId'],
-        'event_type' => $row['eventType'],
-        'actor_id' => $row['actorId'],
-        'remark' => $row['remark'],
-        'occurred_at' => $utc($row['occurredAt']),
+        'approver_id' => $row['approverId'],
+        'decision' => $row['decision'],
+        'comment' => $row['comment'],
+        'decided_at' => $row['decidedAt'],
     ]);
 }
 
 fwrite(STDOUT, sprintf(
-    "Seeded %d users, %d requests, %d attachments and %d events.\n",
+    "Seeded %d users, %d requests, %d attachments and %d decisions.\n",
     count($users),
     count($requests),
     count($attachments),
-    count($events),
+    count($decisions),
 ));
