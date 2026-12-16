@@ -6,10 +6,12 @@ on:
     paths:
       - 'examples/apps/todo/**'
       - '.github/workflows/todo-app.yml'
+      - '.github/scripts/**'
   pull_request:
     paths:
       - 'examples/apps/todo/**'
       - '.github/workflows/todo-app.yml'
+      - '.github/scripts/**'
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -47,6 +49,9 @@ jobs:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-todo-composer-${{ hashFiles('examples/apps/todo/composer.json') }}
           restore-keys: ${{ runner.os }}-todo-composer-
+
+      - name: Take the unreleased libraries from their 1.x branches
+        run: ../../../.github/scripts/unreleased-libs.sh
 
       # composer.lock is ignored on purpose: the latest dependencies show upstream changes that break the example.
       - name: Install dependencies
