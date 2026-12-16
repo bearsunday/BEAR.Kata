@@ -48,7 +48,7 @@ class RequestAttach extends AppResource
             allowedTypes: self::ALLOWED_TYPES,
             allowedExtensions: self::ALLOWED_EXTENSIONS,
         )]
-        FileUpload|ErrorFileUpload $file,
+        FileUpload|ErrorFileUpload $attachment,
     ): static {
         $request = $this->access->owned($this->guard->member(), $requestId);
         if ($request === null) {
@@ -66,7 +66,7 @@ class RequestAttach extends AppResource
             return $this;
         }
 
-        if ($file instanceof ErrorFileUpload) {
+        if ($attachment instanceof ErrorFileUpload) {
             $this->code = Code::BAD_REQUEST;
             $this->body = ['message' => self::REJECTED_FILE];
 
@@ -76,10 +76,10 @@ class RequestAttach extends AppResource
         $this->attachmentCmd->add(
             $this->idGenerator->next(),
             $requestId,
-            $file->name,
-            $file->type,
-            $file->size,
-            (string) file_get_contents($file->tmpName),
+            $attachment->name,
+            $attachment->type,
+            $attachment->size,
+            (string) file_get_contents($attachment->tmpName),
         );
 
         return $this->seeOther($this->requestLocation($requestId));

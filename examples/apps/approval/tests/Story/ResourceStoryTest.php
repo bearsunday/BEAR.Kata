@@ -27,6 +27,6 @@ class ResourceStoryTest extends AbstractStoryTest
     {
         $this->actor = Stories::actor($this->dataName());
         $this->resetResource();
-        $this->assertStory($uri, $code, $path, $body);
+        $this->assertStory($uri, $code, $path, $body, $meta['files'] ?? []);
     }
 }

@@ -112,7 +112,7 @@ final class PersistedRuleTest extends TestCase
         $file = FileUpload::create(['name' => 'p.png', 'type' => 'image/png', 'size' => strlen($bytes), 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK]);
         $resource = $this->resource(self::APPLICANT);
 
-        $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'file' => $file]);
+        $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'attachment' => $file]);
         $attachments = $resource->get('app://self/request', ['requestId' => self::DRAFT])->body['attachments'];
         $downloaded = $resource->get('app://self/attachment', ['attachmentId' => array_column($attachments, 'attachmentId')[1]]);
 

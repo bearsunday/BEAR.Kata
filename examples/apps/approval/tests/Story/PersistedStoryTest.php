@@ -18,7 +18,7 @@ use function is_file;
 /**
  * Follows every story on the SQL of var/db/sql, on a copy of the test database for each story.
  *
- * Needs var/db/test.sqlite3 (`composer sqlite:test`). The tree is not compared: tests/Story/golden is the Fake run.
+ * Needs var/db/test.sqlite3 (`composer sqlite:test`).
  */
 final class PersistedStoryTest extends AbstractStoryTest
 {
@@ -59,9 +59,8 @@ final class PersistedStoryTest extends AbstractStoryTest
     #[DataProviderExternal(Stories::class, 'apiOnly')]
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
-        unset($meta);
         $this->actor = Stories::actor($this->dataName());
         $this->resetResource();
-        $this->assertEnd($this->resource()->get($uri), $code, $path, $body);
+        $this->assertStory($uri, $code, $path, $body, $meta['files'] ?? []);
     }
 }

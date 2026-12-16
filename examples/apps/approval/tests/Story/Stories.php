@@ -105,6 +105,15 @@ final class Stories
                 'description' => '差し戻された稟議の金額を直す。状態は差し戻しのまま。',
                 'flow' => 'flow-applicant-fix-draft',
             ],
+            '申請者が下書きに資料を添える' => [
+                'uri' => 'app://self/request?requestId=' . self::DRAFT . '#link=self:doAttachFile',
+                'code' => 200,
+                'path' => '/request',
+                'body' => ['status' => 'draft'],
+                'files' => ['attachment' => 'tests/fixtures/receipt.pdf'],
+                'description' => '申請者が下書きに PDF を添える。',
+                'flow' => 'flow-applicant-attach-evidence',
+            ],
             '申請者が下書きに添えた資料を開く' => [
                 'uri' => 'app://self/request?requestId=' . self::DRAFT . '#link=self:goAttachment?attachmentId=' . self::DRAFT_ATTACHMENT,
                 'code' => 200,

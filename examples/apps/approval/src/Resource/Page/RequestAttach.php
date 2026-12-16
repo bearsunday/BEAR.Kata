@@ -31,6 +31,6 @@ class RequestAttach extends AbstractPageForward
         )]
         FileUpload|ErrorFileUpload $attachment,
     ): static {
-        return $this->forward($this->resource->post('app://self/request-attach', ['requestId' => $requestId, 'file' => $attachment]));
+        return $this->forward($this->resource->post('app://self/request-attach', ['requestId' => $requestId, 'attachment' => $attachment]));
     }
 }
