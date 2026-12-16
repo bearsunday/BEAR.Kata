@@ -42,8 +42,8 @@ final class AttachmentTest extends RuleTestCase
     {
         $resource = $this->resource(self::APPLICANT);
 
-        $pdf = $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'file' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'receipt.pdf', 'application/pdf')]);
-        $png = $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'file' => $this->upload($this->temporary((string) base64_decode(self::PNG_1X1, true)), 'photo.png', 'image/png')]);
+        $pdf = $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'attachment' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'receipt.pdf', 'application/pdf')]);
+        $png = $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'attachment' => $this->upload($this->temporary((string) base64_decode(self::PNG_1X1, true)), 'photo.png', 'image/png')]);
 
         $this->assertSame(Code::SEE_OTHER, $pdf->code);
         $this->assertSame('/request?requestId=' . self::DRAFT, $pdf->headers['Location']);
@@ -55,7 +55,7 @@ final class AttachmentTest extends RuleTestCase
     {
         $resource = $this->resource(self::APPLICANT);
 
-        $ro = $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'file' => $this->upload(__DIR__ . '/../fixtures/note.txt', 'note.txt', 'text/plain')]);
+        $ro = $resource->post('app://self/request-attach', ['requestId' => self::DRAFT, 'attachment' => $this->upload(__DIR__ . '/../fixtures/note.txt', 'note.txt', 'text/plain')]);
 
         $this->assertSame(Code::BAD_REQUEST, $ro->code);
         $this->assertSame(1, count($this->attachments($resource, self::DRAFT)));
@@ -66,7 +66,7 @@ final class AttachmentTest extends RuleTestCase
         $path = $this->temporary('%PDF-');
         $file = FileUpload::create(['name' => 'big.pdf', 'type' => 'application/pdf', 'size' => self::TEN_MB + 1, 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK], ['maxSize' => self::TEN_MB]);
 
-        $ro = $this->resource(self::APPLICANT)->post('app://self/request-attach', ['requestId' => self::DRAFT, 'file' => $file]);
+        $ro = $this->resource(self::APPLICANT)->post('app://self/request-attach', ['requestId' => self::DRAFT, 'attachment' => $file]);
 
         $this->assertInstanceOf(ErrorFileUpload::class, $file);
         $this->assertSame(Code::BAD_REQUEST, $ro->code);
@@ -76,7 +76,7 @@ final class AttachmentTest extends RuleTestCase
     {
         $resource = $this->resource(self::APPLICANT);
 
-        $ro = $resource->post('app://self/request-attach', ['requestId' => self::FIVE_FILES, 'file' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
+        $ro = $resource->post('app://self/request-attach', ['requestId' => self::FIVE_FILES, 'attachment' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
 
         $this->assertSame(409, $ro->code);
         $this->assertSame(5, count($this->attachments($resource, self::FIVE_FILES)));
@@ -84,21 +84,21 @@ final class AttachmentTest extends RuleTestCase
 
     public function testFilesCannotBeAddedAfterSubmission(): void
     {
-        $ro = $this->resource(self::APPLICANT)->post('app://self/request-attach', ['requestId' => self::SUBMITTED, 'file' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
+        $ro = $this->resource(self::APPLICANT)->post('app://self/request-attach', ['requestId' => self::SUBMITTED, 'attachment' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
 
         $this->assertSame(409, $ro->code);
     }
 
     public function testReturnedRequestAcceptsFiles(): void
     {
-        $ro = $this->resource(self::APPLICANT)->post('app://self/request-attach', ['requestId' => self::RETURNED, 'file' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
+        $ro = $this->resource(self::APPLICANT)->post('app://self/request-attach', ['requestId' => self::RETURNED, 'attachment' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
 
         $this->assertSame(Code::SEE_OTHER, $ro->code);
     }
 
     public function testOtherPeoplesRequestIsNotFound(): void
     {
-        $ro = $this->resource(self::SECOND_APPROVER)->post('app://self/request-attach', ['requestId' => self::DRAFT, 'file' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
+        $ro = $this->resource(self::SECOND_APPROVER)->post('app://self/request-attach', ['requestId' => self::DRAFT, 'attachment' => $this->upload(__DIR__ . '/../fixtures/receipt.pdf', 'f.pdf', 'application/pdf')]);
 
         $this->assertSame(Code::NOT_FOUND, $ro->code);
     }

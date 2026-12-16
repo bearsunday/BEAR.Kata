@@ -50,9 +50,9 @@ final class HttpStoryTest extends AbstractStoryTest
     #[DataProviderExternal(Stories::class, 'apiOnly')]
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
-        unset($body, $meta);
+        unset($body);
         $this->actor = Stories::actor($this->dataName());
         $this->resetResource();
-        $this->assertStory($uri, $code, $path);
+        $this->assertStory($uri, $code, $path, files: $meta['files'] ?? []);
     }
 }
