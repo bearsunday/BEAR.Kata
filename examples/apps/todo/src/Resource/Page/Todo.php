@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\Page;
 
+use BEAR\RepositoryModule\Annotation\Cacheable;
 use BEAR\Resource\Annotation\Embed;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
@@ -12,6 +13,7 @@ use Koriym\HttpConstants\ResponseHeader;
 
 use function array_filter;
 
+#[Cacheable(expiry: 'never')]
 class Todo extends ResourceObject
 {
     public function __construct(
