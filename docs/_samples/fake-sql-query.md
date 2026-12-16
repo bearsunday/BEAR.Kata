@@ -124,7 +124,7 @@ final class FakeSqlQuery implements SqlQueryInterface
 
 ### Links
 
-- Source: [`tests/Fake/FakeSqlQuery.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Fake/FakeSqlQuery.php){: .goSource }
-- Module: [`src/Module/FakeModule.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Module/FakeModule.php){: .goSource }
-- Test: [`tests/Smoke/MediaQuerySmokeTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Smoke/MediaQuerySmokeTest.php){: .goTest }
-- Convention: [`docs/conventions.md`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/conventions.md){: .goConvention }
+- Source: [`tests/Fake/FakeSqlQuery.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Fake/FakeSqlQuery.php){: .goSource }
+- Module: [`src/Module/FakeModule.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Module/FakeModule.php){: .goSource }
+- Test: [`tests/Smoke/MediaQuerySmokeTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Smoke/MediaQuerySmokeTest.php){: .goTest }
+- Convention: [`docs/conventions.md`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/conventions.md){: .goConvention }

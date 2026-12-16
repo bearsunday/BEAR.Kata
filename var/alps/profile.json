@@ -6,7 +6,7 @@
       "value": "ALPS profile for the BEAR.Cms App resource API. Covers articles, categories, tags, authors and media with read and write transitions."
     },
     "link": [
-      {"rel": "apidoc", "href": "index.html"},
+      {"rel": "apidoc", "href": "api.html"},
       {"rel": "alps", "href": "alps.html"},
       {"rel": "diagram", "href": "alps.svg"},
       {"rel": "openapi", "href": "openapi.json"},

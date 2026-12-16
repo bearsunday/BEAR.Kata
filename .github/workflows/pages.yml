@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - '.github/scripts/**'
+      - 'bin/pages-source-links.php'
       - 'docs/**'
       - 'examples/apps/**'
       - 'package.json'
@@ -26,6 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check that the API docs are api.html
+        run: |
+          test -f docs/api.html || { echo "::error file=docs/api.html::Missing. Run composer doc and commit docs/api.html."; exit 1; }
+          test ! -e docs/index.html || { echo "::error file=docs/index.html::It replaces the home page. Run composer doc, which moves it to docs/api.html."; exit 1; }
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
@@ -91,6 +96,8 @@ jobs:
           npm ci
           npm run smoke
           npm run build
+      - name: Point links to unpublished files at GitHub
+        run: php bin/pages-source-links.php "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}"
       - name: Build catalog
         working-directory: docs
         run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"

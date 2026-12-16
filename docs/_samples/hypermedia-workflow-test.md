@@ -142,7 +142,7 @@ final class EditorManagesArticleTest extends AbstractWorkflowTestCase
 
 ### Links
 
-- Source: [`tests/Hypermedia/EditorManagesArticleTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Hypermedia/EditorManagesArticleTest.php){: .goSource }
-- Rel example: [`tests/Hypermedia/ReaderBrowsesByTagTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Hypermedia/ReaderBrowsesByTagTest.php){: .goSource }
-- Helper: [`tests/Hypermedia/AbstractWorkflowTestCase.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Hypermedia/AbstractWorkflowTestCase.php){: .goSource }
-- Convention: [`docs/conventions.md#71-hypermedia-workflow-tests`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/conventions.md#71-hypermedia-workflow-tests){: .goConvention }
+- Source: [`tests/Hypermedia/EditorManagesArticleTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Hypermedia/EditorManagesArticleTest.php){: .goSource }
+- Rel example: [`tests/Hypermedia/ReaderBrowsesByTagTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Hypermedia/ReaderBrowsesByTagTest.php){: .goSource }
+- Helper: [`tests/Hypermedia/AbstractWorkflowTestCase.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Hypermedia/AbstractWorkflowTestCase.php){: .goSource }
+- Convention: [`docs/conventions.md#71-hypermedia-workflow-tests`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/conventions.md#71-hypermedia-workflow-tests){: .goConvention }

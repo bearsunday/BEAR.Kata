@@ -11,7 +11,7 @@ permalink: /catalog/how-to-read/
 
 ## Reader job
 
-This page explains how a human or AI agent should read the MyVendor.Cms catalog.
+This page explains how a human or AI agent should read the BEAR.Kata catalog.
 The job is not to memorize every file. The job is to choose a pattern, copy only
 when the same conditions apply, and follow the linked source and tests before
 editing code.
