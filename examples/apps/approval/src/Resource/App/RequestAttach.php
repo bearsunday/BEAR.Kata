@@ -24,10 +24,10 @@ use function file_get_contents;
 #[NoHttpCache]
 class RequestAttach extends AppResource
 {
-    private const int MAX_BYTES = 10_485_760;
+    public const int MAX_BYTES = 10_485_760;
     private const int MAX_FILES = 5;
-    private const array ALLOWED_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
-    private const array ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg'];
+    public const array ALLOWED_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
+    public const array ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg'];
     private const string TOO_MANY = 'この稟議には、資料をこれ以上添えられません（5 つまでです）';
     private const string REJECTED_FILE = '資料は 10MB までの PDF か画像（PNG・JPEG）を選んでください';
 

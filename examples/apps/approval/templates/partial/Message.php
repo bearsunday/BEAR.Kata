@@ -1,5 +1,5 @@
 <?php
 /** @var string $message */
 ?>
-<p role="alert">{{h sentence($message) }}</p>
-<p><a href="/" class="goRequestList" title="See my requests">申請の一覧へ</a></p>
+<p role="alert">{{h $message }}</p>
+<p><a href="/requests" class="goMyRequestList" title="List my requests">自分の稟議へ</a></p>
