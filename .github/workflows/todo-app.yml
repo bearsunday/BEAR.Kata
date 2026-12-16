@@ -50,9 +50,6 @@ jobs:
           key: ${{ runner.os }}-todo-composer-${{ hashFiles('examples/apps/todo/composer.json') }}
           restore-keys: ${{ runner.os }}-todo-composer-
 
-      - name: Take the unreleased libraries from their 1.x branches
-        run: ../../../.github/scripts/unreleased-libs.sh
-
       # composer.lock is ignored on purpose: the latest dependencies show upstream changes that break the example.
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
