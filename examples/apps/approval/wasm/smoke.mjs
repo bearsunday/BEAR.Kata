@@ -51,6 +51,20 @@ function expect(ok, message) {
     }
 }
 
+const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#039;', "'");
+
+// The hidden fields of the form with the given class, as the browser would send them.
+function formFields(html, className) {
+    const form = html.match(new RegExp(`<form[^>]*class="${className}"[\\s\\S]*?</form>`));
+    expect(form !== null, `the page has no ${className} form`);
+    const fields = {};
+    for (const [, name, value] of form[0].matchAll(/<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)) {
+        fields[name] = decode(value);
+    }
+
+    return fields;
+}
+
 function csrf(html) {
     const field = html.match(/<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]+)"/);
     expect(field !== null, 'the page has no CSRF field');
@@ -79,24 +93,33 @@ async function signOut() {
 }
 
 let r = await request('GET', '/');
-expect(r.status === 303, 'the start page does not redirect');
+expect(r.status === 303 && r.location === '/requests', 'the start page does not go to the list');
+r = await request('GET', '/requests');
+expect(r.status === 303 && r.location === '/login', 'a visitor is not sent to sign in');
 
 console.log('signed in as', await signInAs(false));
 r = await request('GET', '/requests');
-expect(r.status === 200 && r.html.includes('doCreateDraft'), 'the requests page has no draft form');
+expect(r.status === 200 && r.html.includes('doCreateRequest'), 'the requests page has no create form');
 
 const form = csrf(r.html);
-r = await post('/requests', { ...form, title: 'Smoke zero', amount: '0', description: '' });
-console.log('400 body:', r.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 400));
-expect(r.status === 400, 'the request_create.json schema does not reject amount 0');
+r = await post('/requests', { ...form, title: '', body: 'x', amount: '1' });
+expect(r.status === 400 && r.html.includes('題名を入れてください'), 'a blank title is not refused in one sentence');
 
-r = await post('/requests', { ...form, title: 'Smoke laptop', amount: '120000', description: 'From the wasm smoke test' });
+r = await post('/requests', { ...form, title: 'Smoke zero', body: 'Free of charge', amount: '0' });
+expect(r.status === 303, 'amount 0 does not draft');
+
+r = await post('/requests', { ...form, title: 'Smoke laptop', body: 'From the wasm smoke test', amount: '120000' });
 expect(r.status === 303 && r.location?.startsWith('/request?requestId='), 'drafting does not redirect to the request');
 const requestPage = r.location;
 const requestId = new URL(requestPage, origin).searchParams.get('requestId');
 
 r = await request('GET', requestPage);
 expect(r.status === 200 && r.html.includes('Smoke laptop'), 'the draft does not show its title');
+
+r = await post('/request-edit', { ...formFields(r.html, 'doUpdateRequest'), title: 'Smoke laptop 2' });
+expect(r.status === 303, 'editing does not redirect');
+r = await request('GET', requestPage);
+expect(r.html.includes('Smoke laptop 2'), 'the edited title is not shown');
 
 const [[tokenName, token]] = Object.entries(csrf(r.html));
 const boundary = '----smoke';
@@ -105,31 +128,43 @@ const part = (headers, content) => [Buffer.from(`--${boundary}\r\n${headers}\r\n
 const multipart = Buffer.concat([
     ...part(`Content-Disposition: form-data; name="${tokenName}"`, token),
     ...part('Content-Disposition: form-data; name="requestId"', requestId),
-    ...part('Content-Disposition: form-data; name="file"; filename="quote.png"\r\nContent-Type: image/png', png),
+    ...part('Content-Disposition: form-data; name="attachment"; filename="quote.png"\r\nContent-Type: image/png', png),
     Buffer.from(`--${boundary}--\r\n`),
 ]);
-r = await request('POST', '/request-attachments', multipart, `multipart/form-data; boundary=${boundary}`);
+r = await request('POST', '/request-attach', multipart, `multipart/form-data; boundary=${boundary}`);
 expect(r.status === 303, 'attaching a file does not redirect');
 
 r = await request('GET', requestPage);
 expect(r.html.includes('quote.png'), 'the attachment is not listed');
-const attachment = r.html.match(/href="(\/request-attachment\?attachmentId=[^"]+)"/);
+const attachment = r.html.match(/href="(\/attachment\?attachmentId=[^"]+)"/);
 expect(attachment !== null, 'the attachment has no link');
-r = await request('GET', attachment[1].replaceAll('&amp;', '&'));
+r = await request('GET', decode(attachment[1]));
 expect(r.status === 200 && r.disposition?.includes('quote.png') && r.html.slice(1, 4) === 'PNG', 'the attachment does not download');
 
-r = await request('GET', requestPage);
-r = await post('/request-submit', { ...csrf(r.html), requestId });
+r = await post('/request-submit', formFields(await request('GET', requestPage).then((p) => p.html), 'doSubmitRequest'));
 expect(r.status === 303, 'submitting does not redirect');
 await signOut();
 
 console.log('signed in as', await signInAs(true));
-r = await request('GET', '/approvals');
-expect(r.status === 200 && r.html.includes('Smoke laptop'), 'the approver does not see the submitted request');
-r = await request('GET', requestPage);
-r = await post('/request-approve', { ...csrf(r.html), requestId, comment: 'OK' });
+r = await request('GET', '/inbox?page=99');
+expect(r.status === 200 && r.html.includes('Smoke laptop 2'), 'the approver does not see the submitted request');
+r = await request('GET', `/review?requestId=${requestId}`);
+expect(r.status === 200, 'the review does not open');
+const confirmFields = formFields(r.html, 'goApproveConfirm');
+r = await request('GET', `/approve-confirm?${new URLSearchParams(confirmFields)}`);
+expect(r.status === 200, 'the confirmation does not open');
+r = await post('/request-approve', { ...formFields(r.html, 'doApproveRequest'), comment: 'OK' });
 expect(r.status === 303, 'approving does not redirect');
-r = await request('GET', requestPage);
-expect(r.status === 200, 'the approved request does not open');
+r = await request('GET', '/inbox?page=99');
+expect(!r.html.includes('Smoke laptop 2'), 'the approved request is still in the inbox');
+r = await request('GET', `/request?requestId=${requestId}`);
+expect(r.status === 404, 'the approver can still read the request after deciding');
+await signOut();
+
+console.log('signed in as', await signInAs(false));
+r = await request('GET', `/request-history?requestId=${requestId}`);
+expect(r.status === 200 && r.html.includes('OK'), 'the applicant does not see the decision');
+r = await request('GET', '/no-such-page');
+expect(r.status === 404 && r.html.includes('href="/requests"'), 'the not-found page has no way back');
 
 console.log('smoke test passed');

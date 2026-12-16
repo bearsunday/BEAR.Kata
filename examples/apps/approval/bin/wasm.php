@@ -12,6 +12,21 @@ use MyVendor\Approval\Bootstrap;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+// php-wasm has no fileinfo extension, which koriym/file-upload calls. Name the three types the app accepts by their signatures.
+if (! function_exists('mime_content_type')) {
+    function mime_content_type(string $filename): string|false
+    {
+        $head = (string) file_get_contents($filename, false, null, 0, 8);
+
+        return match (true) {
+            str_starts_with($head, '%PDF-') => 'application/pdf',
+            str_starts_with($head, "\x89PNG\r\n\x1a\n") => 'image/png',
+            str_starts_with($head, "\xFF\xD8\xFF") => 'image/jpeg',
+            default => 'application/octet-stream',
+        };
+    }
+}
+
 $database = '/persist/approval.sqlite3';
 if (! is_file($database)) {
     copy(dirname(__DIR__) . '/var/db/wasm.sqlite3', $database);

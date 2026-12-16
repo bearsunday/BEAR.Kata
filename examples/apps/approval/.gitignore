@@ -8,3 +8,9 @@
 /tests/Http/log/
 /var/build/
 /docs/stories/
+/autoload.php
+/preload.php
+/app.phar
+/wasm/node_modules/
+/wasm/dist/
+/wasm/persist/

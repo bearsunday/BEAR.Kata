@@ -17,9 +17,8 @@ if (! is_file(dirname(__DIR__) . '/var/db/wasm.sqlite3')) {
     exit(1);
 }
 
-// AppModule reads these while compiling: the database and uploads the browser keeps, and the sign-in that needs no identity provider.
+// AppModule reads these while compiling: the database the browser keeps, and the sign-in that needs no identity provider.
 putenv('APPROVAL_DB_DSN=sqlite:/persist/approval.sqlite3');
-putenv('APPROVAL_UPLOAD_DIR=/persist/uploads');
 putenv('APPROVAL_DEV_SIGN_IN=1');
 
 $compiler = new Compiler('MyVendor\Approval', 'prod-html-app', dirname(__DIR__));
