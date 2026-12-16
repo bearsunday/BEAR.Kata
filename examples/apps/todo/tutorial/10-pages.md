@@ -33,15 +33,15 @@ Page リソースとテンプレートは、本文に抜粋がある。全文は
 composer require bear/qiq-module:^2.0
 ```
 
-`qiq/qiq` 3.0.1 が入る。モジュールは、テンプレートのディレクトリを渡して install するだけである。`QiqErrorModule` は、例外で止まった要求を HTML のエラーページで描く（5 節）。
+`qiq/qiq` 3.0.1 が入る。モジュールは、テンプレートのディレクトリを渡して install するだけである。ディレクトリは `AbstractAppModule` の `$this->appMeta->appDir` から作る。`__DIR__` から作ると、`app.phar` に固めたアプリに組み立てた機械のパスが残る。`QiqErrorModule` は、例外で止まった要求を HTML のエラーページで描く（5 節）。
 
 ```php
-final class HtmlModule extends AbstractModule
+final class HtmlModule extends AbstractAppModule
 {
     #[Override]
     protected function configure(): void
     {
-        $this->install(new QiqModule(dirname(__DIR__, 2) . '/templates'));
+        $this->install(new QiqModule($this->appMeta->appDir . '/templates'));
         $this->install(new QiqErrorModule());
     }
 }

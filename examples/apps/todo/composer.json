@@ -5,14 +5,14 @@
     "description": "ToDo: the sample app of the story-driven tutorial",
     "require": {
         "php": "^8.5",
-        "bear/package": "^1.25",
-        "bear/qiq-module": "^2.0",
-        "bear/resource": "^1.37",
+        "bear/package": "^1.28",
+        "bear/qiq-module": "^2.2",
+        "bear/resource": "^1.37.1",
         "bear/sunday": "^1.6",
         "ray/aura-sql-module": "^1.17",
         "ray/di": "^2.19",
         "ray/input-query": "^1.0",
-        "ray/media-query": "^1.2"
+        "ray/media-query": "^1.2.1"
     },
     "require-dev": {
         "bear/devtools": "^1.9",
@@ -43,6 +43,12 @@
             "TODO_DB_DSN=sqlite:var/db/test.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
             "TODO_DB_DSN=sqlite:var/db/test.sqlite3 php bin/seed.php"
         ],
+        "sqlite:wasm": [
+            "rm -f var/db/wasm.sqlite3",
+            "TODO_DB_DSN=sqlite:var/db/wasm.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "TODO_DB_DSN=sqlite:var/db/wasm.sqlite3 php bin/seed.php"
+        ],
+        "compile": "php bin/compile.php",
         "test": [
             "@sqlite:test",
             "./vendor/bin/phpunit"
@@ -61,6 +67,8 @@
         "schema": "Generate the response JSON Schemas in var/json_schema from var/fake",
         "sqlite:up": "Recreate the development database var/db/todo.sqlite3 with sample data",
         "sqlite:test": "Recreate the test database var/db/test.sqlite3 with sample data",
+        "sqlite:wasm": "Recreate var/db/wasm.sqlite3, the sample data the browser app starts with",
+        "compile": "Compile prod-html-app into app.phar for the browser app in wasm/",
         "test": "Recreate the test database and run the tests",
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",

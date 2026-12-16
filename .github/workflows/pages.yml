@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/pages.yml'
+      - '.github/scripts/**'
       - 'bin/pages-source-links.php'
       - 'docs/**'
       - 'examples/apps/**'
@@ -57,6 +58,9 @@ jobs:
             mkdir -p "docs/apps/$slug"
             cp "$f" "docs/apps/$slug/alps.html"
           done
+      - name: Take the unreleased libraries from their 1.x branches
+        working-directory: examples/apps/todo
+        run: ../../../.github/scripts/unreleased-libs.sh
       - name: Install the ToDo app
         working-directory: examples/apps/todo
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -75,6 +79,23 @@ jobs:
         run: |
           cp alps.json tags.html ../../../docs/apps/todo/
           ./vendor/bin/story-docs --out=../../../docs/apps/todo/stories --alps=../../../docs/apps/todo
+      - name: Compile the ToDo app into app.phar
+        working-directory: examples/apps/todo
+        run: |
+          composer sqlite:wasm
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          composer compile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: examples/apps/todo/wasm/package-lock.json
+      - name: Run app.phar in PHP WebAssembly and bundle it for the browser
+        working-directory: examples/apps/todo/wasm
+        run: |
+          npm ci
+          npm run smoke
+          npm run build
       - name: Point links to unpublished files at GitHub
         run: php bin/pages-source-links.php "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}"
       - name: Build catalog
@@ -82,6 +103,8 @@ jobs:
         run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
+      - name: Add the ToDo app that runs in the browser
+        run: cp -R examples/apps/todo/wasm/dist _site/apps/todo/play
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
