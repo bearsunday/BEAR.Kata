@@ -8,6 +8,8 @@ Keep to-dos in separate lists, give each a due date and a priority, and mark the
 
 Requires PHP 8.5 or later and Composer.
 
+Until bear/package 1.28.0, bear/resource 1.37.1 and ray/media-query 1.2.1 are on Packagist, run `../../../.github/scripts/unreleased-libs.sh` before `composer install`.
+
 ```bash
 cd examples/apps/todo
 composer install

@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.5",
         "bear/package": "^1.28",
-        "bear/qiq-module": "^2.0",
+        "bear/qiq-module": "^2.2",
         "bear/resource": "^1.37.1",
         "bear/sunday": "^1.6",
         "ray/aura-sql-module": "^1.17",
