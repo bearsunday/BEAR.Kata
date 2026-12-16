@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>イベントの告知と参加申込 タグ語彙</title></head>
+<body>
+  <h1>イベントの告知と参加申込 タグ語彙</h1>
+  <p><a href="alps.json"><code>alps.json</code></a> の <code>tag</code> に使うタグの定義。形式は asd の <a href="https://github.com/alps-asd/app-state-diagram/blob/v2.4.0/docs/tag-vocabulary.md">ALPS Tag Vocabulary</a> で、各タグは <code>&lt;dt&gt;</code> の <code>id</code>。</p>
+
+  <section data-facet="actor">
+    <h2>アクター（<code>actor-*</code>）</h2>
+    <dl>
+      <dt id="actor-attendee">参加者</dt><dd>ログインせずにイベントを見て申し込み、控えのリンクから申込を確かめ、取り消す。</dd>
+      <dt id="actor-organizer">主催者</dt><dd>ログインして、イベントを下書きし、公開・締切・中止をし、申し込んだ人を確かめる。どの主催者もすべてのイベントを扱える。</dd>
+    </dl>
+  </section>
+
+  <section data-facet="flow">
+    <h2>ユーザーストーリー（<code>flow-*</code>）</h2>
+    <p>利用者が 1 つの目的を果たそうとして辿る遷移のまとまりで、途中で失敗して終わる所も含む。目的への道筋にない遷移は、状態を変えるものでもストーリーに入れない。</p>
+    <dl>
+      <dt id="flow-attendee-find-event" data-actor="attendee" data-spans="feature-browse">行きたいイベントを見つける</dt>
+      <dd>参加者が、アプリを開いて、これから開かれるイベントの一覧を見る。
+        <p data-role="goal">行きたいイベントが見つかっている。</p>
+        <p data-role="evidence">一覧に、公開されていて始まっていないイベントだけが、始まるのが近い順に出る。どれにも、受付中・満席・締切のどれかが出る。下書き・中止・始まったイベントは出ない。</p>
+      </dd>
+      <dt id="flow-attendee-check-event" data-actor="attendee" data-spans="feature-browse">イベントの内容を確かめる</dt>
+      <dd>参加者が、一覧からイベントを開いて、内容と残りの席を見る。
+        <p data-role="goal">申し込むかどうかを決められる。</p>
+        <p data-role="evidence">題名・日時・場所・説明・定員・残りの席が出て、説明は見出しや箇条書きのある文章として出る。締切・始まった・中止のイベントには、受け付けていないことと理由が出る。下書きを開くと、見つからないと出る。</p>
+      </dd>
+      <dt id="flow-attendee-apply" data-actor="attendee" data-spans="feature-browse feature-apply">イベントに申し込む</dt>
+      <dd>参加者が、イベントを開いて、名前とメールアドレスを書いて申し込む。
+        <p data-role="goal">席が確保され、控えのリンクが手元にある。</p>
+        <p data-role="evidence">申込の控えが出て、イベントの残りの席が 1 つ減っている。名前かメールアドレスが空のとき、受付中でないイベント、同じメールアドレスの 2 回目、席が残っていないとき、同じところから 1 時間に 11 回目は、断られる。</p>
+      </dd>
+      <dt id="flow-attendee-check-application" data-actor="attendee" data-spans="feature-apply">申込の控えを見る</dt>
+      <dd>参加者が、控えのリンクを開いて、何に申し込んだかを確かめる。
+        <p data-role="goal">申し込んだイベントと、申し込んだ内容が分かる。</p>
+        <p data-role="evidence">イベントの題名・日時・場所・受付の状態と、申し込んだ名前・メールアドレス・日時が出る。書き換えたリンクは使えないと出る。イベントが始まったあとは、リンクが使えないと出る。取り消した申込は、取り消されていると出る。</p>
+      </dd>
+      <dt id="flow-attendee-cancel-application" data-actor="attendee" data-spans="feature-apply">行けなくなった申込を取り消す</dt>
+      <dd>参加者が、控えのリンクを開いて、申込を取り消す。
+        <p data-role="goal">席が空き、ほかの人が申し込める。</p>
+        <p data-role="evidence">イベントの残りの席が 1 つ増え、主催者の申込者の一覧からその人が消える。もう一度取り消しても同じ結果になる。イベントが始まったあとは、断られる。</p>
+      </dd>
+      <dt id="flow-organizer-draft-event" data-actor="organizer" data-spans="feature-organize">イベントを下書きする</dt>
+      <dd>主催者が、題名・日時・場所・定員・説明を書いて、イベントを書き留める。
+        <p data-role="goal">イベントが下書きとして残っている。</p>
+        <p data-role="evidence">主催者のイベントの一覧に、書いたイベントが下書きの状態で出て、参加者の一覧には出ない。必ず書く項目が空のとき、文字数・定員の範囲を超えるとき、日時が 15 分刻みでないとき、終わりが始まりより前か別の日のときは、断られる。</p>
+      </dd>
+      <dt id="flow-organizer-fix-event" data-actor="organizer" data-spans="feature-organize">イベントの内容を直す</dt>
+      <dd>主催者が、イベントを開いて、内容を直す。
+        <p data-role="goal">参加者に見せる内容が正しい。</p>
+        <p data-role="evidence">イベントに直した内容が出て、直さなかった項目は前のまま出る。参加者の画面にもすぐに出る。公開したイベントの日時を変えようとしたとき、定員を今の申込の数より少なくしたとき、中止・始まったイベントを直そうとしたときは、断られる。</p>
+      </dd>
+      <dt id="flow-organizer-discard-draft" data-actor="organizer" data-spans="feature-organize">要らない下書きを捨てる</dt>
+      <dd>主催者が、要らなくなった下書きを捨てる。
+        <p data-role="goal">主催者のイベントの一覧が、要るイベントだけになっている。</p>
+        <p data-role="evidence">捨てた下書きは、主催者の一覧に出ない。下書きでないイベントを捨てようとすると、断られる。</p>
+      </dd>
+      <dt id="flow-organizer-publish-event" data-actor="organizer" data-spans="feature-organize">イベントを公開する</dt>
+      <dd>主催者が、下書きを公開して、申込の受付を始める。
+        <p data-role="goal">参加者がイベントを見つけて申し込める。</p>
+        <p data-role="evidence">参加者の一覧にイベントが受付中として出て、申し込める。もう一度公開しても同じ結果になる。始まる日時が過ぎた下書き、1 年より先の下書きは、断られる。</p>
+      </dd>
+      <dt id="flow-organizer-close-applications" data-actor="organizer" data-spans="feature-organize">申込を締め切る</dt>
+      <dd>主催者が、受付中のイベントの申込を締め切る。
+        <p data-role="goal">申込の数が決まり、準備する数が分かる。</p>
+        <p data-role="evidence">参加者の画面に締切と出て、申し込むと断られる。もう一度締め切っても同じ結果になる。受付中でないイベントを締め切ろうとすると、断られる。</p>
+      </dd>
+      <dt id="flow-organizer-cancel-event" data-actor="organizer" data-spans="feature-organize">イベントを中止する</dt>
+      <dd>主催者が、始まる前のイベントを中止する。
+        <p data-role="goal">開かれないことが、参加者の画面で分かる。</p>
+        <p data-role="evidence">参加者の一覧から消え、イベントの詳細と申込の控えに中止と出て、申し込むと断られる。もう一度中止しても同じ結果になる。下書きと始まったイベントを中止しようとすると、断られる。</p>
+      </dd>
+      <dt id="flow-organizer-track-events" data-actor="organizer" data-spans="feature-organize">イベントの状態を一覧で見る</dt>
+      <dd>主催者が、ログインして、すべてのイベントの一覧を見る。
+        <p data-role="goal">どのイベントがどの状態で、何人申し込んでいるかが分かる。</p>
+        <p data-role="evidence">下書き・受付中・締切・中止のイベントが、状態と申込の数とともに、始まる日時の新しい順に 1 ページ 20 件ずつ出る。</p>
+      </dd>
+      <dt id="flow-organizer-check-applicants" data-actor="organizer" data-spans="feature-applicants">申し込んだ人を確かめる</dt>
+      <dd>主催者が、イベントを開いて、申し込んだ人の一覧を見る。
+        <p data-role="goal">当日の受付で、誰が来るかが分かる。</p>
+        <p data-role="evidence">名前・メールアドレス・申し込んだ日時が、申し込んだ順に全員出る。取り消した人は出ない。ログインしていないと、ログインの画面に移る。</p>
+      </dd>
+      <dt id="flow-organizer-export-applicants" data-actor="organizer" data-spans="feature-applicants">申し込んだ人をファイルで受け取る</dt>
+      <dd>主催者が、申し込んだ人の一覧を CSV のファイルで受け取る。
+        <p data-role="goal">表計算ソフトで名簿を作れる。</p>
+        <p data-role="evidence">ファイルに、画面の一覧と同じ人が同じ順に入り、表計算ソフトで開いても文字化けしない。「=」で始まる名前は、式として動かずに文字のまま出る。</p>
+      </dd>
+    </dl>
+  </section>
+
+  <section data-facet="feature">
+    <h2>機能領域（<code>feature-*</code>）</h2>
+    <p>図を絞り込むための機能のまとまり。状態を変える遷移は、どれか 1 つの機能領域に入る。</p>
+    <dl>
+      <dt id="feature-browse">イベントを見る</dt><dd>参加者のイベントの一覧と詳細。</dd>
+      <dt id="feature-apply">申込</dt><dd>申し込む、控えを見る、取り消す。</dd>
+      <dt id="feature-organize">イベントの管理</dt><dd>主催者のイベントの一覧と詳細、下書き・直す・捨てる・公開・締切・中止。</dd>
+      <dt id="feature-applicants">申込者</dt><dd>申し込んだ人の一覧と CSV。</dd>
+    </dl>
+  </section>
+</body>
+</html>
