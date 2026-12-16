@@ -8,6 +8,8 @@ use Aura\Sql\ExtendedPdo;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
 use Koriym\FileUpload\FileUpload;
+use MyVendor\Approval\Auth\Identity;
+use MyVendor\Approval\Auth\MemberDirectory;
 use MyVendor\Approval\Injector;
 use MyVendor\Approval\Story\ActorModule;
 use MyVendor\Approval\Story\PersistedModule;
@@ -116,6 +118,22 @@ final class PersistedRuleTest extends TestCase
 
         $this->assertSame('image/png', $downloaded->headers['Content-Type']);
         $this->assertSame($bytes, stream_get_contents($downloaded->body));
+    }
+
+    public function testFirstSignInBindsTheIdentityAndTheNextOneFindsIt(): void
+    {
+        $module = new PersistedModule($this->pdo());
+        $directory = Injector::getOverrideInstance('hal-api-app', $module)->getInstance(MemberDirectory::class);
+        $identity = new Identity('dev', '2', 'taro@example.com');
+
+        $first = $directory->signIn($identity);
+        $again = $directory->signIn($identity);
+
+        $this->assertNotNull($first);
+        $this->assertSame(self::APPROVER, $first->userId);
+        $this->assertTrue($first->isApprover);
+        $this->assertEquals($first, $again);
+        $this->assertNull($directory->signIn(new Identity('dev', '99', 'stranger@example.com')));
     }
 
     public function testDecisionAndHistoryAreRecordedTogether(): void
