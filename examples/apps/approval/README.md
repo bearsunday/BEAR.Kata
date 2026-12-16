@@ -8,6 +8,8 @@ Requesters draft a request and submit it. Approvers approve, reject or send it b
 
 Requires PHP 8.4 or later and Composer.
 
+Until bear/package 1.28.0, bear/resource 1.37.1 and ray/media-query 1.2.1 are on Packagist, run `../../../.github/scripts/unreleased-libs.sh` before `composer install`.
+
 ```bash
 cd examples/apps/approval
 composer install
@@ -40,6 +42,22 @@ Open http://127.0.0.1:8080/ in a browser and pick a user.
 composer tests
 composer run-script --list
 ```
+
+### In the browser
+
+[Try it](https://bearsunday.github.io/BEAR.Kata/apps/approval/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. Sign-in is the trial one: pick a user. To build it, with Node.js 24.5 or later:
+
+```bash
+composer sqlite:wasm
+composer install --no-dev
+composer compile
+cd wasm
+npm ci
+npm run smoke
+npm run build
+```
+
+`wasm/dist/` is the site; serve it from any path.
 
 ## Documentation
 

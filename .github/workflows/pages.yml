@@ -85,13 +85,31 @@ jobs:
           composer sqlite:wasm
           composer install --no-dev --no-interaction --prefer-dist --no-progress
           composer compile
+      - name: Take the unreleased libraries from their 1.x branches for the Approval app
+        working-directory: examples/apps/approval
+        run: ../../../.github/scripts/unreleased-libs.sh
+      - name: Compile the Approval app into app.phar
+        working-directory: examples/apps/approval
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer sqlite:wasm
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          composer compile
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: 'npm'
-          cache-dependency-path: examples/apps/todo/wasm/package-lock.json
-      - name: Run app.phar in PHP WebAssembly and bundle it for the browser
+          cache-dependency-path: |
+            examples/apps/todo/wasm/package-lock.json
+            examples/apps/approval/wasm/package-lock.json
+      - name: Run the ToDo app.phar in PHP WebAssembly and bundle it for the browser
         working-directory: examples/apps/todo/wasm
+        run: |
+          npm ci
+          npm run smoke
+          npm run build
+      - name: Run the Approval app.phar in PHP WebAssembly and bundle it for the browser
+        working-directory: examples/apps/approval/wasm
         run: |
           npm ci
           npm run smoke
@@ -103,8 +121,10 @@ jobs:
         run: bundle exec jekyll build --destination ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
-      - name: Add the ToDo app that runs in the browser
-        run: cp -R examples/apps/todo/wasm/dist _site/apps/todo/play
+      - name: Add the apps that run in the browser
+        run: |
+          cp -R examples/apps/todo/wasm/dist _site/apps/todo/play
+          cp -R examples/apps/approval/wasm/dist _site/apps/approval/play
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
