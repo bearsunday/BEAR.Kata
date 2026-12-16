@@ -1,0 +1,18 @@
+{
+    "requestId": "b2711d1f-0fae-4b55-8696-8bc1de7e409a",
+    "title": "新年会の費用",
+    "body": "参加者は 12 名です。",
+    "amount": 91960,
+    "status": "returned",
+    "applicantName": "山田花子",
+    "submittedAt": "2025-12-11T05:03:05.008999Z",
+    "comment": "見積書の金額が申請と合っていません。直して出し直してください。",
+    "attachments": [
+        {
+            "attachmentId": "220c5b3b-55f9-4b86-9f38-b02312acf013",
+            "fileName": "領収書.png",
+            "mediaType": "image/png",
+            "size": 70
+        }
+    ]
+}

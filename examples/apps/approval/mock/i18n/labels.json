@@ -13,6 +13,7 @@
     "attachment": "添付ファイル",
     "attachmentId": "添付 ID",
     "page": "ページ",
+    "lastPage": "最後のページ",
     "empty": "一覧が空のときの文",
     "MyRequestList": "自分の稟議",
     "Request": "稟議",
