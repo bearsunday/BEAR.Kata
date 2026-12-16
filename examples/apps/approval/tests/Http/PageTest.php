@@ -12,7 +12,9 @@ use PHPUnit\Framework\TestCase;
 
 use function copy;
 use function dirname;
+use function is_dir;
 use function is_file;
+use function mkdir;
 use function str_repeat;
 use function strcasecmp;
 
@@ -30,6 +32,16 @@ final class PageTest extends TestCase
     private const string PENDING_AT = '2025-12-09T04:24:49.263992Z';
     private const string STALE_AT = '2020-01-01T00:00:00.000000Z';
     private const array NOT_IN_A_PAGE = ['.php', '/vendor/', 'vnd.error', 'Exception'];
+
+    #[Override]
+    public static function setUpBeforeClass(): void
+    {
+        if (is_dir(__DIR__ . '/log')) {
+            return;
+        }
+
+        mkdir(__DIR__ . '/log', 0777, true);
+    }
 
     #[Override]
     protected function setUp(): void
@@ -277,7 +289,7 @@ final class PageTest extends TestCase
             $headers['X-Test-Actor'] = (string) $actor;
         }
 
-        return HttpResource::create(__DIR__ . '/html-index.php', dirname(__DIR__, 2) . '/var/tmp/page-' . $this->name() . '.log', $headers);
+        return HttpResource::create(__DIR__ . '/html-index.php', __DIR__ . '/log/page-' . $this->name() . '.log', $headers);
     }
 
     /** One sentence, the way back to the list, and nothing of the server inside. */
