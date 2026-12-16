@@ -1,4 +1,4 @@
-title: BEAR.Kata Catalog
+title: BEAR.Kata
 description: Executable BEAR.Sunday pattern catalog for humans and AI agents.
 baseurl: ""
 url: ""
@@ -28,3 +28,4 @@ exclude:
   - vendor
   - vendor/bundle
   - node_modules
+  - journal

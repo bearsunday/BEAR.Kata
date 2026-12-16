@@ -597,7 +597,7 @@ App が 201 を返すときは、Page が同じ `Location` への 303 に変え�
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
 | Fake data | 表は `var/fake/<entity>.jsonl`（1 行 1 行データ）、応答の見本は `var/fake/<state>.json`（決定論的、`mt_srand(42)`） |
 | ALPS profile | `var/alps/profile.json` (semantics の single source of truth) |
-| 生成された apidoc | `docs/index.html`、`docs/alps.html`、`docs/alps.svg`、`docs/openapi.json`、`docs/llms.txt`、`docs/terms.html`、`docs/terms.md`、`docs/audit.md`、`docs/examples/*`、`docs/schemas/*` |
+| 生成された apidoc | `docs/api.html`、`docs/alps.html`、`docs/alps.svg`、`docs/openapi.json`、`docs/llms.txt`、`docs/terms.html`、`docs/terms.md`、`docs/audit.md`、`docs/examples/*`、`docs/schemas/*` |
 
 ## 7. テスト
 

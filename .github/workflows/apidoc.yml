@@ -9,3 +9,5 @@ jobs:
     with:
       format: 'html,openapi,llms,audit,terms'
       docs-path: 'docs'
+      # The Pages workflow publishes docs/ with its home page; this run must not replace it.
+      publish-to: 'artifact-only'

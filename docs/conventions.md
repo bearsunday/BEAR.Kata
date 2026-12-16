@@ -866,7 +866,7 @@ test case may extend a base test case and call its helpers, such as
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
 | Fake data | `var/fake/<entity>.jsonl` for tables (one row per line), `var/fake/<state>.json` for response samples (deterministic, `mt_srand(42)`) |
 | ALPS profile | `var/alps/profile.json` (single source of truth for semantics) |
-| Generated apidoc | `docs/index.html`, `docs/alps.html`, `docs/alps.svg`, `docs/openapi.json`, `docs/llms.txt`, `docs/terms.html`, `docs/terms.md`, `docs/audit.md`, `docs/examples/*`, `docs/schemas/*` |
+| Generated apidoc | `docs/api.html`, `docs/alps.html`, `docs/alps.svg`, `docs/openapi.json`, `docs/llms.txt`, `docs/terms.html`, `docs/terms.md`, `docs/audit.md`, `docs/examples/*`, `docs/schemas/*` |
 | README spec | `docs/readme-spec.md` (shared top-level README shape) |
 
 ## 7. Tests

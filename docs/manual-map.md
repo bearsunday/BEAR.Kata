@@ -31,7 +31,7 @@ source of truth for implemented, deferred, and by-design items.
 | [setup.md](https://bearsunday.github.io/manuals/1.0/en/setup.html) | Environment setup | Done | [README.md](../README.md#requirements), [README.md](../README.md#setup) |
 | [setup-reference.md](https://bearsunday.github.io/manuals/1.0/en/setup-reference.html) | Detailed setup reference | Partial | Local project setup only; no full framework setup mirror |
 | [examples.md](https://bearsunday.github.io/manuals/1.0/en/examples.html) | Example applications | N/A | This repository is itself the reference example |
-| [reference.md](https://bearsunday.github.io/manuals/1.0/en/reference.html) | API reference index | N/A | See generated [docs/index.html](index.html) and [docs/openapi.json](openapi.json) |
+| [reference.md](https://bearsunday.github.io/manuals/1.0/en/reference.html) | API reference index | N/A | See generated [docs/api.html](api.html) and [docs/openapi.json](openapi.json) |
 | [version.md](https://bearsunday.github.io/manuals/1.0/en/version.html) | Versioning policy | N/A | Framework policy, not repository behavior |
 
 ## Core Framework
@@ -69,7 +69,7 @@ source of truth for implemented, deferred, and by-design items.
 |---|---|---|---|
 | [hypermedia-api.md](https://bearsunday.github.io/manuals/1.0/en/hypermedia-api.html) | HAL and ALPS | Done | [var/alps/profile.json](../var/alps/profile.json), [docs/alps.md](alps.md), [tests/Hypermedia/HalEnvelopeContractTest.php](../tests/Hypermedia/HalEnvelopeContractTest.php) |
 | [content-negotiation.md](https://bearsunday.github.io/manuals/1.0/en/content-negotiation.html) | Multiple media surfaces | Partial | `hal-api-app` for HAL JSON, `html-hal-app` for Qiq/Page HTML; no resource-level `#[Produces]` example |
-| [apidoc.md](https://bearsunday.github.io/manuals/1.0/en/apidoc.html) | Generated API documentation | Done | [docs/index.html](index.html), [docs/openapi.json](openapi.json), [docs/terms.html](terms.html), [docs/audit.md](audit.md), `composer doc` |
+| [apidoc.md](https://bearsunday.github.io/manuals/1.0/en/apidoc.html) | Generated API documentation | Done | [docs/api.html](api.html), [docs/openapi.json](openapi.json), [docs/terms.html](terms.html), [docs/audit.md](audit.md), `composer doc` |
 | [psr7.md](https://bearsunday.github.io/manuals/1.0/en/psr7.html) | PSR-7 `ServerRequestInterface` injection | By design | Deprioritized unless a real CMS request-context use appears; diagnostics-only resource is intentionally not built |
 
 ## HTML and Templating

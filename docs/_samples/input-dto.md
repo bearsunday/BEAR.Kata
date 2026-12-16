@@ -111,7 +111,7 @@ public function onPost(#[Input] ArticleCreateInput $input): static
 
 ### Links
 
-- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Resource/App/Article.php){: .goSource }
-- DTO: [`src/Input/ArticleCreateInput.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/src/Input/ArticleCreateInput.php){: .goSource }
-- Test: [`tests/Resource/App/ArticleTest.php`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/tests/Resource/App/ArticleTest.php){: .goTest }
-- Convention: [`docs/conventions.md`](https://github.com/bearsunday/MyVendor.Cms/blob/1.x/docs/conventions.md){: .goConvention }
+- Source: [`src/Resource/App/Article.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Resource/App/Article.php){: .goSource }
+- DTO: [`src/Input/ArticleCreateInput.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/src/Input/ArticleCreateInput.php){: .goSource }
+- Test: [`tests/Resource/App/ArticleTest.php`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/tests/Resource/App/ArticleTest.php){: .goTest }
+- Convention: [`docs/conventions.md`](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/conventions.md){: .goConvention }

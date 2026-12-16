@@ -224,7 +224,7 @@ if (is_file($asd)) {
 // ── 6) apidoc ─────────────────────────────────────────────────────
 section('6) apidoc — regenerate HTML + OpenAPI + llms.txt');
 run("cd {$root} && composer doc 2>&1 | tail -2");
-fwrite(STDOUT, "  → docs/index.html, docs/openapi.json, docs/llms.txt\n");
+fwrite(STDOUT, "  → docs/api.html, docs/openapi.json, docs/llms.txt\n");
 
 // ── 7) CLI ────────────────────────────────────────────────────────
 section('7) CLI — bin/cli/article-show + article-list (against the real DB)');
