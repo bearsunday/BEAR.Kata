@@ -243,6 +243,14 @@ final class Stories
                 'description' => '承認者が判断待ちの稟議を、提出の古い順に見る。題名・申請者・金額・提出日時が分かる。',
                 'flow' => 'flow-approver-find-pending',
             ],
+            '承認者が自分の稟議の一覧から承認待ちの一覧へ移る' => [
+                'uri' => 'app://self/requests#link=self:goApprovalInbox',
+                'code' => 200,
+                'path' => '/inbox',
+                'body' => ['page' => 1, 'requests.0.requestId' => self::OLDEST_PENDING],
+                'description' => '承認者が自分の稟議の一覧から、判断待ちの稟議の一覧へ移る。',
+                'flow' => 'flow-approver-find-pending',
+            ],
             '承認者が判断待ちの 2 ページ目を見る' => [
                 'uri' => 'app://self/inbox?page=2',
                 'code' => 200,
