@@ -19,6 +19,7 @@
       {"id": "attachment", "title": "Attached File"},
       {"id": "attachmentId", "title": "Attachment ID", "def": "https://schema.org/identifier"},
       {"id": "page", "title": "Page Number"},
+      {"id": "empty", "title": "Empty List Message", "doc": {"value": "The sentence shown in place of an empty list."}},
 
       {"id": "MyRequestList", "title": "My Requests", "doc": {"value": "The applicant's own requests in every status, newest first."}, "descriptor": [
         {"href": "#requestId"},
@@ -26,6 +27,7 @@
         {"href": "#status"},
         {"href": "#submittedAt"},
         {"href": "#page"},
+        {"href": "#empty"},
         {"href": "#goRequest"},
         {"href": "#doCreateRequest"},
         {"href": "#goMyRequestList"},
@@ -58,6 +60,7 @@
         {"href": "#amount"},
         {"href": "#submittedAt"},
         {"href": "#page"},
+        {"href": "#empty"},
         {"href": "#goReview"},
         {"href": "#goApprovalInbox"},
         {"href": "#goMyRequestList"}

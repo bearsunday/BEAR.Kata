@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>承認待ち - 承認ワークフロー</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="myrequestlist.html">承認ワークフロー</a>
+    <nav>
+      <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">自分の稟議</a>
+      <a href="approvalinbox.html" class="goApprovalInbox" title="Open my approval inbox">承認待ち</a>
+    </nav>
+  </header>
+  <main>
+    <section class="ApprovalInbox">
+      <h1>承認待ち</h1>
+      <ul>
+        <li>
+          <span class="requestId" hidden>22222222-2222-4222-8222-222222222222</span>
+          <a href="review.html" class="goReview" title="Review a request"><span class="title">出張費の精算</span></a>
+          <span class="applicantName">山田 花子</span>
+          <span class="amount">42,000</span>
+          <time class="submittedAt" datetime="2026-01-14T01:30:00Z">2026-01-14 10:30</time>
+        </li>
+      </ul>
+      <nav>
+        <span class="page">1</span>
+        <a href="approvalinbox.html?page=2" class="goApprovalInbox" title="Open my approval inbox">次へ</a>
+      </nav>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Approval Workflow</footer>
+</body>
+</html>

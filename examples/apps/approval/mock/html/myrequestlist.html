@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自分の稟議 - 承認ワークフロー</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="myrequestlist.html">承認ワークフロー</a>
+    <nav>
+      <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">自分の稟議</a>
+      <a href="approvalinbox.html" class="goApprovalInbox" title="Open my approval inbox">承認待ち</a>
+    </nav>
+  </header>
+  <main>
+    <section class="MyRequestList">
+      <h1>自分の稟議</h1>
+      <form method="get" action="request.html" class="doCreateRequest">
+        <label>題名 <input type="text" name="title" class="title" maxlength="50" required></label>
+        <label>本文 <textarea name="body" class="body" maxlength="1000" required></textarea></label>
+        <label>金額 <input type="number" name="amount" class="amount" min="0" max="1000000000" required></label>
+        <button type="submit" title="Draft a request">下書きを作る</button>
+      </form>
+      <ul>
+        <li>
+          <span class="requestId" hidden>11111111-1111-4111-8111-111111111111</span>
+          <a href="request.html" class="goRequest" title="Open my request"><span class="title">ノート PC の購入</span></a>
+          <span class="status">下書き</span>
+        </li>
+        <li>
+          <span class="requestId" hidden>22222222-2222-4222-8222-222222222222</span>
+          <a href="request-submitted.html" class="goRequest" title="Open my request"><span class="title">出張費の精算</span></a>
+          <span class="status">提出済み</span>
+          <time class="submittedAt" datetime="2026-01-14T01:30:00Z">2026-01-14 10:30</time>
+        </li>
+      </ul>
+      <nav>
+        <span class="page">1</span>
+        <a href="myrequestlist.html?page=2" class="goMyRequestList" title="List my requests">次へ</a>
+      </nav>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Approval Workflow</footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>稟議 - 承認ワークフロー</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="myrequestlist.html">承認ワークフロー</a>
+    <nav>
+      <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">自分の稟議</a>
+      <a href="approvalinbox.html" class="goApprovalInbox" title="Open my approval inbox">承認待ち</a>
+    </nav>
+  </header>
+  <main>
+    <section class="Request">
+      <span class="requestId" hidden>11111111-1111-4111-8111-111111111111</span>
+      <h1 class="title">ノート PC の購入</h1>
+      <span class="status">下書き</span>
+      <dl>
+        <dt>申請者</dt><dd class="applicantName">山田 花子</dd>
+        <dt>金額</dt><dd class="amount">180,000</dd>
+        <dt>本文</dt><dd class="body">開発用のノート PC を買い替えます。</dd>
+      </dl>
+      <ul>
+        <li>
+          <span class="attachmentId" hidden>33333333-3333-4333-8333-333333333333</span>
+          <a href="#" class="goAttachment" title="Open an attached file"><span class="attachment">見積書.pdf</span></a>
+        </li>
+      </ul>
+      <form method="get" action="request.html" class="doUpdateRequest">
+        <input type="hidden" name="requestId" value="11111111-1111-4111-8111-111111111111" class="requestId">
+        <label>題名 <input type="text" name="title" value="ノート PC の購入" class="title" maxlength="50" required></label>
+        <label>本文 <textarea name="body" class="body" maxlength="1000" required>開発用のノート PC を買い替えます。</textarea></label>
+        <label>金額 <input type="number" name="amount" value="180000" class="amount" min="0" max="1000000000" required></label>
+        <button type="submit" title="Edit the draft">直す</button>
+      </form>
+      <form method="post" action="request.html" enctype="multipart/form-data" class="doAttachFile">
+        <input type="hidden" name="requestId" value="11111111-1111-4111-8111-111111111111" class="requestId">
+        <label>添付 <input type="file" name="attachment" class="attachment" accept="application/pdf,image/png,image/jpeg"></label>
+        <button type="submit" title="Attach a file">添付する</button>
+      </form>
+      <form method="get" action="request.html" class="doSubmitRequest">
+        <input type="hidden" name="requestId" value="11111111-1111-4111-8111-111111111111" class="requestId">
+        <button type="submit" title="Submit for approval">提出する</button>
+      </form>
+      <form method="get" action="myrequestlist.html" class="doDeleteRequest">
+        <input type="hidden" name="requestId" value="11111111-1111-4111-8111-111111111111" class="requestId">
+        <button type="submit" title="Delete the draft">捨てる</button>
+      </form>
+      <nav>
+        <a href="history.html" class="goHistory" title="See the decision history">判断の履歴</a>
+        <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">一覧へ</a>
+      </nav>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Approval Workflow</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>承認の確認 - 承認ワークフロー</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="myrequestlist.html">承認ワークフロー</a>
+    <nav>
+      <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">自分の稟議</a>
+      <a href="approvalinbox.html" class="goApprovalInbox" title="Open my approval inbox">承認待ち</a>
+    </nav>
+  </header>
+  <main>
+    <section class="ApproveConfirm">
+      <span class="requestId" hidden>22222222-2222-4222-8222-222222222222</span>
+      <h1 class="title">出張費の精算</h1>
+      <dl>
+        <dt>申請者</dt><dd class="applicantName">山田 花子</dd>
+        <dt>金額</dt><dd class="amount">42,000</dd>
+        <dt>提出</dt><dd><time class="submittedAt" datetime="2026-01-14T01:30:00.123456Z">2026-01-14 10:30</time></dd>
+      </dl>
+      <form method="get" action="approvalinbox.html" class="doApproveRequest">
+        <input type="hidden" name="requestId" value="22222222-2222-4222-8222-222222222222" class="requestId">
+        <input type="hidden" name="submittedAt" value="2026-01-14T01:30:00.123456Z" class="submittedAt">
+        <label>コメント <textarea name="comment" class="comment" maxlength="500"></textarea></label>
+        <button type="submit" title="Approve">この内容で承認する</button>
+      </form>
+      <nav>
+        <a href="review.html" class="goReview" title="Review a request">審査へ戻る</a>
+      </nav>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Approval Workflow</footer>
+</body>
+</html>
