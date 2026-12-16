@@ -16,6 +16,7 @@ use MyVendor\Approval\Auth\MemberGuard;
 use MyVendor\Approval\Auth\NativeAuthSession;
 use MyVendor\Approval\Auth\UnconfiguredIdentityProvider;
 use MyVendor\Approval\Auth\UserInterface;
+use MyVendor\Approval\Factory\MemberFactory;
 use MyVendor\Approval\Factory\RequestFactory;
 use MyVendor\Approval\Permission\PermissionModule;
 use MyVendor\Approval\Provider\CurrentUserProvider;
@@ -47,6 +48,7 @@ final class AppModule extends AbstractAppModule
         $this->install(new MediaQuerySqlModule($appDir . '/src/Query', $appDir . '/var/db/sql'));
         $this->install(new JsonSchemaModule($appDir . '/var/json_schema', $appDir . '/var/json_validate'));
         $this->bind(RequestFactory::class)->in(Scope::SINGLETON);
+        $this->bind(MemberFactory::class)->in(Scope::SINGLETON);
         $this->bind(ClockInterface::class)->to(SystemClock::class);
         $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
         $this->bind(AuthSessionInterface::class)->to(NativeAuthSession::class)->in(Scope::SINGLETON);
