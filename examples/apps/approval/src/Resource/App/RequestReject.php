@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MyVendor\Approval\Resource\App;
+
+use BEAR\Resource\Annotation\JsonSchema;
+use MyVendor\Approval\Entity\RequestStatus;
+use MyVendor\Approval\Permission\Permission;
+use MyVendor\Approval\Permission\RequiredPermission;
+
+class RequestReject extends AbstractDecision
+{
+    #[RequiredPermission(Permission::Approver)]
+    #[JsonSchema(params: 'request_reject.json')]
+    public function onPut(string $requestId, string $submittedAt, string $comment): static
+    {
+        return $this->decide($requestId, RequestStatus::Rejected, $submittedAt, $comment);
+    }
+}

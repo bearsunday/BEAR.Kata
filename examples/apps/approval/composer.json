@@ -1,0 +1,84 @@
+{
+    "name": "my-vendor/approval",
+    "type": "project",
+    "license": "MIT",
+    "description": "Approval workflow built from user stories",
+    "require": {
+        "php": "^8.4",
+        "bear/csrf": "^0.1",
+        "bear/package": "^1.28",
+        "bear/qiq-module": "^2.0",
+        "bear/resource": "^1.37.1",
+        "bear/sunday": "^1.6",
+        "ray/aura-sql-module": "^1.17",
+        "ray/di": "^2.19",
+        "ray/input-query": "^1.0",
+        "ray/media-query": "^1.2.1"
+    },
+    "require-dev": {
+        "bear/devtools": "^1.9",
+        "doctrine/coding-standard": "^14.0",
+        "doctrine/migrations": "^3.9",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "MyVendor\\Approval\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MyVendor\\Approval\\": "tests/"
+        }
+    },
+    "scripts": {
+        "fake": "php bin/gen-fake.php",
+        "schema": "php bin/gen-schemas.php",
+        "sqlite:up": [
+            "rm -f var/db/approval.sqlite3",
+            "APPROVAL_DB_DSN=sqlite:var/db/approval.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "APPROVAL_DB_DSN=sqlite:var/db/approval.sqlite3 php bin/seed.php"
+        ],
+        "sqlite:test": [
+            "rm -f var/db/test.sqlite3",
+            "APPROVAL_DB_DSN=sqlite:var/db/test.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "APPROVAL_DB_DSN=sqlite:var/db/test.sqlite3 php bin/seed.php"
+        ],
+        "sqlite:wasm": [
+            "rm -f var/db/wasm.sqlite3",
+            "APPROVAL_DB_DSN=sqlite:var/db/wasm.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "APPROVAL_DB_DSN=sqlite:var/db/wasm.sqlite3 php bin/seed.php"
+        ],
+        "compile": "php bin/compile.php",
+        "test": [
+            "@sqlite:test",
+            "./vendor/bin/phpunit"
+        ],
+        "tests": [
+            "@cs",
+            "@test"
+        ],
+        "serve": "php -S 127.0.0.1:8080 -t public",
+        "story:accept": "./vendor/bin/story-accept",
+        "cs": "./vendor/bin/phpcs",
+        "cs-fix": "./vendor/bin/phpcbf"
+    },
+    "scripts-descriptions": {
+        "fake": "Generate the fake tables and response samples in var/fake",
+        "schema": "Generate the response JSON Schemas in var/json_schema from var/fake",
+        "sqlite:up": "Recreate the development database var/db/approval.sqlite3 with sample data",
+        "sqlite:test": "Recreate the test database var/db/test.sqlite3 with sample data",
+        "test": "Recreate the test database and run the tests",
+        "tests": "Check the coding standard and run the tests",
+        "serve": "Start the built-in server at http://127.0.0.1:8080",
+        "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
+        "cs": "Check the coding standard",
+        "cs-fix": "Fix the coding standard"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

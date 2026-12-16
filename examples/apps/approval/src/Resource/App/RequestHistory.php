@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MyVendor\Approval\Resource\App;
+
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
+use BEAR\Resource\Annotation\JsonSchema;
+use BEAR\Resource\Annotation\Link;
+use MyVendor\Approval\Auth\MemberGuard;
+use MyVendor\Approval\Entity\Decision;
+use MyVendor\Approval\Permission\Permission;
+use MyVendor\Approval\Permission\RequiredPermission;
+use MyVendor\Approval\Query\DecisionQueryInterface;
+use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\RequestAccessInterface;
+
+use function array_map;
+
+#[NoHttpCache]
+class RequestHistory extends AppResource
+{
+    public function __construct(
+        private readonly MemberGuard $guard,
+        private readonly RequestAccessInterface $access,
+        private readonly DecisionQueryInterface $decisions,
+    ) {
+    }
+
+    #[RequiredPermission(Permission::Member)]
+    #[Link(rel: 'goRequest', href: 'app://self/request{?requestId}')]
+    #[Link(rel: 'goReview', href: 'app://self/review{?requestId}')]
+    #[JsonSchema(schema: 'history.json')]
+    public function onGet(string $requestId): static
+    {
+        if ($this->access->viewable($this->guard->member(), $requestId) === null) {
+            return $this->notFound();
+        }
+
+        $this->body = [
+            'requestId' => $requestId,
+            'decisions' => array_map(static fn (Decision $decision): array => [
+                'decision' => $decision->decision,
+                'approverName' => $decision->approverName,
+                'comment' => $decision->comment,
+                'decidedAt' => $decision->decidedAt,
+            ], $this->decisions->list($requestId)),
+        ];
+
+        return $this;
+    }
+}
