@@ -35,9 +35,6 @@
 | [`admin-prg-form`](../../kata/admin-prg-form.md) | [todo](todo/kata.md) |
 | [`api-post-input-dto`](../../kata/api-post-input-dto.md) | [todo](todo/kata.md) |
 | [`api-put-tristate-input`](../../kata/api-put-tristate-input.md) | [todo](todo/kata.md) |
-| [`cache-purge`](../../kata/cache-purge.md) | [event](event/kata.md) |
-| [`cacheable-leaf`](../../kata/cacheable-leaf.md) | [event](event/kata.md) |
-| [`conditional-request-304`](../../kata/conditional-request-304.md) | [event](event/kata.md) |
 | [`db-entity-factory`](../../kata/db-entity-factory.md) | [todo](todo/kata.md) |
 | [`db-read-by-natural-key`](../../kata/db-read-by-natural-key.md) | [todo](todo/kata.md) |
 | [`fake-sql-query`](../../kata/fake-sql-query.md) | [todo](todo/kata.md) |
