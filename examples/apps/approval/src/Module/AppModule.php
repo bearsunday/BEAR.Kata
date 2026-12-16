@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MyVendor\Approval\Module;
+
+use BEAR\Csrf\CsrfModule;
+use BEAR\Package\AbstractAppModule;
+use BEAR\Package\PackageModule;
+use BEAR\Resource\Module\JsonSchemaModule;
+use MyVendor\Approval\Auth\AuthSessionInterface;
+use MyVendor\Approval\Auth\DevIdentityProvider;
+use MyVendor\Approval\Auth\IdentityProviderInterface;
+use MyVendor\Approval\Auth\MemberDirectory;
+use MyVendor\Approval\Auth\MemberGuard;
+use MyVendor\Approval\Auth\NativeAuthSession;
+use MyVendor\Approval\Auth\UnconfiguredIdentityProvider;
+use MyVendor\Approval\Auth\UserInterface;
+use MyVendor\Approval\Factory\MemberFactory;
+use MyVendor\Approval\Factory\RequestFactory;
+use MyVendor\Approval\Permission\PermissionModule;
+use MyVendor\Approval\Provider\CurrentUserProvider;
+use MyVendor\Approval\Service\ClockInterface;
+use MyVendor\Approval\Service\DecisionRecorder;
+use MyVendor\Approval\Service\DecisionRecorderInterface;
+use MyVendor\Approval\Service\IdGeneratorInterface;
+use MyVendor\Approval\Service\RequestAccess;
+use MyVendor\Approval\Service\RequestAccessInterface;
+use MyVendor\Approval\Service\SystemClock;
+use MyVendor\Approval\Service\UuidGenerator;
+use Override;
+use Ray\AuraSqlModule\AuraSqlModule;
+use Ray\Di\Scope;
+use Ray\MediaQuery\MediaQuerySqlModule;
+
+use function getenv;
+
+final class AppModule extends AbstractAppModule
+{
+    #[Override]
+    protected function configure(): void
+    {
+        $appDir = $this->appMeta->appDir;
+        $this->install(new PackageModule());
+        $this->install(new PermissionModule());
+        $dsn = (string) (getenv('APPROVAL_DB_DSN') ?: 'sqlite:' . $appDir . '/var/db/approval.sqlite3');
+        $this->install(new AuraSqlModule($dsn, (string) getenv('APPROVAL_DB_USER'), (string) getenv('APPROVAL_DB_PASSWORD')));
+        $this->install(new MediaQuerySqlModule($appDir . '/src/Query', $appDir . '/var/db/sql'));
+        $this->install(new JsonSchemaModule($appDir . '/var/json_schema', $appDir . '/var/json_validate'));
+        $this->bind(RequestFactory::class)->in(Scope::SINGLETON);
+        $this->bind(MemberFactory::class)->in(Scope::SINGLETON);
+        $this->bind(ClockInterface::class)->to(SystemClock::class);
+        $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
+        $this->bind(AuthSessionInterface::class)->to(NativeAuthSession::class)->in(Scope::SINGLETON);
+        $this->bind(IdentityProviderInterface::class)->to(getenv('APPROVAL_DEV_SIGN_IN') === '1' ? DevIdentityProvider::class : UnconfiguredIdentityProvider::class);
+        $allowedOrigin = (string) getenv('APPROVAL_ALLOWED_ORIGIN');
+        $this->install($allowedOrigin === '' ? CsrfModule::withoutSameOriginCheck() : CsrfModule::withSameOriginCheck($allowedOrigin));
+        $this->bind(MemberGuard::class);
+        $this->bind(MemberDirectory::class)->in(Scope::SINGLETON);
+        $this->bind(RequestAccessInterface::class)->to(RequestAccess::class)->in(Scope::SINGLETON);
+        $this->bind(DecisionRecorderInterface::class)->to(DecisionRecorder::class)->in(Scope::SINGLETON);
+        $this->bind(UserInterface::class)->toProvider(CurrentUserProvider::class);
+    }
+}

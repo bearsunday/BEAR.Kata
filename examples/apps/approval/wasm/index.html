@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Approval</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { display: grid; place-items: center; min-height: 100dvh; margin: 0; font-family: system-ui, sans-serif; }
+    </style>
+</head>
+<body>
+    <p id="status">Starting PHP in your browser…</p>
+    <script>
+        const status = document.getElementById('status');
+        if (!('serviceWorker' in navigator)) {
+            status.textContent = 'This browser cannot run the app: it has no service workers.';
+        } else {
+            navigator.serviceWorker.register('sw.js', { type: 'module' }).then(async () => {
+                await navigator.serviceWorker.ready;
+                // Only a page the worker controls gets the app's pages from it.
+                if (!navigator.serviceWorker.controller) {
+                    await new Promise(resolve => {
+                        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+                    });
+                }
+                location.replace('./');
+            }, error => {
+                status.textContent = `The app could not start: ${error.message}`;
+            });
+        }
+    </script>
+</body>
+</html>

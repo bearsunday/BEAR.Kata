@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自分の稟議 - 承認ワークフロー</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="myrequestlist.html">承認ワークフロー</a>
+    <nav>
+      <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">自分の稟議</a>
+      <a href="approvalinbox.html" class="goApprovalInbox" title="Open my approval inbox">承認待ち</a>
+    </nav>
+  </header>
+  <main>
+    <section class="MyRequestList">
+      <h1>自分の稟議</h1>
+      <form method="get" action="request.html" class="doCreateRequest">
+        <label>題名 <input type="text" name="title" class="title" maxlength="50" required></label>
+        <label>本文 <textarea name="body" class="body" maxlength="1000" required></textarea></label>
+        <label>金額 <input type="number" name="amount" class="amount" min="0" max="1000000000" required></label>
+        <button type="submit" title="Draft a request">下書きを作る</button>
+      </form>
+      <ul>
+        <li>
+          <span class="requestId" hidden>dc663db3-035c-450e-b46a-d447aebc2c14</span>
+          <a href="request.html" class="goRequest" title="Open my request"><span class="title">大阪出張の旅費精算</span></a>
+          <span class="status">判断待ち</span>
+          <time class="submittedAt" datetime="2026-01-15T03:42:58.467210Z">2026-01-15 12:42</time>
+        </li>
+        <li>
+          <span class="requestId" hidden>62e47dd9-2074-473d-8b16-047e5d88878b</span>
+          <a href="request.html" class="goRequest" title="Open my request"><span class="title">展示会案内の印刷費</span></a>
+          <span class="status">判断待ち</span>
+          <time class="submittedAt" datetime="2026-01-15T03:10:33.891968Z">2026-01-15 12:10</time>
+        </li>
+        <li>
+          <span class="requestId" hidden>18fcf2eb-6b58-4e30-a1da-643a49fedea9</span>
+          <a href="request.html" class="goRequest" title="Open my request"><span class="title">ノート PC の購入</span></a>
+          <span class="status">承認済み</span>
+          <time class="submittedAt" datetime="2026-01-14T06:35:23.745294Z">2026-01-14 15:35</time>
+        </li>
+      </ul>
+      <nav>
+        <span class="page">1</span> / <span class="lastPage">2</span>
+        <a href="myrequestlist.html?page=2" class="goMyRequestList" title="List my requests">次へ</a>
+      </nav>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Approval Workflow</footer>
+</body>
+</html>

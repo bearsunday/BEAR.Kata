@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MyVendor\Approval\Resource\App;
+
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
+use BEAR\Resource\Annotation\JsonSchema;
+use BEAR\Resource\Annotation\Link;
+use MyVendor\Approval\Auth\MemberGuard;
+use MyVendor\Approval\Permission\Permission;
+use MyVendor\Approval\Permission\RequiredPermission;
+use MyVendor\Approval\Query\RequestQueryInterface;
+use MyVendor\Approval\Resource\AppResource;
+use Ray\AuraSqlModule\Pagerfanta\Page;
+
+use function array_map;
+use function assert;
+use function ceil;
+use function count;
+use function max;
+use function min;
+
+#[NoHttpCache]
+class Inbox extends AppResource
+{
+    private const int PER_PAGE = 20;
+
+    public function __construct(
+        private readonly MemberGuard $guard,
+        private readonly RequestQueryInterface $requests,
+    ) {
+    }
+
+    #[RequiredPermission(Permission::Approver)]
+    #[Link(rel: 'goReview', href: 'app://self/review{?requestId}')]
+    #[Link(rel: 'goApprovalInbox', href: 'app://self/inbox{?page}')]
+    #[Link(rel: 'goMyRequestList', href: 'app://self/requests')]
+    #[JsonSchema(schema: 'approvalInbox.json')]
+    public function onGet(int $page = 1): static
+    {
+        $pages = $this->requests->pending($this->guard->member()->userId, self::PER_PAGE);
+        $lastPage = max(1, (int) ceil(count($pages) / self::PER_PAGE));
+        $page = min(max(1, $page), $lastPage);
+        $current = $pages[$page];
+        assert($current instanceof Page);
+        /** @var list<array{requestId: string, title: string, applicantName: string, amount: int, submittedAt: string}> $rows */
+        $rows = $current->data;
+        $this->body = [
+            'page' => $page,
+            'lastPage' => $lastPage,
+            'requests' => array_map(static fn (array $row): array => [
+                'requestId' => $row['requestId'],
+                'title' => $row['title'],
+                'applicantName' => $row['applicantName'],
+                'amount' => $row['amount'],
+                'submittedAt' => $row['submittedAt'],
+            ], $rows),
+        ];
+
+        return $this;
+    }
+}

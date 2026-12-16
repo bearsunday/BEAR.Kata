@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MyVendor\Approval\Resource\App;
+
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
+use MyVendor\Approval\Auth\MemberGuard;
+use MyVendor\Approval\Entity\RequestStatus;
+use MyVendor\Approval\Permission\Permission;
+use MyVendor\Approval\Permission\RequiredPermission;
+use MyVendor\Approval\Query\RequestCommandInterface;
+use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\ClockInterface;
+use MyVendor\Approval\Service\RequestAccessInterface;
+use MyVendor\Approval\Service\Timestamp;
+
+#[NoHttpCache]
+class RequestSubmit extends AppResource
+{
+    public function __construct(
+        private readonly MemberGuard $guard,
+        private readonly RequestAccessInterface $access,
+        private readonly RequestCommandInterface $requestCmd,
+        private readonly ClockInterface $clock,
+    ) {
+    }
+
+    /** A repeated submit changes nothing and answers 303. */
+    #[RequiredPermission(Permission::Member)]
+    public function onPut(string $requestId): static
+    {
+        if ($this->access->owned($this->guard->member(), $requestId) === null) {
+            return $this->notFound();
+        }
+
+        if ($this->requestCmd->submit($requestId, new Timestamp($this->clock->now()))->count === 0) {
+            return $this->afterNoChange($requestId);
+        }
+
+        return $this->seeOther($this->requestLocation($requestId));
+    }
+
+    private function afterNoChange(string $requestId): static
+    {
+        $current = $this->access->owned($this->guard->member(), $requestId);
+        if ($current === null) {
+            return $this->notFound();
+        }
+
+        return $current->status === RequestStatus::Submitted
+            ? $this->seeOther($this->requestLocation($requestId))
+            : $this->conflict($current->status, '提出できません');
+    }
+}

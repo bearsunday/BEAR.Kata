@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>稟議 - 承認ワークフロー</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="myrequestlist.html">承認ワークフロー</a>
+    <nav>
+      <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">自分の稟議</a>
+      <a href="approvalinbox.html" class="goApprovalInbox" title="Open my approval inbox">承認待ち</a>
+    </nav>
+  </header>
+  <main>
+    <section class="Request">
+      <span class="requestId" hidden>b2711d1f-0fae-4b55-8696-8bc1de7e409a</span>
+      <h1 class="title">新年会の費用</h1>
+      <span class="status">差し戻し</span>
+      <dl>
+        <dt>申請者</dt><dd class="applicantName">山田花子</dd>
+        <dt>金額</dt><dd class="amount">91,960</dd>
+        <dt>提出</dt><dd><time class="submittedAt" datetime="2025-12-11T05:03:05.008999Z">2025-12-11 14:03</time></dd>
+        <dt>本文</dt><dd class="body">参加者は 12 名です。</dd>
+        <dt>承認者のコメント</dt><dd class="comment">見積書の金額が申請と合っていません。直して出し直してください。</dd>
+      </dl>
+      <form method="get" action="request.html" class="doSubmitRequest">
+        <input type="hidden" name="requestId" value="b2711d1f-0fae-4b55-8696-8bc1de7e409a" class="requestId">
+        <button type="submit" title="Submit for approval">出し直す</button>
+      </form>
+      <form method="get" action="request.html" class="doWithdrawRequest">
+        <input type="hidden" name="requestId" value="b2711d1f-0fae-4b55-8696-8bc1de7e409a" class="requestId">
+        <button type="submit" title="Withdraw the request">取り下げる</button>
+      </form>
+      <nav>
+        <a href="history.html" class="goHistory" title="See the decision history">判断の履歴</a>
+        <a href="myrequestlist.html" class="goMyRequestList" title="List my requests">一覧へ</a>
+      </nav>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Approval Workflow</footer>
+</body>
+</html>

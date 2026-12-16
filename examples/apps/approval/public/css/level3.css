@@ -1,0 +1,360 @@
+/* level3.css — Production quality */
+/* Selectors are elements and ALPS descriptor ids only; the HTML has no classes for looks. */
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #fff;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --border: #e3e6ea;
+  --accent: #3b5bdb;
+  --accent-dark: #2f49b0;
+  --accent-weak: #eef2ff;
+  --danger: #c92a2a;
+  --danger-border: #f1c0c0;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(31 35 40 / 0.04), 0 2px 12px rgb(31 35 40 / 0.03);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); }
+h1 { margin: 0 0 1.5rem; font-size: 1.6rem; line-height: 1.3; letter-spacing: -0.01em; }
+p { margin: 0 0 1rem; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+time, .amount, .fileSize, .waitingDays { font-variant-numeric: tabular-nums; }
+
+/* Header */
+body > header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem max(1.5rem, calc((100% - 52rem) / 2 + 1.5rem));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+body > header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+body > header > a::before {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9rem;
+}
+body > header > nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-left: auto; }
+body > header > nav > a { color: var(--muted); font-size: 0.88rem; text-decoration: none; }
+body > header > nav > a:hover { color: var(--text); }
+.doSignOut {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--border);
+}
+.userName { font-size: 0.88rem; font-weight: 600; }
+.doSignOut button {
+  min-height: 0;
+  padding: 0.25rem 0.75rem;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.doSignOut button:hover { border-color: var(--text); background: var(--surface); color: var(--text); }
+
+main { max-width: 52rem; margin: 2.5rem auto 4rem; padding: 0 1.5rem; }
+
+/* Form controls */
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+input, textarea, select {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+textarea { min-height: 2.5rem; resize: vertical; }
+input[type="file"] { height: auto; padding: 0.4rem; font-size: 0.85rem; }
+input:focus, textarea:focus, select:focus {
+  outline: 3px solid var(--accent-weak);
+  border-color: var(--accent);
+}
+button {
+  min-height: 2.5rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
+form { margin: 0; }
+
+/* Secondary and destructive actions */
+:is(.doUpdateDraft, .doAttachDocument, .doWithdrawRequest, .doSendBackRequest, .doRemoveAttachment) button {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+:is(.doUpdateDraft, .doAttachDocument, .doWithdrawRequest, .doSendBackRequest, .doRemoveAttachment) button:hover { border-color: var(--text); background: var(--surface); }
+:is(.doDiscardDraft, .doRejectRequest) button {
+  border-color: var(--danger-border);
+  background: var(--surface);
+  color: var(--danger);
+}
+:is(.doDiscardDraft, .doRejectRequest) button:hover { border-color: var(--danger); background: var(--danger); color: #fff; }
+
+/* Cards */
+.doCreateDraft,
+:is(.RequestList, .ApprovalQueue) > ul,
+main > ul:has(.doSignInAs),
+.Request {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* A form whose fields sit left of its button */
+.doCreateDraft,
+.doUpdateDraft,
+.doAttachDocument,
+:is(.doApproveRequest, .doSendBackRequest, .doRejectRequest) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: 0.75rem;
+  align-items: end;
+}
+.doCreateDraft { margin-bottom: 1.5rem; padding: 1.1rem 1.25rem; }
+:is(.doCreateDraft, .doUpdateDraft) label:has(> .description) { grid-column: 1; }
+:is(.doCreateDraft, .doUpdateDraft) button { grid-column: 2; }
+
+/* Rows of requests: the same column for the same descriptor in every row */
+:is(.RequestList, .ApprovalQueue) > ul { overflow: hidden; }
+:is(.RequestList, .ApprovalQueue) > ul li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem 5.5rem 5.5rem 8.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+}
+:is(.RequestList, .ApprovalQueue) > ul li + li { border-top: 1px solid var(--border); }
+:is(.RequestList, .ApprovalQueue) > ul li:hover { background: #fafbfc; }
+:is(.RequestList, .ApprovalQueue) li > * { grid-row: 1; }
+:is(.RequestList, .ApprovalQueue) .goRequest {
+  grid-column: 1;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.RequestList, .ApprovalQueue) .goRequest:hover { color: var(--accent); }
+:is(.RequestList, .ApprovalQueue) li > .amount { grid-column: 2; font-weight: 600; text-align: right; }
+:is(.RequestList, .ApprovalQueue) li > :is(.status, .requesterName) { grid-column: 3; justify-self: start; }
+:is(.RequestList, .ApprovalQueue) li > .requesterName { color: var(--muted); font-size: 0.88rem; }
+:is(.RequestList, .ApprovalQueue) li > .waitingDays { grid-column: 4; justify-self: start; }
+:is(.RequestList, .ApprovalQueue) li > time { grid-column: 5; color: var(--muted); font-size: 0.82rem; text-align: right; }
+
+.status,
+.waitingDays {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status { border: 1px solid var(--border); background: var(--bg); }
+.waitingDays { background: var(--accent-weak); color: var(--accent); }
+
+.emptyMessage {
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Paging */
+:is(.RequestList, .ApprovalQueue) > nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+:is(.RequestList, .ApprovalQueue) > nav a {
+  margin: 0 0.5rem;
+  padding: 0.2rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+:is(.RequestList, .ApprovalQueue) > nav a:hover { border-color: var(--text); }
+
+/* One request: title and status, then who and when, the amount, and the rest */
+.Request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 1.75rem 2rem 2rem;
+}
+.Request > * { flex-basis: 100%; order: 4; }
+.Request > .title { flex: 0 1 auto; order: 0; margin-bottom: 0; }
+.Request > .status { flex-basis: auto; order: 0; }
+/* A line break between the title row and who and when */
+.Request::before { content: ""; flex-basis: 100%; order: 1; }
+.Request > :is(.requesterName, .submittedAt) { flex-basis: auto; order: 2; margin-top: 0.35rem; color: var(--muted); font-size: 0.85rem; }
+.Request > .requesterName + .submittedAt::before { content: "·"; margin-right: 0.75rem; }
+.Request > .amount { order: 3; margin: 1rem 0 0.25rem; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+.Request > .description { margin: 0.5rem 0 0; white-space: pre-line; }
+.Request > .description:empty { display: none; }
+.Request > :is(ul, ol):not(:has(li)) { display: none; }
+
+/* Attachments */
+.Request > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.Request > ul li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.88rem;
+}
+.goAttachment { color: var(--text); font-weight: 500; text-decoration: none; }
+.goAttachment:hover { color: var(--accent); text-decoration: underline; }
+.fileSize { color: var(--muted); font-size: 0.78rem; }
+.doRemoveAttachment button { min-height: 0; padding: 0.1rem 0.55rem; font-size: 0.75rem; }
+
+/* History */
+.Request > ol { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.Request > ol li { position: relative; padding: 0 0 1.1rem 1.6rem; font-size: 0.9rem; }
+.Request > ol li:last-child { padding-bottom: 0; }
+.Request > ol li::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  left: 0;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.Request > ol li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.2rem;
+  bottom: 0.15rem;
+  left: calc(0.325rem - 0.5px);
+  width: 1px;
+  background: var(--border);
+}
+.eventType { margin-right: 0.5rem; font-weight: 700; }
+.actorName { margin-right: 0.5rem; }
+.occurredAt { color: var(--muted); font-size: 0.8rem; }
+.remark {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg);
+  white-space: pre-line;
+}
+
+/* Actions on one request */
+.Request > form { margin-top: 1rem; }
+.Request > :is(ul, ol) + form { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.Request > :is(.doSubmitRequest, .doDiscardDraft, .doWithdrawRequest) { flex-basis: auto; margin-top: 1.5rem; padding-top: 0; border-top: 0; }
+.Request > .doDiscardDraft { margin-left: auto; }
+
+/* Trial sign-in */
+main > p { color: var(--muted); }
+main > ul:has(.doSignInAs) { overflow: hidden; }
+main > ul:has(.doSignInAs) li + li { border-top: 1px solid var(--border); }
+.doSignInAs { display: block; padding: 0.85rem 1.25rem; color: var(--text); font-weight: 600; text-decoration: none; }
+.doSignInAs:hover { background: var(--accent-weak); color: var(--accent); }
+
+/* Messages */
+[role="alert"] {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid #ecd9a0;
+  border-radius: var(--radius);
+  background: #fffaeb;
+  color: var(--text);
+}
+ul[role="alert"] { padding-left: 2.2rem; list-style: disc; }
+
+@media (max-width: 40rem) {
+  body > header { padding: 0.75rem 1rem; }
+  .doSignOut { padding-left: 0; border-left: 0; }
+  main { margin-top: 1.5rem; padding: 0 1rem; }
+  .doCreateDraft,
+  .doUpdateDraft,
+  .doAttachDocument,
+  :is(.doApproveRequest, .doSendBackRequest, .doRejectRequest) { grid-template-columns: 1fr; }
+  :is(.doCreateDraft, .doUpdateDraft) :is(label, button) { grid-column: auto; }
+  :is(.RequestList, .ApprovalQueue) > ul li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.8rem 1rem; }
+  :is(.RequestList, .ApprovalQueue) .goRequest { flex-basis: 100%; }
+  .Request { padding: 1.25rem; }
+}
