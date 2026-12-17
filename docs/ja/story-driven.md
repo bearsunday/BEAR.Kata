@@ -249,7 +249,7 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    ```bash
    php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("alps.json"), 9)), "+/", "-_"), "="), "\n";'
    ```
-   利用者がエディタで直したら、**Share URL** の URL を返してもらう。`#profile=` のあとを戻して `alps.json` との差を見て、変わった行を `alps.json` に写す。
+   利用者には「Preview で開きます。変えたいところがあれば、表示を Document に切り替えて（F8）直し、**Share URL** を押してコピーされた URL を返してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。URL が返ってきたら、`#profile=` のあとを戻して `alps.json` との差を見て、変わった行を `alps.json` に写す。
    ```bash
    php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff alps.json -
    ```
