@@ -394,11 +394,11 @@ Empty data set provided by data provider
 この失敗は、骨組みが動いている証拠にならない。そこで、`Stories::followable()` に最初の row を 1 つ書く。8 章で最初に緑にする row である。
 
 ```php
-'利用者がやることをリストに分ける' => [
-    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => '勉強']) . ',self:goListIndex',
+'User splits todos into lists' => [
+    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => 'Study']) . ',self:goListIndex',
     'code' => 200,
     'path' => '/lists',
-    'body' => ['lists.8.listName' => '勉強', 'lists.8.openCount' => 0],
+    'body' => ['lists.8.listName' => 'Study', 'lists.8.openCount' => 0],
 ],
 ```
 
@@ -433,7 +433,7 @@ php vendor/bin/phpunit tests/Story/ResourceStoryTest.php
 ```
 
 ```text
-1) MyVendor\Todo\Story\ResourceStoryTest::testStory with data set "利用者がやることをリストに分ける" ('app://self/lists#link=self:do...tIndex', 200, '/lists', ['勉強', 0])
+1) MyVendor\Todo\Story\ResourceStoryTest::testStory with data set "User splits todos into lists" ('app://self/lists#link=self:do...tIndex', 200, '/lists', ['Study', 0])
 BEAR\Resource\Exception\ResourceNotFoundException: app://self/lists
 ```
 

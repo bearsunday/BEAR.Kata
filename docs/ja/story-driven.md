@@ -20,7 +20,7 @@
 - 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.4.0、`jq`、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。
 - 成果物（`stories.md`、`tags.html`、`kata.md`、row の名前と `description`、見本データ、画面の文言）と報告は、利用者がストーリーを書いた言語で書く。README は英語で書く（[`app-readme`](../../kata/app-readme.md)）。検査の `grep` が読む印は、言語ごとに次のとおりである。ほかの言語では、同じ役の印をその言語で決め、`grep` をその印に替える。`kata.md` の BDR の表の見出しは、どの言語でも `BDR` で始める（[手順 3](#step-3) の検査が `## BDR` で探す）。
 
-| 印 | 日本語（todo） | 英語 |
+| 印 | 日本語 | 英語（todo） |
 |---|---|---|
 | ストーリーの行 | `- 利用者として、〜たい。〜ため。` | `- As a user, I want to … so that ….` |
 | 決まりの行 | `  - 決まり: …` | `  - Rule: …` |
@@ -162,8 +162,8 @@
 
 ```bash
 cd examples/apps/todo
-grep -c '^- .*として、.*たい。.*ため。$' stories.md   # 9（「〜として、〜たい。〜ため。」の行）
-grep -c '^  - 決まり:' stories.md      # 20
+grep -c '^- As .*, I want .* so that .*\.$' stories.md   # 9（「As a user, I want …, so that ….」の行）
+grep -c '^  - Rule:' stories.md      # 20
 ```
 
 数と、「作らないもの」と「失敗の見せ方」の節の有無は、報告に書く。
@@ -198,7 +198,7 @@ grep -c '^  - 決まり:' stories.md      # 20
 
 ```bash
 cd examples/apps/todo
-grep -c '^- .*として、.*たい。.*ため。$' stories.md   # 9
+grep -c '^- As .*, I want .* so that .*\.$' stories.md   # 9
 grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 ```
 
@@ -637,7 +637,7 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 
 ### 変更の種類 × 影響する成果物
 
-行は変更の種類、列は成果物。表の外にも、決まりの語句を `tutorial/*.md` と `stories.md` の「作らないもの」に書いていることがある（並び順なら「期日の近い順」「優先度は並びに使わない」）。語句で `grep` して直す。
+行は変更の種類、列は成果物。表の外にも、決まりの語句を `tutorial/*.md` と `stories.md` の「作らないもの」に書いていることがある（並び順なら「nearest due date」「The priority is not used for the order」）。語句で `grep` して直す。
 
 「直」は手で直す、「作」は生成コマンドで作り直す、「確」は直す必要がないかを確かめる、空欄は影響しない。
 
@@ -694,7 +694,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 
 ```bash
 cd examples/apps/todo
-grep -c '^- .*として、.*たい。.*ため。$' stories.md                    # ストーリー数
+grep -c '^- As .*, I want .* so that .*\.$' stories.md                    # ストーリー数
 grep -c '<dt id="flow-' tags.html                                       # tags.html のフロー数
 jq -r '.alps.descriptor[]|select(.tag)|.tag' alps.json | tr ' ' '\n' | grep '^flow-' | sort -u | wc -l   # alps.json が使うフロー数
 grep -o "'flow' => 'flow-[a-z-]*'" tests/Story/Stories.php | sort -u | wc -l                             # row が使うフロー数
@@ -736,7 +736,7 @@ todo では 4 つとも 9 になる。ずれたら、どれかが欠けている
 
 | 用語 | 意味 |
 |---|---|
-| ストーリー | 利用者が何を何のために望むかを書いた散文 1 本。`stories.md` の `利用者として〜したい。〜ため。` の行（ほかの言語は[始める前に](#before)） |
+| ストーリー | 利用者が何を何のために望むかを書いた散文 1 本。`stories.md` の `As a user, I want … so that ….` の行（ほかの言語は[始める前に](#before)） |
 | 決まり | ストーリーごとの、利用者に見えるルール。平易な言葉で書く。技術の語を入れない |
 | 作らないもの | 作らないと決めたことの一覧。利用者が承認する |
 | 立案の概要 | `stories.md` の段。誰が何のために使うか、決まり、作らないものを、利用者の言葉で書く |

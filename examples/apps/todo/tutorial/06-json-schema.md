@@ -249,8 +249,8 @@ $try('read it back', static fn () => $resource->get('app://self/todo', ['todoId'
 $try('create title=""', static fn () => $resource->post('app://self/todos', ['listId' => 2, 'title' => '']));
 $try('create listName=""', static fn () => $resource->post('app://self/lists', ['listName' => '']));
 $try('create 51 chars', static fn () => $resource->post('app://self/lists', ['listName' => str_repeat('a', 51)]));
-$try('create listName=勉強', static fn () => $resource->post('app://self/lists', ['listName' => '勉強']));
-$try('create duplicate', static fn () => $resource->post('app://self/lists', ['listName' => '仕事']));
+$try('create listName=Study', static fn () => $resource->post('app://self/lists', ['listName' => 'Study']));
+$try('create duplicate', static fn () => $resource->post('app://self/lists', ['listName' => 'Work']));
 ```
 
 変更しないリソースでの出力は次のとおり。`.../` は、アプリのディレクトリまでのパスを省いた印である。
@@ -261,15 +261,15 @@ read it back => 200 {"todoId":"00000000-0000-4000-8000-000000000001","listId":2,
 create title="" => BEAR\Resource\Exception\JsonSchemaRequestException: [title] Must be at least 1 characters long; [title] Does not match the regex pattern \S; by .../todo/var/json_validate/todo_create.json
 create listName="" => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at least 1 characters long; [listName] Does not match the regex pattern \S; by .../todo/var/json_validate/list_create.json
 create 51 chars => BEAR\Resource\Exception\JsonSchemaRequestException: [listName] Must be at most 50 characters long; by .../todo/var/json_validate/list_create.json
-create listName=勉強 => 201 {"listId":9,"listName":"勉強"}
-create duplicate => 409 {"message":"List name is already used","listName":"仕事"}
+create listName=Study => 201 {"listId":9,"listName":"Study"}
+create duplicate => 409 {"message":"List name is already used","listName":"Work"}
 ```
 
 以下は、リソースの属性やスキーマを一時的に書き換えて、同じスクリプトを実行した結果である。実験のあとは元に戻す。
 
 ### `params:` だけでは動かない
 
-`params:`（入力）を付けるときは、`schema:`（応答）も要る。`Lists::onPost` から `schema:` を外して、`probe.php` を実行すると、`create listName=勉強` の行が次のようになる。
+`params:`（入力）を付けるときは、`schema:`（応答）も要る。`Lists::onPost` から `schema:` を外して、`probe.php` を実行すると、`create listName=Study` の行が次のようになる。
 
 ```php
 #[JsonSchema(params: 'list_create.json')]
@@ -277,7 +277,7 @@ public function onPost(string $listName): static
 ```
 
 ```text
-create listName=勉強 => BEAR\Resource\Exception\JsonSchemaNotFoundException: .../todo/var/json_schema/
+create listName=Study => BEAR\Resource\Exception\JsonSchemaNotFoundException: .../todo/var/json_schema/
 ```
 
 201 を返したとき、応答の検査が `var/json_schema/` というディレクトリをスキーマとして探して落ちる。`vendor/bear/resource` の `JsonSchemaInterceptor` は、`schema` が空だと、リソースのクラスファイルと同名の `.json`（古い形式）を探す。それも無ければ、`schemaDir` に空のファイル名をつないだものをスキーマとして読もうとして落ちる。
@@ -285,7 +285,7 @@ create listName=勉強 => BEAR\Resource\Exception\JsonSchemaNotFoundException: .
 例外が出るのは、応答が検査される場合だけである。次に述べるとおり、検査は 200 と 201 に限られる。`schema:` を外したまま、409 を返す行は通る。
 
 ```text
-create duplicate => 409 {"message":"List name is already used","listName":"仕事"}
+create duplicate => 409 {"message":"List name is already used","listName":"Work"}
 ```
 
 そのため、`params:` だけで書いたメソッドは、成功の応答が 200 か 201 に変わるまで気づかれない。303 を返す書き込みにも、[`ListRename`](../src/Resource/App/ListRename.php) のように `schema:` を付けてある。

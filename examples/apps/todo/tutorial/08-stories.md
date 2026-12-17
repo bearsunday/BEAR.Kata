@@ -22,12 +22,12 @@
 row は連想配列で、キーは row の名前である。
 
 ```php
-'利用者がやることをリストに分ける' => [
-    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => '勉強']) . ',self:goListIndex',
+'User splits todos into lists' => [
+    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => 'Study']) . ',self:goListIndex',
     'code' => 200,
     'path' => '/lists',
-    'body' => ['lists.8.listName' => '勉強', 'lists.8.openCount' => 0],
-    'description' => '利用者がリストの一覧から新しいリスト「勉強」を作り、一覧に戻る。作ったリストは未完了 0 件で一覧の最後に出る。',
+    'body' => ['lists.8.listName' => 'Study', 'lists.8.openCount' => 0],
+    'description' => 'The user creates a new list "Study" from the list of lists and goes back to the list of lists. The new list comes last with 0 open todos.',
     'flow' => 'flow-user-split-lists',
 ],
 ```
@@ -41,7 +41,7 @@ row は連想配列で、キーは row の名前である。
 | `description` | 利用者の言葉で書いた 1 文。10 章の `story-docs` が読む |
 | `flow` | フローのタグ。row は必ずどれかのフローに属する |
 
-row の名前は、ストーリーと同じ言語で、誰が何をするかを書く。名前は golden のファイル名と Story Docs のページの名前になる。英字は小文字になり、文字と数字のほかは `-` になる（`利用者が期日と優先度を付けて-todo-を書き留める.stree.txt`）。名前は row ごとに一意でなければならない。
+row の名前は、ストーリーと同じ言語で、誰が何をするかを書く。名前は golden のファイル名と Story Docs のページの名前になる。英字は小文字になり、文字と数字のほかは `-` になる（`user-writes-down-a-todo-with-a-due-date-and-a-priority.stree.txt`）。名前は row ごとに一意でなければならない。
 
 テストは `description` と `flow` を見ない。[`ResourceStoryTest`](../tests/Story/ResourceStoryTest.php) は 4 つの値だけを `assertStory()` に渡す。
 
@@ -65,21 +65,21 @@ public function testStory(string $uri, int $code, string $path, array $body, mix
 
 ### `#link=` の query は `http_build_query()` で組む
 
-`#link=` の query に日本語をそのまま書くと、row を書いた時点で落ちる。
+`#link=` の query に空白や日本語などをそのまま書くと、row を書いた時点で落ちる。
 
 ```bash
 cd examples/apps/todo
 php -r 'require "vendor/autoload.php";
 $r = BEAR\Dev\Story\StoryResource::create("MyVendor\Todo", "test-hal-api-app");
-try { $r->get("app://self/lists#link=self:doCreateList?listName=勉強,self:goListIndex"); }
+try { $r->get("app://self/lists#link=self:doCreateList?listName=Study room,self:goListIndex"); }
 catch (Throwable $e) { echo get_class($e), ": ", $e->getMessage(), "\n"; }'
 ```
 
 ```
-BEAR\Resource\Exception\UriException: app://self/lists#link=self:doCreateList?listName=勉強,self:goListIndex
+BEAR\Resource\Exception\UriException: app://self/lists#link=self:doCreateList?listName=Study room,self:goListIndex
 ```
 
-`http_build_query(['listName' => '勉強'])` が返す `listName=%E5%8B%89%E5%BC%B7` を使うと通る。非 ASCII の値は、row では必ずこの形で書く。リソースの失敗ではなく row の書き方の誤りである。
+`http_build_query(['listName' => 'Study room'])` が返す `listName=Study+room` を使うと通る。空白や非 ASCII（たとえば日本語）の値は、row では必ずこの形で書く。リソースの失敗ではなく row の書き方の誤りである。
 
 ## 2. フロー 1 本の進め方
 
@@ -89,15 +89,15 @@ BEAR\Resource\Exception\UriException: app://self/lists#link=self:doCreateList?li
 
 根拠を row にする。row は 2 つになる。
 
-- 成功: 「勉強」を作って一覧に戻る（上の row）
-- 失敗: 既にある「仕事」で作ろうとして 409 になる
+- 成功: 「Study」を作って一覧に戻る（上の row）
+- 失敗: 既にある「Work」で作ろうとして 409 になる
 
 ```php
-'利用者は同じ名前のリストを 2 つ作れない' => [
-    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => '仕事']),
+'User cannot create two lists with the same name' => [
+    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => 'Work']),
     'code' => 409,
     'path' => '/lists',
-    'body' => ['message' => 'List name is already used', 'listName' => '仕事'],
+    'body' => ['message' => 'List name is already used', 'listName' => 'Work'],
     ...
 ```
 
@@ -156,7 +156,7 @@ public function onGet(int $listId, int|null $done = null, int $page = 1): static
 
 - 並び順は、未完了が先。未完了の中は期日の早い順で、期日なしが最後。完了済みはそのあとで、同順位は `todoId` 順である。
 - 並び順の実装は、Fake（`tests/Fake/FakeSqlQuery.php`）が `usort`、実 DB（9 章）が `ORDER BY completed_at IS NOT NULL, due_date IS NULL, due_date, id` である。
-- 並び順を確かめる row は `利用者が終わっていない ToDo を期日の近い順に先に見る` で、`todos.0`、`todos.12`、`todos.13`、`todos.17`、`todos.18` を見る。
+- 並び順を確かめる row は `User sees the todos that are not done first, nearest due date first` で、`todos.0`、`todos.12`、`todos.13`、`todos.17`、`todos.18` を見る。
 - 1 ページは 20 件（`PER_PAGE`）である。`lastPage` は件数を 20 で割って切り上げた値で、0 件でも 1 になる。
 - `page` は 1 から `lastPage` の範囲に丸められる。範囲外を渡しても例外にならない。
 - `done` は `1` で完了済みだけ、`0` で未完了だけを返す。省くと両方を返す。
@@ -218,7 +218,7 @@ if ($this->list->byName($listName) !== null) {
 golden がまだないので、row は次の失敗で止まる。これが最後の red である。
 
 ```
-No golden file at .../tests/Story/golden/利用者がやることをリストに分ける.stree.txt. Review .../var/tmp/story-received/利用者がやることをリストに分ける.stree.txt and move it to the golden path to accept.
+No golden file at .../tests/Story/golden/user-splits-todos-into-lists.stree.txt. Review .../var/tmp/story-received/user-splits-todos-into-lists.stree.txt and move it to the golden path to accept.
 ```
 
 実行すると、受け取った木が `var/tmp/story-received/` に書かれる。
@@ -237,7 +237,7 @@ No golden file at .../tests/Story/golden/利用者がやることをリストに
 ```
 
 ```
-Accepted: .../tests/Story/golden/利用者がやることをリストに分ける.stree.txt
+Accepted: .../tests/Story/golden/user-splits-todos-into-lists.stree.txt
 ```
 
 `story-accept` は、名前の一部を引数にして 1 本ずつ承認できる（`story-accept リストに分ける`）。引数なしは `var/tmp/story-received/` にあるものを全部承認する。受け取った木を読まずに引数なしで流すと、golden が「通っているだけ」の記録になる。
@@ -273,11 +273,11 @@ OK (17 tests, 105 assertions)
 `flow-user-pick-next` の 1 row 目は、前のフローで作った `goTodoList` だけで通った。red を見ないまま green になった row は、期待値が実際に検査されているかを疑う。確かめるには、期待値を 1 つだけわざと変えて、落ちるのを見る。
 
 ```php
-'body' => ['lists.8.listName' => '勉強し', 'lists.8.openCount' => 0],
+'body' => ['lists.8.listName' => 'Studyx', 'lists.8.openCount' => 0],
 ```
 
 ```
-1) ...ResourceStoryTest::testStory with data set "利用者がやることをリストに分ける" (...)
+1) ...ResourceStoryTest::testStory with data set "User splits todos into lists" (...)
 lists.8.listName
 Failed asserting that two strings are identical.
 ```
@@ -302,13 +302,13 @@ body の期待値が違って red になるのは、このように期待値を�
 
 ```php
 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?'
-    . http_build_query(['title' => '見積もりを送り直す', 'priority' => 'high']),
+    . http_build_query(['title' => 'Resend the estimate', 'priority' => 'high']),
 'code' => 200,
 'path' => '/todo',
 'body' => [
-    'title' => '見積もりを送り直す',
+    'title' => 'Resend the estimate',
     'priority' => 'high',
-    'note' => '午前中に済ませる',
+    'note' => 'Do it in the morning',
     'dueDate' => '2026-01-05',
     'done' => false,
 ],
@@ -320,7 +320,7 @@ body の期待値が違って red になるのは、このように期待値を�
 
 ### 4.1 golden の中身
 
-`利用者が終わった-todo-に印を付ける.stree.txt` の先頭を示す（[全体](../tests/Story/golden/利用者が終わった-todo-に印を付ける.stree.txt)）。
+`user-marks-a-finished-todo-as-done.stree.txt` の先頭を示す（[全体](../tests/Story/golden/user-marks-a-finished-todo-as-done.stree.txt)）。
 
 ```
 link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
@@ -375,7 +375,7 @@ golden に body は入らない。入るのは URI、メソッド、params、cod
 
 ### 4.2 row は独立している
 
-row の間で Fake の状態は持ち越されない。row ごとに Fake が作り直される。`利用者が ToDo を直しても、直さなかった項目は残る` が題名を変えても、次の `利用者が ToDo の期日を外す` の `body` は元の題名（`'見積もりを送る'`）を期待し、通る。row の順番を入れ替えても結果は変わらない。
+row の間で Fake の状態は持ち越されない。row ごとに Fake が作り直される。`User edits a todo and the fields left alone stay` が題名を変えても、次の `User removes the due date of a todo` の `body` は元の題名（`'Send the estimate'`）を期待し、通る。row の順番を入れ替えても結果は変わらない。
 
 row は 1 つのリクエストの鎖で閉じる。「前の row で作ったものを次の row で使う」書き方はできない。必要なら、1 つの鎖の中で作ってから使う。
 
@@ -392,12 +392,12 @@ row は 1 つのリクエストの鎖で閉じる。「前の row で作った�
 - 3 本の row に `'flow' => 'flow-user-rename-list'`（2 本）と `'flow' => 'flow-user-delete-list'`（1 本）を付けた。
 
 ```php
-'利用者がリストの名前を直す' => [
-    'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'そのうち']),
+'User renames a list' => [
+    'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'Later']),
     'code' => 200,
     'path' => '/todos',
-    'body' => ['listId' => 7, 'listName' => 'そのうち'],
-    'description' => '利用者がリスト「いつかやる」の名前を「そのうち」に変える。',
+    'body' => ['listId' => 7, 'listName' => 'Later'],
+    'description' => 'The user renames the list "Someday" to "Later".',
     'flow' => 'flow-user-rename-list',
 ],
 ```
@@ -409,7 +409,7 @@ row は 1 つのリクエストの鎖で閉じる。「前の row で作った�
 名前の変更が 409 になる row を見る。
 
 ```php
-'利用者はリストの名前をほかのリストと同じ名前に直せない' => [
+'User cannot rename a list to the name of another list' => [
     ...
     'code' => 409,
     'path' => '/list-rename',
@@ -448,7 +448,7 @@ row の入口は GET である。存在しない ToDo への `doCompleteTodo` �
 app://self/todos?listId=1#link=self:goTodo?todoId=<ない id>,self:doCompleteTodo
 ```
 
-`goTodo` が先に 404 を返し、鎖はそこで止まる（code が 400 以上の応答で鎖は止まる）。404 の row は `goTodo` までを検査する（`利用者は消した ToDo を開けない`）。`TodoComplete` の 404 の分岐は、どの row も通らない。リソースを直接呼ぶと確かめられる。
+`goTodo` が先に 404 を返し、鎖はそこで止まる（code が 400 以上の応答で鎖は止まる）。404 の row は `goTodo` までを検査する（`User cannot open a deleted todo`）。`TodoComplete` の 404 の分岐は、どの row も通らない。リソースを直接呼ぶと確かめられる。
 
 ```bash
 php -r 'require "vendor/autoload.php";
@@ -502,7 +502,7 @@ echo $ro->code, " ", json_encode($ro->body), "\n";'
 public static function apiOnly(): array
 {
     return [
-        '利用者が印の付いた ToDo にもう一度印を付ける' => [
+        'User marks a todo that is already marked' => [
             'uri' => 'app://self/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd#link=self:doCompleteTodo',
             'code' => 200,
             'path' => '/todo',

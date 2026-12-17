@@ -171,7 +171,7 @@ SELECT id, list_id, title, note, due_date, priority, completed_at
 
 [`var/db/sql/todo_list.sql`](../var/db/sql/todo_list.sql)
 
-未完了が先、期日の近い順、期日なしは後、最後に `id` である。row `利用者が終わっていない ToDo を期日の近い順に先に見る` がこの並びを見る。
+未完了が先、期日の近い順、期日なしは後、最後に `id` である。row `User sees the todos that are not done first, nearest due date first` がこの並びを見る。
 
 書き込みの SQL は、WHERE が最終判断をする。
 
@@ -201,14 +201,14 @@ Ray.MediaQuery 1.2.0 の `SqlQuery` は、ファイルに `;` が 1 つでもあ
 ```text
 There was 1 failure:
 
-1) MyVendor\Todo\Story\PersistedStoryTest::testStory with data set "利用者が要らなくなったリストを消す" (...)
+1) MyVendor\Todo\Story\PersistedStoryTest::testStory with data set "User deletes a list no longer needed" (...)
 lists.5.listName
 Failed asserting that two strings are identical.
 --- Expected
 +++ Actual
 @@ @@
--'いつかやる'
-+'引っ越し'
+-'Someday'
++'Moving'
 ```
 
 ToDo だけが消え、リストが残る。エラーは出ない。`doDeleteList` は 303 を返し、Fake の土台で流した row は通る。実 DB で `/lists` を読み戻して、初めて分かる。
@@ -364,7 +364,7 @@ Fake が変換前のオブジェクトを受け取って整形する点は、[7 
 ```text
 There were 3 errors:
 
-1) MyVendor\Todo\Story\ResourceStoryTest::testStory with data set "利用者が終わった ToDo に印を付ける" (...)
+1) MyVendor\Todo\Story\ResourceStoryTest::testStory with data set "User marks a finished todo as done" (...)
 BEAR\Resource\Exception\BadRequestException: Invalid parameter type
 ...
 Caused by
@@ -389,7 +389,7 @@ Skeleton のものと違うのは、次の 3 点である。
 
 - 入口のコンテキストは `hal-api-app` にする。row の `uri` は `app://self/...` である。`hal-app` の入口は `/todos` を `page://self/todos` に回すので、ページの応答にない `doDeleteList` などを探して `LinkRelException` で落ちた。
 - 入口が使う DB は、row ごとに `var/db/test.sqlite3` をコピーした `var/db/http.sqlite3` である。要求ごとにサーバーのプロセスが変わるので、メモリの Fake では、書き込みが次の要求に残らない。
-- body は比べず、コードとパスだけを見る。サーバーは実の時計と UUID で動く。body を比べると、完了日時を見る「利用者が終わった ToDo に印を付ける」が、Fake の時計の値と合わずに落ちた。body は Fake の土台と実 DB の row が見る。
+- body は比べず、コードとパスだけを見る。サーバーは実の時計と UUID で動く。body を比べると、完了日時を見る「User marks a finished todo as done」が、Fake の時計の値と合わずに落ちた。body は Fake の土台と実 DB の row が見る。
 
 ## 確かめる
 

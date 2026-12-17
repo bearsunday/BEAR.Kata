@@ -18,7 +18,7 @@
 
 フローは、アクターが 1 つの目的を果たそうとして辿る遷移のまとまりである。途中で失敗して終わる遷移も含む。`tags.html` に、このアプリのフローの定義が書いてある。
 
-> 利用者が 1 つの目的を果たそうとして辿る遷移のまとまりで、途中で失敗して終わる所も含む。目的への道筋にない遷移は、状態を変えるものでもストーリーに入れない。
+> A group of transitions a user follows to reach one goal, including where it fails along the way. A transition that is not on the way to the goal is left out of the story, even if it changes state.
 
 最後の一文が境目を決める。データを書き換える遷移でも、どのストーリーの道筋にもなければ、フローに入れない。フローに入らない遷移が見つかったら、遷移を消すのではなく、ストーリーが足りないと考える。このアプリでは、リスト名の変更とリストの削除がこれに当たり、ストーリーを 2 本（名前を直す、消す）足して、`flow-user-rename-list` と `flow-user-delete-list` に入れた（[1 章](01-stories.md#4-受け取って校正する)、[付録](appendix-back-edges.md)）。
 
@@ -28,15 +28,15 @@
 
 | ストーリー | フローのタグ |
 |---|---|
-| やることをリストに分けたい | `flow-user-split-lists` |
-| 期日と優先度を付けて書き留めたい | `flow-user-write-todo` |
-| 未完了を先に見たい | `flow-user-pick-next` |
-| 内容を後から直したい | `flow-user-edit-todo` |
-| 終わった印を付けたい | `flow-user-mark-done` |
-| 間違えて付けた印を外したい | `flow-user-unmark-done` |
-| 片付けたい | `flow-user-clean-up` |
-| リストの名前を直したい | `flow-user-rename-list` |
-| 要らなくなったリストを消したい | `flow-user-delete-list` |
+| split todos into lists | `flow-user-split-lists` |
+| write down with a due date and a priority | `flow-user-write-todo` |
+| see the todos that are not done first | `flow-user-pick-next` |
+| change a todo later | `flow-user-edit-todo` |
+| mark a todo as done | `flow-user-mark-done` |
+| unmark a todo marked by mistake | `flow-user-unmark-done` |
+| clear out todos | `flow-user-clean-up` |
+| rename a list | `flow-user-rename-list` |
+| delete a list no longer needed | `flow-user-delete-list` |
 
 asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス上の道のり）、`feature-`（機能領域）などの接頭辞に意味を割り当てている。ほかの接頭辞も使える。`flow-<アクター>-<動詞句>` はこのアプリの命名である。接頭辞の一覧は asd の [ALPS Tag Vocabulary](https://github.com/alps-asd/app-state-diagram/blob/v2.4.0/docs/tag-vocabulary.md) にある。
 
@@ -48,9 +48,9 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 
 ```html
 <section data-facet="actor">
-  <h2>アクター（<code>actor-*</code>）</h2>
+  <h2>Actors (<code>actor-*</code>)</h2>
   <dl>
-    <dt id="actor-user">利用者</dt><dd>自分のリストと ToDo を扱う。</dd>
+    <dt id="actor-user">User</dt><dd>Works with their own lists and todos.</dd>
   </dl>
 </section>
 ```
@@ -58,10 +58,10 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 フローは 3 つを持つ。担当のアクター（`data-actor`）、またがる機能領域（`data-spans`）、そして `<dd>` の中の目的と根拠である。
 
 ```html
-<dt id="flow-user-write-todo" data-actor="user" data-spans="feature-todo">期日と優先度を付けて書き留める</dt>
-<dd>利用者がリストに ToDo を足し、期日と優先度を付ける。
-  <p data-role="goal">ToDo が期日と優先度の付いた未完了の ToDo として記録されている。</p>
-  <p data-role="evidence">足した ToDo に期日と優先度が出て、完了の印は付いていない。</p>
+<dt id="flow-user-write-todo" data-actor="user" data-spans="feature-todo">Write down with a due date and a priority</dt>
+<dd>The user adds a todo to a list and gives it a due date and a priority.
+  <p data-role="goal">The todo is recorded as an open todo with a due date and a priority.</p>
+  <p data-role="evidence">The new todo shows the due date and the priority, and is not marked as done.</p>
 </dd>
 ```
 
@@ -69,7 +69,7 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 
 ### 目的（`data-role="goal"`）
 
-目的は、フローが終わった時点で成り立っていることである。「記録されている」「できている」のように、結果で書く。動作（「入力する」）では書かない。
+目的は、フローが終わった時点で成り立っていることである。「is recorded」「There is …」のように、結果で書く。動作（「the user types」）では書かない。
 
 ### 根拠（`data-role="evidence"`）
 
@@ -77,24 +77,24 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 
 | フロー | 根拠 |
 |---|---|
-| `flow-user-split-lists` | リストの一覧に、作ったリストが未完了 0 件で出る |
-| `flow-user-write-todo` | 足した ToDo に期日と優先度が出て、完了の印は付いていない |
-| `flow-user-pick-next` | 未完了の ToDo が完了した ToDo より前に、期日の近い順に並ぶ |
-| `flow-user-edit-todo` | 直した内容が出て、送らなかった項目は前の値のまま出る |
-| `flow-user-mark-done` | 印を付けた ToDo には完了日時が出る。もう一度付けても完了日時は最初のまま出る |
-| `flow-user-unmark-done` | 印を外した ToDo から、印と完了日時が消える |
-| `flow-user-clean-up` | リストの ToDo 一覧に、消した ToDo が出ない |
-| `flow-user-rename-list` | リストに新しい名前が出る。使われている名前には直せず、断られる |
-| `flow-user-delete-list` | 消したリストは、リストの一覧に出ない |
+| `flow-user-split-lists` | The new list appears in the list of lists with 0 open todos. |
+| `flow-user-write-todo` | The new todo shows the due date and the priority, and is not marked as done. |
+| `flow-user-pick-next` | In the todo list of a list, open todos come before done todos, nearest due date first. |
+| `flow-user-edit-todo` | The todo shows the new content, and fields that were not sent keep their previous values. |
+| `flow-user-mark-done` | A todo marked as done shows the completion time. Marking it again keeps the first completion time. |
+| `flow-user-unmark-done` | The mark and the completion time are gone from the unmarked todo. |
+| `flow-user-clean-up` | Deleted todos do not appear in the todo list of the list. |
+| `flow-user-rename-list` | The list shows the new name. A name already in use is refused. |
+| `flow-user-delete-list` | The deleted list does not appear in the list of lists. |
 
-根拠は [8 章](08-stories.md)で row の期待値になる。たとえば「リストの一覧に、作ったリストが未完了 0 件で出る」は、そのまま row の assert になっている。
+根拠は [8 章](08-stories.md)で row の期待値になる。たとえば「The new list appears in the list of lists with 0 open todos.」は、そのまま row の assert になっている。
 
 ```php
-'利用者がやることをリストに分ける' => [
-    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => '勉強']) . ',self:goListIndex',
+'User splits todos into lists' => [
+    'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => 'Study']) . ',self:goListIndex',
     'code' => 200,
     'path' => '/lists',
-    'body' => ['lists.8.listName' => '勉強', 'lists.8.openCount' => 0],
+    'body' => ['lists.8.listName' => 'Study', 'lists.8.openCount' => 0],
     ...
     'flow' => 'flow-user-split-lists',
 ],
@@ -180,7 +180,7 @@ Generated: /…/examples/apps/todo/var/tmp/todo-alps-200.html
 ## つまずきやすい所
 
 - **フローが機能の名前になる。** `flow-todo`、`flow-list` のような名前は、機能領域であって目的ではない。ストーリー 1 本につき 1 つのフロー（このアプリは 9 つ）を、目的で名付ける。目的ごとに分けると、後の row がどのフローの根拠かを言える。
-- **根拠が目的の言い換えになる。** 目的「用途ごとのリストができている」に対し、根拠は「リストの一覧に、作ったリストが未完了 0 件で出る」と、画面や応答で観察できる事実にする。
+- **根拠が目的の言い換えになる。** 目的「There is a list for each purpose.」に対し、根拠は「The new list appears in the list of lists with 0 open todos.」と、画面や応答で観察できる事実にする。
 - **語彙とタグの食い違いを CLI で探す。** `asd --validate` は見つけない。[3 章](03-alps.md#タグの綴りを検査するw005)を見る。
 - **`<dt>` 以外に `id` を付ける。** 語彙として読まれるのは `<dt>` の `id` だけである。ほかの要素の `id` は、タグとして扱われない。
 

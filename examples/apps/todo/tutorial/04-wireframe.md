@@ -68,7 +68,7 @@ classes | wc -l
 <li>
   <span class="todoId" hidden>d447aebc-2c14-4666-9879-41d2f4d6914a</span>
   <span class="done">open</span>
-  <a href="todo.html" class="goTodo" title="Open a todo"><span class="title">見積もりを送る</span></a>
+  <a href="todo.html" class="goTodo" title="Open a todo"><span class="title">Send the estimate</span></a>
   <time class="dueDate" datetime="2026-01-05">2026-01-05</time>
   <span class="priority">normal</span>
   <form method="get" action="todo.html" class="doCompleteTodo">
