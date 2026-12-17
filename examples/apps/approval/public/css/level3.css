@@ -11,6 +11,7 @@
   /* Orange marks BEAR, black is what you press, and red is kept for rejecting and deleting. */
   --accent: #efac3b;
   --accent-weak: #fdefd3;
+  --accent-ink: #7c4a03;
   --on-accent: #1f1f1f;
   --action: #191919;
   --action-dark: #000000;
@@ -140,7 +141,7 @@ textarea { height: auto; min-height: 5.5rem; resize: vertical; }
 input[type="file"] { height: auto; padding: 0.4rem; font-size: 0.85rem; }
 input:focus, textarea:focus, select:focus {
   outline: 3px solid var(--accent-weak);
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 button {
   min-height: 2.5rem;

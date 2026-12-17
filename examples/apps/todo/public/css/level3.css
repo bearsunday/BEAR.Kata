@@ -104,7 +104,7 @@ input, textarea, select {
 textarea { min-height: 2.5rem; resize: vertical; }
 input:focus, textarea:focus, select:focus {
   outline: 3px solid var(--accent-weak);
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 button {
   padding: 0.5rem 1.1rem;
