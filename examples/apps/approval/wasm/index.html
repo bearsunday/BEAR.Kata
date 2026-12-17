@@ -24,7 +24,8 @@
                         navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
                     });
                 }
-                location.replace('./');
+                // The server also answers /?reset and /?level=N with this page; the worker passes them to PHP.
+                location.replace('./' + location.search);
             }, error => {
                 status.textContent = `The app could not start: ${error.message}`;
             });

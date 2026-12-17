@@ -46,6 +46,13 @@ function expect(ok, message) {
 
 let r = await request('GET', '/lists');
 expect(r.status === 200 && r.html.includes('<form'), 'the lists page has no form');
+expect(r.html.includes('/css/level3.css'), 'the app does not start with the production look');
+
+// The rest runs with the wireframe look.
+r = await request('GET', '/?level=2');
+expect(r.status === 303 && r.location === '/lists', 'choosing a look does not go to the lists');
+r = await request('GET', '/lists');
+expect(r.html.includes('/css/level2.css') && !r.html.includes('/css/level3.css'), 'the chosen look is not used');
 
 r = await request('POST', '/lists', { listName: 'Smoke' });
 expect(r.status === 303 && r.location?.startsWith('/todos?listId='), 'creating a list does not redirect to its todos');
@@ -63,6 +70,7 @@ expect(r.status === 404, 'an unknown page is not 404');
 
 r = await request('GET', todos);
 expect(r.status === 200 && r.html.includes('Buy milk'), 'the todo is gone after an error page');
+expect(r.html.includes('/css/level2.css'), 'the chosen look is lost after an error page');
 
 r = await request('GET', '/?reset');
 expect(r.status === 200 && r.html.includes('The demo data has been reset.'), 'a reset does not say so');

@@ -100,6 +100,13 @@ expect(r.status === 303 && r.location === '/login', 'a visitor is not sent to si
 console.log('signed in as', await signInAs(false));
 r = await request('GET', '/requests');
 expect(r.status === 200 && r.html.includes('doCreateRequest'), 'the requests page has no create form');
+expect(r.html.includes('/css/level2.css'), 'the app does not start with the wireframe look');
+
+// The rest runs with the production look, through an attachment download and an error page.
+r = await request('GET', '/?level=3');
+expect(r.status === 303 && r.location === '/', 'choosing a look does not go to the start page');
+r = await request('GET', '/requests');
+expect(r.html.includes('/css/level3.css') && !r.html.includes('/css/level2.css'), 'the chosen look is not used');
 
 const form = csrf(r.html);
 r = await post('/requests', { ...form, title: '', body: 'x', amount: '1' });
@@ -166,6 +173,8 @@ r = await request('GET', `/request-history?requestId=${requestId}`);
 expect(r.status === 200 && r.html.includes('OK'), 'the applicant does not see the decision');
 r = await request('GET', '/no-such-page');
 expect(r.status === 404 && r.html.includes('href="/requests"'), 'the not-found page has no way back');
+r = await request('GET', '/requests');
+expect(r.html.includes('/css/level3.css'), 'the chosen look is lost after an error page');
 
 r = await request('GET', '/?reset');
 expect(r.status === 200 && r.html.includes('リセットされました'), 'a reset does not say so');
