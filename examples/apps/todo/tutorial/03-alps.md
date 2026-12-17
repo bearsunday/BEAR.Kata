@@ -148,9 +148,9 @@ asd の版は [README の前提](README.md#前提)のとおり 2.4.0 を使う�
 
 | 決めること | 内容 | 決めなかったときに起きたこと |
 |---|---|---|
-| `listName` の一意 | 見えること（同じ名前のリストは 2 つ作れない。変えるときも同じ）は [`stories.md`](../stories.md) の決まりにある。どう断るか（409、一意索引 `uq_lists_name`）をここで決める | 作ったリストを `byName()` で読み戻す kata の着手前チェックが、一意制約を求めた。一意の決まりはストーリー側に書く（[付録の B1](appendix-back-edges.md#b1-リスト名の一意)） |
+| `listName` の一意 | 見えること（Two lists cannot have the same name。変えるときも同じ）は [`stories.md`](../stories.md) の決まりにある。どう断るか（409、一意索引 `uq_lists_name`）をここで決める | 作ったリストを `byName()` で読み戻す kata の着手前チェックが、一意制約を求めた。一意の決まりはストーリー側に書く（[付録の B1](appendix-back-edges.md#b1-リスト名の一意)） |
 
-答えは 7 節の着手前チェックで出る。どう実現するかは ALPS の `doc` に書かず、[`kata.md`](../kata.md) の「実装の前に決めたこと」と、row `利用者は同じ名前のリストを 2 つ作れない`（[`Stories.php`](../tests/Story/Stories.php)）が持つ。利用者に見える決まりは `stories.md` にある。4 章より前に決める。
+答えは 7 節の着手前チェックで出る。どう実現するかは ALPS の `doc` に書かず、[`kata.md`](../kata.md) の「実装の前に決めたこと」と、row `User cannot create two lists with the same name`（[`Stories.php`](../tests/Story/Stories.php)）が持つ。利用者に見える決まりは `stories.md` にある。4 章より前に決める。
 
 ### 4 章のワイヤーフレームで見つかる
 
@@ -222,7 +222,7 @@ PUT が 200 と更新後の本体を返す形だと、ページの row を流す
 
 HTML のフォームが送れるのは GET と POST だけ。ページは、PUT の遷移も POST で送る。そのパスが API のパスと違うと、同じ row の `path` が API とページで食い違う。
 
-リスト名の変更を `PUT /todos` にすると、食い違いが起きる。ページは `POST /todos` を `doCreateTodo` に使っているので、名前の変更は別のパスに POST するしかない。すると row `利用者はリストの名前をほかのリストと同じ名前に直せない`（409）の `path` が、API では `/todos`、ページでは別のパスになる。
+リスト名の変更を `PUT /todos` にすると、食い違いが起きる。ページは `POST /todos` を `doCreateTodo` に使っているので、名前の変更は別のパスに POST するしかない。すると row `User cannot rename a list to the name of another list`（409）の `path` が、API では `/todos`、ページでは別のパスになる。
 
 そこで、ページが POST する遷移には専用のパスを 1 つずつ持たせる。409 の row を持つ `doRenameList` は `/list-rename` にする。完了・再開・完了済みの一括削除も同じ形にそろえる（[付録の B8](appendix-back-edges.md#b8-リスト名の変更のパス)）。
 
@@ -302,7 +302,7 @@ App リソースが `onGet` で `body['_links'][rel]` を組めば、状態ご�
 
 > 既に目標状態の再遷移を200で成功扱いしない
 
-ALPS の `doCompleteTodo` は `idempotent` で、"repeating changes nothing" と書く。このアプリは ALPS に従う。完了済みに `doCompleteTodo` を送っても 409 にはならない。`Location` へ 303 で答え、行き先の `Todo` が 200 で、`completedAt` は最初の値のままになる。この row は [`Stories.php`](../tests/Story/Stories.php) の `利用者が印の付いた ToDo にもう一度印を付ける`。
+ALPS の `doCompleteTodo` は `idempotent` で、"repeating changes nothing" と書く。このアプリは ALPS に従う。完了済みに `doCompleteTodo` を送っても 409 にはならない。`Location` へ 303 で答え、行き先の `Todo` が 200 で、`completedAt` は最初の値のままになる。この row は [`Stories.php`](../tests/Story/Stories.php) の `User marks a todo that is already marked`。
 
 ALPS の `type` と `doc` はアプリの約束で、kata は実装の型にすぎない。食い違ったら ALPS を優先し、食い違った事実を `kata.md` に書く。
 
@@ -320,7 +320,7 @@ ALPS の `type` と `doc` はアプリの約束で、kata は実装の型にす�
 
 | 関心 | 決めたこと |
 |---|---|
-| ログインと権限 | 作らない。使うのは 1 人（[stories.md](../stories.md) の「作らないもの」）。人ごとに分けるなら [`admin-session-login`](../../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../../kata/resource-permission-authorization.md)。 |
+| ログインと権限 | 作らない。使うのは 1 人（[stories.md](../stories.md) の「Out of scope」）。人ごとに分けるなら [`admin-session-login`](../../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../../kata/resource-permission-authorization.md)。 |
 | CSRF | 教材を短くするため、入れていない。手元の `127.0.0.1` で動かしても、同じブラウザで開いた別のサイトからフォームを送信できる。ページが POST するアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../../kata/csrf-same-origin-protection.md) で守る。 |
 | キャッシュ | 入れない。書き込みのたびに一覧が変わり、読むのも 1 人だけ。 |
 | 失敗の見せ方 | ToDo やリストが見つからない 404 と、名前が使われている 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力の誤り（空の名前、空白だけの名前、必須の引数が無い POST、番号に文字）は 400、無いパスは 404 で、`QiqErrorModule` が `templates/Error.php` を描く。どちらも決まりの 1 文とリストの一覧へのリンクを出し、エラーの JSON とサーバのパスは出さない。空白だけの名前は JSON Schema の `pattern` で断る。 |

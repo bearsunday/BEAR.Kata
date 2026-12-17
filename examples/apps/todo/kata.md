@@ -79,7 +79,7 @@
 
 | 関心 | 決めたこと |
 |---|---|
-| ログインと権限 | 作らない。使うのは 1 人（[stories.md](stories.md) の「作らないもの」）。人ごとに分けるなら [`admin-session-login`](../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../kata/resource-permission-authorization.md)。 |
+| ログインと権限 | 作らない。使うのは 1 人（[stories.md](stories.md) の「Out of scope」）。人ごとに分けるなら [`admin-session-login`](../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../kata/resource-permission-authorization.md)。 |
 | CSRF | 教材を短くするため、入れていない。手元の `127.0.0.1` で動かしても、同じブラウザで開いた別のサイトからフォームを送信できる。ページが POST するアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。 |
 | キャッシュ | 入れない。書き込みのたびに一覧が変わり、読むのも 1 人だけ。 |
 | 失敗の見せ方 | ToDo やリストが見つからない 404 と、名前が使われている 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力の誤り（空の名前、空白だけの名前、必須の引数が無い POST、番号に文字）は 400、無いパスは 404 で、`QiqErrorModule` が `templates/Error.php` を描く。どちらも決まりの 1 文とリストの一覧へのリンクを出し、エラーの JSON とサーバのパスは出さない。空白だけの名前は JSON Schema の `pattern` で断る。 |

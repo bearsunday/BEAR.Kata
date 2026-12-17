@@ -23,45 +23,45 @@ final class Stories
     public static function followable(): array
     {
         return [
-            '利用者がやることをリストに分ける' => [
-                'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => '勉強']) . ',self:goListIndex',
+            'User splits todos into lists' => [
+                'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => 'Study']) . ',self:goListIndex',
                 'code' => 200,
                 'path' => '/lists',
-                'body' => ['lists.8.listName' => '勉強', 'lists.8.openCount' => 0],
-                'description' => '利用者がリストの一覧から新しいリスト「勉強」を作り、一覧に戻る。作ったリストは未完了 0 件で一覧の最後に出る。',
+                'body' => ['lists.8.listName' => 'Study', 'lists.8.openCount' => 0],
+                'description' => 'The user creates a new list "Study" from the list of lists and goes back to the list of lists. The new list comes last with 0 open todos.',
                 'flow' => 'flow-user-split-lists',
             ],
-            '利用者は同じ名前のリストを 2 つ作れない' => [
-                'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => '仕事']),
+            'User cannot create two lists with the same name' => [
+                'uri' => 'app://self/lists#link=self:doCreateList?' . http_build_query(['listName' => 'Work']),
                 'code' => 409,
                 'path' => '/lists',
-                'body' => ['message' => 'List name is already used', 'listName' => '仕事'],
-                'description' => '既にある名前「仕事」でリストを作ろうとすると 409 で断られる。',
+                'body' => ['message' => 'List name is already used', 'listName' => 'Work'],
+                'description' => 'Creating a list with the existing name "Work" is refused with 409.',
                 'flow' => 'flow-user-split-lists',
             ],
-            '利用者が期日と優先度を付けて ToDo を書き留める' => [
+            'User writes down a todo with a due date and a priority' => [
                 'uri' => 'app://self/todos?listId=2#link=self:doCreateTodo?'
-                    . http_build_query(['title' => '歯医者の予約', 'dueDate' => '2026-01-20', 'priority' => 'high']),
+                    . http_build_query(['title' => 'Dentist appointment', 'dueDate' => '2026-01-20', 'priority' => 'high']),
                 'code' => 200,
                 'path' => '/todo',
                 'body' => [
                     'listId' => 2,
-                    'title' => '歯医者の予約',
+                    'title' => 'Dentist appointment',
                     'note' => null,
                     'dueDate' => '2026-01-20',
                     'priority' => 'high',
                     'done' => false,
                     'completedAt' => null,
                 ],
-                'description' => '利用者がリスト「私用」に、期日と優先度を付けた ToDo を足す。足した ToDo は未完了で、期日と優先度が出る。',
+                'description' => 'The user adds a todo with a due date and a priority to the list "Personal". The new todo is not done and shows the due date and the priority.',
                 'flow' => 'flow-user-write-todo',
             ],
-            '利用者が終わっていない ToDo を期日の近い順に先に見る' => [
+            'User sees the todos that are not done first, nearest due date first' => [
                 'uri' => 'app://self/lists#link=self:goTodoList?listId=1',
                 'code' => 200,
                 'path' => '/todos',
                 'body' => [
-                    'listName' => '仕事',
+                    'listName' => 'Work',
                     'page' => 1,
                     'lastPage' => 2,
                     'todos.0.done' => false,
@@ -74,58 +74,58 @@ final class Stories
                     'todos.18.done' => true,
                     'todos.18.dueDate' => '2026-01-11',
                 ],
-                'description' => '利用者がリストの一覧からリスト「仕事」を開く。未完了の ToDo が期日の近い順に並び、期日のないものがその後、完了した ToDo が最後に並ぶ。',
+                'description' => 'The user opens the list "Work" from the list of lists. Open todos come in order of the nearest due date, those without a due date follow, and done todos come last.',
                 'flow' => 'flow-user-pick-next',
             ],
-            '利用者が次にやる ToDo を選ぶ' => [
+            'User picks the next todo' => [
                 'uri' => 'app://self/lists#link=self:goTodoList?listId=1&done=0,self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a',
                 'code' => 200,
                 'path' => '/todo',
-                'body' => ['title' => '見積もりを送る', 'dueDate' => '2026-01-05', 'done' => false],
-                'description' => '利用者がリスト「仕事」の未完了の ToDo だけを見て、期日がいちばん近い ToDo を開く。',
+                'body' => ['title' => 'Send the estimate', 'dueDate' => '2026-01-05', 'done' => false],
+                'description' => 'The user looks at only the open todos of the list "Work" and opens the one with the nearest due date.',
                 'flow' => 'flow-user-pick-next',
             ],
-            '利用者が ToDo を直しても、直さなかった項目は残る' => [
+            'User edits a todo and the fields left alone stay' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?'
-                    . http_build_query(['title' => '見積もりを送り直す', 'priority' => 'high']),
+                    . http_build_query(['title' => 'Resend the estimate', 'priority' => 'high']),
                 'code' => 200,
                 'path' => '/todo',
                 'body' => [
-                    'title' => '見積もりを送り直す',
+                    'title' => 'Resend the estimate',
                     'priority' => 'high',
-                    'note' => '午前中に済ませる',
+                    'note' => 'Do it in the morning',
                     'dueDate' => '2026-01-05',
                     'done' => false,
                 ],
-                'description' => '利用者が ToDo の題名と優先度を直す。送らなかったメモと期日は前の値のまま出る。',
+                'description' => 'The user changes the title and the priority of a todo. The note and the due date that were not sent keep their previous values.',
                 'flow' => 'flow-user-edit-todo',
             ],
-            '利用者が ToDo の期日を外す' => [
+            'User removes the due date of a todo' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doUpdateTodo?dueDate=',
                 'code' => 200,
                 'path' => '/todo',
-                'body' => ['title' => '見積もりを送る', 'dueDate' => null, 'priority' => 'normal'],
-                'description' => '利用者が ToDo の期日を空にして送り、期日を外す。題名と優先度は前の値のまま出る。',
+                'body' => ['title' => 'Send the estimate', 'dueDate' => null, 'priority' => 'normal'],
+                'description' => 'The user sends an empty due date to remove it. The title and the priority keep their previous values.',
                 'flow' => 'flow-user-edit-todo',
             ],
-            '利用者が終わった ToDo に印を付ける' => [
+            'User marks a finished todo as done' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doCompleteTodo',
                 'code' => 200,
                 'path' => '/todo',
                 'body' => ['done' => true, 'completedAt' => '2026-01-15T09:00:00Z'],
-                'description' => '利用者が終わった ToDo に完了の印を付ける。ToDo に完了日時が出る。',
+                'description' => 'The user marks a finished todo as done. The todo shows the completion time.',
                 'flow' => 'flow-user-mark-done',
             ],
-            '利用者が間違えて付けた印を外す' => [
+            'User unmarks a todo marked by mistake' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a'
                     . ',self:doCompleteTodo,self:doReopenTodo',
                 'code' => 200,
                 'path' => '/todo',
                 'body' => ['done' => false, 'completedAt' => null],
-                'description' => '利用者が間違えて付けた完了の印を外す。印と完了日時が消える。',
+                'description' => 'The user unmarks a todo marked as done by mistake. The mark and the completion time are gone.',
                 'flow' => 'flow-user-unmark-done',
             ],
-            '利用者が一覧から ToDo に印を付ける' => [
+            'User marks a todo as done from the list' => [
                 'uri' => 'app://self/todos?listId=1#link=self:doCompleteTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:goTodoList',
                 'code' => 200,
                 'path' => '/todos',
@@ -134,56 +134,56 @@ final class Stories
                     'todos.17.todoId' => 'd447aebc-2c14-4666-9879-41d2f4d6914a',
                     'todos.17.done' => true,
                 ],
-                'description' => '利用者が一覧から ToDo に完了の印を付ける。その ToDo は未完了の ToDo の後ろ、完了した ToDo の先頭に移る。',
+                'description' => 'The user marks a todo as done from the list. It moves behind the open todos, to the front of the done todos.',
                 'flow' => 'flow-user-mark-done',
             ],
-            '利用者が要らなくなった ToDo を消す' => [
+            'User deletes a todo no longer needed' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo',
                 'code' => 200,
                 'path' => '/todos',
-                'body' => ['todos.0.todoId' => 'd557f480-07eb-4a87-a5d7-bc3e148a55f2', 'todos.0.title' => '採用面接の準備'],
-                'description' => '利用者が要らなくなった ToDo を開いて消し、一覧に戻る。消した ToDo は出ず、次の ToDo が先頭に出る。',
+                'body' => ['todos.0.todoId' => 'd557f480-07eb-4a87-a5d7-bc3e148a55f2', 'todos.0.title' => 'Prepare for the interview'],
+                'description' => 'The user opens a todo no longer needed, deletes it and goes back to the list. The deleted todo is gone and the next todo comes first.',
                 'flow' => 'flow-user-clean-up',
             ],
-            '利用者は消した ToDo を開けない' => [
+            'User cannot open a deleted todo' => [
                 'uri' => 'app://self/todos?listId=1#link=self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a,self:doDeleteTodo'
                     . ',self:goTodo?todoId=d447aebc-2c14-4666-9879-41d2f4d6914a',
                 'code' => 404,
                 'path' => '/todo',
                 'body' => ['message' => 'Todo not found'],
-                'description' => '消した ToDo をもう一度開こうとすると 404 になる。',
+                'description' => 'Opening a deleted todo again gives 404.',
                 'flow' => 'flow-user-clean-up',
             ],
-            '利用者が終わった ToDo をまとめて片付ける' => [
+            'User clears the done todos in bulk' => [
                 'uri' => 'app://self/todos?listId=1#link=self:doClearCompleted,self:goTodoList?done=1',
                 'code' => 200,
                 'path' => '/todos',
-                'body' => ['listName' => '仕事', 'todos' => []],
-                'description' => '利用者がリスト「仕事」の完了した ToDo をまとめて消す。完了した ToDo だけを見ると 1 件も出ない。',
+                'body' => ['listName' => 'Work', 'todos' => []],
+                'description' => 'The user deletes the done todos of the list "Work" in bulk. Looking at only the done todos shows none.',
                 'flow' => 'flow-user-clean-up',
             ],
-            '利用者がリストの名前を直す' => [
-                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'そのうち']),
+            'User renames a list' => [
+                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'Later']),
                 'code' => 200,
                 'path' => '/todos',
-                'body' => ['listId' => 7, 'listName' => 'そのうち'],
-                'description' => '利用者がリスト「いつかやる」の名前を「そのうち」に変える。',
+                'body' => ['listId' => 7, 'listName' => 'Later'],
+                'description' => 'The user renames the list "Someday" to "Later".',
                 'flow' => 'flow-user-rename-list',
             ],
-            '利用者はリストの名前をほかのリストと同じ名前に直せない' => [
-                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => '仕事']),
+            'User cannot rename a list to the name of another list' => [
+                'uri' => 'app://self/todos?listId=7#link=self:doRenameList?' . http_build_query(['listName' => 'Work']),
                 'code' => 409,
                 'path' => '/list-rename',
-                'body' => ['message' => 'List name is already used', 'listName' => '仕事'],
-                'description' => '既にある名前「仕事」には変えられず、409 で断られる。',
+                'body' => ['message' => 'List name is already used', 'listName' => 'Work'],
+                'description' => 'Renaming to the existing name "Work" is refused with 409.',
                 'flow' => 'flow-user-rename-list',
             ],
-            '利用者が要らなくなったリストを消す' => [
+            'User deletes a list no longer needed' => [
                 'uri' => 'app://self/todos?listId=6#link=self:doDeleteList',
                 'code' => 200,
                 'path' => '/lists',
-                'body' => ['lists.4.listName' => '旅行の準備', 'lists.5.listName' => 'いつかやる'],
-                'description' => '利用者がリスト「引っ越し」を消してリストの一覧に戻る。一覧に「引っ越し」は出ない。',
+                'body' => ['lists.4.listName' => 'Trip prep', 'lists.5.listName' => 'Someday'],
+                'description' => 'The user deletes the list "Moving" and goes back to the list of lists. "Moving" is no longer listed.',
                 'flow' => 'flow-user-delete-list',
             ],
         ];
@@ -197,12 +197,12 @@ final class Stories
     public static function apiOnly(): array
     {
         return [
-            '利用者が印の付いた ToDo にもう一度印を付ける' => [
+            'User marks a todo that is already marked' => [
                 'uri' => 'app://self/todo?todoId=0a85731b-741b-466b-8e2b-6553bf1da7bd#link=self:doCompleteTodo',
                 'code' => 200,
                 'path' => '/todo',
                 'body' => ['done' => true, 'completedAt' => '2026-01-04T03:33:08Z'],
-                'description' => '完了した ToDo にもう一度完了の印を付けても何も変わらない。完了日時は最初のまま出る。',
+                'description' => 'Marking a done todo as done again changes nothing. The completion time stays the first one.',
                 'flow' => 'flow-user-mark-done',
             ],
         ];

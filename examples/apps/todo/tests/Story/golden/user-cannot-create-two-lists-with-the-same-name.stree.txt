@@ -9,10 +9,10 @@ link_request get 'app://self/lists#link=self:doCreateList'
 │   └── close resource_response
 │       ├── code: 200
 │       └── durationMs: [volatile]
-├── resource_request post 'app://self/lists?listName=%E4%BB%95%E4%BA%8B'
+├── resource_request post 'app://self/lists?listName=Work'
 │   ├── uri: app://self/lists
 │   ├── method: POST
-│   ├── params.listName: 仕事
+│   ├── params.listName: Work
 │   ├── replayable: true
 │   └── close resource_response
 │       ├── code: 409

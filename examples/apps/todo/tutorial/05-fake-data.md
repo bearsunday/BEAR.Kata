@@ -31,9 +31,9 @@ ALPS の語彙で、何度作っても同じ代表データを生成する。そ
 
 | 要る行 | 理由 | このアプリでの行 |
 |---|---|---|
-| 20 件を超えるリスト | `page` と `lastPage` が 2 ページ目を持つ | 「仕事」24 件 |
-| ToDo が 0 件のリスト | 空の一覧。`openCount` が 0 | 「いつかやる」「アイデア」 |
-| 全部完了のリスト | 「空」と「全部完了」の区別。`doClearCompleted` の題材 | 「引っ越し」2 件 |
+| 20 件を超えるリスト | `page` と `lastPage` が 2 ページ目を持つ | 「Work」24 件 |
+| ToDo が 0 件のリスト | 空の一覧。`openCount` が 0 | 「Someday」「Ideas」 |
+| 全部完了のリスト | 「空」と「全部完了」の区別。`doClearCompleted` の題材 | 「Moving」2 件 |
 | `note` が null、`dueDate` が null | 値が無い行の表示と入力 | どちらも一部の行 |
 | 完了と未完了の両方 | `done` の両方の値 | 全体に混ぜる |
 
@@ -59,14 +59,14 @@ echo $x["listId"]," ",$x["listName"]," 全部=$n 未完了=$o\n";}'
 ```
 
 ```text
-1 仕事 全部=24 未完了=18
-2 私用 全部=9 未完了=7
-3 買い物 全部=7 未完了=2
-4 読書 全部=5 未完了=2
-5 旅行の準備 全部=3 未完了=3
-6 引っ越し 全部=2 未完了=0
-7 いつかやる 全部=0 未完了=0
-8 アイデア 全部=0 未完了=0
+1 Work 全部=24 未完了=18
+2 Personal 全部=9 未完了=7
+3 Shopping 全部=7 未完了=2
+4 Reading 全部=5 未完了=2
+5 Trip prep 全部=3 未完了=3
+6 Moving 全部=2 未完了=0
+7 Someday 全部=0 未完了=0
+8 Ideas 全部=0 未完了=0
 ```
 
 `note` が null の ToDo は 13 行、`dueDate` が null の ToDo は 15 行ある。
@@ -75,21 +75,21 @@ echo $x["listId"]," ",$x["listName"]," 全部=$n 未完了=$o\n";}'
 
 ```php
 $listDefs = [
-    ['仕事', 24, ['見積もりを送る', '週報を書く', '請求書を確認する', ...]],
+    ['Work', 24, ['Send the estimate', 'Write the weekly report', 'Check the invoice', ...]],
     ...
-    ['引っ越し', 2, ['転出届を出す', '段ボールを片付ける']],
-    ['いつかやる', 0, []],
-    ['アイデア', 0, []],
+    ['Moving', 2, ['File the change of address', 'Clear out the boxes']],
+    ['Someday', 0, []],
+    ['Ideas', 0, []],
 ];
 ```
 
-件数が題名の候補より多いときは、`（2回目）` を足して題名を作る。
+件数が題名の候補より多いときは、` (2)` を足して題名を作る。
 
 全部完了のリストは、乱数に任せず、名前で決める。
 
 ```php
-// Every todo of 引っ越し is done, so the list has todos and openCount 0.
-$isDone = $name === '引っ越し' || mt_rand(1, 10) <= 3;
+// Every todo of Moving is done, so the list has todos and openCount 0.
+$isDone = $name === 'Moving' || mt_rand(1, 10) <= 3;
 ```
 
 乱数に任せると、要る行が出るかどうかが乱数の種次第になる。
@@ -130,7 +130,7 @@ $uuid = static fn (): string => sprintf(
 {
     "todoId": "d447aebc-2c14-4666-9879-41d2f4d6914a",
     "listId": 1,
-    "title": "見積もりを送る",
+    "title": "Send the estimate",
     ...
 }
 ```
@@ -165,7 +165,7 @@ private function toList(array $list): TodoList
 一方、`listIndex.json` と `todoList.json` は応答の見本として、計算済みの値を持つ。
 
 ```json
-{ "listId": 1, "listName": "仕事", "openCount": 18 }
+{ "listId": 1, "listName": "Work", "openCount": 18 }
 ```
 
 見本は 6 章でスキーマの形を観察するために使う。`FakeSqlQuery` が返す値の出所ではない。読み出しの元になるのは、表の 2 ファイルだけ。
@@ -190,8 +190,8 @@ private function toList(array $list): TodoList
 
 | 画面 | 見本 | 出す行 |
 |---|---|---|
-| [`listindex.html`](../mock/html/listindex.html) | `listIndex.json` | 8 件のうち 3 件。「仕事」18、「私用」7、全部完了の「引っ越し」0 |
-| [`todolist.html`](../mock/html/todolist.html) | `todoList.json` | 「仕事」の ToDo。題名・期日・優先度は見本の行の値 |
+| [`listindex.html`](../mock/html/listindex.html) | `listIndex.json` | 8 件のうち 3 件。「Work」18、「Personal」7、全部完了の「Moving」0 |
+| [`todolist.html`](../mock/html/todolist.html) | `todoList.json` | 「Work」の ToDo。題名・期日・優先度は見本の行の値 |
 
 見本に無い値を画面に書かない。画面に入れたい値が見本に無いなら、`bin/gen-fake.php` に行を足す。
 
@@ -207,20 +207,20 @@ TZ=UTC php bin/gen-fake.php && md5 -q var/fake/list.jsonl var/fake/todo.jsonl va
 
 ```text
 lists=8 todos=50
-b5927922218210973ea2883bf428e7de
-6a90512372d004c19a9bff21f28b4ab0
-41099a6c74d05eef46e8d7c2e396e7f4
-dcbc2b572a294481992fc717b7f74942
-2186225131fd2366f8056599dd61a133
-aaba5afd4710cd6f32d6c8fad16a6899
+1d77751287767705045a62370568764b
+9e83358320e3f511e21c619fbd19749d
+385a3084bd18a04ba0bf8c51ef859761
+379af8d604ac1fe015b349ad742941fd
+309f87ab7b7199cad9e5e6d18d45706f
+9693c05339256b3d12c0f2d983b15390
 457239e55d1d44904b14bc2f8e95445a
 lists=8 todos=50
-b5927922218210973ea2883bf428e7de
-6a90512372d004c19a9bff21f28b4ab0
-41099a6c74d05eef46e8d7c2e396e7f4
-dcbc2b572a294481992fc717b7f74942
-2186225131fd2366f8056599dd61a133
-aaba5afd4710cd6f32d6c8fad16a6899
+1d77751287767705045a62370568764b
+9e83358320e3f511e21c619fbd19749d
+385a3084bd18a04ba0bf8c51ef859761
+379af8d604ac1fe015b349ad742941fd
+309f87ab7b7199cad9e5e6d18d45706f
+9693c05339256b3d12c0f2d983b15390
 457239e55d1d44904b14bc2f8e95445a
 ```
 

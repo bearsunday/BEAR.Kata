@@ -19,14 +19,14 @@
 [`stories.md`](../stories.md) の冒頭に、アプリの一行説明とアクターを書く。
 
 ```markdown
-# ToDo（`todo`）
+# ToDo (`todo`)
 
-リストに分けてやることを書き、期日と優先度を付け、終わったら完了にする。
+Split what you have to do into lists, give each todo a due date and a priority, and mark it done when it is finished.
 
-- アクター: 利用者。使うのは 1 人で、ログインはない。
+- Actor: the user. One person uses it, and there is no login.
 ```
 
-この 5 行が、この章で書く冒頭である。実ファイルにはこの下の 6 行目に `- ALPS: [alps.json](alps.json) ／ Kata: [kata.md](kata.md)` がある。この行は、[3 章](03-alps.md)で `alps.json` と `kata.md` を作ってから足す。
+この 5 行が、この章で書く冒頭である。実ファイルにはこの下の 6 行目に `- ALPS: [alps.json](alps.json) / Kata: [kata.md](kata.md)` がある。この行は、[3 章](03-alps.md)で `alps.json` と `kata.md` を作ってから足す。
 
 アクターの行は、使う人の数とログインの有無を言う。「使うのは 1 人で、ログインはない」は、後から変えると作り直しが大きい。4 節で、これだけは利用者に聞く。
 
@@ -34,18 +34,18 @@
 
 ## 2. ストーリーを 1 本ずつ書く
 
-形は「アクターとして、〜したい。〜のため。」である。
+形は「As a user, I want …, so that ….」（アクターは user のところに入る）である。
 
 ```markdown
-- 利用者として、やることをリストに分けたい。仕事と私用を混ぜないため。
-- 利用者として、期日と優先度を付けて ToDo を書き留めたい。忘れずに着手するため。
-- 利用者として、まだ終わっていない ToDo を先に見たい。次にやることをすぐ選ぶため。
-- 利用者として、ToDo の内容を後から直したい。予定が変わるため。
-- 利用者として、終わった ToDo に印を付けたい。進み具合を把握するため。
-- 利用者として、間違えて付けた印を外したい。進み具合を正しく保つため。
-- 利用者として、要らなくなった ToDo や終わった ToDo を片付けたい。一覧を短く保つため。
-- 利用者として、リストの名前を直したい。今の分け方に合わせるため。
-- 利用者として、要らなくなったリストを消したい。リストの一覧を短く保つため。
+- As a user, I want to split my todos into lists, so that work and personal todos do not get mixed.
+- As a user, I want to write down a todo with a due date and a priority, so that I start it on time.
+- As a user, I want to see the todos that are not done first, so that I can pick what to do next right away.
+- As a user, I want to change a todo later, so that I can follow a change of plan.
+- As a user, I want to mark a todo as done, so that I can see how far I have come.
+- As a user, I want to unmark a todo I marked by mistake, so that my progress stays correct.
+- As a user, I want to clear out todos I no longer need and todos that are done, so that the list stays short.
+- As a user, I want to rename a list, so that it fits how I split things now.
+- As a user, I want to delete a list I no longer need, so that the list of lists stays short.
 ```
 
 全文は [`stories.md`](../stories.md) にある。ストーリーの下の「決まり」は 4 節で足す。
@@ -54,11 +54,11 @@
 
 | 部分 | 例 | 役目 |
 |---|---|---|
-| アクター | 利用者として | 誰の操作かを決める |
-| したいこと | やることをリストに分けたい | 後でフローの名前と目的になる |
-| 理由 | 仕事と私用を混ぜないため | 後で根拠を選ぶ手がかりになる |
+| アクター | As a user | 誰の操作かを決める |
+| したいこと | I want to split my todos into lists | 後でフローの名前と目的になる |
+| 理由 | so that work and personal todos do not get mixed | 後で根拠を選ぶ手がかりになる |
 
-理由を省かない。「リストを作りたい」だけでは、リストが何を満たせばよいかが決まらない。「仕事と私用を混ぜないため」と書くと、混ざっていないことが確かめる対象になる。
+理由を省かない。「リストを作りたい」だけでは、リストが何を満たせばよいかが決まらない。「so that work and personal todos do not get mixed」と書くと、混ざっていないことが確かめる対象になる。
 
 ## 3. 書くことと書かないこと: 何と、どう
 
@@ -66,14 +66,14 @@
 
 | | 書く場所 | 例 |
 |---|---|---|
-| 何（利用者に見えること） | `stories.md` の決まり | 同じ名前のリストは 2 つ作れない |
+| 何（利用者に見えること） | `stories.md` の決まり | Two lists cannot have the same name |
 | どう（実現の仕方） | `kata.md`、[3 章](03-alps.md) | 409 で断る。一意索引 `uq_lists_name` で守る |
 
 `stories.md` には、URL、HTTP メソッド、ステータスコード、画面の部品、列の名前、データベースの表、JSON を書かない。利用者に聞いても答えられない言葉だからである。
 
 リスト名の一意は、この分け方の例である。
 
-- 何: 「同じ名前のリストは 2 つ作れない」は、利用者が体験することである。[`stories.md`](../stories.md) の決まりに書く。
+- 何: 「Two lists cannot have the same name」は、利用者が体験することである。[`stories.md`](../stories.md) の決まりに書く。
 - どう: 409 で断ること、`lists.name` の一意索引 `uq_lists_name` で守ることは、[3 章](03-alps.md)の kata 選定（着手前チェック）で決め、[`kata.md`](../kata.md) に書く。重複を断る row は [8 章](08-stories.md)にある。
 
 リスト名の一意のように、kata の着手前チェックで初めて見つかる決まりは、決まりとして `stories.md` に戻す（[付録の B1](appendix-back-edges.md#b1-リスト名の一意)）。
@@ -116,28 +116,28 @@
 校正した結果は、ストーリーの下の「決まり」と、末尾の「作らないもの」に書く。
 
 ````markdown
-- 利用者として、やることをリストに分けたい。仕事と私用を混ぜないため。
-  - 決まり: 同じ名前のリストは 2 つ作れない。
-  - 決まり: リストの名前は 50 文字まで。
-- 利用者として、リストの名前を直したい。今の分け方に合わせるため。
-  - 決まり: ほかのリストと同じ名前には直せない。今と同じ名前のままにはできる。
-- 利用者として、要らなくなったリストを消したい。リストの一覧を短く保つため。
-  - 決まり: リストを消すと、その中の ToDo も一緒に消える。
-  - 決まり: 消したリストは元に戻せない。
+- As a user, I want to split my todos into lists, so that work and personal todos do not get mixed.
+  - Rule: Two lists cannot have the same name.
+  - Rule: A list name is at most 50 characters.
+- As a user, I want to rename a list, so that it fits how I split things now.
+  - Rule: A list cannot be renamed to the name of another list. It can keep its current name.
+- As a user, I want to delete a list I no longer need, so that the list of lists stays short.
+  - Rule: Deleting a list deletes the todos in it too.
+  - Rule: A deleted list cannot be restored.
 ````
 
 ここに載せたのは最初の 1 本と最後の 2 本、決まり 5 件だけである。手元で再現するときは、完成版の [`stories.md`](../stories.md) から残りの 6 本とその決まりも写す。章末で数えるのは 9 本すべての決まり 20 件である。
 
 ````markdown
-## 作らないもの
+## Out of scope
 
-- ログインと、利用者ごとの ToDo の切り分け（使うのは 1 人）。
-- リストや ToDo を人と共有すること。
-- 手で並べ替えること（並びは完了と期日で決まる）。
-- 繰り返す ToDo。
-- 期日が近づいたときの知らせ。
-- ToDo の検索。
-- 消したものを元に戻すこと。
+- Login, and keeping todos apart per user (one person uses it).
+- Sharing lists or todos with other people.
+- Reordering by hand (the order is decided by completion and due date).
+- Repeating todos.
+- Reminders when a due date comes near.
+- Searching todos.
+- Restoring what was deleted.
 ````
 
 決まりは平易な言葉で、1 行に 1 つ書く。「作らないもの」は、利用者が期待しそうで、このアプリでは作らないことを書く。作らないと決めたことを書くと、あとで「なぜ無いのか」を説明できる。
@@ -173,8 +173,8 @@
 
 | 段 | ファイル | 書くこと | 例 |
 |---|---|---|---|
-| 立案の概要 | `stories.md` | 誰が何のために使うか、決まり、作らないもの | 同じ名前のリストは 2 つ作れない |
-| 運用の詳細 | `tests/Story/Stories.php` の row | 具体的なデータ、たどる画面、着いた画面で見えるもの | 既にある名前「仕事」でリストを作ろうとすると 409 で断られる（`利用者は同じ名前のリストを 2 つ作れない`） |
+| 立案の概要 | `stories.md` | 誰が何のために使うか、決まり、作らないもの | Two lists cannot have the same name |
+| 運用の詳細 | `tests/Story/Stories.php` の row | 具体的なデータ、たどる画面、着いた画面で見えるもの | Creating a list with the existing name "Work" is refused with 409（`User cannot create two lists with the same name`） |
 
 決まりが 2 つの段をつなぐ。row は、決まりを具体的なデータで 1 件ずつ確かめる。概要の段で決まりが足りないと、3 章で ALPS の遷移を選ぶときも、8 章で row を書くときも、推測で埋めることになる。校正をこの章でするのはそのためである。
 
@@ -195,7 +195,7 @@
 
 ```bash
 cd examples/apps/todo
-grep -c '^- 利用者として' stories.md
+grep -c '^- As a user' stories.md
 ```
 
 ```
@@ -205,7 +205,7 @@ grep -c '^- 利用者として' stories.md
 ストーリーごとの決まりの数を数える。
 
 ```bash
-grep -c '^  - 決まり:' stories.md
+grep -c '^  - Rule:' stories.md
 ```
 
 ```
