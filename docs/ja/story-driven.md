@@ -5,7 +5,7 @@
 - **入力**: 利用者のストーリー（散文。`stories.md` の形）。技術の知識は前提にしない。
 - **出力**: 同じ row（ストーリーの 1 件を実行するテスト）が、Fake・実 SQLite・HTML の 3 つの土台で通る BEAR.Sunday アプリ。途中の成果物（`stories.md`、`tags.html`、`alps.json`、`kata.md`、Fake データ、JSON Schema、`Stories.php`、golden、SQL、テンプレート）はすべてリポジトリに残る。
 - **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、61 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
-- **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.4.0（ALPS の検査と図）、`bear/devtools` 1.9 以上（`story-accept`、`story-docs`）。PHP 8.5 以上が要る。
+- **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.4.0（ALPS の検査と図）、BEAR.Skeleton 1.20 以上（手順 7 で作るプロジェクトの元。`bear/devtools` 1.11 以上の `story-accept`、`story-docs` が入る）。PHP 8.5 以上が要る。
 
 この文書は日本語だけである。作るアプリと成果物の言語は、利用者に合わせる（[始める前に](#before)）。
 
@@ -17,7 +17,7 @@
 - BEAR.Kata を clone し、この文書とリンク先（`examples/apps/todo`、`kata/`）を手元で読む。clone は、アプリを作るディレクトリの外（一時ディレクトリなど）に置く。
 - アプリは、エージェントを起動したディレクトリに作る。
 - 手順のコマンドは、clone の中の例（`cd examples/apps/todo`）で流して確かめたものである。自分のアプリでは `cd` を除き、アプリのディレクトリで流す。
-- 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.4.0、`jq`、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。
+- 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.4.0、`jq`、`rsync`（手順 7）、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。
 - 成果物（`stories.md`、`tags.html`、`kata.md`、row の名前と `description`、見本データ、画面の文言）と報告は、利用者がストーリーを書いた言語で書く。README は英語で書く（[`app-readme`](../../kata/app-readme.md)）。検査の `grep` が読む印は、言語ごとに次のとおりである。ほかの言語では、同じ役の印をその言語で決め、`grep` をその印に替える。`kata.md` の BDR の表の見出しは、どの言語でも `BDR` で始める（[手順 3](#step-3) の検査が `## BDR` で探す）。
 
 | 印 | 日本語 | 英語（todo） |
@@ -398,36 +398,50 @@ done
 
 **入力**: Fake データ、スキーマ、`kata.md`。
 
-**出力**: composer プロジェクト（[`composer.json`](../../examples/apps/todo/composer.json)）、`src/Bootstrap.php`、`src/Module/`（`AppModule`、`TestModule`、`App`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。
+**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`TestModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。
 
 **やること**:
 
-1. PHP 8.5 以上で `composer install`。`composer.json` の namespace を書き換えたら、`composer dump-autoload` を流す。macOS の `sed -i` は `sed -i ''` と書く。
-2. 時計と ID は interface にする。時計は `DateTimeImmutable` を返し、文字列にするのは保存する側。
-3. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。
-4. `Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを最初から置く。
-5. row を 1 件書く。
+1. PHP 8.5 以上で、BEAR.Skeleton からプロジェクトを作り、アプリのディレクトリに重ねる。`VENDOR` と `PACKAGE` が namespace（`MyVendor\Todo`）になる。
+
+   ```bash
+   VENDOR=MyVendor PACKAGE=Todo composer create-project bear/skeleton var/skeleton --no-interaction
+   rsync -a --ignore-existing var/skeleton/ ./
+   rm -rf var/skeleton
+   composer require ray/aura-sql-module ray/media-query ray/input-query
+   ```
+
+   - `create-project` は空でないディレクトリに作れない。手順 1〜6 の成果物があるので、`var/skeleton` に作ってから重ねる。
+   - 作る場所のパスに `/tmp/` を入れない。`create-project` の最後に流れる `phpcbf` が `phpcs.xml` の `*/tmp/*` の除外にかかり、Skeleton のファイルを整えないまま残す。
+   - 重ねるのは `rsync --ignore-existing` にする。手順 1〜6 の成果物を上書きしない。macOS の `cp -n` は、飛ばしたファイルがあると終了コード 1 を返す。
+   - `composer require` の 3 つは DB とクエリの部品。HTML の部品は手順 10、マイグレーションは手順 9 で足す。
+2. Skeleton の見本を消す。`src/Resource/Page/Index.php`、`tests/Resource/Page/IndexTest.php`、`tests/Story/golden/` の見本、`Stories.php` の見本の row、`tests/Story/HttpStoryTest.php`（手順 9 で作り直す）。
+3. 時計と ID は interface にする。時計は `DateTimeImmutable` を返し、文字列にするのは保存する側。
+4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
+5. `TestModule` で Fake（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`）を束縛し、`ResourceStoryTest` のコンテキストを `test-hal-api-app` にする。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
+6. row を 1 件書く。
 
 **完了条件**: 最初の row が **red** になる。期待する失敗は `ResourceNotFoundException: app://self/lists`（骨組みだけの時点。完成版の todo で流すと green になる）。
 
 ```bash
-cd examples/apps/todo
 php vendor/bin/phpunit tests/Story/ResourceStoryTest.php
-./vendor/bin/phpcs
+composer cs
 ```
 
-phpcs は終了コード 0。リポジトリ内（`/tmp` 以外）で流す。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の copy は 0 ファイルを検査して 0 を返す。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことで確かめる。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
+`composer cs` は終了コード 0。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
 
 **兆候と戻り先**:
 
 | 兆候 | 戻り先 |
 |---|---|
+| `create-project` が `is not empty` で止まる | 手順 7 のやること 1。`var/skeleton` に作る |
+| `composer cs` が Skeleton の `src/Module/App.php`・`src/Bootstrap.php` で落ちる | 手順 7 のやること 1。作る場所のパスに `/tmp/` が入っていた。`composer cs-fix` で直す |
 | `Empty data set provided by data provider` | row を書く（手順 8） |
-| `Module\App` が無い、`FakePages` が抽象メソッドを持つ | 手順 7 |
-| red が `Ray\Di\Exception\Unbound`（具象クラスの束縛が無い） | 手順 7 のやること 3 |
+| `FakePages` が抽象メソッドを持つ | 手順 7 |
+| red が `Ray\Di\Exception\Unbound`（具象クラスの束縛が無い） | 手順 7 のやること 4 |
 | 実 DB で日時の形が混ざる（9 章で見つかる） | 手順 7。日時を `DateTimeInterface` で渡す |
 
-**実例**: `src/`、`tests/Fake/`、[7 章](../../examples/apps/todo/tutorial/07-skeleton.md)。
+**実例**: `src/`、`tests/Fake/`、[7 章](../../examples/apps/todo/tutorial/07-skeleton.md)。やること 1〜6 は、todo の手順 1〜6 の成果物を空のディレクトリに写し、BEAR.Skeleton 1.20.0 で流して、完了条件の red と `composer cs` まで確かめた。todo は Skeleton 1.20 より前に手で組んだので、`composer.json`・`phpcs.xml`・`phpunit.xml.dist` が Skeleton と違う。`src/Bootstrap.php`・`src/Injector.php`・`src/Module/App.php` は同じである。
 
 <a id="step-8"></a>
 ## 手順 8 フローごとに row を書く

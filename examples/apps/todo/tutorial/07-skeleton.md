@@ -4,6 +4,8 @@ composer プロジェクトと、Fake で動くモジュールを用意して、
 
 手順書では[手順 7 骨組みを作る](../../../../docs/ja/story-driven.md#step-7)にあたる。
 
+新しいアプリは、手順書のとおり BEAR.Skeleton 1.20 からプロジェクトを作る。todo は Skeleton 1.20 より前に手で組んだので、1 節の `composer.json` と `phpunit.xml.dist`・`phpcs.xml` は Skeleton と違う。2 節の `Module\App`・`Bootstrap`・`Injector` は Skeleton と同じである。
+
 ## この章で作るもの
 
 | ファイル | 内容 |
