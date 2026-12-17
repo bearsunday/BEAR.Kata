@@ -327,7 +327,6 @@ Fake の土台の row は [`ResourceStoryTest`](../tests/Story/ResourceStoryTest
 #[DataProviderExternal(Stories::class, 'apiOnly')]
 public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
 {
-    unset($meta);
     $this->assertEnd($this->resource()->get($uri), $code, $path, $body);
 }
 ```
