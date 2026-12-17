@@ -1,76 +1,76 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head><meta charset="utf-8"><title>ToDo タグ語彙</title></head>
+<html lang="en">
+<head><meta charset="utf-8"><title>ToDo tag vocabulary</title></head>
 <body>
-  <h1>ToDo タグ語彙</h1>
-  <p><a href="alps.json"><code>alps.json</code></a> の <code>tag</code> に使うタグの定義。形式は asd の <a href="https://github.com/alps-asd/app-state-diagram/blob/v2.4.0/docs/tag-vocabulary.md">ALPS Tag Vocabulary</a> で、各タグは <code>&lt;dt&gt;</code> の <code>id</code>。</p>
+  <h1>ToDo tag vocabulary</h1>
+  <p>Definitions of the tags used in the <code>tag</code> of <a href="alps.json"><code>alps.json</code></a>. The format is the <a href="https://github.com/alps-asd/app-state-diagram/blob/v2.4.0/docs/tag-vocabulary.md">ALPS Tag Vocabulary</a> of asd, and each tag is the <code>id</code> of a <code>&lt;dt&gt;</code>.</p>
 
   <section data-facet="actor">
-    <h2>アクター（<code>actor-*</code>）</h2>
+    <h2>Actors (<code>actor-*</code>)</h2>
     <dl>
-      <dt id="actor-user">利用者</dt><dd>自分のリストと ToDo を扱う。</dd>
+      <dt id="actor-user">User</dt><dd>Works with their own lists and todos.</dd>
     </dl>
   </section>
 
   <section data-facet="flow">
-    <h2>ユーザーストーリー（<code>flow-*</code>）</h2>
-    <p>利用者が 1 つの目的を果たそうとして辿る遷移のまとまりで、途中で失敗して終わる所も含む。目的への道筋にない遷移は、状態を変えるものでもストーリーに入れない。</p>
+    <h2>User stories (<code>flow-*</code>)</h2>
+    <p>A group of transitions a user follows to reach one goal, including where it fails along the way. A transition that is not on the way to the goal is left out of the story, even if it changes state.</p>
     <dl>
-      <dt id="flow-user-split-lists" data-actor="user" data-spans="feature-list">やることをリストに分ける</dt>
-      <dd>利用者が、仕事用・私用など用途ごとにリストを作る。
-        <p data-role="goal">用途ごとのリストができている。</p>
-        <p data-role="evidence">リストの一覧に、作ったリストが未完了 0 件で出る。</p>
+      <dt id="flow-user-split-lists" data-actor="user" data-spans="feature-list">Split todos into lists</dt>
+      <dd>The user creates a list for each purpose, such as work and personal.
+        <p data-role="goal">There is a list for each purpose.</p>
+        <p data-role="evidence">The new list appears in the list of lists with 0 open todos.</p>
       </dd>
-      <dt id="flow-user-write-todo" data-actor="user" data-spans="feature-todo">期日と優先度を付けて書き留める</dt>
-      <dd>利用者がリストに ToDo を足し、期日と優先度を付ける。
-        <p data-role="goal">ToDo が期日と優先度の付いた未完了の ToDo として記録されている。</p>
-        <p data-role="evidence">足した ToDo に期日と優先度が出て、完了の印は付いていない。</p>
+      <dt id="flow-user-write-todo" data-actor="user" data-spans="feature-todo">Write down with a due date and a priority</dt>
+      <dd>The user adds a todo to a list and gives it a due date and a priority.
+        <p data-role="goal">The todo is recorded as an open todo with a due date and a priority.</p>
+        <p data-role="evidence">The new todo shows the due date and the priority, and is not marked as done.</p>
       </dd>
-      <dt id="flow-user-pick-next" data-actor="user" data-spans="feature-list feature-todo">次にやることを選ぶ</dt>
-      <dd>利用者が未完了の ToDo のあるリストを開き、まだ終わっていない ToDo から次にやるものを選んで開く。
-        <p data-role="goal">未完了の ToDo を期日の近い順に見ている。</p>
-        <p data-role="evidence">リストの ToDo 一覧で、未完了の ToDo が完了した ToDo より前に、期日の近い順に並ぶ。</p>
+      <dt id="flow-user-pick-next" data-actor="user" data-spans="feature-list feature-todo">Pick what to do next</dt>
+      <dd>The user opens a list with open todos, then picks the next todo from those not done yet and opens it.
+        <p data-role="goal">The user sees the open todos, nearest due date first.</p>
+        <p data-role="evidence">In the todo list of a list, open todos come before done todos, nearest due date first.</p>
       </dd>
-      <dt id="flow-user-edit-todo" data-actor="user" data-spans="feature-todo">ToDo を直す</dt>
-      <dd>利用者が ToDo の題名・メモ・期日・優先度を直す。送らなかった項目は元のまま残り、期日は外せる。
-        <p data-role="goal">ToDo の内容が新しい予定に合っている。</p>
-        <p data-role="evidence">ToDo に直した内容が出て、送らなかった項目は前の値のまま出る。</p>
+      <dt id="flow-user-edit-todo" data-actor="user" data-spans="feature-todo">Edit a todo</dt>
+      <dd>The user changes the title, note, due date or priority of a todo. A field that is not sent stays as it was, and the due date can be removed.
+        <p data-role="goal">The todo matches the new plan.</p>
+        <p data-role="evidence">The todo shows the new content, and fields that were not sent keep their previous values.</p>
       </dd>
-      <dt id="flow-user-mark-done" data-actor="user" data-spans="feature-todo feature-done">終わった印を付ける</dt>
-      <dd>利用者が終わった ToDo に完了の印を付ける。印の付いた ToDo にもう一度付けても変わらない。
-        <p data-role="goal">終わった ToDo に完了の印が付いている。</p>
-        <p data-role="evidence">完了の印を付けた ToDo には完了日時が出る。もう一度付けても完了日時は最初のまま出る。</p>
+      <dt id="flow-user-mark-done" data-actor="user" data-spans="feature-todo feature-done">Mark as done</dt>
+      <dd>The user marks a finished todo as done. Marking a todo that is already marked changes nothing.
+        <p data-role="goal">The finished todo is marked as done.</p>
+        <p data-role="evidence">A todo marked as done shows the completion time. Marking it again keeps the first completion time.</p>
       </dd>
-      <dt id="flow-user-unmark-done" data-actor="user" data-spans="feature-todo feature-done">間違えた印を外す</dt>
-      <dd>利用者が間違えて付けた完了の印を外す。
-        <p data-role="goal">ToDo の完了の印が進み具合と合っている。</p>
-        <p data-role="evidence">印を外した ToDo から、印と完了日時が消える。</p>
+      <dt id="flow-user-unmark-done" data-actor="user" data-spans="feature-todo feature-done">Unmark a mistake</dt>
+      <dd>The user unmarks a todo marked as done by mistake.
+        <p data-role="goal">The done marks match the progress.</p>
+        <p data-role="evidence">The mark and the completion time are gone from the unmarked todo.</p>
       </dd>
-      <dt id="flow-user-clean-up" data-actor="user" data-spans="feature-todo feature-done">一覧を片付ける</dt>
-      <dd>利用者が要らなくなった ToDo を消し、終わった ToDo をまとめて消す。
-        <p data-role="goal">要らない ToDo と終わった ToDo がリストから消えている。</p>
-        <p data-role="evidence">リストの ToDo 一覧に、消した ToDo が出ない。</p>
+      <dt id="flow-user-clean-up" data-actor="user" data-spans="feature-todo feature-done">Clear out the list</dt>
+      <dd>The user deletes a todo no longer needed, and deletes the done todos in bulk.
+        <p data-role="goal">Unneeded todos and done todos are gone from the list.</p>
+        <p data-role="evidence">Deleted todos do not appear in the todo list of the list.</p>
       </dd>
-      <dt id="flow-user-rename-list" data-actor="user" data-spans="feature-list">リストの名前を直す</dt>
-      <dd>利用者がリストの名前を直す。別のリストと同じ名前には直せない。
-        <p data-role="goal">リストの名前が、今の分け方に合っている。</p>
-        <p data-role="evidence">リストに新しい名前が出る。使われている名前には直せず、断られる。</p>
+      <dt id="flow-user-rename-list" data-actor="user" data-spans="feature-list">Rename a list</dt>
+      <dd>The user renames a list. It cannot be renamed to the name of another list.
+        <p data-role="goal">The list name fits how things are split now.</p>
+        <p data-role="evidence">The list shows the new name. A name already in use is refused.</p>
       </dd>
-      <dt id="flow-user-delete-list" data-actor="user" data-spans="feature-list">要らないリストを消す</dt>
-      <dd>利用者が要らなくなったリストを消す。リストの中の ToDo も一緒に消える。
-        <p data-role="goal">リストの一覧が、要るリストだけになっている。</p>
-        <p data-role="evidence">消したリストは、リストの一覧に出ない。</p>
+      <dt id="flow-user-delete-list" data-actor="user" data-spans="feature-list">Delete a list no longer needed</dt>
+      <dd>The user deletes a list no longer needed. The todos in it are deleted too.
+        <p data-role="goal">The list of lists holds only the lists still needed.</p>
+        <p data-role="evidence">The deleted list does not appear in the list of lists.</p>
       </dd>
     </dl>
   </section>
 
   <section data-facet="feature">
-    <h2>機能領域（<code>feature-*</code>）</h2>
-    <p>図を絞り込むための機能のまとまり。状態を変える遷移は、どれか 1 つの機能領域に入る。</p>
+    <h2>Features (<code>feature-*</code>)</h2>
+    <p>Groups of functions for narrowing the diagram. A transition that changes state belongs to exactly one feature.</p>
     <dl>
-      <dt id="feature-list">リスト</dt><dd>リストの一覧と、リストの作成・名前の変更・削除。</dd>
-      <dt id="feature-todo">ToDo</dt><dd>ToDo の一覧と詳細、ToDo の追加と編集。</dd>
-      <dt id="feature-done">完了と片付け</dt><dd>完了の印の付け外しと、ToDo の削除。</dd>
+      <dt id="feature-list">Lists</dt><dd>The list of lists, and creating, renaming and deleting a list.</dd>
+      <dt id="feature-todo">ToDo</dt><dd>The list and the detail of todos, and adding and editing a todo.</dd>
+      <dt id="feature-done">Done and clean-up</dt><dd>Marking and unmarking as done, and deleting a todo.</dd>
     </dl>
   </section>
 </body>

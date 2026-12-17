@@ -1,48 +1,48 @@
-# ToDo（`todo`）
+# ToDo (`todo`)
 
-リストに分けてやることを書き、期日と優先度を付け、終わったら完了にする。
+Split what you have to do into lists, give each todo a due date and a priority, and mark it done when it is finished.
 
-- アクター: 利用者。使うのは 1 人で、ログインはない。
-- ALPS: [alps.json](alps.json) ／ Kata: [kata.md](kata.md)
+- Actor: the user. One person uses it, and there is no login.
+- ALPS: [alps.json](alps.json) / Kata: [kata.md](kata.md)
 
-## ユーザーストーリー
+## User stories
 
-- 利用者として、やることをリストに分けたい。仕事と私用を混ぜないため。
-  - 決まり: 同じ名前のリストは 2 つ作れない。
-  - 決まり: リストの名前は 50 文字まで。
-- 利用者として、期日と優先度を付けて ToDo を書き留めたい。忘れずに着手するため。
-  - 決まり: 題名は必ず書く。メモと期日は書かなくてよい。題名とメモは 50 文字まで。
-  - 決まり: 優先度は低・普通・高の 3 つで、選ばなければ普通になる。
-  - 決まり: 期日は日付だけで、時刻は持たない。過ぎた日も期日にできる。
-  - 決まり: 書き留めた ToDo は、終わっていない状態から始まる。
-- 利用者として、まだ終わっていない ToDo を先に見たい。次にやることをすぐ選ぶため。
-  - 決まり: 終わっていない ToDo が、終わった ToDo より前に並ぶ。
-  - 決まり: 同じ側では期日の近い順に並び、期日のない ToDo は後ろに並ぶ。優先度は並びに使わない。
-  - 決まり: 1 ページに 20 件まで出し、残りは次のページに出す。
-- 利用者として、ToDo の内容を後から直したい。予定が変わるため。
-  - 決まり: 直さなかった項目は元のまま残る。
-  - 決まり: 期日とメモは、空にすれば外せる。
-- 利用者として、終わった ToDo に印を付けたい。進み具合を把握するため。
-  - 決まり: 印を付けると、終わった日時が残る。日時は日本の時刻で、分まで出す。
-  - 決まり: 印の付いた ToDo にもう一度印を付けても、終わった日時は変わらない。
-- 利用者として、間違えて付けた印を外したい。進み具合を正しく保つため。
-  - 決まり: 印を外すと、終わった日時も消える。
-- 利用者として、要らなくなった ToDo や終わった ToDo を片付けたい。一覧を短く保つため。
-  - 決まり: ToDo は 1 つずつ消せる。
-  - 決まり: まとめて片付けるのは、開いているリストの終わった ToDo だけ。ほかのリストと、終わっていない ToDo は残る。
-  - 決まり: 消した ToDo は元に戻せない。
-- 利用者として、リストの名前を直したい。今の分け方に合わせるため。
-  - 決まり: ほかのリストと同じ名前には直せない。今と同じ名前のままにはできる。
-- 利用者として、要らなくなったリストを消したい。リストの一覧を短く保つため。
-  - 決まり: リストを消すと、その中の ToDo も一緒に消える。
-  - 決まり: 消したリストは元に戻せない。
+- As a user, I want to split my todos into lists, so that work and personal todos do not get mixed.
+  - Rule: Two lists cannot have the same name.
+  - Rule: A list name is at most 50 characters.
+- As a user, I want to write down a todo with a due date and a priority, so that I start it on time.
+  - Rule: The title is required. The note and the due date are optional. The title and the note are at most 50 characters.
+  - Rule: The priority is one of low, normal and high, and it is normal if you do not choose one.
+  - Rule: The due date is a date without a time. A date in the past can be a due date.
+  - Rule: A new todo starts as not done.
+- As a user, I want to see the todos that are not done first, so that I can pick what to do next right away.
+  - Rule: Todos that are not done come before todos that are done.
+  - Rule: Within each side, todos are ordered by the nearest due date, and todos without a due date come last. The priority is not used for the order.
+  - Rule: A page shows at most 20 todos, and the rest go to the next page.
+- As a user, I want to change a todo later, so that I can follow a change of plan.
+  - Rule: A field you did not change stays as it was.
+  - Rule: The due date and the note can be removed by emptying them.
+- As a user, I want to mark a todo as done, so that I can see how far I have come.
+  - Rule: Marking a todo keeps the date and time it was completed. Times are shown in Japan time (Asia/Tokyo), to the minute.
+  - Rule: Marking a todo that is already marked does not change the completion time.
+- As a user, I want to unmark a todo I marked by mistake, so that my progress stays correct.
+  - Rule: Unmarking a todo also clears the completion time.
+- As a user, I want to clear out todos I no longer need and todos that are done, so that the list stays short.
+  - Rule: A todo can be deleted one at a time.
+  - Rule: Clearing in bulk removes only the done todos of the open list. Other lists and todos that are not done stay.
+  - Rule: A deleted todo cannot be restored.
+- As a user, I want to rename a list, so that it fits how I split things now.
+  - Rule: A list cannot be renamed to the name of another list. It can keep its current name.
+- As a user, I want to delete a list I no longer need, so that the list of lists stays short.
+  - Rule: Deleting a list deletes the todos in it too.
+  - Rule: A deleted list cannot be restored.
 
-## 作らないもの
+## Out of scope
 
-- ログインと、利用者ごとの ToDo の切り分け（使うのは 1 人）。
-- リストや ToDo を人と共有すること。
-- 手で並べ替えること（並びは完了と期日で決まる）。
-- 繰り返す ToDo。
-- 期日が近づいたときの知らせ。
-- ToDo の検索。
-- 消したものを元に戻すこと。
+- Login, and keeping todos apart per user (one person uses it).
+- Sharing lists or todos with other people.
+- Reordering by hand (the order is decided by completion and due date).
+- Repeating todos.
+- Reminders when a due date comes near.
+- Searching todos.
+- Restoring what was deleted.
