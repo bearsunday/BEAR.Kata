@@ -2,68 +2,103 @@
 /* Selectors are elements and ALPS descriptor ids only; the HTML has no classes for looks. */
 
 :root {
-  --bg: #f5f6f8;
+  --bg: #f6f7f9;
   --surface: #fff;
   --text: #1f2328;
-  --muted: #656d76;
-  --border: #d9dee3;
+  --muted: #6b7280;
+  --border: #e3e6ea;
   --accent: #3b5bdb;
   --accent-dark: #2f49b0;
-  --accent-weak: #edf1ff;
-  --done: #1a7f37;
-  --done-weak: #dcf5e3;
+  --accent-weak: #eef2ff;
   --danger: #c92a2a;
-  --radius: 10px;
+  --danger-border: #f1c0c0;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(31 35 40 / 0.04), 0 2px 12px rgb(31 35 40 / 0.03);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
   font-size: 15px;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 a { color: var(--accent); }
-h1 { margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.3; }
-ul { list-style: none; margin: 0; padding: 0; }
+h1 { margin: 0 0 1.5rem; font-size: 1.6rem; line-height: 1.3; letter-spacing: -0.01em; }
+p { margin: 0 0 1rem; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+time, .amount, .page, .lastPage { font-variant-numeric: tabular-nums; }
 
-/* Header */
+/* Header: the app's name, then the links and who is signed in */
 body > header {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  padding: 0.85rem max(1.5rem, calc((100% - 46rem) / 2 + 1.5rem));
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem max(1.5rem, calc((100% - 52rem) / 2 + 1.5rem));
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 body > header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   color: var(--text);
+  font-size: 1.05rem;
   font-weight: 700;
-  font-size: 1.1rem;
   text-decoration: none;
 }
 body > header > a::before {
   content: "✓";
   display: inline-grid;
   place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  margin-right: 0.5rem;
+  width: 1.55rem;
+  height: 1.55rem;
   border-radius: 7px;
   background: var(--accent);
   color: #fff;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
-body > header > nav { margin-left: auto; }
-body > header > nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
-body > header > nav a:hover { color: var(--accent); }
+body > header > nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-left: auto; }
+body > header > nav > a { color: var(--muted); font-size: 0.88rem; text-decoration: none; }
+body > header > nav > a:hover { color: var(--text); }
+body > header > nav > form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--border);
+}
+body > header > nav > form > span { font-size: 0.88rem; font-weight: 600; }
+body > header > nav > form > button {
+  min-height: 0;
+  padding: 0.25rem 0.75rem;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+body > header > nav > form > button:hover { border-color: var(--text); background: var(--surface); color: var(--text); }
 
-main { max-width: 46rem; margin: 2.25rem auto 4rem; padding: 0 1.5rem; }
+main { flex: 1; width: 100%; max-width: 52rem; margin: 2.5rem auto 4rem; padding: 0 1.5rem; }
+
+body > footer {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
 
 /* Form controls */
 label {
@@ -71,217 +106,293 @@ label {
   flex-direction: column;
   gap: 0.3rem;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 input, textarea, select {
   width: 100%;
   height: 2.5rem;
-  padding: 0.45rem 0.6rem;
+  padding: 0.45rem 0.65rem;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 0.95rem;
   font-weight: 400;
 }
-textarea { min-height: 2.5rem; resize: vertical; }
+textarea { height: auto; min-height: 5.5rem; resize: vertical; }
+input[type="file"] { height: auto; padding: 0.4rem; font-size: 0.85rem; }
 input:focus, textarea:focus, select:focus {
   outline: 3px solid var(--accent-weak);
   border-color: var(--accent);
 }
 button {
+  min-height: 2.5rem;
   padding: 0.5rem 1.1rem;
   border: 1px solid var(--accent);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--accent);
   color: #fff;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  min-height: 2.5rem;
   white-space: nowrap;
   cursor: pointer;
 }
-button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+button:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
 form { margin: 0; }
 
 /* Secondary and destructive actions */
-li form button,
-.doClearCompleted button,
-.doRenameList button {
-  background: var(--surface);
+:is(.doUpdateRequest, .doAttachFile, .doWithdrawRequest, .doReturnRequest) button {
   border-color: var(--border);
+  background: var(--surface);
   color: var(--text);
 }
-li form button { min-height: 0; padding: 0.3rem 0.8rem; font-size: 0.8rem; }
-li form button:hover,
-.doClearCompleted button:hover,
-.doRenameList button:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
-.doDeleteList button,
-.doDeleteTodo button {
+:is(.doUpdateRequest, .doAttachFile, .doWithdrawRequest, .doReturnRequest) button:hover { border-color: var(--text); background: var(--surface); }
+:is(.doDeleteRequest, .doRejectRequest) button {
+  border-color: var(--danger-border);
   background: var(--surface);
-  border-color: #f1c0c0;
   color: var(--danger);
 }
-.doDeleteList button:hover,
-.doDeleteTodo button:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+:is(.doDeleteRequest, .doRejectRequest) button:hover { border-color: var(--danger); background: var(--danger); color: #fff; }
 
 /* Cards */
-.doCreateTodo,
-.doCreateList,
-.TodoList > ul,
-.ListIndex > ul,
-.Todo {
+.doCreateRequest,
+:is(.MyRequestList, .ApprovalInbox, .History) > ul,
+:is(.Request, .Review, .ApproveConfirm),
+main > ul {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 1px 2px rgb(31 35 40 / 0.04);
+  box-shadow: var(--shadow);
 }
 
-/* Todo form: title, due date and priority on one row; note and the button below */
-.doCreateTodo,
-.doUpdateTodo {
+/* Title and amount side by side, the body below, the button under the amount */
+:is(.doCreateRequest, .doUpdateRequest) {
   display: grid;
-  grid-template-columns: 1fr 1fr 10rem minmax(7rem, max-content);
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  gap: 0.75rem 1rem;
+}
+:is(.doCreateRequest, .doUpdateRequest) label:has(> .body) { grid-column: 1 / -1; grid-row: 2; }
+:is(.doCreateRequest, .doUpdateRequest) button { grid-column: 2; grid-row: 3; }
+.doCreateRequest { margin-bottom: 1.5rem; padding: 1.1rem 1.25rem 1.25rem; }
+
+/* A form whose field sits left of its button */
+:is(.doAttachFile, .doApproveRequest, .doRejectRequest, .doReturnRequest) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  gap: 0.75rem 1rem;
   align-items: end;
 }
-.doCreateTodo { margin: 1rem 0 1.25rem; padding: 1rem 1.1rem; }
-:is(.doCreateTodo, .doUpdateTodo) label:has(> .title) { grid-area: 1 / 1 / 2 / 3; }
-:is(.doCreateTodo, .doUpdateTodo) label:has(> .dueDate) { grid-area: 1 / 3; }
-:is(.doCreateTodo, .doUpdateTodo) label:has(> .priority) { grid-area: 1 / 4; }
-:is(.doCreateTodo, .doUpdateTodo) label:has(> .note) { grid-area: 2 / 1 / 3 / 4; }
-:is(.doCreateTodo, .doUpdateTodo) button { grid-area: 2 / 4; }
+:is(.doApproveRequest, .doRejectRequest, .doReturnRequest) textarea { min-height: 2.5rem; }
 
-/* Filters */
-.TodoList > nav:first-of-type {
-  display: inline-flex;
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border-radius: 8px;
-  background: #e8ebef;
+/* Rows of requests: the same column for the same descriptor in every row */
+:is(.MyRequestList, .ApprovalInbox) > ul { overflow: hidden; }
+:is(.MyRequestList, .ApprovalInbox) > ul > li {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
 }
-.TodoList > nav:first-of-type a {
-  padding: 0.2rem 0.9rem;
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 0.85rem;
+.MyRequestList > ul > li { grid-template-columns: minmax(0, 1fr) 5.5rem 8.5rem; }
+.ApprovalInbox > ul > li { grid-template-columns: minmax(0, 1fr) 6.5rem 7rem 8.5rem; }
+:is(.MyRequestList, .ApprovalInbox) > ul > li + li { border-top: 1px solid var(--border); }
+:is(.MyRequestList, .ApprovalInbox) > ul > li:hover { background: #fafbfc; }
+:is(.MyRequestList, .ApprovalInbox) > ul > li > * { grid-row: 1; }
+:is(.goRequest, .goReview):has(> .title) {
+  grid-column: 1;
+  overflow: hidden;
+  color: var(--text);
   font-weight: 600;
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.TodoList > nav:first-of-type a:hover { background: var(--surface); color: var(--text); }
+:is(.goRequest, .goReview):has(> .title):hover { color: var(--accent); }
+.MyRequestList li > .status { grid-column: 2; justify-self: start; }
+.ApprovalInbox li > .applicantName { grid-column: 2; color: var(--muted); font-size: 0.88rem; }
+.ApprovalInbox li > .amount { grid-column: 3; font-weight: 600; text-align: right; }
+:is(.MyRequestList, .ApprovalInbox) li > .submittedAt { grid-column: -2; color: var(--muted); font-size: 0.82rem; text-align: right; }
 
-/* Rows */
-.TodoList > ul li,
-.ListIndex > ul li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 1rem;
-}
-.TodoList > ul li + li,
-.ListIndex > ul li + li { border-top: 1px solid var(--border); }
-.goTodo,
-.ListIndex .goTodoList {
-  flex: 1;
-  min-width: 0;
-  color: var(--text);
-  font-weight: 500;
-  text-decoration: none;
-}
-.goTodo:hover,
-.ListIndex .goTodoList:hover { color: var(--accent); text-decoration: underline; }
-.TodoList li .done {
-  min-width: 3.2rem;
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  background: var(--accent-weak);
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-/* Only a done todo offers doReopenTodo */
-.TodoList li:has(.doReopenTodo) .done { background: var(--done-weak); color: var(--done); }
-.TodoList li:has(.doReopenTodo) .goTodo { color: var(--muted); text-decoration: line-through; }
-.TodoList li .dueDate {
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-}
-.TodoList li .priority,
-.ListIndex .openCount {
-  min-width: 2.2rem;
-  padding: 0.05rem 0.55rem;
+.status {
+  padding: 0.1rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: 999px;
-  color: var(--muted);
+  background: var(--bg);
   font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
   text-align: center;
 }
-.ListIndex .openCount { border-color: transparent; background: var(--accent-weak); color: var(--accent); font-weight: 700; }
 
 /* Paging */
-.TodoList > nav:last-of-type {
+:is(.MyRequestList, .ApprovalInbox) > nav {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
-.TodoList > nav:last-of-type a {
-  padding: 0.2rem 0.8rem;
+:is(.MyRequestList, .ApprovalInbox) > nav a {
+  margin: 0 0.5rem;
+  padding: 0.2rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--surface);
+  color: var(--text);
   text-decoration: none;
 }
+:is(.MyRequestList, .ApprovalInbox) > nav a:hover { border-color: var(--text); }
 
-/* List settings */
-.doClearCompleted,
-.doRenameList,
-.doDeleteList { display: flex; align-items: end; gap: 0.6rem; margin-top: 0.85rem; }
-.doClearCompleted { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-.doRenameList label { flex: 0 1 18rem; }
-
-/* Lists */
-.doCreateList { display: flex; align-items: end; gap: 0.75rem; margin-top: 1.25rem; padding: 1rem 1.1rem; }
-.doCreateList label { flex: 1; }
-
-/* One todo */
-.Todo { padding: 1.5rem 1.75rem; }
-.Todo dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.6rem;
-  margin: 0 0 1.25rem;
+/* One request: the title and its status, the facts, the files, then what can be done */
+:is(.Request, .Review, .ApproveConfirm) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 1.75rem 2rem 2rem;
 }
-.Todo dl div { padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--bg); }
-.Todo dt { color: var(--muted); font-size: 0.75rem; font-weight: 600; }
-.Todo dd { margin: 0; font-weight: 600; }
-.Todo dl div:has(.completedAt) { grid-column: span 2; }
-.doUpdateTodo { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-.doDeleteTodo { display: flex; justify-content: flex-end; margin-top: 1rem; }
+:is(.Request, .Review, .ApproveConfirm) > * { flex-basis: 100%; }
+:is(.Request, .Review, .ApproveConfirm) > h1 { flex: 0 1 auto; margin-bottom: 0; }
+.Request > .status { flex-basis: auto; }
+
+dl {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.65rem 1rem;
+  margin: 1.25rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+dt { color: var(--muted); font-size: 0.82rem; font-weight: 600; line-height: 1.9; }
+dd { margin: 0; }
+dd.amount { font-size: 1.35rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+dd.body { white-space: pre-line; }
+dd.comment {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg);
+  white-space: pre-line;
+}
+
+/* Attachments */
+:is(.Request, .Review) > ul:not(:has(li)) { display: none; }
+:is(.Request, .Review) > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+:is(.Request, .Review) > ul > li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.88rem;
+}
+.goAttachment { color: var(--text); font-weight: 500; text-decoration: none; }
+.goAttachment:hover { color: var(--accent); text-decoration: underline; }
+.goAttachment + span { color: var(--muted); font-size: 0.78rem; }
+
+/* What can be done with one request */
+:is(.Request, .Review, .ApproveConfirm) > form { margin-top: 1rem; }
+:is(.Request, .Review, .ApproveConfirm) > :is(dl, ul) + form { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.Request > :is(.doSubmitRequest, .doWithdrawRequest, .doDeleteRequest) { flex-basis: auto; margin-top: 1.25rem; }
+.Request > ul + .doWithdrawRequest { flex-basis: 100%; margin-top: 1.5rem; }
+.Request > :is(.doSubmitRequest, .doWithdrawRequest) + :is(.doWithdrawRequest, .doDeleteRequest) { margin-left: auto; }
+.Review > .goApproveConfirm button { min-width: 11rem; }
+
+:is(.Request, .Review, .ApproveConfirm, .History) > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  font-size: 0.88rem;
+}
+:is(.Request, .Review, .ApproveConfirm) > nav { padding-top: 1.25rem; border-top: 1px solid var(--border); }
+:is(.Request, .Review, .ApproveConfirm, .History) > nav a { text-decoration: none; }
+:is(.Request, .Review, .ApproveConfirm, .History) > nav a:hover { text-decoration: underline; }
+
+/* History */
+.History > ul { padding: 1.5rem 1.75rem; }
+.History > ul > li { position: relative; padding: 0 0 1.25rem 1.6rem; font-size: 0.9rem; }
+.History > ul > li:last-child { padding-bottom: 0; }
+.History > ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  left: 0;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.History > ul > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.2rem;
+  bottom: 0.15rem;
+  left: calc(0.325rem - 0.5px);
+  width: 1px;
+  background: var(--border);
+}
+.decision { margin-right: 0.5rem; font-weight: 700; }
+.approverName { margin-right: 0.5rem; }
+.decidedAt { color: var(--muted); font-size: 0.8rem; }
+.History p.comment {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.35rem 0 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg);
+  white-space: pre-line;
+}
+
+/* Trial sign-in */
+main > p { color: var(--muted); }
+main > ul { overflow: hidden; }
+main > ul > li + li { border-top: 1px solid var(--border); }
+main > ul a { display: block; padding: 0.85rem 1.25rem; color: var(--text); font-weight: 600; text-decoration: none; }
+main > ul a:hover { background: var(--accent-weak); color: var(--accent); }
 
 /* Messages */
 [role="alert"] {
-  padding: 0.75rem 1rem;
-  border: 1px solid #e9d18a;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid #ecd9a0;
   border-radius: var(--radius);
-  background: #fff8db;
+  background: #fffaeb;
+  color: var(--text);
 }
+main > ul[role="alert"] { padding-left: 2.2rem; box-shadow: none; list-style: disc; }
+main > ul[role="alert"] > li + li { border-top: 0; }
 
-/* The mock's footer */
-body > footer {
-  max-width: 46rem;
-  margin: 0 auto 2rem;
-  padding: 0 1.5rem;
-  color: var(--muted);
-  font-size: 0.8rem;
+@media (max-width: 40rem) {
+  body > header { padding: 0.75rem 1rem; }
+  body > header > nav { margin-left: 0; }
+  body > header > nav > form { padding-left: 0; border-left: 0; }
+  main { margin-top: 1.5rem; padding: 0 1rem; }
+  :is(.doCreateRequest, .doUpdateRequest, .doAttachFile, .doApproveRequest, .doRejectRequest, .doReturnRequest) { grid-template-columns: 1fr; }
+  :is(.doCreateRequest, .doUpdateRequest) :is(label, button) { grid-column: auto; grid-row: auto; }
+  :is(.MyRequestList, .ApprovalInbox) > ul > li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.8rem 1rem; }
+  :is(.goRequest, .goReview):has(> .title) { flex-basis: 100%; }
+  :is(.Request, .Review, .ApproveConfirm) { padding: 1.25rem; }
+  dl { grid-template-columns: 5.5rem minmax(0, 1fr); }
 }
