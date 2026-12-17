@@ -240,7 +240,7 @@ No golden file at .../tests/Story/golden/user-splits-todos-into-lists.stree.txt.
 Accepted: .../tests/Story/golden/user-splits-todos-into-lists.stree.txt
 ```
 
-`story-accept` は、名前の一部を引数にして 1 本ずつ承認できる（`story-accept リストに分ける`）。引数なしは `var/tmp/story-received/` にあるものを全部承認する。受け取った木を読まずに引数なしで流すと、golden が「通っているだけ」の記録になる。
+`story-accept` は、名前の一部を引数にして 1 本ずつ承認できる（`story-accept splits-todos-into-lists`）。引数なしは `var/tmp/story-received/` にあるものを全部承認する。受け取った木を読まずに引数なしで流すと、golden が「通っているだけ」の記録になる。
 
 ### 2.6 2 回続けて流す
 
