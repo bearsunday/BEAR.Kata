@@ -58,6 +58,7 @@
             "@test"
         ],
         "serve":"php -S 127.0.0.1:8080 -t public",
+        "screens:reset": "rm -rf var/tmp/screens && mkdir -p var/tmp/screens",
         "story:accept": "./vendor/bin/story-accept",
         "cs": "./vendor/bin/phpcs",
         "cs-fix": "./vendor/bin/phpcbf"
@@ -72,6 +73,7 @@
         "test": "Recreate the test database and run the tests",
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",
+        "screens:reset": "Empty var/tmp/screens before taking the screenshots of the built app",
         "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
         "cs": "Check the coding standard",
         "cs-fix": "Fix the coding standard"

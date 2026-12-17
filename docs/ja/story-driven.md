@@ -564,7 +564,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/
 
 ページの POST を CSRF で守っているアプリ（手順 3）では、トークンの検査が、JSON Schema の検査より先に働く。必須の引数が 1 つも無い POST は、引数の解決で先に 400 になるので、そのまま通る。引数がそろっていてトークンだけ無い POST は 403 になり、`templates/Error.php` の「その他」の文が出る。空の項目の 400 を確かめるときは、フォームからトークンを取り（`curl -c`・`-b`）、`Sec-Fetch-Site: same-origin` を付けて送る。
 
-`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`）、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。一覧が空の画面は、空の DB（DSN の環境変数に、`sqlite:` に続けて**絶対パス**で渡す。相対パスだと DB を開けず 503 になる）で撮る。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+`composer screens:reset` で `var/tmp/screens/` を空にしてから、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。一覧が空の画面は、空の DB（DSN の環境変数に、`sqlite:` に続けて**絶対パス**で渡す。相対パスだと DB を開けず 503 になる）で撮る。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
 
 ```bash
 comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
