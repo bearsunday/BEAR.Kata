@@ -285,3 +285,20 @@ body > footer {
   color: var(--muted);
   font-size: 0.8rem;
 }
+
+/* Narrow screens */
+@media (max-width: 40rem) {
+  main { padding: 0 1rem; }
+  .doCreateTodo,
+  .doUpdateTodo { grid-template-columns: 1fr 1fr; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .title) { grid-area: 1 / 1 / 2 / 3; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .dueDate) { grid-area: 2 / 1; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .priority) { grid-area: 2 / 2; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .note) { grid-area: 3 / 1 / 4 / 3; }
+  :is(.doCreateTodo, .doUpdateTodo) button { grid-area: 4 / 1 / 5 / 3; }
+  /* The state and the title on the first line; the date, the priority and the button below the title */
+  .TodoList > ul li { flex-wrap: wrap; row-gap: 0.4rem; }
+  .TodoList > ul li .goTodo { flex-basis: calc(100% - 4rem); }
+  .TodoList > ul li .goTodo + * { margin-left: 3.95rem; }
+  .TodoList > ul li form { margin-left: auto; }
+}
