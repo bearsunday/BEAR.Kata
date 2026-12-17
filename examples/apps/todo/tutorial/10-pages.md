@@ -453,7 +453,7 @@ exit((new Bootstrap())('html-app', $GLOBALS, $_SERVER));
 #[DataProviderExternal(Stories::class, 'followable')]
 public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
 {
-    unset($body, $meta);
+    unset($body);
     $this->assertStory($uri, $code, $path);
 }
 ```

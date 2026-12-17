@@ -376,7 +376,6 @@ protected function newResource(): ResourceInterface
 #[DataProviderExternal(Stories::class, 'apiOnly')]
 public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
 {
-    unset($meta);
     $this->assertStory($uri, $code, $path, $body);
 }
 ```
