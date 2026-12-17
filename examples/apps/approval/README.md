@@ -43,7 +43,7 @@ composer run-script --list
 
 ### In the browser
 
-[Try it](https://bearsunday.github.io/BEAR.Kata/apps/approval/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. Sign-in is the trial one: pick a user. To build it, with Node.js 24.5 or later:
+[Try it](https://bearsunday.github.io/BEAR.Kata/apps/approval/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. Sign-in is the trial one: pick a user. [Reset](https://bearsunday.github.io/BEAR.Kata/apps/approval/play/?reset) puts the sample data back. To build it, with Node.js 24.5 or later:
 
 ```bash
 composer sqlite:wasm

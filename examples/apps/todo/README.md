@@ -29,7 +29,7 @@ composer run-script --list
 
 ### In the browser
 
-[Try it](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. To build it, with Node.js 24.5 or later:
+[Try it](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. [Reset](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/?reset) puts the sample data back. To build it, with Node.js 24.5 or later:
 
 ```bash
 composer sqlite:wasm
