@@ -44,13 +44,16 @@ final class HtmlStoryTest extends AbstractStoryTest
         );
     }
 
-    /** @param array<string, mixed> $body */
+    /**
+     * @param array<string, mixed>  $body
+     * @param array<string, string> $files
+     */
     #[DataProviderExternal(Stories::class, 'followable')]
-    public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
+    public function testStory(string $uri, int $code, string $path, array $body, array $files = [], mixed ...$meta): void
     {
         unset($body);
         $this->actor = Stories::actor($this->dataName());
         $this->resetResource();
-        $this->assertStory($uri, $code, $path, files: $meta['files'] ?? []);
+        $this->assertStory($uri, $code, $path, files: $files);
     }
 }
