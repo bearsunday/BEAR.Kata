@@ -20,13 +20,16 @@ class ResourceStoryTest extends AbstractStoryTest
         return StoryResource::create('MyVendor\Approval', 'test-hal-api-app', [], new ActorModule($this->actor));
     }
 
-    /** @param array<string, mixed> $body */
+    /**
+     * @param array<string, mixed>  $body
+     * @param array<string, string> $files
+     */
     #[DataProviderExternal(Stories::class, 'followable')]
     #[DataProviderExternal(Stories::class, 'apiOnly')]
-    public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
+    public function testStory(string $uri, int $code, string $path, array $body, array $files = [], mixed ...$meta): void
     {
         $this->actor = Stories::actor($this->dataName());
         $this->resetResource();
-        $this->assertStory($uri, $code, $path, $body, $meta['files'] ?? []);
+        $this->assertStory($uri, $code, $path, $body, $files);
     }
 }
