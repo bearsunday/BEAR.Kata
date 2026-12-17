@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * The entry of app.phar, which wasm/sw.js runs with php-cgi-wasm.
  *
- * The browser keeps /persist in IndexedDB. The first visit starts the database from the sample data.
+ * The browser keeps /persist in IndexedDB. The first visit and a reset start the database from the sample data.
  */
 
 use MyVendor\Approval\Bootstrap;
@@ -28,12 +28,26 @@ if (! function_exists('mime_content_type')) {
 }
 
 $database = '/persist/approval.sqlite3';
-if (! is_file($database)) {
-    copy(dirname(__DIR__) . '/var/db/wasm.sqlite3', $database);
-}
-
+$seed = dirname(__DIR__) . '/var/db/wasm.sqlite3';
 // php-cgi-wasm starts PHP again after a non-zero exit or a service worker restart, which empties /tmp.
 $sessions = '/persist/sessions';
+
+// Before Bootstrap, so a reset also recovers a broken database.
+if (($_SERVER['REQUEST_URI'] ?? '') === '/?reset') {
+    copy($seed, $database);
+    foreach (glob($sessions . '/*') ?: [] as $session) {
+        unlink($session);
+    }
+
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo "リセットされました\n";
+    exit(0);
+}
+
+if (! is_file($database)) {
+    copy($seed, $database);
+}
+
 if (! is_dir($sessions)) {
     mkdir($sessions);
 }
