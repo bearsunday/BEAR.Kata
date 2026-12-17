@@ -245,6 +245,14 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 7. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）と無いパス（404）も、`QiqErrorModule` と `templates/Error.php` で 1 文と一覧へのリンクにする（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストも入れる。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
 8. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
 9. **利用者に ALPS を見せる**（原則 4）。`asd --label title alps.json` で `alps.json` の隣に作ったドキュメント（`alps.html`）を、パスとリンクで渡し（[報告の書き方](#report)）、書いた言語で良いかも聞く。`--label title` で、図に `title` を出す（付けないと `id` が出る）。日本語なら「ALPS ダイアグラムを日本語で作成しました。日本語で良いですか？」と聞く。別の言語を選ばれたら、`title` と `doc` をその言語で書き直して見せ直す。
+   利用者が自分で直せるように、`alps.json` を読み込んだ ALPS エディタの URL も渡す。`#profile=` に `alps.json` を圧縮して入れ、`view=preview` で図と表を、`label=title` で `title` を出す。
+   ```bash
+   php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("alps.json"), 9)), "+/", "-_"), "="), "\n";'
+   ```
+   利用者がエディタで直したら、**Share URL** の URL を返してもらう。`#profile=` のあとを戻して `alps.json` との差を見て、変わった行を `alps.json` に写す。
+   ```bash
+   php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff alps.json -
+   ```
 
 **完了条件**:
 
@@ -644,7 +652,7 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 | `stories.md` | 手書き（利用者の承認が要る） | なし |
 | `tags.html` | 手書き | なし |
 | `alps.json` | 手書き | なし。検査は `asd --validate alps.json` |
-| `alps.html` | 生成 | `asd --label title alps.json` |
+| `alps.html` | 生成（コミットしない。アプリの `.gitignore` に `/alps.html` を足す） | `asd --label title alps.json` |
 | `kata.md` | 手書き | なし |
 | `mock/` | スキル `alps-to-mock` で生成、手で直せる | スキルに依頼 |
 | `mock/approved/` | 利用者が承認したスクリーンショット | なし。承認したときに `mock/preview/` から移す |
