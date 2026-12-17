@@ -18,12 +18,15 @@ class ResourceStoryTest extends AbstractStoryTest
         return StoryResource::create('MyVendor\Todo', 'test-hal-api-app');
     }
 
-    /** @param array<string, mixed> $body */
+    /**
+     * @param array<string, mixed>  $body
+     * @param array<string, string> $files
+     */
     #[DataProviderExternal(Stories::class, 'followable')]
     #[DataProviderExternal(Stories::class, 'apiOnly')]
-    public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
+    public function testStory(string $uri, int $code, string $path, array $body, array $files = [], mixed ...$meta): void
     {
         unset($meta);
-        $this->assertStory($uri, $code, $path, $body);
+        $this->assertStory($uri, $code, $path, $body, $files);
     }
 }

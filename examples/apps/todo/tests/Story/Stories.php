@@ -12,6 +12,7 @@ use function http_build_query;
  *     code: int,
  *     path: string,
  *     body: array<string, mixed>,
+ *     files?: array<string, string>,
  *     description?: string,
  *     flow?: string|list<string>,
  *     notes?: array<string, string>
