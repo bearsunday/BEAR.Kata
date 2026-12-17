@@ -2,7 +2,7 @@ import { PhpCgiNode } from 'php-cgi-wasm/PhpCgiNode';
 import phar from 'php-wasm-phar';
 import sqlite from 'php-wasm-sqlite';
 import mbstring from 'php-wasm-mbstring';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 // PhpCgiNode keeps /persist in ./persist; start from the seed database every run.
 rmSync('persist', { recursive: true, force: true });
@@ -166,5 +166,22 @@ r = await request('GET', `/request-history?requestId=${requestId}`);
 expect(r.status === 200 && r.html.includes('OK'), 'the applicant does not see the decision');
 r = await request('GET', '/no-such-page');
 expect(r.status === 404 && r.html.includes('href="/requests"'), 'the not-found page has no way back');
+
+r = await request('GET', '/?reset');
+expect(r.status === 200 && r.html.includes('リセットされました'), 'a reset does not say so');
+r = await request('GET', '/requests');
+expect(r.status === 303 && r.location === '/login', 'a reset does not sign the visitor out');
+await signInAs(false);
+r = await request('GET', `/request?requestId=${requestId}`);
+expect(r.status === 404, 'the new request is still there after a reset');
+
+// A reset recovers a broken database.
+writeFileSync('persist/approval.sqlite3', '');
+r = await request('GET', '/requests');
+expect(r.status >= 500, 'an empty database does not fail');
+await request('GET', '/?reset');
+await signInAs(false);
+r = await request('GET', '/requests');
+expect(r.status === 200, 'a reset does not bring the requests back');
 
 console.log('smoke test passed');

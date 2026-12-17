@@ -76,7 +76,8 @@ self.addEventListener('fetch', event => {
     }
     const path = url.pathname.slice(base.length);
     // The start page and the files the site serves: sw.js, app.phar, the runtime, CSS.
-    if (path === '/' || fileName.test(path)) {
+    // bin/wasm.php answers /?reset.
+    if ((path === '/' && url.search !== '?reset') || fileName.test(path)) {
         return;
     }
     event.respondWith(serve(event.request, path + url.search));

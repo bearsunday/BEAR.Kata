@@ -2,7 +2,7 @@ import { PhpCgiNode } from 'php-cgi-wasm/PhpCgiNode';
 import phar from 'php-wasm-phar';
 import sqlite from 'php-wasm-sqlite';
 import mbstring from 'php-wasm-mbstring';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 // PhpCgiNode keeps /persist in ./persist; start from the seed database every run.
 rmSync('persist', { recursive: true, force: true });
@@ -63,5 +63,18 @@ expect(r.status === 404, 'an unknown page is not 404');
 
 r = await request('GET', todos);
 expect(r.status === 200 && r.html.includes('Buy milk'), 'the todo is gone after an error page');
+
+r = await request('GET', '/?reset');
+expect(r.status === 200 && r.html.includes('リセットされました'), 'a reset does not say so');
+r = await request('GET', '/lists');
+expect(r.status === 200 && !r.html.includes('Smoke'), 'the new list is still there after a reset');
+
+// A reset recovers a broken database.
+writeFileSync('persist/todo.sqlite3', '');
+r = await request('GET', '/lists');
+expect(r.status >= 500, 'an empty database does not fail');
+await request('GET', '/?reset');
+r = await request('GET', '/lists');
+expect(r.status === 200, 'a reset does not bring the lists back');
 
 console.log('smoke test passed');
