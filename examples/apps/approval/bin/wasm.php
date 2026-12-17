@@ -48,7 +48,8 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/?reset') {
 // The cookie keeps the choice. Demos on the same origin share cookies, so its name carries the app's name.
 $levelCookie = 'approval_level';
 $levelRequest = '#^/\?level=([123])$#';
-$stylesheet = '#/css/level[123]\.css#';
+// Only the layout's tag: the page escapes its data, so no data can make a <link> tag.
+$stylesheet = '#<link rel="stylesheet" href="/css/level[123]\.css">#';
 if (preg_match($levelRequest, $_SERVER['REQUEST_URI'] ?? '', $match) === 1) {
     setcookie($levelCookie, $match[1], ['path' => '/']);
     header('Location: /', true, 303);
@@ -61,7 +62,7 @@ if (in_array($level, ['1', '2', '3'], true)) {
         // A download names its type. A page names none and goes out as PHP's default text/html.
         $isPage = preg_grep('#^Content-Type:(?! *text/html)#i', headers_list()) === [];
 
-        return $isPage ? (string) preg_replace($stylesheet, "/css/level{$level}.css", $output) : $output;
+        return $isPage ? (string) preg_replace($stylesheet, "<link rel=\"stylesheet\" href=\"/css/level{$level}.css\">", $output, 1) : $output;
     });
 }
 

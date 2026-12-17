@@ -50,7 +50,8 @@ exit((new Bootstrap())('prod-html-app', $GLOBALS, $_SERVER));
 ```php
 $levelCookie = 'todo_level';
 $levelRequest = '#^/\?level=([123])$#';
-$stylesheet = '#/css/level[123]\.css#';
+// Only the layout's tag: the page escapes its data, so no data can make a <link> tag.
+$stylesheet = '#<link rel="stylesheet" href="/css/level[123]\.css">#';
 if (preg_match($levelRequest, $_SERVER['REQUEST_URI'] ?? '', $match) === 1) {
     setcookie($levelCookie, $match[1], ['path' => '/']);
     header('Location: /lists', true, 303);
@@ -62,7 +63,7 @@ if (in_array($level, ['1', '2', '3'], true)) {
     ob_start(static function (string $output) use ($stylesheet, $level): string {
         $isPage = preg_grep('#^Content-Type:(?! *text/html)#i', headers_list()) === [];
 
-        return $isPage ? (string) preg_replace($stylesheet, "/css/level{$level}.css", $output) : $output;
+        return $isPage ? (string) preg_replace($stylesheet, "<link rel=\"stylesheet\" href=\"/css/level{$level}.css\">", $output, 1) : $output;
     });
 }
 ```
@@ -107,7 +108,7 @@ exit($code === 0 ? $compiler->phar('bin/wasm.php') : $code);
 | `build.mjs` | `dist/` を作る。`sw.js` の bundle、`app.phar`、wasm、拡張、`public/css` | `public/` から写すもの |
 | `smoke.mjs` | Node で `app.phar` を動かし、書き込み、エラーのあと、リセット、見た目の切り替えを確かめる | 開く画面と送る項目 |
 
-`/` が最初の画面へ 303 を返すアプリ（[手順書](../docs/ja/story-driven.md#step-10)の既定）は、approval の形にする。`sw.js` は `/` も PHP に渡し、`index.html` は `./` へ移る。todo はクエリのない `/` を静的な `index.html` に任せ、`./lists` へ移る。初めて開くときは service worker がまだ無く、サーバが `play/?level=2` にも `index.html` を返すので、`index.html` はクエリを付けたまま移る。
+`/` が最初の画面へ 303 を返すアプリ（[手順書](../docs/ja/story-driven.md#step-10)の既定）は、approval の形にする。`sw.js` は `/` も PHP に渡し、`index.html` は `./` へ移る。todo はクエリのない `/` を静的な `index.html` に任せ、`./lists` へ移る。ほかのクエリが付いた `/`（`?ref=` など）は、`bin/wasm.php` が `/lists` へ送る。初めて開くときは service worker がまだ無く、サーバが `play/?level=2` にも `index.html` を返すので、`index.html` はクエリを付けたまま移る。
 
 ### 作る順
 

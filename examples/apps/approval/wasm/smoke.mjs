@@ -123,10 +123,12 @@ const requestId = new URL(requestPage, origin).searchParams.get('requestId');
 r = await request('GET', requestPage);
 expect(r.status === 200 && r.html.includes('Smoke laptop'), 'the draft does not show its title');
 
-r = await post('/request-edit', { ...formFields(r.html, 'doUpdateRequest'), title: 'Smoke laptop 2' });
+// The look swaps the stylesheet only, not a title that reads like it.
+const editedTitle = 'Smoke laptop /css/level2.css';
+r = await post('/request-edit', { ...formFields(r.html, 'doUpdateRequest'), title: editedTitle });
 expect(r.status === 303, 'editing does not redirect');
 r = await request('GET', requestPage);
-expect(r.html.includes('Smoke laptop 2'), 'the edited title is not shown');
+expect(r.html.includes(editedTitle), 'the edited title is not shown as written');
 
 const [[tokenName, token]] = Object.entries(csrf(r.html));
 const boundary = '----smoke';
@@ -154,7 +156,7 @@ await signOut();
 
 console.log('signed in as', await signInAs(true));
 r = await request('GET', '/inbox?page=99');
-expect(r.status === 200 && r.html.includes('Smoke laptop 2'), 'the approver does not see the submitted request');
+expect(r.status === 200 && r.html.includes(editedTitle), 'the approver does not see the submitted request');
 r = await request('GET', `/review?requestId=${requestId}`);
 expect(r.status === 200, 'the review does not open');
 const confirmFields = formFields(r.html, 'goApproveConfirm');
@@ -163,7 +165,7 @@ expect(r.status === 200, 'the confirmation does not open');
 r = await post('/request-approve', { ...formFields(r.html, 'doApproveRequest'), comment: 'OK' });
 expect(r.status === 303, 'approving does not redirect');
 r = await request('GET', '/inbox?page=99');
-expect(!r.html.includes('Smoke laptop 2'), 'the approved request is still in the inbox');
+expect(!r.html.includes(editedTitle), 'the approved request is still in the inbox');
 r = await request('GET', `/request?requestId=${requestId}`);
 expect(r.status === 404, 'the approver can still read the request after deciding');
 await signOut();
