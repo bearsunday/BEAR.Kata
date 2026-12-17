@@ -1,8 +1,8 @@
 {
   "listId": 1,
   "todoId": "0a85731b-741b-466b-8e2b-6553bf1da7bd",
-  "title": "会議室を予約する（2回目）",
-  "note": "午前中に済ませる",
+  "title": "Book a meeting room (2)",
+  "note": "Do it in the morning",
   "dueDate": "2026-01-11",
   "priority": "normal",
   "done": true,

@@ -1,8 +1,8 @@
 {
   "lists": [
-    {"listId": 1, "listName": "仕事", "openCount": 18},
-    {"listId": 2, "listName": "私用", "openCount": 7},
-    {"listId": 6, "listName": "引っ越し", "openCount": 0}
+    {"listId": 1, "listName": "Work", "openCount": 18},
+    {"listId": 2, "listName": "Personal", "openCount": 7},
+    {"listId": 6, "listName": "Moving", "openCount": 0}
   ],
   "_links": {
     "self": {"href": "/lists"},

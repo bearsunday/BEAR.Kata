@@ -31,24 +31,24 @@ $uuid = static fn (): string => sprintf(
 
 // -------- Lists: [name, number of todos, titles] --------
 $listDefs = [
-    ['仕事', 24, ['見積もりを送る', '週報を書く', '請求書を確認する', '会議室を予約する', '議事録をまとめる', 'レビューを返す', '障害報告を書く', '契約書に目を通す', '出張の精算をする', '採用面接の準備', '月次の数字を出す', 'リリースノートを書く']],
-    ['私用', 9, ['歯医者を予約する', '免許を更新する', '実家に電話する', '写真を整理する', '保険を見直す', 'ジムに行く']],
-    ['買い物', 7, ['牛乳', '電球（60W）', '洗剤', 'コーヒー豆', 'プリンタのインク', '誕生日の贈り物']],
-    ['読書', 5, ['「ドメイン駆動設計」を読む', '図書館に本を返す', '積んである雑誌を読む', '読書メモをまとめる']],
-    ['旅行の準備', 3, ['宿を予約する', '切符を買う', '荷物を詰める']],
-    ['引っ越し', 2, ['転出届を出す', '段ボールを片付ける']],
-    ['いつかやる', 0, []],
-    ['アイデア', 0, []],
+    ['Work', 24, ['Send the estimate', 'Write the weekly report', 'Check the invoice', 'Book a meeting room', 'Write up the meeting notes', 'Reply to the review', 'Write the incident report', 'Read through the contract', 'File travel expenses', 'Prepare for the interview', 'Pull the monthly numbers', 'Write the release notes']],
+    ['Personal', 9, ['Book the dentist', 'Renew the license', 'Call my parents', 'Sort the photos', 'Review the insurance', 'Go to the gym']],
+    ['Shopping', 7, ['Milk', 'Light bulb (60W)', 'Detergent', 'Coffee beans', 'Printer ink', 'Birthday present']],
+    ['Reading', 5, ['Read Domain-Driven Design', 'Return books to the library', 'Catch up on magazines', 'Write up reading notes']],
+    ['Trip prep', 3, ['Book the hotel', 'Buy the train tickets', 'Pack the bags']],
+    ['Moving', 2, ['File the change of address', 'Clear out the boxes']],
+    ['Someday', 0, []],
+    ['Ideas', 0, []],
 ];
 $notes = [
     null,
     null,
-    '午前中に済ませる',
-    '先方の返事を待ってから',
-    '前回の続き。資料は共有フォルダにある',
-    '急がない',
-    '田中さんに確認する',
-    '忘れると延滞金がかかる',
+    'Do it in the morning',
+    'Wait for their reply first',
+    'Continued from last time. The files are in the shared folder.',
+    'No rush',
+    'Check with Alex',
+    'There is a late fee if I forget',
 ];
 $priorities = ['low', 'normal', 'normal', 'normal', 'high'];
 
@@ -60,13 +60,13 @@ foreach ($listDefs as $i => [$name, $count, $titles]) {
     for ($n = 0; $n < $count; $n++) {
         $title = $titles[$n % count($titles)];
         if ($n >= count($titles)) {
-            $title .= sprintf('（%d回目）', intdiv($n, count($titles)) + 1);
+            $title .= sprintf(' (%d)', intdiv($n, count($titles)) + 1);
         }
 
         $dueOffset = mt_rand(-10, 30);
         $hasDue = mt_rand(1, 10) > 3;
-        // Every todo of 引っ越し is done, so the list has todos and openCount 0.
-        $isDone = $name === '引っ越し' || mt_rand(1, 10) <= 3;
+        // Every todo of Moving is done, so the list has todos and openCount 0.
+        $isDone = $name === 'Moving' || mt_rand(1, 10) <= 3;
         $completedOffset = mt_rand(1, 14);
         $completedSecond = mt_rand(0, 86399);
         $todos[] = [
