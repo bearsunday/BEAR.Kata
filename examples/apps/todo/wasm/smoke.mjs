@@ -65,7 +65,7 @@ r = await request('GET', todos);
 expect(r.status === 200 && r.html.includes('Buy milk'), 'the todo is gone after an error page');
 
 r = await request('GET', '/?reset');
-expect(r.status === 200 && r.html.includes('リセットされました'), 'a reset does not say so');
+expect(r.status === 200 && r.html.includes('The demo data has been reset.'), 'a reset does not say so');
 r = await request('GET', '/lists');
 expect(r.status === 200 && !r.html.includes('Smoke'), 'the new list is still there after a reset');
 

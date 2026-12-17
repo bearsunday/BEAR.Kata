@@ -19,7 +19,7 @@ $seed = dirname(__DIR__) . '/var/db/wasm.sqlite3';
 if (($_SERVER['REQUEST_URI'] ?? '') === '/?reset') {
     copy($seed, $database);
     header('Content-Type: text/plain; charset=UTF-8');
-    echo "リセットされました\n";
+    echo "The demo data has been reset.\n";
     exit(0);
 }
 
