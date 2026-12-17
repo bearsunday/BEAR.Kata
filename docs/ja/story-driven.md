@@ -581,6 +581,15 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 
 **実例**: `src/Resource/Page/`、`templates/`、`tests/Http/html-index.php`、[10 章](../../examples/apps/todo/tutorial/10-pages.md)。
 
+<a id="demo"></a>
+## 完成後: ブラウザで試せるようにする（任意）
+
+利用者が「自分の端末で触りたい」と言ったときだけ作る。手順 1〜10 には入らない。アプリを 1 つの phar にまとめ、PHP WebAssembly で利用者のブラウザの中で動かす。データはそのブラウザに残り、`play/?reset` を開くと初めのデータに戻る。作り方と確かめ方は [`wasm-demo`](../../kata/wasm-demo.md) にある。
+
+- 使えるのは SQLite と一部の拡張だけである。外のサービスとつなぐアプリは、デモで何に代えるかを既定で決め、最終報告に書く。
+- 報告には、デモとリセットの 2 つの URL を並べて書く。
+- どこかに公開する（GitHub Pages などに置く）のは、利用者に頼まれたときだけにする。
+
 <a id="gaps"></a>
 ## 途中で見つかった欠け
 

@@ -131,7 +131,7 @@ BEAR.Kata の各エントリは「Kata（型）」です。武道の型と同じ
 | レスポンス全体をキャッシュしETagを付ける | [`cacheable-response`](kata/cacheable-response.md) | showcase |
 | If-None-Matchに304で応える | [`conditional-request-304`](kata/conditional-request-304.md) | showcase |
 
-### 実行モデル（並列・遅延・バッチ・CLI・ストリーム）
+### 実行モデル（並列・遅延・バッチ・CLI・ストリーム・wasm）
 
 | やりたいこと | Kata | Status |
 |---|---|---|
@@ -142,6 +142,7 @@ BEAR.Kata の各エントリは「Kata（型）」です。武道の型と同じ
 | cron/queueワーカーをCommand Resourceにする | [`batch-command-resource`](kata/batch-command-resource.md) | external |
 | ResourceをCLIコマンドとして公開する | [`cli-resource`](kata/cli-resource.md) | showcase |
 | 他アプリのResourceをimportして呼ぶ | [`import-app`](kata/import-app.md) | showcase |
+| ブラウザだけで動くデモにする（PHP WebAssembly・`?reset`） | [`wasm-demo`](kata/wasm-demo.md) | canonical |
 
 ### Event Sourcing
 
