@@ -18,9 +18,12 @@
       {"id": "decision", "title": "Decision", "doc": {"value": "approved, rejected or returned."}},
       {"id": "attachment", "title": "Attached File"},
       {"id": "attachmentId", "title": "Attachment ID", "def": "https://schema.org/identifier"},
+      {"id": "size", "title": "File Size", "def": "https://schema.org/contentSize", "doc": {"value": "Size of the attached file, shown in kilobytes."}},
       {"id": "page", "title": "Page Number"},
       {"id": "lastPage", "title": "Last Page Number"},
       {"id": "empty", "title": "Empty List Message", "doc": {"value": "The sentence shown in place of an empty list."}},
+      {"id": "userName", "title": "Signed-In User Name", "def": "https://schema.org/name", "doc": {"value": "The name of the person signed in, shown on every page."}},
+      {"id": "problems", "title": "Input Problems", "doc": {"value": "One sentence per rejected input field, shown in place of the page when the input is invalid."}},
 
       {"id": "MyRequestList", "title": "My Requests", "doc": {"value": "The applicant's own requests in every status, newest first."}, "descriptor": [
         {"href": "#requestId"},
@@ -45,6 +48,7 @@
         {"href": "#submittedAt"},
         {"href": "#attachment"},
         {"href": "#attachmentId"},
+        {"href": "#size"},
         {"href": "#goAttachment"},
         {"href": "#comment"},
         {"href": "#doUpdateRequest"},
@@ -77,6 +81,7 @@
         {"href": "#submittedAt"},
         {"href": "#attachment"},
         {"href": "#attachmentId"},
+        {"href": "#size"},
         {"href": "#goAttachment"},
         {"href": "#goApproveConfirm"},
         {"href": "#doRejectRequest"},
