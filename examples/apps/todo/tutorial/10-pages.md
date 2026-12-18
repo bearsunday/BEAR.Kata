@@ -370,7 +370,7 @@ composer serve
 composer serve:fake
 ```
 
-`public/index.php` は、環境変数 `BEAR_CONTEXT` のコンテキストで動く（無ければ `html-app`）。`serve:fake` はそれを `fake-html-app` にして、同じ `php -S` を動かす。row と同じ `FakeModule`（[7 章](07-skeleton.md)）が束縛されるので、DB を作らなくても、5 章で承認した画面と同じデータが出る。書き込みは 303 まで進むが、残らない。要求ごとに `var/fake/` を読み直すためである。`composer serve` と同じ 8080 番を使うので、動いていれば先に Ctrl-C で止める。7 節からは実 DB で確かめるので、`composer serve` に戻す。
+`public/index.php` は、環境変数 `BEAR_CONTEXT` のコンテキストで動く（無ければ `html-app`）。`serve:fake` はそれを `fake-html-app` にして、`php -S` を 8082 番で動かす。row と同じ `FakeModule`（[7 章](07-skeleton.md)）が束縛されるので、DB を作らなくても、5 章で承認した画面と同じデータが出る。書き込みは 303 まで進むが、残らない。要求ごとに `var/fake/` を読み直すためである。`composer serve`（8080 番）と別のポートなので、両方を動かしたまま、同じ画面を並べて開ける。
 
 できた画面は、これで開いて撮り、`mock/approved/` と見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。`/lists`・`/todos?listId=1`・空の `/todos?listId=7`・1 件の `/todo` の 4 画面で、`<main>` の文字は `mock/html/` と同じだった。違ったのは、完了した日時の見せ方だけである。mock は見本の値（世界標準時の `2026-01-04T03:33:08Z`）のまま、画面は日本の時刻（`2026-01-04 12:33`）で出す。
 
