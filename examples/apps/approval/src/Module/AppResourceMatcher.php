@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Module;
 
-use LogicException;
 use Override;
 use Ray\Aop\AbstractMatcher;
 use ReflectionClass;
@@ -24,9 +23,10 @@ final class AppResourceMatcher extends AbstractMatcher
         return str_starts_with($class->name, self::NAMESPACE);
     }
 
+    /** Used as a method matcher, it keeps every method of an app resource. */
     #[Override]
     public function matchesMethod(ReflectionMethod $method, array $arguments): bool
     {
-        throw new LogicException('AppResourceMatcher matches classes only');
+        return $this->matchesClass($method->getDeclaringClass(), $arguments);
     }
 }
