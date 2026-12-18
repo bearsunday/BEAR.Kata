@@ -13,6 +13,7 @@ use function preg_match;
 use function sprintf;
 use function str_getcsv;
 use function str_replace;
+use function strlen;
 
 /**
  * Reads one row of the register's CSV with the rules of stories.md.
@@ -30,10 +31,14 @@ final class RowChecker
     public const string LONG_PRODUCT = '商品名が 50 文字を超えています。';
     public const string BAD_QUANTITY = '数量が整数ではありません。';
     public const string ZERO_QUANTITY = '数量が 0 です。';
+    public const string LARGE_QUANTITY = '数量が 5 桁を超えています。';
     public const string BAD_AMOUNT = '金額が円の整数ではありません。';
+    public const string LARGE_AMOUNT = '金額が 9 桁を超えています。';
     public const string SAME_ROW_TWICE = '同じファイルの中で、同じ明細が 2 回目に出ました。';
     private const int COLUMNS = 6;
     private const int MAX_PRODUCT_NAME = 50;
+    private const int MAX_QUANTITY_DIGITS = 5;
+    private const int MAX_AMOUNT_DIGITS = 9;
     private const string DATE = '#^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$#';
 
     /** An integer, with the thousands separators Excel adds */
@@ -60,8 +65,10 @@ final class RowChecker
             $name === '' => self::NO_PRODUCT,
             mb_strlen($name) > self::MAX_PRODUCT_NAME => self::LONG_PRODUCT,
             preg_match(self::INTEGER, $quantity) !== 1 => self::BAD_QUANTITY,
+            $this->digits($quantity) > self::MAX_QUANTITY_DIGITS => self::LARGE_QUANTITY,
             $this->integer($quantity) === 0 => self::ZERO_QUANTITY,
             preg_match(self::INTEGER, $amount) !== 1 => self::BAD_AMOUNT,
+            $this->digits($amount) > self::MAX_AMOUNT_DIGITS => self::LARGE_AMOUNT,
             default => new SaleRow($saleDate, $this->number($receipt), $this->number($line), $name, $this->integer($quantity), $this->integer($amount)),
         };
     }
@@ -86,6 +93,12 @@ final class RowChecker
         $trimmed = ltrim($value, '0');
 
         return $trimmed === '' ? '0' : $trimmed;
+    }
+
+    /** The digits of an integer that matched INTEGER, without the sign, the separators and the leading zeros, counted before any cast */
+    private function digits(string $value): int
+    {
+        return strlen(ltrim(str_replace(['-', ','], '', $value), '0'));
     }
 
     private function integer(string $value): int

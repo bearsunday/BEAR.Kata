@@ -39,6 +39,14 @@ final class RowCheckerTest extends TestCase
             'quantity 0' => ['2026-12-17,1,1,紅茶,0,0', RowChecker::ZERO_QUANTITY],
             'amount with a unit' => ['2026-12-17,1,1,紅茶,1,500円', RowChecker::BAD_AMOUNT],
             'amount with a fraction' => ['2026-12-17,1,1,紅茶,1,500.5', RowChecker::BAD_AMOUNT],
+            'quantity of 100,000' => ['2026-12-17,1,1,紅茶,100000,500', RowChecker::LARGE_QUANTITY],
+            'quantity of -100,000' => ['2026-12-17,1,1,紅茶,-100000,500', RowChecker::LARGE_QUANTITY],
+            'quantity "100,000" with commas' => ['2026-12-17,1,1,紅茶,"100,000",500', RowChecker::LARGE_QUANTITY],
+            'quantity of 20 digits' => ['2026-12-17,1,1,紅茶,' . str_repeat('9', 20) . ',500', RowChecker::LARGE_QUANTITY],
+            'amount of 1,000,000,000' => ['2026-12-17,1,1,紅茶,1,1000000000', RowChecker::LARGE_AMOUNT],
+            'amount of -1,000,000,000' => ['2026-12-17,1,1,紅茶,-1,-1000000000', RowChecker::LARGE_AMOUNT],
+            'amount "1,000,000,000" with commas' => ['2026-12-17,1,1,紅茶,1,"1,000,000,000"', RowChecker::LARGE_AMOUNT],
+            'amount of 20 digits' => ['2026-12-17,1,1,紅茶,1,' . str_repeat('9', 20), RowChecker::LARGE_AMOUNT],
         ];
     }
 
@@ -54,6 +62,22 @@ final class RowCheckerTest extends TestCase
         $row = (new RowChecker())->check('2026-12-17,7,1,紅茶,-1,-500', self::TODAY);
 
         $this->assertEquals(new SaleRow('2026-12-17', '7', '1', '紅茶', -1, -500), $row);
+    }
+
+    /** @return array<string, array{string, int, int}> */
+    public static function largestRows(): array
+    {
+        return [
+            'quantity 99,999 and amount 999,999,999' => ['2026-12-17,1,1,紅茶,99999,999999999', 99_999, 999_999_999],
+            'quantity -99,999 and amount -999,999,999' => ['2026-12-17,1,1,紅茶,-99999,-999999999', -99_999, -999_999_999],
+            'with commas' => ['2026-12-17,1,1,紅茶,"99,999","999,999,999"', 99_999, 999_999_999],
+        ];
+    }
+
+    #[DataProvider('largestRows')]
+    public function testTheLargestQuantityAndAmountAreImported(string $row, int $quantity, int $amount): void
+    {
+        $this->assertEquals(new SaleRow('2026-12-17', '1', '1', '紅茶', $quantity, $amount), (new RowChecker())->check($row, self::TODAY));
     }
 
     public function testANumberWithLettersKeepsItsZeros(): void
