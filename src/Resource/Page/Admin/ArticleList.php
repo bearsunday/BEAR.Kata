@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Resource\Page\Admin;
 
-use BEAR\Kata\Auth\AdminGuard;
 use BEAR\Kata\Entity\Article;
 use BEAR\Kata\Factory\ArticleFactory;
 use BEAR\Kata\Query\ArticleQueryInterface;
+use BEAR\Kata\Service\Auth\AdminGuard;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 use Ray\AuraSqlModule\Pagerfanta\Page as PagerPage;

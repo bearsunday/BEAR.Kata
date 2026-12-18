@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Story;
 
-use MyVendor\Approval\Auth\Member;
-use MyVendor\Approval\Auth\UserInterface;
+use MyVendor\Approval\Service\Auth\Member;
+use MyVendor\Approval\Service\Auth\UserInterface;
 use Override;
 use Ray\Di\AbstractModule;
 use RuntimeException;

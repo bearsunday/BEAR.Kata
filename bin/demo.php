@@ -218,7 +218,7 @@ if (! is_file($asd)) {
 }
 
 if (is_file($asd)) {
-    run(escapeshellarg($asd) . ' --validate ' . escapeshellarg($root . '/var/alps/profile.json') . ' 2>&1 | tail -3');
+    run(escapeshellarg($asd) . ' --validate ' . escapeshellarg($root . '/alps.json') . ' 2>&1 | tail -3');
 }
 
 // ── 6) apidoc ─────────────────────────────────────────────────────

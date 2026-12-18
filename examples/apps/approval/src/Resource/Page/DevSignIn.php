@@ -6,8 +6,8 @@ namespace MyVendor\Approval\Resource\Page;
 
 use BEAR\Resource\Exception\ResourceNotFoundException;
 use BEAR\Resource\ResourceObject;
-use MyVendor\Approval\Auth\DevIdentityProvider;
-use MyVendor\Approval\Auth\IdentityProviderInterface;
+use MyVendor\Approval\Service\Auth\DevIdentityProvider;
+use MyVendor\Approval\Service\Auth\IdentityProviderInterface;
 
 /** The user picker of DevIdentityProvider. Not found unless that provider is bound. */
 class DevSignIn extends ResourceObject

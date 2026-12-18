@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Resource\App;
 
-use BEAR\Kata\Auth\AuthInterface;
 use BEAR\Kata\Input\AuthExchangeInput;
+use BEAR\Kata\Service\Auth\AuthInterface;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;

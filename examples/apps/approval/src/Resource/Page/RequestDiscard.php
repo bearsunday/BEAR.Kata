@@ -6,10 +6,12 @@ namespace MyVendor\Approval\Resource\Page;
 
 use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
+use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
-use MyVendor\Approval\Resource\AbstractPageForward;
+use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 
-class RequestDiscard extends AbstractPageForward
+class RequestDiscard extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -20,6 +22,13 @@ class RequestDiscard extends AbstractPageForward
     #[CsrfToken]
     public function onPost(string $requestId): static
     {
-        return $this->forward($this->resource->delete('app://self/request-discard', ['requestId' => $requestId]));
+        $app = $this->resource->delete('app://self/request-discard', ['requestId' => $requestId]);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
+        }
+
+        return $this;
     }
 }

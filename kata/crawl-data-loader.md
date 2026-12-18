@@ -96,7 +96,7 @@ per-item読みとバッチ読みは `list<Variant>` の単複で対にする:
 | per-item 読み | `listByArticle(int $articleId)` | `tag_list_by_article.sql` |
 | バッチ読み | `listByArticles(array $articleIds)` | `tag_list_by_articles.sql` |
 
-DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsDataLoader`）とし、`src/DataLoader/` に置く。
+DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsDataLoader`）とし、`src/Provide/DataLoader/` に置く。
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
 
@@ -111,7 +111,7 @@ DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsData
 - [`src/Resource/App/Crawl/Author.php`](../src/Resource/App/Crawl/Author.php)
 - [`src/Resource/App/Crawl/Articles.php`](../src/Resource/App/Crawl/Articles.php)
 - [`src/Resource/App/Crawl/Tags.php`](../src/Resource/App/Crawl/Tags.php)
-- [`src/DataLoader/ArticleTagsDataLoader.php`](../src/DataLoader/ArticleTagsDataLoader.php)
+- [`src/Provide/DataLoader/ArticleTagsDataLoader.php`](../src/Provide/DataLoader/ArticleTagsDataLoader.php)
 - [`src/Query/TagQueryInterface.php::listByArticles()`](../src/Query/TagQueryInterface.php)
 
 ## Tests

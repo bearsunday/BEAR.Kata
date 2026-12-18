@@ -127,10 +127,10 @@ private function forbidden(): static
 
 ## Source
 
-- [`src/Auth/AdminGuard.php`](../src/Auth/AdminGuard.php)
-- [`src/Auth/AdminUserInterface.php`](../src/Auth/AdminUserInterface.php)
-- [`src/Auth/UserInterface.php`](../src/Auth/UserInterface.php)
-- [`src/Auth/Visitor.php`](../src/Auth/Visitor.php)
+- [`src/Service/Auth/AdminGuard.php`](../src/Service/Auth/AdminGuard.php)
+- [`src/Service/Auth/AdminUserInterface.php`](../src/Service/Auth/AdminUserInterface.php)
+- [`src/Service/Auth/UserInterface.php`](../src/Service/Auth/UserInterface.php)
+- [`src/Service/Auth/Visitor.php`](../src/Service/Auth/Visitor.php)
 - [`src/Provider/AdminUserProvider.php`](../src/Provider/AdminUserProvider.php)
 - [`src/Provider/CurrentUserProvider.php`](../src/Provider/CurrentUserProvider.php)
 - [`src/Resource/Page/Admin/Article.php::owns()`](../src/Resource/Page/Admin/Article.php)

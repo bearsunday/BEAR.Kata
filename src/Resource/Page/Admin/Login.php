@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Resource\Page\Admin;
 
-use BEAR\Kata\Auth\AuthInterface;
-use BEAR\Kata\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\AuthInterface;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
+use Koriym\HttpConstants\StatusCode;
 
 /** @property array{} $body */
 class Login extends ResourceObject
@@ -20,8 +22,8 @@ class Login extends ResourceObject
     public function onGet(): static
     {
         $state = $this->session->issueState();
-        $this->code = 302;
-        $this->headers['Location'] = $this->auth->getAuthorizationUrl($state);
+        $this->code = StatusCode::FOUND;
+        $this->headers[ResponseHeader::LOCATION] = $this->auth->getAuthorizationUrl($state);
         $this->body = [];
 
         return $this;

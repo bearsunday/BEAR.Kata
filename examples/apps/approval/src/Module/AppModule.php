@@ -8,18 +8,21 @@ use BEAR\Csrf\CsrfModule;
 use BEAR\Package\AbstractAppModule;
 use BEAR\Package\PackageModule;
 use BEAR\Resource\Module\JsonSchemaModule;
-use MyVendor\Approval\Auth\AuthSessionInterface;
-use MyVendor\Approval\Auth\DevIdentityProvider;
-use MyVendor\Approval\Auth\IdentityProviderInterface;
-use MyVendor\Approval\Auth\MemberDirectory;
-use MyVendor\Approval\Auth\MemberGuard;
-use MyVendor\Approval\Auth\NativeAuthSession;
-use MyVendor\Approval\Auth\UnconfiguredIdentityProvider;
-use MyVendor\Approval\Auth\UserInterface;
 use MyVendor\Approval\Factory\MemberFactory;
 use MyVendor\Approval\Factory\RequestFactory;
-use MyVendor\Approval\Permission\PermissionModule;
 use MyVendor\Approval\Provider\CurrentUserProvider;
+use MyVendor\Approval\Service\AppResponse;
+use MyVendor\Approval\Service\AppResponseInterface;
+use MyVendor\Approval\Service\ApproverDecision;
+use MyVendor\Approval\Service\ApproverDecisionInterface;
+use MyVendor\Approval\Service\Auth\AuthSessionInterface;
+use MyVendor\Approval\Service\Auth\DevIdentityProvider;
+use MyVendor\Approval\Service\Auth\IdentityProviderInterface;
+use MyVendor\Approval\Service\Auth\MemberDirectory;
+use MyVendor\Approval\Service\Auth\MemberGuard;
+use MyVendor\Approval\Service\Auth\NativeAuthSession;
+use MyVendor\Approval\Service\Auth\UnconfiguredIdentityProvider;
+use MyVendor\Approval\Service\Auth\UserInterface;
 use MyVendor\Approval\Service\ClockInterface;
 use MyVendor\Approval\Service\DecisionRecorder;
 use MyVendor\Approval\Service\DecisionRecorderInterface;
@@ -59,6 +62,9 @@ final class AppModule extends AbstractAppModule
         $this->bind(MemberDirectory::class)->in(Scope::SINGLETON);
         $this->bind(RequestAccessInterface::class)->to(RequestAccess::class)->in(Scope::SINGLETON);
         $this->bind(DecisionRecorderInterface::class)->to(DecisionRecorder::class)->in(Scope::SINGLETON);
+        $this->bind(AppResponseInterface::class)->to(AppResponse::class)->in(Scope::SINGLETON);
+        // Not a singleton: MemberGuard holds the member of the current request.
+        $this->bind(ApproverDecisionInterface::class)->to(ApproverDecision::class);
         $this->bind(UserInterface::class)->toProvider(CurrentUserProvider::class);
     }
 }

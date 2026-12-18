@@ -8,6 +8,7 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Todo\Entity\Todo;
 use MyVendor\Todo\Factory\TodoFactory;
 use MyVendor\Todo\Input\TodoCreateInput;
@@ -95,7 +96,7 @@ class Todos extends ResourceObject
         $this->todoCmd->add($todoId, $input->listId, $input->title, $input->note, $input->dueDate, $input->priority);
 
         $this->code = Code::CREATED;
-        $this->headers['Location'] = '/todo?todoId=' . $todoId;
+        $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todoId;
         $this->body = ['todoId' => $todoId, 'listId' => $input->listId];
 
         return $this;
@@ -109,7 +110,7 @@ class Todos extends ResourceObject
 
         $this->listCmd->delete($listId);
         $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = '/lists';
+        $this->headers[ResponseHeader::LOCATION] = '/lists';
         $this->body = [];
 
         return $this;

@@ -7,8 +7,8 @@ namespace BEAR\Kata\Provider;
 use Auth0\SDK\Auth0;
 use Auth0\SDK\Configuration\SdkConfiguration;
 use Auth0\SDK\Contract\Auth0Interface;
-use BEAR\Kata\Auth\RequestScheme;
 use BEAR\Kata\Exception\MissingAuth0ConfigurationException;
+use BEAR\Kata\Service\Auth\RequestScheme;
 use Ray\Di\ProviderInterface;
 
 use function getenv;

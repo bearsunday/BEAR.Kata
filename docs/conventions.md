@@ -29,7 +29,8 @@ then the code/docs follow.
 | What | Convention |
 |------|-----------|
 | Namespace root | `BEAR\Kata` |
-| Layer directories | `src/Entity/`, `src/Query/`, `src/Resource/App/`, `src/Module/`, `src/Service/` |
+| Top of `src/` | A closed list: `Bootstrap.php`, `Injector.php`, and the directories `Resource`, `Entity`, `Result`, `Input`, `Query`, `Service`, `Module`, `Provider`, `Factory`, `Attribute`, `Interceptor`, `Provide`, `Exception`. Anything with behaviour goes in `Service/`; implementations of BEAR's extension points go in `Provide/<role>` (`Error`, `Representation`, `Router`, `Transfer`, `DataLoader`). The question that decides each is in [`src-layout`](../kata/src-layout.md) (Japanese) |
+| App root and `var/` | The files made in steps 1–4 of the [guide](ja/story-driven.md) (`stories.md`, `tags.html`, `alps.json`, `kata.md`, `mock/`) sit at the app root. The material made from step 5 on (`var/fake/`, `var/json_schema/`, `var/json_validate/`, `var/db/sql/`, `var/db/migrations/`) sits in `var/` |
 | Fake placement | `tests/Fake/` — `composer.json` maps `BEAR\Kata\` to both `src/` and `tests/` (autoload + autoload-dev), so `fake-hal-api-app` (dev) and `test-hal-api-app` (test) both resolve `BEAR\Kata\Fake\*`. Production (`composer install --no-dev`) does not load `tests/`, keeping the prod artefact free of fake bindings |
 | Module composition | `FakeModule` provides the binding; `TestModule` *installs* `FakeModule`. Two-stage so prod/cli/fake/test contexts can compose differently |
 | Resource placement | `src/Resource/App/<Class>.php` — every URI is a class. No `App/Index.php` unless a "/" entry-point is meaningful |
@@ -157,7 +158,7 @@ entity, distinguishing it from auxiliary write-only links.
 - Cross-entity references keep their prefix (`authorId`, `categoryId`,
   `tagId`, `articleId`, `parentId`) because they name another entity's
   identity, not a field of the owning entity.
-- SSOT is `var/alps/profile.json`; this section describes it, not the
+- SSOT is `alps.json`; this section describes it, not the
   other way around.
 
 ### HAL rel naming — split by ALPS layer
@@ -865,7 +866,7 @@ test case may extend a base test case and call its helpers, such as
 | Response JSON Schema | `var/json_schema/<entity>.json` (flat, no subdirs) |
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
 | Fake data | `var/fake/<entity>.jsonl` for tables (one row per line), `var/fake/<state>.json` for response samples (deterministic, `mt_srand(42)`) |
-| ALPS profile | `var/alps/profile.json` (single source of truth for semantics) |
+| ALPS profile | `alps.json` (single source of truth for semantics) |
 | Generated apidoc | `docs/api.html`, `docs/alps.html`, `docs/alps.svg`, `docs/openapi.json`, `docs/llms.txt`, `docs/terms.html`, `docs/terms.md`, `docs/audit.md`, `docs/examples/*`, `docs/schemas/*` |
 | README spec | `docs/readme-spec.md` (shared top-level README shape) |
 

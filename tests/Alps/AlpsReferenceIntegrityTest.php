@@ -39,7 +39,7 @@ use function trait_exists;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * `var/alps/profile.json` is the SSOT (see `kata/alps-profile-ssot.md`), and
+ * `alps.json` is the SSOT (see `kata/alps-profile-ssot.md`), and
  * `#[Alps('id')]` is a resource claiming to implement one of its
  * descriptors. `asd --validate` (`npm run alps:validate`) checks the profile
  * in isolation — it does not check that code references actually resolve
@@ -47,7 +47,7 @@ use const JSON_THROW_ON_ERROR;
  *
  * The `Cache\*` namespace (`src/Resource/App/Cache/`) is a showcase for
  * cache attributes. Some of its ids, such as the class-level `Author` and
- * `Tag`, resolve in `profile.json` and are checked like any other reference.
+ * `Tag`, resolve in `alps.json` and are checked like any other reference.
  * The rest name showcase-only states and transitions that the profile, which
  * "Covers articles, categories, tags, authors and media", deliberately leaves
  * out. {@see self::CACHE_SHOWCASE_GAP} enumerates exactly those ids, and an
@@ -105,7 +105,7 @@ final class AlpsReferenceIntegrityTest extends TestCase
         $this->assertSame(
             [],
             $unexplained,
-            'Every #[Alps] id must exist in var/alps/profile.json. An allowlisted id is explained only when '
+            'Every #[Alps] id must exist in alps.json. An allowlisted id is explained only when '
             . 'it is declared solely under ' . self::CACHE_SHOWCASE_DIR . '.',
         );
     }
@@ -142,7 +142,7 @@ final class AlpsReferenceIntegrityTest extends TestCase
     private function profileIds(): array
     {
         $profile = json_decode(
-            (string) file_get_contents(__DIR__ . '/../../var/alps/profile.json'),
+            (string) file_get_contents(__DIR__ . '/../../alps.json'),
             true,
             512,
             JSON_THROW_ON_ERROR,

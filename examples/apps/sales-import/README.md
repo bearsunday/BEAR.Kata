@@ -76,8 +76,8 @@ npm run build
 ## Documentation
 
 - [User stories](stories.md) — what the app does (Japanese)
-- [ALPS profile](alps.json) — vocabulary and transitions
 - [Flows](tags.html) — the goal and the evidence of each story (Japanese)
+- [ALPS profile](alps.json) — vocabulary and transitions
 - [Kata map](kata.md) — the Kata used for each transition and the decisions made before coding (Japanese)
 - [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/sales-import/stories/) — every story run against the app, with screenshots (generated)
 - [Wireframes](mock/README.md) — the pages approved before coding

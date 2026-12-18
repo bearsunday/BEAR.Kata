@@ -6,20 +6,22 @@ namespace MyVendor\Approval\Resource\App;
 
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
-use MyVendor\Approval\Auth\MemberGuard;
-use MyVendor\Approval\Permission\Permission;
-use MyVendor\Approval\Permission\RequiredPermission;
+use BEAR\Resource\ResourceObject;
+use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestCommandInterface;
-use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\AppResponseInterface;
+use MyVendor\Approval\Service\Auth\MemberGuard;
+use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
 
 #[NoHttpCache]
-class RequestEdit extends AppResource
+class RequestEdit extends ResourceObject
 {
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
         private readonly RequestCommandInterface $requestCmd,
+        private readonly AppResponseInterface $response,
     ) {
     }
 
@@ -30,15 +32,15 @@ class RequestEdit extends AppResource
     {
         $request = $this->access->owned($this->guard->member(), $requestId);
         if ($request === null) {
-            return $this->notFound();
+            return $this->response->notFound($this);
         }
 
         if (! $request->status->isEditable()) {
-            return $this->conflict($request->status, '直せません');
+            return $this->response->conflict($this, $request->status, '直せません');
         }
 
         $this->requestCmd->update($requestId, $title, $body, $amount);
 
-        return $this->seeOther($this->requestLocation($requestId));
+        return $this->response->seeOther($this, $this->response->requestLocation($requestId));
     }
 }

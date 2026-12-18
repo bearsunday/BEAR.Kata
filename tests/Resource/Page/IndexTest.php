@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace BEAR\Kata\Resource\Page;
 
 use BEAR\Kata\AbstractPageTestCase;
-use BEAR\Kata\Auth\AdminUser;
+use BEAR\Kata\Service\Auth\AdminUser;
 
 use function assert;
 

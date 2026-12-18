@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace MyVendor\Approval\Resource\App;
 
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
-use MyVendor\Approval\Auth\MemberGuard;
-use MyVendor\Approval\Permission\Permission;
-use MyVendor\Approval\Permission\RequiredPermission;
+use BEAR\Resource\ResourceObject;
+use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestCommandInterface;
-use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\AppResponseInterface;
+use MyVendor\Approval\Service\Auth\MemberGuard;
+use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
 
 #[NoHttpCache]
-class RequestDiscard extends AppResource
+class RequestDiscard extends ResourceObject
 {
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
         private readonly RequestCommandInterface $requestCmd,
+        private readonly AppResponseInterface $response,
     ) {
     }
 
@@ -26,15 +28,15 @@ class RequestDiscard extends AppResource
     public function onDelete(string $requestId): static
     {
         if ($this->access->owned($this->guard->member(), $requestId) === null) {
-            return $this->notFound();
+            return $this->response->notFound($this);
         }
 
         if ($this->requestCmd->delete($requestId)->count === 0) {
             $current = $this->access->owned($this->guard->member(), $requestId);
 
-            return $current === null ? $this->notFound() : $this->conflict($current->status, '捨てられません');
+            return $current === null ? $this->response->notFound($this) : $this->response->conflict($this, $current->status, '捨てられません');
         }
 
-        return $this->seeOther('/requests');
+        return $this->response->seeOther($this, '/requests');
     }
 }

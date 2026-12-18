@@ -16,7 +16,7 @@
 
 ### 1. セマンティクス駆動のボトムアップ設計
 
-ALPS profile (`var/alps/profile.json`) を **唯一の意味論的ソース** に据え、下流を
+ALPS profile (`alps.json`) を **唯一の意味論的ソース** に据え、下流を
 一方向に派生させる。
 
 ```
@@ -294,7 +294,7 @@ schema / ALPS attribute の不足を作業リストとして可視化する。
 
 | 真実の源 | 派生先 | drift の検出場所 |
 | --- | --- | --- |
-| `var/alps/profile.json` | rel 命名、ナビゲーション | 属性で参照する rel 名と一致 / Hypermedia narrative test |
+| `alps.json` | rel 命名、ナビゲーション | 属性で参照する rel 名と一致 / Hypermedia narrative test |
 | `#[DbQuery('article_item')]` | `var/db/sql/article_item.sql` | ファイル名が属性と一致 / Layer 2 smoke |
 | `var/db/sql/*.sql` の placeholder | `tests/params/sql_params.php` のキー | **Layer 1 smoke が完全一致を assert** |
 | `src/Query/*Interface` のメソッド | `tests/params/query_args.php` のキー | **Layer 2 smoke が完全一致を assert** |

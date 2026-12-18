@@ -10,6 +10,7 @@ use BEAR\Kata\Factory\ArticleFactory;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\CategoryQueryInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\StatusCode;
 use Ray\AuraSqlModule\Pagerfanta\Page;
 
 use function assert;
@@ -30,7 +31,7 @@ class Category extends ResourceObject
     {
         $category = $this->category->item($id);
         if ($category === null) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Category not found'];
 
             return $this;

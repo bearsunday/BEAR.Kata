@@ -20,7 +20,7 @@
     <scheme>app</scheme>
     <docDir>docs</docDir>
     <format>html,openapi,llms,audit,terms</format>
-    <alps>var/alps/profile.json</alps>
+    <alps>alps.json</alps>
     <fakeData dir="docs/examples"/>
     <title>BEAR.Kata API</title>
 </apidoc>

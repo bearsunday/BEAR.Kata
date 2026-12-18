@@ -125,7 +125,7 @@ protected function configure(): void
 - [`src/Resource/Page/Article.php::onGet()`](../src/Resource/Page/Article.php)
 - [`src/Resource/App/Article.php::onGet()`](../src/Resource/App/Article.php)
 - [`templates/Page/Article.php`](../templates/Page/Article.php)
-- [`src/Renderer/CmsQiqRenderer.php`](../src/Renderer/CmsQiqRenderer.php)
+- [`src/Provide/Representation/CmsQiqRenderer.php`](../src/Provide/Representation/CmsQiqRenderer.php)
 - [`src/Module/HtmlModule.php`](../src/Module/HtmlModule.php)
 
 ## Tests

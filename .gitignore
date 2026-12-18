@@ -22,7 +22,7 @@ phpunit.xml
 /.phpcs-cache
 /vendor-bin/**/vendor/
 /malt/
-/var/alps/index.html
+/alps.html
 /.claude/*
 !/.claude/skills/
 /examples/apps/*/alps.html
@@ -31,3 +31,5 @@ phpunit.xml
 /docs/apps/*/alps.json
 /docs/apps/*/tags.html
 /docs/apps/*/stories/
+/var/build/
+/examples/import/ImportedCatalog/var/

@@ -106,7 +106,7 @@ testの `isGuarded()` は「コンストラクタ引数の型」の代わりに�
 - [`src/Resource/Page/Admin/ArticleConfirm.php`](../src/Resource/Page/Admin/ArticleConfirm.php)
 - [`src/Resource/Page/Admin/ArticleDelete.php`](../src/Resource/Page/Admin/ArticleDelete.php)
 - [`src/Resource/Page/Admin/ArticleList.php`](../src/Resource/Page/Admin/ArticleList.php)
-- [`src/Auth/AdminGuard.php`](../src/Auth/AdminGuard.php)
+- [`src/Service/Auth/AdminGuard.php`](../src/Service/Auth/AdminGuard.php)
 
 ## Tests
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Query;
 
-use MyVendor\Approval\Auth\Member;
 use MyVendor\Approval\Factory\MemberFactory;
+use MyVendor\Approval\Service\Auth\Member;
 use Ray\MediaQuery\Annotation\DbQuery;
 
 interface UserQueryInterface

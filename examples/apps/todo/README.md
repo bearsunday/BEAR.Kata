@@ -46,9 +46,10 @@ npm run build
 ## Documentation
 
 - [User stories](stories.md) — what the app does (Japanese)
+- [Flows](tags.html) — the goal and the evidence of each story
 - [ALPS profile](alps.json) and its [state diagram](https://bearsunday.github.io/BEAR.Kata/apps/todo/alps.html) — vocabulary and transitions
-- [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) — every story run against the app, with screenshots (generated)
 - [Kata map](kata.md) — the Kata used for each transition (Japanese)
+- [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) — every story run against the app, with screenshots (generated)
 - [Tutorial](tutorial/README.md) — building this app from the stories, step by step (Japanese)
 
 ## Links

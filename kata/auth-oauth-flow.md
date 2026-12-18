@@ -175,9 +175,9 @@ $this->bind(AuthInterface::class)->to(FakeAuthProvider::class)->in(Scope::SINGLE
 ## Source
 
 - [`src/Resource/App/Auth.php`](../src/Resource/App/Auth.php)
-- [`src/Auth/AuthInterface.php`](../src/Auth/AuthInterface.php)
-- [`src/Auth/GoogleAuthProvider.php`](../src/Auth/GoogleAuthProvider.php)
-- [`src/Auth/Auth0AuthProvider.php`](../src/Auth/Auth0AuthProvider.php)
+- [`src/Service/Auth/AuthInterface.php`](../src/Service/Auth/AuthInterface.php)
+- [`src/Service/Auth/GoogleAuthProvider.php`](../src/Service/Auth/GoogleAuthProvider.php)
+- [`src/Service/Auth/Auth0AuthProvider.php`](../src/Service/Auth/Auth0AuthProvider.php)
 - [`src/Input/AuthExchangeInput.php`](../src/Input/AuthExchangeInput.php)
 
 ## Tests

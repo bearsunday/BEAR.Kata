@@ -58,7 +58,7 @@ autoload できないファイルがあると、その中の参照が見えな�
 
 ### 差集合 — profileに実在しないidを見つける
 
-`var/alps/profile.json` の `descriptor[].id` と比較する。allowlistで説明できるのは「そのidの宣言箇所が**すべて** cache showcase配下」のときだけ:
+`alps.json` の `descriptor[].id` と比較する。allowlistで説明できるのは「そのidの宣言箇所が**すべて** cache showcase配下」のときだけ:
 
 ```php
 foreach ($this->referencedIdsByFile() as $id => $files) {
@@ -78,7 +78,7 @@ $this->assertSame([], $unexplained, '...');
 
 ### allowlist — idだけでは判定しない
 
-allowlistは「黙らせる」ためではなく「意図的にprofile外」と言えるものだけを列挙する。`Cache\*` 名前空間はcache属性の見せ方に特化したshowcaseで、そこで宣言されるidのうちshowcase専用の状態・遷移は、`profile.json` 自身の `doc` が "Covers articles, categories, tags, authors and media" と明言する本流のCMS意味論に含まれない。allowlistに入れるのはそのidだけで、`Cache\Author` / `Cache\Tag` のクラスに付いた `Author` / `Tag` のようにprofileで解決するidは入れない:
+allowlistは「黙らせる」ためではなく「意図的にprofile外」と言えるものだけを列挙する。`Cache\*` 名前空間はcache属性の見せ方に特化したshowcaseで、そこで宣言されるidのうちshowcase専用の状態・遷移は、`alps.json` 自身の `doc` が "Covers articles, categories, tags, authors and media" と明言する本流のCMS意味論に含まれない。allowlistに入れるのはそのidだけで、`Cache\Author` / `Cache\Tag` のクラスに付いた `Author` / `Tag` のようにprofileで解決するidは入れない:
 
 ```php
 private const CACHE_SHOWCASE_GAP = [
@@ -170,7 +170,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 ## 着手前チェック（Before）
 
-- [ ] `npm run alps:validate`（`asd --validate var/alps/profile.json`）はprofile単体の構文しか見ない — コード側の参照はチェックしないと理解したか。リポジトリ直下の `vendor/bin/asd` は位置引数しか受けない別実装で、`--validate` を渡しても検証せず図を生成するだけ。
+- [ ] `npm run alps:validate`（`asd --validate alps.json`）はprofile単体の構文しか見ない — コード側の参照はチェックしないと理解したか。リポジトリ直下の `vendor/bin/asd` は位置引数しか受けない別実装で、`--validate` を渡しても検証せず図を生成するだけ。
 - [ ] `vendor/bin/apidoc audit`（BEAR.ApiDoc）に頼れないと理解したか — 見るのは `#[Alps]` が付いているかだけで、idがprofileにあるかは見ない。指摘があっても終了コードは0なので、CIを止めるゲートにもならない。だからこの検査はテストに置く。
 - [ ] allowlistに入れてよいのは「理由を1文で説明できるもの」だけと決めたか（「いま落ちているのを黙らせるため」は不可）。
 - [ ] `#[Alps]` は実行時の振る舞いを変えず、ALPS からコードを引く索引だと理解したか。状態はクラス、遷移はメソッドの最初の属性に付け、クラス名は URL に従うと決めたか。
@@ -178,7 +178,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 ## Source
 
-- [`var/alps/profile.json`](../var/alps/profile.json)
+- [`alps.json`](../alps.json)
 - [`tests/Alps/AlpsReferenceIntegrityTest.php`](../tests/Alps/AlpsReferenceIntegrityTest.php)
 - [`phpunit.xml.dist`](../phpunit.xml.dist) — `tests/Alps` を `<testsuites>` に登録する側
 - [`examples/apps/sales-import/alps.json`](../examples/apps/sales-import/alps.json) — アプリの profile

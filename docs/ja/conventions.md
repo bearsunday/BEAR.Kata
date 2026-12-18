@@ -29,7 +29,8 @@
 | What | Convention |
 |------|-----------|
 | Namespace root | `BEAR\Kata` |
-| Layer ディレクトリ | `src/Entity/`、`src/Query/`、`src/Resource/App/`、`src/Module/`、`src/Service/` |
+| `src/` の直下 | 閉じた一覧です。`Bootstrap.php`、`Injector.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置きます。振る舞いを持つものは `Service/` に、BEAR の拡張点の実装は `Provide/<役割>`（`Error`、`Representation`、`Router`、`Transfer`、`DataLoader`）に置きます。どこに入るかを決める問いは [`src-layout`](../../kata/src-layout.md) にあります |
+| アプリ直下と `var/` | [手順書](story-driven.md)の手順 1〜4 で作るファイル（`stories.md`、`tags.html`、`alps.json`、`kata.md`、`mock/`）はアプリの直下に置きます。手順 5 から作る材料（`var/fake/`、`var/json_schema/`、`var/json_validate/`、`var/db/sql/`、`var/db/migrations/`）は `var/` に置きます |
 | Fake の配置 | `tests/Fake/` — `composer.json` は `BEAR\Kata\` を `src/` と `tests/` の両方にマッピング (autoload + autoload-dev) しているので、`fake-hal-api-app` (dev) と `test-hal-api-app` (test) のどちらでも `BEAR\Kata\Fake\*` を解決できます。Production (`composer install --no-dev`) では `tests/` をロードしないので、prod 成果物に fake binding が混入しません |
 | Module 構成 | `FakeModule` が binding を提供し、`TestModule` が `FakeModule` を *install* します。prod / cli / fake / test の各 context が異なる構成を取れるよう二段階にしています |
 | Resource 配置 | `src/Resource/App/<Class>.php` — すべての URI が class です。"/" entry-point に意味がない限り `App/Index.php` は作りません |
@@ -597,7 +598,7 @@ App が 201 を返すときは、Page が同じ `Location` への 303 に変え�
 | Response JSON Schema | `var/json_schema/<entity>.json` (フラット、サブディレクトリなし) |
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
 | Fake data | 表は `var/fake/<entity>.jsonl`（1 行 1 行データ）、応答の見本は `var/fake/<state>.json`（決定論的、`mt_srand(42)`） |
-| ALPS profile | `var/alps/profile.json` (semantics の single source of truth) |
+| ALPS profile | `alps.json` (semantics の single source of truth) |
 | 生成された apidoc | `docs/api.html`、`docs/alps.html`、`docs/alps.svg`、`docs/openapi.json`、`docs/llms.txt`、`docs/terms.html`、`docs/terms.md`、`docs/audit.md`、`docs/examples/*`、`docs/schemas/*` |
 
 ## 7. テスト

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace BEAR\Kata;
 
-use BEAR\Kata\Auth\UserInterface;
-use BEAR\Kata\Auth\Visitor;
 use BEAR\Kata\Fake\FakeUserModule;
+use BEAR\Kata\Service\Auth\UserInterface;
+use BEAR\Kata\Service\Auth\Visitor;
 use BEAR\Resource\ResourceInterface;
 use PHPUnit\Framework\TestCase;
 

@@ -6,11 +6,11 @@ namespace MyVendor\Approval\Module;
 
 use Aura\Sql\ExtendedPdo;
 use Aura\Sql\ExtendedPdoInterface;
-use MyVendor\Approval\Auth\UserInterface;
-use MyVendor\Approval\Auth\Visitor;
 use MyVendor\Approval\Fake\FakeClock;
 use MyVendor\Approval\Fake\FakeIdGenerator;
 use MyVendor\Approval\Fake\FakeSqlQuery;
+use MyVendor\Approval\Service\Auth\UserInterface;
+use MyVendor\Approval\Service\Auth\Visitor;
 use MyVendor\Approval\Service\ClockInterface;
 use MyVendor\Approval\Service\IdGeneratorInterface;
 use Override;

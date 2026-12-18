@@ -1,7 +1,7 @@
 <?php
 /**
  * @var string $state
- * @var list<\MyVendor\Approval\Auth\Member> $staff
+ * @var list<\MyVendor\Approval\Service\Auth\Member> $staff
  */
 ?>
 {{ setLayout('layout/Default') }}

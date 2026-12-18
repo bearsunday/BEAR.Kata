@@ -9,7 +9,7 @@ use BEAR\Resource\Exception\MethodNotAllowedException;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
 use MyVendor\Approval\Entity\Decision;
-use MyVendor\Approval\Permission\RequiredPermissionInterceptor;
+use MyVendor\Approval\Interceptor\RequiredPermissionInterceptor;
 use MyVendor\Approval\Query\DecisionQueryInterface;
 use MyVendor\Approval\Query\RequestQueryInterface;
 use PHPUnit\Framework\Attributes\DataProvider;

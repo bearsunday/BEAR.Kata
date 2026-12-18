@@ -10,7 +10,7 @@
 ## 着手前チェック（Before）
 
 - [ ] 規則は [README Spec](../docs/readme-spec.md) だと確かめたか — 節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の 5 つで、この順に並べる。見出しも本文も英語で書く。
-- [ ] 中身の在りかを確かめたか — できることは `stories.md`、語彙と遷移は `alps.json`、各コマンドの説明は `composer.json` の `scripts-descriptions` にある。README はそこへリンクする。
+- [ ] 中身の在りかを確かめたか — できることは `stories.md`、フローの目的と根拠は `tags.html`、語彙と遷移は `alps.json`、遷移ごとの Kata は `kata.md`、各コマンドの説明は `composer.json` の `scripts-descriptions` にある。README はそこへリンクする。
 
 ## 例
 
@@ -43,6 +43,20 @@ Open http://127.0.0.1:8080/lists in a browser.
 ````
 
 [`examples/apps/todo/README.md`](../examples/apps/todo/README.md)
+
+### `Documentation` は 4 つのファイルを読む順に指して始める
+
+アプリの直下にある 4 つのファイルを、読む順に `stories.md` → `tags.html` → `alps.json` → `kata.md` と並べる。決まりを読み、フローの目的と根拠を読み、それを形にした状態と遷移を読み、最後に遷移ごとの Kata を読む。生成した資料やガイドはその後に置く。
+
+```markdown
+## Documentation
+
+- [User stories](stories.md) — what the app does (Japanese)
+- [Flows](tags.html) — the goal and the evidence of each story
+- [ALPS profile](alps.json) and its [state diagram](https://bearsunday.github.io/BEAR.Kata/apps/todo/alps.html) — vocabulary and transitions
+- [Kata map](kata.md) — the Kata used for each transition (Japanese)
+- [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) — every story run against the app, with screenshots (generated)
+```
 
 ### コマンドの説明は `scripts-descriptions` に置く
 
@@ -82,6 +96,7 @@ README は入口で、中身は持たない。コードと一緒に変わるも�
 ## マスター確認（After）
 
 - [ ] `grep '^## ' README.md` が `Description`、`Setup`、`Usage`、`Documentation`、`Links` の順に出る。
+- [ ] `Documentation` の最初の 4 行が `stories.md`、`tags.html`、`alps.json`、`kata.md` を、この順に指す。
 - [ ] clone した直後から `Setup` と `Usage` のコマンドを上から流すと動き、書いた URL が開く。
 - [ ] README が流すスクリプト（`composer <script>`。`install` など Composer 自身のコマンドは除く）が、すべて `composer.json` の `scripts` にあり、`scripts-descriptions` に説明がある。
 - [ ] 要るものの版が、`composer.json` の `require.php` と合っている。

@@ -235,7 +235,7 @@ Taxonomy (名詞: `author`, `category`, `tagList`) — を **HAL の
 検出する文化になっている。`tests/Hypermedia/HalEnvelopeContractTest.php`
 が contract pin として張られている。
 
-**見るファイル**: `var/alps/profile.json`、`src/Resource/App/Article.php:34-40`
+**見るファイル**: `alps.json`、`src/Resource/App/Article.php:34-40`
 
 ---
 

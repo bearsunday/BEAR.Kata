@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Fake;
 
-use BEAR\Kata\Auth\AuthenticatedUser;
-use BEAR\Kata\Auth\AuthInterface;
+use BEAR\Kata\Service\Auth\AuthenticatedUser;
+use BEAR\Kata\Service\Auth\AuthInterface;
 
 /**
  * In-memory replacement for GoogleAuthProvider used by tests / fake-hal-api-app.

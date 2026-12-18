@@ -11,7 +11,7 @@ use BEAR\Package\Provide\Transfer\CliResponder;
 use BEAR\Resource\TransferInterface as ResourceTransferInterface;
 use BEAR\Sunday\Annotation\DefaultSchemeHost;
 use BEAR\Sunday\Extension\Transfer\TransferInterface;
-use MyVendor\SalesImport\Transfer\CommandResponder;
+use MyVendor\SalesImport\Provide\Transfer\CommandResponder;
 use Override;
 use Ray\Di\AbstractModule;
 

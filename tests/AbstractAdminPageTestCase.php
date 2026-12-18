@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata;
 
-use BEAR\Kata\Auth\AdminUser;
+use BEAR\Kata\Service\Auth\AdminUser;
 
 abstract class AbstractAdminPageTestCase extends AbstractPageTestCase
 {

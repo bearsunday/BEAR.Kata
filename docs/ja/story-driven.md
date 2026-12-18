@@ -3,7 +3,7 @@
 利用者（開発者とは限らない）から渡されたストーリーを、動く BEAR.Sunday アプリにするための、コーディングエージェント向けの手順書である。人間向けの解説は [`examples/apps/todo/tutorial/`](../../examples/apps/todo/tutorial/README.md)（10 章 + 付録）にあり、この文書の手順 1〜10 はその章 1〜10 に 1 対 1 で対応する。この文書は「何を受け取り、何を作り、どこで止まり、何を利用者に聞くか」だけを書く。コードや出力の全文は章に任せる。
 
 - **入力**: 利用者のストーリー（散文。`stories.md` の形）。技術の知識は前提にしない。
-- **出力**: 同じ row（ストーリーの 1 件を実行するテスト）が、Fake・実 SQLite・HTML の 3 つの土台で通る BEAR.Sunday アプリ。途中の成果物（`stories.md`、`tags.html`、`alps.json`、`kata.md`、Fake データ、JSON Schema、`Stories.php`、golden、SQL、テンプレート）はすべてリポジトリに残る。
+- **出力**: 同じ row（ストーリーの 1 件を実行するテスト）が、Fake・実 SQLite・HTML の 3 つの土台で通る BEAR.Sunday アプリ。途中の成果物（`stories.md`、`tags.html`、`alps.json`、`kata.md`、Fake データ、JSON Schema、`Stories.php`、golden、SQL、テンプレート）はすべてリポジトリに残る。手順 1〜4 で作るファイル（`stories.md`、`tags.html`、`alps.json`、`kata.md`、`mock/`）はアプリの直下に、手順 5 から作る材料（`var/fake/`、`var/json_schema/`、`var/json_validate/`、`var/db/sql/`、`var/db/migrations/`）は `var/` に置く。
 - **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、61 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
 - **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.6.0（ALPS の検査と図、利用者が ALPS を直すエディタ）、BEAR.Skeleton 1.20 以上（手順 7 で作るプロジェクトの元。`bear/devtools` 1.11 以上の `story-accept`、`story-docs` が入る）。PHP 8.5 以上が要る。
 
@@ -501,7 +501,7 @@ done
 
 **入力**: Fake データ、スキーマ、`kata.md`。
 
-**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`TestModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。
+**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`TestModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
 
 **やること**:
 
@@ -529,9 +529,10 @@ done
 ```bash
 php vendor/bin/phpunit tests/Story/ResourceStoryTest.php
 composer cs
+ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'
 ```
 
-`composer cs` は終了コード 0。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
+`composer cs` は終了コード 0。`ls src | grep` は何も出さない。出た名前は一覧に無い項目で、[`src-layout`](../../kata/src-layout.md) の問いで置き場所を決め直す。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
 
 **兆候と戻り先**:
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace BEAR\Kata\Module;
 
 use Aura\Sql\ExtendedPdoInterface;
-use BEAR\Kata\Auth\AuthSessionInterface;
 use BEAR\Kata\Fake\FakeExtendedPdoProvider;
 use BEAR\Kata\Fake\FakeVisitorAuthSessionProvider;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
 use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 

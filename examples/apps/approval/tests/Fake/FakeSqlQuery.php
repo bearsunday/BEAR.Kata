@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Fake;
 
-use MyVendor\Approval\Auth\Member;
+use MyVendor\Approval\Service\Auth\Member;
 use MyVendor\Approval\Entity\Attachment;
 use MyVendor\Approval\Entity\Decision;
 use MyVendor\Approval\Entity\StoredAttachment;

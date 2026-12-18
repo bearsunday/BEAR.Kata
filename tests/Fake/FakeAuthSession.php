@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Fake;
 
-use BEAR\Kata\Auth\AdminUser;
-use BEAR\Kata\Auth\AuthenticatedUser;
-use BEAR\Kata\Auth\AuthSessionInterface;
-use BEAR\Kata\Auth\UserInterface;
-use BEAR\Kata\Auth\Visitor;
+use BEAR\Kata\Service\Auth\AdminUser;
+use BEAR\Kata\Service\Auth\AuthenticatedUser;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\UserInterface;
+use BEAR\Kata\Service\Auth\Visitor;
 
 final class FakeAuthSession implements AuthSessionInterface
 {

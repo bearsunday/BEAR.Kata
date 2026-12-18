@@ -120,7 +120,7 @@ Schema ファイルは種別ごとに置き場所と命名が決まっている:
 ## Tests
 
 - [`tests/Resource/App/ArticleTest.php`](../tests/Resource/App/ArticleTest.php)
-- [`tests/Validation/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Validation/JsonSchemaRequestExceptionHandlerTest.php)
+- [`tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php)
 
 ## Key points
 

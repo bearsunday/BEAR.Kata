@@ -24,15 +24,8 @@
     <!-- PSR12 Coding Standard -->
     <rule ref="PSR12"/>
 
-    <!-- Doctrine Coding Standard -->
-    <rule ref="Doctrine">
-        <!-- Inapplicable for this project -->
-        <exclude name="Generic.Formatting.MultipleStatementAlignment.NotSame"/>
-        <exclude name="SlevomatCodingStandard.Classes.SuperfluousAbstractClassNaming"/>
-        <exclude name="SlevomatCodingStandard.Classes.SuperfluousExceptionNaming"/>
-        <exclude name="SlevomatCodingStandard.Classes.SuperfluousInterfaceNaming"/>
-        <exclude name="Squiz.Strings.DoubleQuoteUsage.ContainsVar"/>
-        <!-- Exclude files -->
+    <!-- BEAR.Sunday Coding Standard: Doctrine plus the BEAR.Sunday rules -->
+    <rule ref="BearSunday">
         <exclude-pattern>*/tests/Fake/*</exclude-pattern>
         <exclude-pattern>*/tmp/*</exclude-pattern>
     </rule>
@@ -56,6 +49,17 @@
     <rule ref="SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingNativeTypeHint">
         <include-pattern>src/Module/*</include-pattern>
         <include-pattern>tests/*</include-pattern>
+    </rule>
+    <!-- Value objects a service may build: nothing in them is injected. The sniff matches the name as written after `new`. -->
+    <rule ref="BearSunday.Di.NoNewService">
+        <properties>
+            <property name="allowedClasses" type="array">
+                <element value="Identity"/>
+                <element value="Member"/>
+                <element value="Visitor"/>
+                <element value="Timestamp"/>
+            </property>
+        </properties>
     </rule>
     <rule ref="SlevomatCodingStandard.Classes.PropertySpacing">
         <properties>

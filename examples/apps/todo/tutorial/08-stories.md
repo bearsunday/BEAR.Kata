@@ -172,7 +172,7 @@ href に URI テンプレートを書く（`{?listId}`）。URI テンプレー�
 ```php
 $this->todoCmd->complete($todoId, $this->clock->now());
 $this->code = Code::SEE_OTHER;
-$this->headers['Location'] = '/todo?todoId=' . $todo->todoId;
+$this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
 $this->body = [];
 ```
 
@@ -180,7 +180,7 @@ $this->body = [];
 
 ```php
 $this->code = Code::CREATED;
-$this->headers['Location'] = '/todos?listId=' . $created->listId;
+$this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $created->listId;
 ```
 
 鎖は 303 と 201 の `Location` を、`#[Link]` の宣言なしに GET でたどる。golden でこれが見える（4.1 節）。したがって row は書き込みで終えてよい。row の終わりは、書き込みの結果を読み直した GET の応答になる。

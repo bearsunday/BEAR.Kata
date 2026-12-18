@@ -9,6 +9,7 @@ use BEAR\Kata\Query\MediaQueryInterface;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use BEAR\Streamer\StreamTransferInject;
+use Koriym\HttpConstants\ResponseHeader;
 
 use function basename;
 use function fclose;
@@ -56,9 +57,9 @@ class MediaStream extends ResourceObject
             return $this->notFound($id, 'Media file not found', $filename);
         }
 
-        $this->headers['Content-Type'] = $media->mimeType;
-        $this->headers['Content-Length'] = (string) $size;
-        $this->headers['Content-Disposition'] = sprintf(
+        $this->headers[ResponseHeader::CONTENT_TYPE] = $media->mimeType;
+        $this->headers[ResponseHeader::CONTENT_LENGTH] = (string) $size;
+        $this->headers[ResponseHeader::CONTENT_DISPOSITION] = sprintf(
             'attachment; filename="%s"',
             strtr($filename, ['\\' => '\\\\', '"' => '\\"']),
         );
@@ -95,7 +96,7 @@ class MediaStream extends ResourceObject
     private function notFound(int $id, string $message, string|null $filename = null): static
     {
         $this->code = Code::NOT_FOUND;
-        $this->headers['Content-Type'] = 'application/json';
+        $this->headers[ResponseHeader::CONTENT_TYPE] = 'application/json';
         $this->body = $filename === null
             ? ['message' => $message, 'id' => $id]
             : ['message' => $message, 'id' => $id, 'filename' => $filename];
