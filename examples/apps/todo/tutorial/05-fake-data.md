@@ -192,6 +192,7 @@ private function toList(array $list): TodoList
 |---|---|---|
 | [`listindex.html`](../mock/html/listindex.html) | `listIndex.json` | 8 件すべて。「Work」18、「Personal」7、全部完了の「Moving」0 など |
 | [`todolist.html`](../mock/html/todolist.html) | `todoList.json` | 「Work」の 1 ページ目の 20 件（終わっていないもの 18、終わったもの 2）。題名・期日・優先度は見本の行の値 |
+| [`todolist-empty.html`](../mock/html/todolist-empty.html) | `list.jsonl` の「Someday」 | ToDo の無いリスト。一覧は空で、ページは 1 / 1 |
 
 見本に無い値を画面に書かない。画面に入れたい値が見本に無いなら、`bin/gen-fake.php` に行を足す。
 
@@ -230,11 +231,11 @@ lists=8 todos=50
 
 値を入れた `mock/html/*.html` の、全部の画面のスクリーンショットを撮って、利用者に見せる。利用者が画面とデータを最初に目にする時である。一覧が空の画面も見せる。「こんな画面ではない」と言われたら、1 章に戻る。
 
-`mock/html/` はワイヤーフレームの `level2.css` を読み、各要素に ALPS の名前を出す（4 章）。そのまま撮ると名前が写るので、ラベルの無い `level3.css` に差し替えた一時コピーを `mock/html/` の中に作って撮り（相対パスの CSS が変わらない）、撮ったら消す。
+`mock/html/` はワイヤーフレームの `level2.css` を読み、各要素に ALPS の名前を出す（4 章）。そのまま撮ると名前が写るので、ラベルの無い `level3.css` に差し替えた一時コピーを `mock/html/` の中に作って撮り（相対パスの CSS が変わらない）、撮ったら消す。途中で止まって一時コピーが残っても、次に流したときに最初の行で消える。
 
 ```bash
 CHROME=${CHROME_PATH:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
-rm -rf mock/preview && mkdir -p mock/preview
+rm -rf mock/preview mock/html/_level3-*.html && mkdir -p mock/preview
 for f in mock/html/*.html; do
   n=$(basename "$f" .html)
   sed 's#\.\./css/level2\.css#../css/level3.css#' "$f" > "mock/html/_level3-$n.html"
