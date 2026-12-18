@@ -108,7 +108,7 @@ Command Resourceは「実行する動作」そのものをclass名にする:
 
 - [`examples/apps/sales-import/src/Resource/Command/RunImports.php`](../examples/apps/sales-import/src/Resource/Command/RunImports.php)
 - [`examples/apps/sales-import/src/Resource/Command/ImportSales.php`](../examples/apps/sales-import/src/Resource/Command/ImportSales.php)
-- [`examples/apps/sales-import/src/Import/SalesImporter.php`](../examples/apps/sales-import/src/Import/SalesImporter.php)
+- [`examples/apps/sales-import/src/Service/Import/SalesImporter.php`](../examples/apps/sales-import/src/Service/Import/SalesImporter.php)
 - [`examples/apps/sales-import/src/Module/CommandSchemeCollectionProvider.php`](../examples/apps/sales-import/src/Module/CommandSchemeCollectionProvider.php)
 - [`examples/apps/sales-import/src/Module/CommandModule.php`](../examples/apps/sales-import/src/Module/CommandModule.php)
 - [`examples/apps/sales-import/src/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Transfer/CommandResponder.php)
