@@ -9,14 +9,15 @@
         "bear/qiq-module": "^2.2",
         "bear/resource": "^1.37.1",
         "bear/sunday": "^1.6",
+        "koriym/http-constants": "^1.2",
         "ray/aura-sql-module": "^1.17",
         "ray/di": "^2.19",
         "ray/input-query": "^1.0",
         "ray/media-query": "^1.2.1"
     },
     "require-dev": {
+        "bear/coding-standard": "^0.2",
         "bear/devtools": "^1.9",
-        "doctrine/coding-standard": "^14.0",
         "doctrine/migrations": "^3.9",
         "phpunit/phpunit": "^11.5"
     },

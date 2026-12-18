@@ -6,6 +6,7 @@ namespace MyVendor\Todo\Resource\App;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Todo\Query\ListQueryInterface;
 use MyVendor\Todo\Query\TodoCommandInterface;
 
@@ -28,7 +29,7 @@ class TodoClear extends ResourceObject
 
         $this->todoCmd->clear($listId);
         $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = '/todos?listId=' . $listId;
+        $this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $listId;
         $this->body = [];
 
         return $this;

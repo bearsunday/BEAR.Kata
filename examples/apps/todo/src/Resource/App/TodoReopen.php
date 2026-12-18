@@ -6,6 +6,7 @@ namespace MyVendor\Todo\Resource\App;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Todo\Query\TodoCommandInterface;
 use MyVendor\Todo\Query\TodoQueryInterface;
 
@@ -29,7 +30,7 @@ class TodoReopen extends ResourceObject
 
         $this->todoCmd->reopen($todoId);
         $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = '/todo?todoId=' . $todo->todoId;
+        $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
         $this->body = [];
 
         return $this;

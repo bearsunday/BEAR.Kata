@@ -24,15 +24,8 @@
     <!-- PSR12 Coding Standard -->
     <rule ref="PSR12"/>
 
-    <!-- Doctrine Coding Standard -->
-    <rule ref="Doctrine">
-        <!-- Inapplicable for this project -->
-        <exclude name="Generic.Formatting.MultipleStatementAlignment.NotSame"/>
-        <exclude name="SlevomatCodingStandard.Classes.SuperfluousAbstractClassNaming"/>
-        <exclude name="SlevomatCodingStandard.Classes.SuperfluousExceptionNaming"/>
-        <exclude name="SlevomatCodingStandard.Classes.SuperfluousInterfaceNaming"/>
-        <exclude name="Squiz.Strings.DoubleQuoteUsage.ContainsVar"/>
-        <!-- Exclude files -->
+    <!-- BEAR.Sunday Coding Standard: Doctrine plus the BEAR.Sunday rules -->
+    <rule ref="BearSunday">
         <exclude-pattern>*/tests/Fake/*</exclude-pattern>
         <exclude-pattern>*/tmp/*</exclude-pattern>
     </rule>

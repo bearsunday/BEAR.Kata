@@ -7,6 +7,7 @@ namespace MyVendor\Todo\Resource\App;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Todo\Query\ListCommandInterface;
 use MyVendor\Todo\Query\ListQueryInterface;
 
@@ -40,7 +41,7 @@ class ListRename extends ResourceObject
 
         $this->listCmd->update($listId, $listName);
         $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = '/todos?listId=' . $listId;
+        $this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $listId;
         $this->body = [];
 
         return $this;

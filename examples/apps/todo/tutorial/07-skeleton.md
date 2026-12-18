@@ -37,14 +37,15 @@ kata は [`fake-sql-query`](../../../../kata/fake-sql-query.md)、[`db-entity-fa
     "bear/qiq-module": "^2.0",
     "bear/resource": "^1.37",
     "bear/sunday": "^1.6",
+    "koriym/http-constants": "^1.2",
     "ray/aura-sql-module": "^1.17",
     "ray/di": "^2.19",
     "ray/input-query": "^1.0",
     "ray/media-query": "^1.2"
 },
 "require-dev": {
+    "bear/coding-standard": "^0.2",
     "bear/devtools": "^1.9",
-    "doctrine/coding-standard": "^14.0",
     "doctrine/migrations": "^3.9",
     "phpunit/phpunit": "^11.5"
 },
@@ -178,7 +179,7 @@ Ray\Di\Exception\NotFound: MyVendor\Todo\Module\App
 </phpunit>
 ```
 
-[`phpcs.xml`](../phpcs.xml) は、PSR-12 と Doctrine Coding Standard を `src` と `tests` に適用する。このアプリのファイルをそのまま写す。
+[`phpcs.xml`](../phpcs.xml) は、PSR-12 と BEAR.Sunday Coding Standard（Doctrine Coding Standard に BEAR.Sunday の規則を足したもの）を `src` と `tests` に適用する。このアプリのファイルをそのまま写す。
 
 ## 3. コンテキストと、`AppModule`・`TestModule`
 

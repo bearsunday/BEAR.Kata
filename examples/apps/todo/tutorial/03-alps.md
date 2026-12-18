@@ -197,7 +197,7 @@ PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `L
 ```php
 $this->todoCmd->complete($todoId, $this->clock->now());
 $this->code = Code::SEE_OTHER;
-$this->headers['Location'] = '/todo?todoId=' . $todo->todoId;
+$this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
 $this->body = [];
 ```
 
@@ -205,7 +205,7 @@ $this->body = [];
 
 ```php
 $this->code = Code::CREATED;
-$this->headers['Location'] = '/todos?listId=' . $created->listId;
+$this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $created->listId;
 $this->body = ['listId' => $created->listId, 'listName' => $created->listName];
 ```
 
