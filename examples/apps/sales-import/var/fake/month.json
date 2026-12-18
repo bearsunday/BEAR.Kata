@@ -1,0 +1,66 @@
+{
+    "month": "2026-11",
+    "monthTotal": 112860,
+    "products": [
+        {
+            "productName": "ブレンドコーヒー",
+            "quantity": 41,
+            "amount": 22550
+        },
+        {
+            "productName": "カフェラテ",
+            "quantity": 32,
+            "amount": 19200
+        },
+        {
+            "productName": "本日のケーキ",
+            "quantity": 26,
+            "amount": 15080
+        },
+        {
+            "productName": "カフェモカ",
+            "quantity": 19,
+            "amount": 12350
+        },
+        {
+            "productName": "クロワッサン",
+            "quantity": 30,
+            "amount": 9600
+        },
+        {
+            "productName": "サンドイッチ",
+            "quantity": 11,
+            "amount": 7700
+        },
+        {
+            "productName": "コーヒー豆 200g",
+            "quantity": 5,
+            "amount": 7500
+        },
+        {
+            "productName": "紅茶",
+            "quantity": 11,
+            "amount": 5500
+        },
+        {
+            "productName": "ベーグル",
+            "quantity": 11,
+            "amount": 4180
+        },
+        {
+            "productName": "アイスコーヒー",
+            "quantity": 7,
+            "amount": 3850
+        },
+        {
+            "productName": "シナモンロール",
+            "quantity": 11,
+            "amount": 3850
+        },
+        {
+            "productName": "スコーン",
+            "quantity": 5,
+            "amount": 1500
+        }
+    ]
+}

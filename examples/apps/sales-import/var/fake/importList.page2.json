@@ -1,0 +1,186 @@
+{
+    "page": 2,
+    "lastPage": 2,
+    "imports": [
+        {
+            "importId": "26a8dff8-5542-4ae0-be00-83321304400c",
+            "fileName": "sales-2026-11.csv",
+            "uploadedAt": "2026-12-01T01:38:00Z",
+            "importStatus": "finished",
+            "importedCount": 180,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "429327f1-2618-4d81-a678-cb9f241901c5",
+            "fileName": "sales-2026-10.csv",
+            "uploadedAt": "2026-12-01T01:36:00Z",
+            "importStatus": "finished",
+            "importedCount": 186,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "8ab383ac-8154-4b5c-b413-5cfefd3c9025",
+            "fileName": "sales-2026-09.csv",
+            "uploadedAt": "2026-12-01T01:34:00Z",
+            "importStatus": "finished",
+            "importedCount": 182,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "f21a0ae2-dc01-4366-9064-ae14fc396584",
+            "fileName": "sales-2026-08.csv",
+            "uploadedAt": "2026-12-01T01:32:00Z",
+            "importStatus": "finished",
+            "importedCount": 162,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "1fbb201e-5e0a-4556-8578-74818fe7a268",
+            "fileName": "sales-2026-07.csv",
+            "uploadedAt": "2026-12-01T01:30:00Z",
+            "importStatus": "finished",
+            "importedCount": 176,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "8f9e22a0-d9a6-4e5d-bcad-16a4b87298db",
+            "fileName": "sales-2026-06.csv",
+            "uploadedAt": "2026-12-01T01:28:00Z",
+            "importStatus": "finished",
+            "importedCount": 160,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "4454510a-1444-4262-b55a-73f093c1ead7",
+            "fileName": "sales-2026-05.csv",
+            "uploadedAt": "2026-12-01T01:26:00Z",
+            "importStatus": "finished",
+            "importedCount": 203,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "13c1ecf7-492d-4ad5-88d6-4c9da844c188",
+            "fileName": "sales-2026-04.csv",
+            "uploadedAt": "2026-12-01T01:24:00Z",
+            "importStatus": "finished",
+            "importedCount": 178,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "317af2a7-89f9-46f3-b382-404b50e656cb",
+            "fileName": "sales-2026-03.csv",
+            "uploadedAt": "2026-12-01T01:22:00Z",
+            "importStatus": "finished",
+            "importedCount": 196,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "ebf60bff-422b-4163-861b-adac04100a7e",
+            "fileName": "sales-2026-02.csv",
+            "uploadedAt": "2026-12-01T01:20:00Z",
+            "importStatus": "finished",
+            "importedCount": 170,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "749472f8-7340-4594-911a-9d69517af0c5",
+            "fileName": "sales-2026-01.csv",
+            "uploadedAt": "2026-12-01T01:18:00Z",
+            "importStatus": "finished",
+            "importedCount": 181,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "85b43d42-ddf5-4b59-af91-c588ab251e56",
+            "fileName": "sales-2025-12.csv",
+            "uploadedAt": "2026-12-01T01:16:00Z",
+            "importStatus": "finished",
+            "importedCount": 166,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "661ce4c2-d1f9-454d-aeff-3b183d2ffb40",
+            "fileName": "sales-2025-11.csv",
+            "uploadedAt": "2026-12-01T01:14:00Z",
+            "importStatus": "finished",
+            "importedCount": 163,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "ce97c4d6-7341-48a5-be1e-07729ce71f19",
+            "fileName": "sales-2025-10.csv",
+            "uploadedAt": "2026-12-01T01:12:00Z",
+            "importStatus": "finished",
+            "importedCount": 217,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "96cfe749-efb0-44bf-969f-283f42f26301",
+            "fileName": "sales-2025-09.csv",
+            "uploadedAt": "2026-12-01T01:10:00Z",
+            "importStatus": "finished",
+            "importedCount": 187,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "b9ef43f5-aa8e-433b-b15e-ba2907e8e12a",
+            "fileName": "sales-2025-08.csv",
+            "uploadedAt": "2026-12-01T01:08:00Z",
+            "importStatus": "finished",
+            "importedCount": 187,
+            "duplicateCount": 0,
+            "failedCount": 3
+        },
+        {
+            "importId": "e5958163-708a-45f6-af39-f4ad001cf3a2",
+            "fileName": "sales-2025-07.csv",
+            "uploadedAt": "2026-12-01T01:06:00Z",
+            "importStatus": "finished",
+            "importedCount": 186,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "2d28d481-c524-44ac-becf-7bafbc170c62",
+            "fileName": "sales-2025-06.csv",
+            "uploadedAt": "2026-12-01T01:04:00Z",
+            "importStatus": "finished",
+            "importedCount": 178,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "50803c5a-0e5b-463e-881c-dad1960be14c",
+            "fileName": "sales-2025-05.csv",
+            "uploadedAt": "2026-12-01T01:02:00Z",
+            "importStatus": "finished",
+            "importedCount": 188,
+            "duplicateCount": 0,
+            "failedCount": 0
+        },
+        {
+            "importId": "95cb5084-b342-4a8a-8078-1a5db5c3c3c4",
+            "fileName": "sales-2025-04.csv",
+            "uploadedAt": "2026-12-01T01:00:00Z",
+            "importStatus": "finished",
+            "importedCount": 186,
+            "duplicateCount": 0,
+            "failedCount": 0
+        }
+    ]
+}
