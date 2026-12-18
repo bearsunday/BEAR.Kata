@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyVendor\SalesImport\Notice;
 
 use BEAR\AppMeta\AbstractAppMeta;
+use MyVendor\SalesImport\Exception\NoticeLogException;
 use Override;
 
 use function file_put_contents;
@@ -30,10 +31,14 @@ final readonly class LogNoticeMailer implements NoticeMailerInterface
             mkdir($this->appMeta->logDir, 0777, true);
         }
 
-        file_put_contents(
-            $this->appMeta->logDir . '/notice.log',
+        $logFile = $this->appMeta->logDir . '/notice.log';
+        $written = file_put_contents(
+            $logFile,
             sprintf("Subject: %s\n\n%s\n", $notice->subject, $notice->body),
             FILE_APPEND | LOCK_EX,
         );
+        if ($written === false) {
+            throw new NoticeLogException($logFile);
+        }
     }
 }
