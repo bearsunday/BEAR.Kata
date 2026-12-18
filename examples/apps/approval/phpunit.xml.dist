@@ -7,6 +7,9 @@
     <testsuite name="rule">
       <directory>tests/Rule</directory>
     </testsuite>
+    <testsuite name="alps">
+      <directory>tests/Alps</directory>
+    </testsuite>
     <testsuite name="schema">
       <directory>tests/Schema</directory>
     </testsuite>
