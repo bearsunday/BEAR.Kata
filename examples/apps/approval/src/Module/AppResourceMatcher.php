@@ -23,7 +23,7 @@ final class AppResourceMatcher extends AbstractMatcher
         return str_starts_with($class->name, self::NAMESPACE);
     }
 
-    /** Used as a method matcher, it keeps every method of an app resource. */
+    /** Used as a method matcher, it keeps the methods an app resource declares itself. */
     #[Override]
     public function matchesMethod(ReflectionMethod $method, array $arguments): bool
     {
