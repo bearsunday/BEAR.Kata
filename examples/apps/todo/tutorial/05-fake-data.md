@@ -233,18 +233,19 @@ lists=8 todos=50
 `mock/html/` はワイヤーフレームの `level2.css` を読み、各要素に ALPS の名前を出す（4 章）。そのまま撮ると名前が写るので、ラベルの無い `level3.css` に差し替えた一時コピーを `mock/html/` の中に作って撮り（相対パスの CSS が変わらない）、撮ったら消す。
 
 ```bash
-mkdir -p mock/preview
+CHROME=${CHROME_PATH:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+rm -rf mock/preview && mkdir -p mock/preview
 for f in mock/html/*.html; do
   n=$(basename "$f" .html)
   sed 's#\.\./css/level2\.css#../css/level3.css#' "$f" > "mock/html/_level3-$n.html"
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-    --screenshot="mock/preview/$n.png" --window-size=1000,2400 \
+  "$CHROME" --headless=new --screenshot="mock/preview/$n.png" --window-size=1000,2400 \
     "file://$PWD/mock/html/_level3-$n.html"
   rm "mock/html/_level3-$n.html"
 done
+comm -3 <(ls mock/html | sed 's/\.html$//') <(ls mock/preview | sed 's/\.png$//')   # 出力なし
 ```
 
-撮った画像を開いて、ページの下が切れていないことを確かめる。切れていたら `--window-size` の高さを上げる。
+Chrome の場所は `CHROME_PATH` で変えられる（Linux なら `google-chrome` など）。最後の `comm` が画面の名前を出したら、その画面は撮れていない。承認に出す前に撮り直す。撮った画像を開いて、ページの下が切れていないことも確かめる。切れていたら `--window-size` の高さを上げる。
 
 承認されたら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。`mock/approved/` はコミットしない（`.gitignore` の `/mock/approved/`）。スキーマ、骨組み、リソースは、この承認のあとに作る。
 
