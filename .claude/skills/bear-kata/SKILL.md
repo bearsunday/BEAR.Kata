@@ -54,12 +54,12 @@ user-invocable: true
 
 この索引がカバーするBEAR.Sunday機能とカバーしない機能:
 
-**カバー済み（実装あり 59 Kata）:**
+**カバー済み（実装あり 60 Kata）:**
 - Resource: GET/POST/PUT/DELETE, not-found, JSON Schema, HAL link/embed, crawl/DataLoader, state transition, error mapping
 - DB: BDR read/write, entity factory（`#[DbQuery(factory:)]`）, pager, natural key, link table, result projection
 - Cache: `#[Cacheable]`, `#[DonutCache]`, `#[CacheableResponse]`, `#[Purge]`, embed dependency, `fromAssoc`, 条件付きリクエスト/304
 - HTML: Page/Qiq detail/list, Markdown, PRG, 確認画面, session OAuth login, admin auth boundary
-- Runtime: stream, async/parallel, CLI, CSRF/Same-Origin, session cookie hardening, import-app, wasm demo（`?reset`）
+- Runtime: stream, async/parallel, CLI, batch（Command Resource）, CSRF/Same-Origin, session cookie hardening, import-app, wasm demo（`?reset`）
 - Event Sourcing: extraction, filter/replay, store, observation bridge
 - Deferred: `#[Defer]`, conditional defer
 - Tests: resource/page/hypermedia/fake/MySQL
@@ -74,10 +74,9 @@ user-invocable: true
 - `db-transactional` — `#[Transactional]`
 - `aop-validation-valid` — `#[Valid]` / `#[OnValidate]`（正規形は `json-schema-validation`）
 
-**external（外部参照実装 5 Kata — 型を読み取り再実装する）:**
+**external（外部参照実装 4 Kata — 型を読み取り再実装する）:**
 - `rate-limit-interceptor` — `#[RateLimiter]` × interceptor（429、総当たり対策。参照: apple-x-co/bear-app）
 - `resource-permission-authorization` — `#[RequiredPermission]` × AccessControl（RBAC/ACL。参照: apple-x-co/bear-app）
-- `batch-command-resource` — cron/queue workerをCommand Resource化（参照: apple-x-co/bear-app）
 - `signed-url-verification` — 有効期限付き署名URL（メール検証。参照: apple-x-co/bear-app）
 - `tool-use-instrument` — `#[Tool]` でResourceをLLM tool定義に（参照: bearsunday/BEAR.ToolUse）
 
