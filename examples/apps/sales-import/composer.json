@@ -90,7 +90,7 @@
     "cs-fix": "./vendor/bin/phpcbf src tests",
     "sa": [
       "./vendor/bin/psalm --show-info=true",
-      "./vendor/bin/phpstan analyse -c phpstan.neon"
+      "./vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M"
     ],
     "app": "php bin/app.php",
     "page": "php bin/page.php"
