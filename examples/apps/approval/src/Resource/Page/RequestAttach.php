@@ -11,6 +11,7 @@ use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
 use Koriym\FileUpload\ErrorFileUpload;
 use Koriym\FileUpload\FileUpload;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Approval\Resource\App\RequestAttach as AppRequestAttach;
 use Ray\InputQuery\Attribute\InputFile;
 
@@ -36,7 +37,7 @@ class RequestAttach extends ResourceObject
         $this->code = $app->code;
         $this->body = $app->body;
         if ($app->code === Code::SEE_OTHER) {
-            $this->headers['Location'] = $app->headers['Location'];
+            $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
         }
 
         return $this;

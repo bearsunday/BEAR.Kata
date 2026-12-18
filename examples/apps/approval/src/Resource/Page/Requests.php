@@ -10,6 +10,7 @@ use BEAR\Resource\Annotation\Embed;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 
 class Requests extends ResourceObject
 {
@@ -37,7 +38,7 @@ class Requests extends ResourceObject
         }
 
         $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = $app->headers['Location'];
+        $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
 
         return $this;
     }

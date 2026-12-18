@@ -9,6 +9,7 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestCommandInterface;
 use MyVendor\Approval\Query\RequestQueryInterface;
@@ -78,7 +79,7 @@ class Requests extends ResourceObject
         $requestId = $this->idGenerator->next();
         $this->requestCmd->add($requestId, $this->guard->member()->userId, $title, $body, $amount, new Timestamp($this->clock->now()));
         $this->code = Code::CREATED;
-        $this->headers['Location'] = $this->response->requestLocation($requestId);
+        $this->headers[ResponseHeader::LOCATION] = $this->response->requestLocation($requestId);
         $this->body = ['requestId' => $requestId];
 
         return $this;

@@ -6,6 +6,7 @@ namespace MyVendor\Approval\Service;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Approval\Entity\RequestStatus;
 
 final readonly class AppResponse implements AppResponseInterface
@@ -40,7 +41,7 @@ final readonly class AppResponse implements AppResponseInterface
     public function seeOther(ResourceObject $ro, string $location): ResourceObject
     {
         $ro->code = Code::SEE_OTHER;
-        $ro->headers['Location'] = $location;
+        $ro->headers[ResponseHeader::LOCATION] = $location;
         $ro->body = [];
 
         return $ro;

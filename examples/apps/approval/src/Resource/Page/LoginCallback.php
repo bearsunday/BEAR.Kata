@@ -7,6 +7,7 @@ namespace MyVendor\Approval\Resource\Page;
 use BEAR\Csrf\CsrfTokenInterface;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Approval\Service\Auth\AuthSessionInterface;
 use MyVendor\Approval\Service\Auth\IdentityProviderInterface;
 use MyVendor\Approval\Service\Auth\MemberDirectory;
@@ -37,7 +38,7 @@ class LoginCallback extends ResourceObject
         $this->session->login($member);
         $this->csrfToken->clear();
         $this->code = Code::SEE_OTHER;
-        $this->headers['Location'] = '/';
+        $this->headers[ResponseHeader::LOCATION] = '/';
 
         return $this;
     }

@@ -7,6 +7,7 @@ namespace MyVendor\Approval\Resource\App;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 use BEAR\Streamer\StreamTransferInject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\AttachmentQueryInterface;
 use MyVendor\Approval\Service\AppResponseInterface;
@@ -47,9 +48,9 @@ class Attachment extends ResourceObject
         assert($stream !== false);
         fwrite($stream, $file->content);
         rewind($stream);
-        $this->headers['Content-Type'] = $file->mediaType;
-        $this->headers['Content-Length'] = (string) strlen($file->content);
-        $this->headers['Content-Disposition'] = "attachment; filename*=UTF-8''" . rawurlencode($file->fileName);
+        $this->headers[ResponseHeader::CONTENT_TYPE] = $file->mediaType;
+        $this->headers[ResponseHeader::CONTENT_LENGTH] = (string) strlen($file->content);
+        $this->headers[ResponseHeader::CONTENT_DISPOSITION] = "attachment; filename*=UTF-8''" . rawurlencode($file->fileName);
         $this->body = $stream;
 
         return $this;
