@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Auth;
+namespace MyVendor\Approval\Service\Auth;
 
+use MyVendor\Approval\Exception\SignInNotConfiguredException;
 use Override;
 
 /** Bound until a sign-in service is chosen; see README "Sign-in". */

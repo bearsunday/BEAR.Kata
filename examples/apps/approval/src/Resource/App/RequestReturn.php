@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace MyVendor\Approval\Resource\App;
 
 use BEAR\Resource\Annotation\JsonSchema;
+use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Entity\RequestStatus;
-use MyVendor\Approval\Permission\Permission;
-use MyVendor\Approval\Permission\RequiredPermission;
+use MyVendor\Approval\Service\Permission\Permission;
 
 class RequestReturn extends AbstractDecision
 {

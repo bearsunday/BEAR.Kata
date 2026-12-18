@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Permission;
+namespace MyVendor\Approval\Interceptor;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
-use MyVendor\Approval\Auth\MemberGuard;
+use MyVendor\Approval\Attribute\RequiredPermission;
+use MyVendor\Approval\Service\Auth\MemberGuard;
+use MyVendor\Approval\Service\Permission\PermissionPolicy;
 use Override;
 use Ray\Aop\MethodInterceptor;
 use Ray\Aop\MethodInvocation;

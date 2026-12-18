@@ -6,9 +6,9 @@ namespace MyVendor\Approval\Resource\Page;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
-use MyVendor\Approval\Auth\AuthSessionInterface;
-use MyVendor\Approval\Auth\IdentityProviderInterface;
-use MyVendor\Approval\Auth\SignInNotConfiguredException;
+use MyVendor\Approval\Exception\SignInNotConfiguredException;
+use MyVendor\Approval\Service\Auth\AuthSessionInterface;
+use MyVendor\Approval\Service\Auth\IdentityProviderInterface;
 
 class Login extends ResourceObject
 {

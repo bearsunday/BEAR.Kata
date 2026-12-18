@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Permission;
+namespace MyVendor\Approval\Service\Permission;
 
 enum Permission
 {

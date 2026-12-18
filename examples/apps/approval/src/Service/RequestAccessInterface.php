@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Service;
 
-use MyVendor\Approval\Auth\Member;
 use MyVendor\Approval\Entity\Request;
+use MyVendor\Approval\Service\Auth\Member;
 
 interface RequestAccessInterface
 {

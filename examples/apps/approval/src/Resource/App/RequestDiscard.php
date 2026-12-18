@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace MyVendor\Approval\Resource\App;
 
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
-use MyVendor\Approval\Auth\MemberGuard;
-use MyVendor\Approval\Permission\Permission;
-use MyVendor\Approval\Permission\RequiredPermission;
+use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestCommandInterface;
 use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\Auth\MemberGuard;
+use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
 
 #[NoHttpCache]

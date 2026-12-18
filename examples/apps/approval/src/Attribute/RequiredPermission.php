@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Permission;
+namespace MyVendor\Approval\Attribute;
 
 use Attribute;
+use MyVendor\Approval\Service\Permission\Permission;
 
 /** Who may call the method. Every `on*` method of an app resource needs one: a method without it is refused. */
 #[Attribute(Attribute::TARGET_METHOD)]

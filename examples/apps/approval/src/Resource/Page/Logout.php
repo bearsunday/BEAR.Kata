@@ -9,7 +9,7 @@ use BEAR\Csrf\Attribute\SameOrigin;
 use BEAR\Csrf\CsrfTokenInterface;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
-use MyVendor\Approval\Auth\AuthSessionInterface;
+use MyVendor\Approval\Service\Auth\AuthSessionInterface;
 
 class Logout extends ResourceObject
 {

@@ -8,14 +8,14 @@ use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
-use MyVendor\Approval\Auth\MemberGuard;
-use MyVendor\Approval\Permission\Permission;
-use MyVendor\Approval\Permission\RequiredPermission;
+use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestCommandInterface;
 use MyVendor\Approval\Query\RequestQueryInterface;
 use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\ClockInterface;
 use MyVendor\Approval\Service\IdGeneratorInterface;
+use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\Timestamp;
 use Ray\AuraSqlModule\Pagerfanta\Page;
 

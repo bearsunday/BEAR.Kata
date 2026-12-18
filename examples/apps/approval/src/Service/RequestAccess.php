@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Service;
 
-use MyVendor\Approval\Auth\Member;
 use MyVendor\Approval\Entity\Request;
 use MyVendor\Approval\Entity\RequestStatus;
 use MyVendor\Approval\Query\RequestQueryInterface;
+use MyVendor\Approval\Service\Auth\Member;
 use Override;
 
 final readonly class RequestAccess implements RequestAccessInterface

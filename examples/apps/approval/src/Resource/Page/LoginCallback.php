@@ -7,9 +7,9 @@ namespace MyVendor\Approval\Resource\Page;
 use BEAR\Csrf\CsrfTokenInterface;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
-use MyVendor\Approval\Auth\AuthSessionInterface;
-use MyVendor\Approval\Auth\IdentityProviderInterface;
-use MyVendor\Approval\Auth\MemberDirectory;
+use MyVendor\Approval\Service\Auth\AuthSessionInterface;
+use MyVendor\Approval\Service\Auth\IdentityProviderInterface;
+use MyVendor\Approval\Service\Auth\MemberDirectory;
 
 /** Where the sign-in service sends the browser back, with `code` and the `state` issued by Login. */
 class LoginCallback extends ResourceObject

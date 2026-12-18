@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Renderer;
+namespace MyVendor\Approval\Provide\Representation;
 
 use BEAR\Csrf\Html\CsrfHiddenInput;
 use DateTimeImmutable;
 use DateTimeZone;
-use MyVendor\Approval\Auth\Member;
-use MyVendor\Approval\Auth\UserInterface;
+use MyVendor\Approval\Service\Auth\Member;
+use MyVendor\Approval\Service\Auth\UserInterface;
 use Qiq\Helper\Html\HtmlHelpers;
 
 use function ceil;

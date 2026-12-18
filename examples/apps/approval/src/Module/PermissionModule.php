@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Permission;
+namespace MyVendor\Approval\Module;
 
+use MyVendor\Approval\Interceptor\RequiredPermissionInterceptor;
 use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\Permission\PermissionPolicy;
 use Override;
 use Ray\Di\AbstractModule;
 use Ray\Di\Scope;

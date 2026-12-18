@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace MyVendor\Approval\Resource\App;
 
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
-use MyVendor\Approval\Auth\MemberGuard;
 use MyVendor\Approval\Entity\Request;
 use MyVendor\Approval\Entity\RequestStatus;
 use MyVendor\Approval\Query\RequestQueryInterface;
 use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\DecisionRecorderInterface;
 
 /** An approver's decision on a submitted request; the decision is also the request's new status. */

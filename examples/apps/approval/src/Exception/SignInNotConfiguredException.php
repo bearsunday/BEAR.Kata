@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Auth;
+namespace MyVendor\Approval\Exception;
 
 use RuntimeException;
 

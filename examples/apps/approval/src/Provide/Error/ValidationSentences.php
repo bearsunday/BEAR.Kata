@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Error;
+namespace MyVendor\Approval\Provide\Error;
 
 use function array_unique;
 use function array_values;

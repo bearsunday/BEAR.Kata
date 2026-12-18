@@ -10,10 +10,10 @@ use BEAR\QiqModule\QiqErrorModule;
 use BEAR\QiqModule\QiqModule;
 use BEAR\Resource\RenderInterface;
 use BEAR\Sunday\Extension\Error\ErrorInterface;
-use MyVendor\Approval\Error\ApprovalErrorPageRenderer;
-use MyVendor\Approval\Error\EmbedUnwrappingErrorHandler;
-use MyVendor\Approval\Error\ValidationSentences;
-use MyVendor\Approval\Renderer\ApprovalHelpers;
+use MyVendor\Approval\Provide\Error\ApprovalErrorPageRenderer;
+use MyVendor\Approval\Provide\Error\EmbedUnwrappingErrorHandler;
+use MyVendor\Approval\Provide\Error\ValidationSentences;
+use MyVendor\Approval\Provide\Representation\ApprovalHelpers;
 use Override;
 use Qiq\Helpers;
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\Approval\Permission;
+namespace MyVendor\Approval\Service\Permission;
 
-use MyVendor\Approval\Auth\Member;
+use MyVendor\Approval\Service\Auth\Member;
 
 final readonly class PermissionPolicy
 {

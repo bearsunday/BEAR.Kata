@@ -8,13 +8,13 @@ use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Code;
 use Koriym\FileUpload\ErrorFileUpload;
 use Koriym\FileUpload\FileUpload;
-use MyVendor\Approval\Auth\MemberGuard;
-use MyVendor\Approval\Permission\Permission;
-use MyVendor\Approval\Permission\RequiredPermission;
+use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\AttachmentCommandInterface;
 use MyVendor\Approval\Query\AttachmentQueryInterface;
 use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\IdGeneratorInterface;
+use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
 use Ray\InputQuery\Attribute\InputFile;
 
