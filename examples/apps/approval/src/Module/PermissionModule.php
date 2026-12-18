@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MyVendor\Approval\Module;
 
 use MyVendor\Approval\Interceptor\RequiredPermissionInterceptor;
-use MyVendor\Approval\Resource\AppResource;
 use MyVendor\Approval\Service\Permission\PermissionPolicy;
 use Override;
 use Ray\Di\AbstractModule;
@@ -19,7 +18,7 @@ final class PermissionModule extends AbstractModule
     {
         $this->bind(PermissionPolicy::class)->in(Scope::SINGLETON);
         $this->bindInterceptor(
-            $this->matcher->subclassesOf(AppResource::class),
+            new AppResourceMatcher(),
             $this->matcher->startsWith('on'),
             [RequiredPermissionInterceptor::class],
         );

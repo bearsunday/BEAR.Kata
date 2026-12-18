@@ -8,10 +8,11 @@ use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
+use BEAR\Resource\ResourceObject;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestCommandInterface;
 use MyVendor\Approval\Query\RequestQueryInterface;
-use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\AppResponseInterface;
 use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\ClockInterface;
 use MyVendor\Approval\Service\IdGeneratorInterface;
@@ -27,7 +28,7 @@ use function max;
 use function min;
 
 #[NoHttpCache]
-class Requests extends AppResource
+class Requests extends ResourceObject
 {
     private const int PER_PAGE = 20;
 
@@ -37,6 +38,7 @@ class Requests extends AppResource
         private readonly RequestCommandInterface $requestCmd,
         private readonly IdGeneratorInterface $idGenerator,
         private readonly ClockInterface $clock,
+        private readonly AppResponseInterface $response,
     ) {
     }
 
@@ -76,7 +78,7 @@ class Requests extends AppResource
         $requestId = $this->idGenerator->next();
         $this->requestCmd->add($requestId, $this->guard->member()->userId, $title, $body, $amount, new Timestamp($this->clock->now()));
         $this->code = Code::CREATED;
-        $this->headers['Location'] = $this->requestLocation($requestId);
+        $this->headers['Location'] = $this->response->requestLocation($requestId);
         $this->body = ['requestId' => $requestId];
 
         return $this;

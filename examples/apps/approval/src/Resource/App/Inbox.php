@@ -7,9 +7,9 @@ namespace MyVendor\Approval\Resource\App;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
+use BEAR\Resource\ResourceObject;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestQueryInterface;
-use MyVendor\Approval\Resource\AppResource;
 use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\Permission\Permission;
 use Ray\AuraSqlModule\Pagerfanta\Page;
@@ -22,7 +22,7 @@ use function max;
 use function min;
 
 #[NoHttpCache]
-class Inbox extends AppResource
+class Inbox extends ResourceObject
 {
     private const int PER_PAGE = 20;
 

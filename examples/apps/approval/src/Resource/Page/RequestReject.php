@@ -6,10 +6,11 @@ namespace MyVendor\Approval\Resource\Page;
 
 use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
+use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
-use MyVendor\Approval\Resource\AbstractPageForward;
+use BEAR\Resource\ResourceObject;
 
-class RequestReject extends AbstractPageForward
+class RequestReject extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -20,6 +21,13 @@ class RequestReject extends AbstractPageForward
     #[CsrfToken]
     public function onPost(string $requestId, string $submittedAt, string $comment = ''): static
     {
-        return $this->forward($this->resource->put('app://self/request-reject', ['requestId' => $requestId, 'submittedAt' => $submittedAt, 'comment' => $comment]));
+        $app = $this->resource->put('app://self/request-reject', ['requestId' => $requestId, 'submittedAt' => $submittedAt, 'comment' => $comment]);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers['Location'] = $app->headers['Location'];
+        }
+
+        return $this;
     }
 }

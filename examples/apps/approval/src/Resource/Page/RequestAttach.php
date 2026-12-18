@@ -6,14 +6,15 @@ namespace MyVendor\Approval\Resource\Page;
 
 use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
+use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
+use BEAR\Resource\ResourceObject;
 use Koriym\FileUpload\ErrorFileUpload;
 use Koriym\FileUpload\FileUpload;
-use MyVendor\Approval\Resource\AbstractPageForward;
 use MyVendor\Approval\Resource\App\RequestAttach as AppRequestAttach;
 use Ray\InputQuery\Attribute\InputFile;
 
-class RequestAttach extends AbstractPageForward
+class RequestAttach extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -31,6 +32,13 @@ class RequestAttach extends AbstractPageForward
         )]
         FileUpload|ErrorFileUpload $attachment,
     ): static {
-        return $this->forward($this->resource->post('app://self/request-attach', ['requestId' => $requestId, 'attachment' => $attachment]));
+        $app = $this->resource->post('app://self/request-attach', ['requestId' => $requestId, 'attachment' => $attachment]);
+        $this->code = $app->code;
+        $this->body = $app->body;
+        if ($app->code === Code::SEE_OTHER) {
+            $this->headers['Location'] = $app->headers['Location'];
+        }
+
+        return $this;
     }
 }

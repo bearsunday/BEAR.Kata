@@ -9,9 +9,9 @@ use BEAR\Csrf\Attribute\SameOrigin;
 use BEAR\Resource\Annotation\Embed;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
-use MyVendor\Approval\Resource\AbstractPageForward;
+use BEAR\Resource\ResourceObject;
 
-class Requests extends AbstractPageForward
+class Requests extends ResourceObject
 {
     public function __construct(
         private readonly ResourceInterface $resource,
@@ -30,7 +30,10 @@ class Requests extends AbstractPageForward
     {
         $app = $this->resource->post('app://self/requests', ['title' => $title, 'body' => $body, 'amount' => $amount]);
         if ($app->code !== Code::CREATED) {
-            return $this->forward($app);
+            $this->code = $app->code;
+            $this->body = $app->body;
+
+            return $this;
         }
 
         $this->code = Code::SEE_OTHER;

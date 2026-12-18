@@ -7,10 +7,11 @@ namespace MyVendor\Approval\Resource\App;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
+use BEAR\Resource\ResourceObject;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Entity\Decision;
 use MyVendor\Approval\Query\DecisionQueryInterface;
-use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\AppResponseInterface;
 use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
@@ -18,12 +19,13 @@ use MyVendor\Approval\Service\RequestAccessInterface;
 use function array_map;
 
 #[NoHttpCache]
-class RequestHistory extends AppResource
+class RequestHistory extends ResourceObject
 {
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
         private readonly DecisionQueryInterface $decisions,
+        private readonly AppResponseInterface $response,
     ) {
     }
 
@@ -34,7 +36,7 @@ class RequestHistory extends AppResource
     public function onGet(string $requestId): static
     {
         if ($this->access->viewable($this->guard->member(), $requestId) === null) {
-            return $this->notFound();
+            return $this->response->notFound($this);
         }
 
         $this->body = [

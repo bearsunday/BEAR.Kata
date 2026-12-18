@@ -11,6 +11,10 @@ use BEAR\Resource\Module\JsonSchemaModule;
 use MyVendor\Approval\Factory\MemberFactory;
 use MyVendor\Approval\Factory\RequestFactory;
 use MyVendor\Approval\Provider\CurrentUserProvider;
+use MyVendor\Approval\Service\AppResponse;
+use MyVendor\Approval\Service\AppResponseInterface;
+use MyVendor\Approval\Service\ApproverDecision;
+use MyVendor\Approval\Service\ApproverDecisionInterface;
 use MyVendor\Approval\Service\Auth\AuthSessionInterface;
 use MyVendor\Approval\Service\Auth\DevIdentityProvider;
 use MyVendor\Approval\Service\Auth\IdentityProviderInterface;
@@ -58,6 +62,9 @@ final class AppModule extends AbstractAppModule
         $this->bind(MemberDirectory::class)->in(Scope::SINGLETON);
         $this->bind(RequestAccessInterface::class)->to(RequestAccess::class)->in(Scope::SINGLETON);
         $this->bind(DecisionRecorderInterface::class)->to(DecisionRecorder::class)->in(Scope::SINGLETON);
+        $this->bind(AppResponseInterface::class)->to(AppResponse::class)->in(Scope::SINGLETON);
+        // Not a singleton: MemberGuard holds the member of the current request.
+        $this->bind(ApproverDecisionInterface::class)->to(ApproverDecision::class);
         $this->bind(UserInterface::class)->toProvider(CurrentUserProvider::class);
     }
 }

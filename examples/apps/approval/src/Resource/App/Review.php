@@ -7,10 +7,11 @@ namespace MyVendor\Approval\Resource\App;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
+use BEAR\Resource\ResourceObject;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Entity\Attachment;
 use MyVendor\Approval\Query\AttachmentQueryInterface;
-use MyVendor\Approval\Resource\AppResource;
+use MyVendor\Approval\Service\AppResponseInterface;
 use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
@@ -18,12 +19,13 @@ use MyVendor\Approval\Service\RequestAccessInterface;
 use function array_map;
 
 #[NoHttpCache]
-class Review extends AppResource
+class Review extends ResourceObject
 {
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
         private readonly AttachmentQueryInterface $attachments,
+        private readonly AppResponseInterface $response,
     ) {
     }
 
@@ -39,7 +41,7 @@ class Review extends AppResource
     {
         $request = $this->access->decidable($this->guard->member(), $requestId);
         if ($request === null) {
-            return $this->notFound();
+            return $this->response->notFound($this);
         }
 
         $this->body = [
