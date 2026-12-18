@@ -67,7 +67,7 @@ source of truth for implemented, deferred, and by-design items.
 
 | Manual | Concept | Status | Code or doc anchor |
 |---|---|---|---|
-| [hypermedia-api.md](https://bearsunday.github.io/manuals/1.0/en/hypermedia-api.html) | HAL and ALPS | Done | [var/alps/profile.json](../var/alps/profile.json), [docs/alps.md](alps.md), [tests/Hypermedia/HalEnvelopeContractTest.php](../tests/Hypermedia/HalEnvelopeContractTest.php) |
+| [hypermedia-api.md](https://bearsunday.github.io/manuals/1.0/en/hypermedia-api.html) | HAL and ALPS | Done | [alps.json](../alps.json), [docs/alps.md](alps.md), [tests/Hypermedia/HalEnvelopeContractTest.php](../tests/Hypermedia/HalEnvelopeContractTest.php) |
 | [content-negotiation.md](https://bearsunday.github.io/manuals/1.0/en/content-negotiation.html) | Multiple media surfaces | Partial | `hal-api-app` for HAL JSON, `html-hal-app` for Qiq/Page HTML; no resource-level `#[Produces]` example |
 | [apidoc.md](https://bearsunday.github.io/manuals/1.0/en/apidoc.html) | Generated API documentation | Done | [docs/api.html](api.html), [docs/openapi.json](openapi.json), [docs/terms.html](terms.html), [docs/audit.md](audit.md), `composer doc` |
 | [psr7.md](https://bearsunday.github.io/manuals/1.0/en/psr7.html) | PSR-7 `ServerRequestInterface` injection | By design | Deprioritized unless a real CMS request-context use appears; diagnostics-only resource is intentionally not built |
@@ -131,7 +131,7 @@ source of truth for implemented, deferred, and by-design items.
 | [coding-guide.md](https://bearsunday.github.io/manuals/1.0/en/coding-guide.html) | Coding standards | Done | [docs/conventions.md](conventions.md), `composer cs`, `composer sa` |
 | [types.md](https://bearsunday.github.io/manuals/1.0/en/types.html) | Strict resource and DI types | Done | `final readonly` entities in [src/Entity](../src/Entity), typed inputs in [src/Input](../src/Input) |
 | [types-utility.md](https://bearsunday.github.io/manuals/1.0/en/types-utility.html) | PHPDoc utility types | Done | `array{...}` shapes in [src/Resource/App/Variations](../src/Resource/App/Variations) and query interfaces |
-| [ai-assistant.md](https://bearsunday.github.io/manuals/1.0/en/ai-assistant.html) | LLM-oriented implementation support | Done | [docs/llms.txt](llms.txt), [var/alps/profile.json](../var/alps/profile.json), this manual map |
+| [ai-assistant.md](https://bearsunday.github.io/manuals/1.0/en/ai-assistant.html) | LLM-oriented implementation support | Done | [docs/llms.txt](llms.txt), [alps.json](../alps.json), this manual map |
 
 ## Architecture Composition
 

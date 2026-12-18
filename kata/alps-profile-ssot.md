@@ -4,7 +4,7 @@
 
 - **Category:** Semantic / generated artifacts
 - **Status:** `support`
-- **Aliases:** ALPS, semantic profile, ontology, taxonomy, choreography, SSOT, profile.json, app-state-diagram, ALPSプロファイル, 語彙, 意味論
+- **Aliases:** ALPS, semantic profile, ontology, taxonomy, choreography, SSOT, alps.json, app-state-diagram, ALPSプロファイル, 語彙, 意味論
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/apidoc.html
 - **Use when:** Resource名、rel名、入力語彙を意味モデルから揃えたい。
 
@@ -12,7 +12,7 @@
 
 ### Ontology — field語彙
 
-`var/alps/profile.json` のdescriptor。idは素のfield名で、可能なら `def` で schema.org に意味を固定する:
+リポジトリ直下の `alps.json` のdescriptor。idは素のfield名で、可能なら `def` で schema.org に意味を固定する:
 
 ```json
 {"id": "title", "title": "Title", "def": "https://schema.org/headline"},
@@ -51,7 +51,7 @@ safe遷移は `go*`（GET）、unsafe遷移は `do*`（POST/PUT/DELETE）。冪�
 
 ```xml
 <format>html,openapi,llms,audit,terms</format>
-<alps>var/alps/profile.json</alps>
+<alps>alps.json</alps>
 ```
 
 ### 層分離のcontract pin
@@ -80,12 +80,12 @@ HAL rel はALPSの層で分ける:
 
 ## 着手前チェック（Before）
 
-- [ ] 語彙の出所を `var/alps/profile.json`（SSOT）に一本化すると決めたか。
+- [ ] 語彙の出所を `alps.json`（SSOT）に一本化すると決めたか。
 - [ ] Ontology（語彙）/ Taxonomy（名詞）/ Choreography（遷移名）の3層を区別したか。
 
 ## Source
 
-- [`var/alps/profile.json`](../var/alps/profile.json)
+- [`alps.json`](../alps.json)
 - [`apidoc.xml`](../apidoc.xml)
 - [`docs/alps.md`](../docs/alps.md)
 - [`docs/architecture.md`](../docs/architecture.md)
@@ -104,12 +104,12 @@ Ontologyは `title`（def: schema.org/headline）などのfield語彙、Taxonomy
 
 ## マスター確認（After）
 
-- [ ] Resource名・rel名・入力語彙が profile.json の定義と一致。
+- [ ] Resource名・rel名・入力語彙が alps.json の定義と一致。
 - [ ] link rel=Choreography / embed rel=Taxonomy の層分離が守られている。
 
 ## See also
 
-- [`semantic-fake-data`](./semantic-fake-data.md) — profile.jsonから決定論的なfakeデータを生成する（semantic-ex Phase 1）
+- [`semantic-fake-data`](./semantic-fake-data.md) — alps.jsonから決定論的なfakeデータを生成する（semantic-ex Phase 1）
 - [`json-schema-generated`](./json-schema-generated.md) — fakeデータの観察からJSON Schema制約を導出する
 - [`apidoc-llms-generated`](./apidoc-llms-generated.md) — 同じprofileからApiDoc / openapi.json / llms.txtを生成する
 - [`hal-link`](./hal-link.md) — Choreography遷移名を `_links` relとして付ける

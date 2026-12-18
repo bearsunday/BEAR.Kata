@@ -55,7 +55,7 @@ ALPS に無い、サーバーが自分でする仕事（店長がたどる遷移
 | 日時 | 保存と API は UTC（API は RFC 3339）。ページは日本の時刻で分まで出す。「今日」は日本の時刻の日付で、実行した時の時計で決める。 |
 | リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` で全部宣言し、どれを見せるかは状態でテンプレートが決める（終わった取り込みにだけ取り消しの form を出す）。link rel は ALPS の遷移の id。 |
 | `#[Embed]` | 使わない。body はリテラルの配列を代入する。 |
-| ALPS の置き場所 | 意味の SSOT はアプリのディレクトリ直下の `alps.json`（Kata の `var/alps/profile.json` に当たる）。`#[Alps]` の参照の検査（`alps-reference-integrity`）は、このファイルを読む。 |
+| ALPS の置き場所 | 意味の SSOT はアプリのディレクトリ直下の `alps.json`。Kata 本体もリポジトリ直下の `alps.json` に置く。`#[Alps]` の参照の検査（`alps-reference-integrity`）は、このファイルを読む。 |
 | デモ（`wasm-demo`） | ブラウザの中には cron もメールも無い。cron の代わりに、`bin/wasm.php` が、受け付けた上げる要求（`POST /imports` が 303）の応答を書いたあとで `command://self/run-imports` を 1 回呼び、積んだもの（お知らせ、ファイルの中身を消す）を `flush()` する。上げたファイルは先に保存され、取り込みはその保存したファイルから行う。`MAILER_DSN` を付けずに compile するので、お知らせは `notice.log` に書かれ、メールは出ない。`#[InputFile]` は `allowedTypes` を使わないので `mime_content_type()` を呼ばず、`fileinfo` の代わりは要らない。DB は `/persist/sales-import.sqlite3`、セッションは `/persist/sales-import-sessions` に置き、`/?reset` はこの 2 つだけを戻す。 |
 
 ## BDR の対応表

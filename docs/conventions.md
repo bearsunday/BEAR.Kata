@@ -157,7 +157,7 @@ entity, distinguishing it from auxiliary write-only links.
 - Cross-entity references keep their prefix (`authorId`, `categoryId`,
   `tagId`, `articleId`, `parentId`) because they name another entity's
   identity, not a field of the owning entity.
-- SSOT is `var/alps/profile.json`; this section describes it, not the
+- SSOT is `alps.json`; this section describes it, not the
   other way around.
 
 ### HAL rel naming — split by ALPS layer
@@ -865,7 +865,7 @@ test case may extend a base test case and call its helpers, such as
 | Response JSON Schema | `var/json_schema/<entity>.json` (flat, no subdirs) |
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
 | Fake data | `var/fake/<entity>.jsonl` for tables (one row per line), `var/fake/<state>.json` for response samples (deterministic, `mt_srand(42)`) |
-| ALPS profile | `var/alps/profile.json` (single source of truth for semantics) |
+| ALPS profile | `alps.json` (single source of truth for semantics) |
 | Generated apidoc | `docs/api.html`, `docs/alps.html`, `docs/alps.svg`, `docs/openapi.json`, `docs/llms.txt`, `docs/terms.html`, `docs/terms.md`, `docs/audit.md`, `docs/examples/*`, `docs/schemas/*` |
 | README spec | `docs/readme-spec.md` (shared top-level README shape) |
 
