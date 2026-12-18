@@ -7,10 +7,10 @@ namespace MyVendor\SalesImport\Resource\Command;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use MyVendor\SalesImport\Entity\ImportStatus;
-use MyVendor\SalesImport\Notice\NoticeMailerInterface;
-use MyVendor\SalesImport\Notice\NoticeWriter;
 use MyVendor\SalesImport\Query\ImportLineQueryInterface;
 use MyVendor\SalesImport\Query\ImportQueryInterface;
+use MyVendor\SalesImport\Service\Notice\NoticeMailerInterface;
+use MyVendor\SalesImport\Service\Notice\NoticeWriter;
 
 /**
  * Mails the notice of one finished import. Deferred after the response of RunImports: at most once, never resent.

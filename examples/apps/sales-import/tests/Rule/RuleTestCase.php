@@ -10,7 +10,7 @@ use BEAR\Resource\ResourceObject;
 use Koriym\FileUpload\FileUpload;
 use MyVendor\SalesImport\Fake\FakeNoticeMailer;
 use MyVendor\SalesImport\Injector;
-use MyVendor\SalesImport\Notice\NoticeMailerInterface;
+use MyVendor\SalesImport\Service\Notice\NoticeMailerInterface;
 use PHPUnit\Framework\TestCase;
 use Ray\Di\AbstractModule;
 use Ray\Di\InjectorInterface;

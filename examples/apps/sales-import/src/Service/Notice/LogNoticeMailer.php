@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\SalesImport\Notice;
+namespace MyVendor\SalesImport\Service\Notice;
 
 use BEAR\AppMeta\AbstractAppMeta;
 use MyVendor\SalesImport\Exception\NoticeLogException;

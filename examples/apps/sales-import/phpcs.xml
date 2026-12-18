@@ -39,4 +39,14 @@
     <rule ref="SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingNativeTypeHint">
         <exclude-pattern>*/Exception/*</exclude-pattern>
     </rule>
+    <!-- Value objects a service may build: nothing in them is injected. The sniff matches the name as written after `new`. -->
+    <rule ref="BearSunday.Di.NoNewService">
+        <properties>
+            <property name="allowedClasses" type="array">
+                <element value="SaleRow"/>
+                <element value="ImportNotice"/>
+                <element value="Email"/>
+            </property>
+        </properties>
+    </rule>
 </ruleset>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\SalesImport\Story;
 
-use MyVendor\SalesImport\Import\SalesFile;
+use MyVendor\SalesImport\Service\Import\SalesFile;
 
 use function dirname;
 use function file_put_contents;

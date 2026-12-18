@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\SalesImport\Import;
+namespace MyVendor\SalesImport\Service\Import;
 
 use function array_map;
 use function checkdate;

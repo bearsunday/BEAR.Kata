@@ -18,22 +18,24 @@ use MyVendor\SalesImport\Factory\ImportFactory;
 use MyVendor\SalesImport\Factory\ImportFileFactory;
 use MyVendor\SalesImport\Factory\ImportLineFactory;
 use MyVendor\SalesImport\Factory\ProductSalesFactory;
-use MyVendor\SalesImport\Import\RowChecker;
-use MyVendor\SalesImport\Import\SalesFile;
-use MyVendor\SalesImport\Import\SalesFileInterface;
-use MyVendor\SalesImport\Import\SalesImporter;
-use MyVendor\SalesImport\Notice\LogNoticeMailer;
-use MyVendor\SalesImport\Notice\NoticeMailerInterface;
-use MyVendor\SalesImport\Notice\NoticeWriter;
-use MyVendor\SalesImport\Notice\SymfonyNoticeMailer;
+use MyVendor\SalesImport\Provider\MailerProvider;
 use MyVendor\SalesImport\Service\ClockInterface;
 use MyVendor\SalesImport\Service\IdGeneratorInterface;
+use MyVendor\SalesImport\Service\Import\RowChecker;
+use MyVendor\SalesImport\Service\Import\SalesFile;
+use MyVendor\SalesImport\Service\Import\SalesFileInterface;
+use MyVendor\SalesImport\Service\Import\SalesImporter;
+use MyVendor\SalesImport\Service\Notice\LogNoticeMailer;
+use MyVendor\SalesImport\Service\Notice\NoticeMailerInterface;
+use MyVendor\SalesImport\Service\Notice\NoticeWriter;
+use MyVendor\SalesImport\Service\Notice\SymfonyNoticeMailer;
 use MyVendor\SalesImport\Service\SystemClock;
 use MyVendor\SalesImport\Service\UuidGenerator;
 use Override;
 use Ray\AuraSqlModule\AuraSqlModule;
 use Ray\Di\Scope;
 use Ray\MediaQuery\MediaQuerySqlModule;
+use Symfony\Component\Mailer\MailerInterface;
 
 use function getenv;
 
@@ -98,6 +100,7 @@ final class AppModule extends AbstractAppModule
         }
 
         $this->bind()->annotatedWith('mailer_dsn')->toInstance($mailerDsn);
+        $this->bind(MailerInterface::class)->toProvider(MailerProvider::class)->in(Scope::SINGLETON);
         $this->bind()->annotatedWith('notice_from')->toInstance((string) getenv('SALES_NOTICE_FROM'));
         $this->bind()->annotatedWith('notice_to')->toInstance((string) getenv('SALES_NOTICE_TO'));
         $this->bind(NoticeMailerInterface::class)->to(SymfonyNoticeMailer::class);

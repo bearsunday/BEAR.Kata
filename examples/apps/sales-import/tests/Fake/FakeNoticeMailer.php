@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\SalesImport\Fake;
 
-use MyVendor\SalesImport\Notice\ImportNotice;
-use MyVendor\SalesImport\Notice\NoticeMailerInterface;
+use MyVendor\SalesImport\Service\Notice\ImportNotice;
+use MyVendor\SalesImport\Service\Notice\NoticeMailerInterface;
 use Override;
 
 /** Keeps the notices in $sent, so a test can read what was sent. */

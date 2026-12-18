@@ -2,20 +2,18 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\SalesImport\Notice;
+namespace MyVendor\SalesImport\Service\Notice;
 
 use Override;
 use Ray\Di\Di\Named;
-use Symfony\Component\Mailer\Mailer;
-use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
 /** Sends the notice through the mail server of MAILER_DSN. */
 final readonly class SymfonyNoticeMailer implements NoticeMailerInterface
 {
     public function __construct(
-        #[Named('mailer_dsn')]
-        private string $dsn,
+        private MailerInterface $mailer,
         #[Named('notice_from')]
         private string $from,
         #[Named('notice_to')]
@@ -31,6 +29,6 @@ final readonly class SymfonyNoticeMailer implements NoticeMailerInterface
             ->to($this->to)
             ->subject($notice->subject)
             ->text($notice->body);
-        (new Mailer(Transport::fromDsn($this->dsn)))->send($email);
+        $this->mailer->send($email);
     }
 }
