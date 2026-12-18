@@ -263,10 +263,12 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 7. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）と無いパス（404）も、`QiqErrorModule` と `templates/Error.php` で 1 文と一覧へのリンクにする（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストも入れる。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
 8. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
 9. **利用者に ALPS を見せる**（原則 4）。`asd --label title alps.json` で `alps.json` の隣に作ったドキュメント（`alps.html`）を、パスとリンクで渡し（[報告の書き方](#report)）、書いた言語で良いかも聞く。`--label title` で、図に `title` を出す（付けないと `id` が出る）。日本語なら「ALPS ダイアグラムを日本語で作成しました。日本語で良いですか？」と聞く。別の言語を選ばれたら、`title` と `doc` をその言語で書き直して見せ直す。`alps.json` を直したら（言語、エディタから返ってきた直し、頼まれた直し）、`alps.html` を作り直してから見せ直す。
-   利用者が自分で直せるように、`asd --edit` で ALPS エディタを開き、その URL も渡す。エディタで保存すると `alps.json` に書き戻され、`-o` に渡した `alps.html` も作り直される。開く前に `alps.json` の写しを取る。`asd --edit` は止めるまで終わらないので、バックグラウンドで動かす。
+   利用者が自分で直せるように、`asd --edit` で ALPS エディタを開き、その URL も渡す。エディタで保存すると `alps.json` に書き戻され、`-o` に渡した `alps.html` も作り直される。開く前に `alps.json` の写しを取る。`asd --edit` は止めるまで終わらないので、バックグラウンドで動かし、出力をファイルに残す。
    ```bash
    mkdir -p var/tmp && cp alps.json var/tmp/alps.before-edit.json
-   asd --edit alps.json -o alps.html --label title
+   asd --edit alps.json -o alps.html --label title > var/tmp/asd-edit.log 2>&1 &
+   echo $! > var/tmp/asd-edit.pid
+   sleep 2 && cat var/tmp/asd-edit.log
    ```
    ```
    Editing alps.json at http://127.0.0.1:<ポート>/?token=<token>
@@ -274,8 +276,8 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    - 渡すのは、表示された URL の末尾に `&label=title` を足した URL（図と表に `title` を出す）。`token` の無い URL は 403（`Open the editor from the URL that asd --edit printed.`）になる。一度開いたブラウザは、cookie で通る。
    - 既定では、同じ機械からしか開けない。利用者がほかの端末から開くときは、`--listen <VPN のアドレス>:<ポート>` を付ける。条件は[開発機のアプリを、利用者の端末から開いてもらう](#remote)と同じで、`0.0.0.0` で待たない。
    - 利用者には「Preview で開きます。変えたいところがあれば、F8 で編集に切り替えて直し、Save を押してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。
-   - 保存されると、`asd --edit` の出力に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
-   - 終わったら `asd --edit` を止める（Ctrl+C）。止めると URL は開けなくなる。保存で置き換えた版は、出力の `Backups:` のディレクトリに残る。
+   - 保存されると、`var/tmp/asd-edit.log` に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
+   - 終わったら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。止めると URL は開けなくなる。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
 
    開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。返ってきた URL は、`#profile=` のあとを戻して `alps.json` との差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
    ```bash
@@ -676,7 +678,7 @@ GitHub Pages などに公開するときは、次の 4 つの場所を持つサ�
 | `/` | 何のアプリかの 1 段落と、ほかの 3 つ・ALPS の図・リポジトリへのリンク | `docs/index.md`（手書き、英語）を Jekyll で `index.html` にする |
 | `/play/` | ブラウザで動くデモ。隣に `/play/?reset` のリンクを置く | [`wasm-demo`](../../kata/wasm-demo.md) の `wasm/dist/` を写す |
 | `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require-dev に入れ、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
-| `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg` で作る |
+| `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg alps.json` で作る |
 
 ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下に置く。Story Docs のページは、図を `../alps.html` で指す。
 
