@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Renderer;
+namespace BEAR\Kata\Provide\Representation;
 
 use BEAR\Csrf\Html\CsrfHiddenInput;
 use Qiq\Helper\Html\HtmlHelpers;

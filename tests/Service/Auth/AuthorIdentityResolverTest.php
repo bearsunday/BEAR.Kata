@@ -2,10 +2,8 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Service;
+namespace BEAR\Kata\Service\Auth;
 
-use BEAR\Kata\Auth\AuthenticatedUser;
-use BEAR\Kata\Auth\AuthorIdentityResolver;
 use BEAR\Kata\Entity\AuthIdentity;
 use BEAR\Kata\Entity\Author;
 use BEAR\Kata\Query\AuthIdentityCommandInterface;

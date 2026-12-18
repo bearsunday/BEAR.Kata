@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\DataLoader;
+namespace BEAR\Kata\Provide\DataLoader;
 
 use BEAR\Kata\Query\TagQueryInterface;
 use BEAR\Resource\DataLoader\DataLoaderInterface;

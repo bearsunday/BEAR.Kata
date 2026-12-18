@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Fake;
 
-use BEAR\Kata\Auth\AdminUser;
-use BEAR\Kata\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\AdminUser;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
 use Ray\Di\ProviderInterface;
 
 /** @implements ProviderInterface<AuthSessionInterface> */

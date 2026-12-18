@@ -76,5 +76,13 @@
     -->
     <rule ref="BearSunday.Di.NoNewService">
         <exclude-pattern>tests/*</exclude-pattern>
+        <!-- Value objects a service may build: nothing in them is injected. The sniff matches the name as written after `new`. -->
+        <properties>
+            <property name="allowedClasses" type="array">
+                <element value="Visitor"/>
+                <element value="AdminUser"/>
+                <element value="AuthenticatedUser"/>
+            </property>
+        </properties>
     </rule>
 </ruleset>

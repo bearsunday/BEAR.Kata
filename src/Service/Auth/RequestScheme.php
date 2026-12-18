@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Auth;
+namespace BEAR\Kata\Service\Auth;
 
 use function in_array;
 use function is_string;

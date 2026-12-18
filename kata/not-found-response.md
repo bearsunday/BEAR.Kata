@@ -95,7 +95,7 @@ try {
 - [`src/Resource/App/Article.php::onGet()`](../src/Resource/App/Article.php)
 - [`src/Resource/Page/Article.php::onGet()`](../src/Resource/Page/Article.php)
 - [`templates/Page/Article.php`](../templates/Page/Article.php)
-- [`src/Renderer/CmsQiqRenderer.php`](../src/Renderer/CmsQiqRenderer.php)
+- [`src/Provide/Representation/CmsQiqRenderer.php`](../src/Provide/Representation/CmsQiqRenderer.php)
 - [`templates/Error.php`](../templates/Error.php)
 
 ## Tests

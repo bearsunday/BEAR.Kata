@@ -6,7 +6,7 @@ namespace BEAR\Kata\Provider;
 
 use Auth0\SDK\Configuration\SdkConfiguration;
 use Auth0\SDK\Store\CookieStore;
-use BEAR\Kata\Auth\RequestScheme;
+use BEAR\Kata\Service\Auth\RequestScheme;
 use Override;
 use PHPUnit\Framework\TestCase;
 

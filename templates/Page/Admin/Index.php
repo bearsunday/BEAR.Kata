@@ -1,6 +1,6 @@
 <?php
 /**
- * @var \BEAR\Kata\Auth\AdminUserInterface $admin
+ * @var \BEAR\Kata\Service\Auth\AdminUserInterface $admin
  */
 ?>
 {{ setLayout('layout/Default') }}

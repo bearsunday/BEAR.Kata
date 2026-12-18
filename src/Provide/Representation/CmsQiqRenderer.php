@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Renderer;
+namespace BEAR\Kata\Provide\Representation;
 
-use BEAR\Kata\Auth\AuthSessionInterface;
-use BEAR\Kata\Auth\UserInterface;
-use BEAR\Kata\Renderer\Exception\InvalidResourcePathException;
+use BEAR\Kata\Exception\InvalidResourcePathException;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\UserInterface;
 use BEAR\Resource\AbstractRequest;
 use BEAR\Resource\RenderInterface;
 use BEAR\Resource\ResourceObject;

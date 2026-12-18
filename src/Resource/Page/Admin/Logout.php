@@ -6,7 +6,7 @@ namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
-use BEAR\Kata\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
 use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;
 use Koriym\HttpConstants\StatusCode;

@@ -2,13 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Service;
+namespace BEAR\Kata\Service\Auth;
 
 use BEAR\Csrf\CsrfTokenInterface;
-use BEAR\Kata\Auth\AdminUser;
-use BEAR\Kata\Auth\AuthenticatedUser;
-use BEAR\Kata\Auth\NativeAuthSession;
-use BEAR\Kata\Auth\Visitor;
 use BEAR\Kata\Exception\SessionDestroyException;
 use BEAR\Kata\Exception\SessionRotationException;
 use Override;

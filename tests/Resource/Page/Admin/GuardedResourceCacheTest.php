@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Kata\AbstractAdminPageTestCase;
-use BEAR\Kata\Auth\AdminGuard;
-use BEAR\Kata\Auth\AdminUserInterface;
+use BEAR\Kata\Service\Auth\AdminGuard;
+use BEAR\Kata\Service\Auth\AdminUserInterface;
 use BEAR\RepositoryModule\Annotation\Cacheable;
 use BEAR\RepositoryModule\Annotation\CacheableResponse;
 use BEAR\RepositoryModule\Annotation\DonutCache;

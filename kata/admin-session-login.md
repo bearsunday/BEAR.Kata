@@ -203,14 +203,14 @@ login / callback / logout は別Page Resourceに分け、URLと1対1にする（
 - [`src/Resource/Page/Admin/Login.php`](../src/Resource/Page/Admin/Login.php)
 - [`src/Resource/Page/Admin/Callback.php`](../src/Resource/Page/Admin/Callback.php)
 - [`src/Resource/Page/Admin/Logout.php`](../src/Resource/Page/Admin/Logout.php)
-- [`src/Auth/NativeAuthSession.php`](../src/Auth/NativeAuthSession.php)
-- [`src/Auth/AuthorIdentityResolver.php`](../src/Auth/AuthorIdentityResolver.php)
+- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php)
+- [`src/Service/Auth/AuthorIdentityResolver.php`](../src/Service/Auth/AuthorIdentityResolver.php)
 
 ## Tests
 
 - [`tests/Resource/Page/Admin/LoginTest.php`](../tests/Resource/Page/Admin/LoginTest.php)
-- [`tests/Service/AuthorIdentityResolverTest.php`](../tests/Service/AuthorIdentityResolverTest.php)
-- [`tests/Service/NativeAuthSessionTest.php`](../tests/Service/NativeAuthSessionTest.php) — login での session id 再生成、logout での session 破棄と cookie 失効、両方での token 破棄
+- [`tests/Service/Auth/AuthorIdentityResolverTest.php`](../tests/Service/Auth/AuthorIdentityResolverTest.php)
+- [`tests/Service/Auth/NativeAuthSessionTest.php`](../tests/Service/Auth/NativeAuthSessionTest.php) — login での session id 再生成、logout での session 破棄と cookie 失効、両方での token 破棄
 
 ## Key points
 

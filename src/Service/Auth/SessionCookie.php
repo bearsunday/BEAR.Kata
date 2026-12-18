@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Auth;
+namespace BEAR\Kata\Service\Auth;
 
 use BEAR\Kata\Exception\SessionAlreadyActiveException;
 
@@ -22,7 +22,7 @@ use const PHP_SESSION_ACTIVE;
  */
 final class SessionCookie
 {
-    public function __construct(private readonly RequestScheme $scheme = new RequestScheme())
+    public function __construct(private readonly RequestScheme $scheme)
     {
     }
 

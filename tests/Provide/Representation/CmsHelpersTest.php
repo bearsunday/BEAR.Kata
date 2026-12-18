@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Renderer;
+namespace BEAR\Kata\Provide\Representation;
 
 use BEAR\Kata\Injector;
 use PHPUnit\Framework\TestCase;
@@ -30,7 +30,7 @@ final class CmsHelpersTest extends TestCase
     /** A hand-written input would drift from the bound field name; every POST form goes through the helper. */
     public function testEveryPostFormRendersTheFieldThroughTheHelper(): void
     {
-        $templates = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/templates'));
+        $templates = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 3) . '/templates'));
         $checked = 0;
         foreach ($templates as $file) {
             assert($file instanceof SplFileInfo);

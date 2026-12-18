@@ -6,27 +6,27 @@ namespace BEAR\Kata\Module;
 
 use Auth0\SDK\Contract\Auth0Interface;
 use BEAR\Csrf\CsrfModule;
-use BEAR\Kata\Auth\AdminGuard;
-use BEAR\Kata\Auth\AdminUserInterface;
-use BEAR\Kata\Auth\Auth0AuthProvider;
-use BEAR\Kata\Auth\AuthInterface;
-use BEAR\Kata\Auth\AuthorIdentityResolver;
-use BEAR\Kata\Auth\AuthSessionInterface;
-use BEAR\Kata\Auth\GoogleAuthProvider;
-use BEAR\Kata\Auth\NativeAuthSession;
-use BEAR\Kata\Auth\RequestScheme;
-use BEAR\Kata\Auth\UserInterface;
 use BEAR\Kata\Exception\InvalidAuthProviderException;
 use BEAR\Kata\Factory\ArticleFactory;
+use BEAR\Kata\Provide\Error\JsonSchemaRequestExceptionHandler;
 use BEAR\Kata\Provider\AdminUserProvider;
 use BEAR\Kata\Provider\Auth0Provider;
 use BEAR\Kata\Provider\CommonMarkConverterProvider;
 use BEAR\Kata\Provider\CurrentUserProvider;
 use BEAR\Kata\Provider\GoogleProvider;
+use BEAR\Kata\Service\Auth\AdminGuard;
+use BEAR\Kata\Service\Auth\AdminUserInterface;
+use BEAR\Kata\Service\Auth\Auth0AuthProvider;
+use BEAR\Kata\Service\Auth\AuthInterface;
+use BEAR\Kata\Service\Auth\AuthorIdentityResolver;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\GoogleAuthProvider;
+use BEAR\Kata\Service\Auth\NativeAuthSession;
+use BEAR\Kata\Service\Auth\RequestScheme;
+use BEAR\Kata\Service\Auth\UserInterface;
 use BEAR\Kata\Service\CommonMarkRenderer;
 use BEAR\Kata\Service\MarkdownRendererInterface;
 use BEAR\Kata\Service\SqlDateTime;
-use BEAR\Kata\Validation\JsonSchemaRequestExceptionHandler;
 use BEAR\Package\AbstractAppModule;
 use BEAR\Package\PackageModule;
 use BEAR\Resource\JsonSchemaRequestExceptionHandlerInterface;
@@ -81,7 +81,7 @@ final class AppModule extends AbstractAppModule
             $this->appMeta->appDir . '/var/json_validate',
         ));
         // Replace the null request handler with one that groups BEAR.Resource's
-        // structured request-schema errors. See src/Validation/JsonSchemaRequestExceptionHandler.
+        // structured request-schema errors. See src/Provide/Error/JsonSchemaRequestExceptionHandler.
         $this->bind(JsonSchemaRequestExceptionHandlerInterface::class)
             ->to(JsonSchemaRequestExceptionHandler::class)
             ->in(Scope::SINGLETON);

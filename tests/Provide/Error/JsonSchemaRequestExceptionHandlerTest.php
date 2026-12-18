@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Validation;
+namespace BEAR\Kata\Provide\Error;
 
 use BEAR\Kata\Exception\ValidationException;
 use BEAR\Resource\Exception\JsonSchemaRequestException;

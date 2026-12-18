@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Service;
+namespace BEAR\Kata\Service\Auth;
 
-use BEAR\Kata\Auth\SessionCookie;
 use BEAR\Kata\Exception\SessionAlreadyActiveException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -20,7 +19,7 @@ final class SessionCookieTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testHardensCookieBeforeAnySessionStarts(): void
     {
-        (new SessionCookie())->configure(['HTTPS' => 'on']);
+        (new SessionCookie(new RequestScheme()))->configure(['HTTPS' => 'on']);
 
         $params = session_get_cookie_params();
         $this->assertTrue($params['httponly']);
@@ -35,7 +34,7 @@ final class SessionCookieTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testEmptyHttpsValueMeansPlainHttp(): void
     {
-        (new SessionCookie())->configure(['HTTPS' => '']);
+        (new SessionCookie(new RequestScheme()))->configure(['HTTPS' => '']);
 
         $this->assertFalse(session_get_cookie_params()['secure']);
     }
@@ -44,7 +43,7 @@ final class SessionCookieTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testZeroHttpsValueMeansPlainHttp(): void
     {
-        (new SessionCookie())->configure(['HTTPS' => '0']);
+        (new SessionCookie(new RequestScheme()))->configure(['HTTPS' => '0']);
 
         $this->assertFalse(session_get_cookie_params()['secure']);
     }
@@ -53,7 +52,7 @@ final class SessionCookieTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testOffHttpsValueIsCaseInsensitive(): void
     {
-        (new SessionCookie())->configure(['HTTPS' => 'OFF']);
+        (new SessionCookie(new RequestScheme()))->configure(['HTTPS' => 'OFF']);
 
         $this->assertFalse(session_get_cookie_params()['secure']);
     }
@@ -62,7 +61,7 @@ final class SessionCookieTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testSecureFollowsPublicOriginBehindTlsTerminatingProxy(): void
     {
-        (new SessionCookie())->configure([], 'HTTPS://cms.example.com');
+        (new SessionCookie(new RequestScheme()))->configure([], 'HTTPS://cms.example.com');
 
         $this->assertTrue(session_get_cookie_params()['secure']);
     }
@@ -71,7 +70,7 @@ final class SessionCookieTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testPlainPublicOriginDoesNotForceSecure(): void
     {
-        (new SessionCookie())->configure([], 'http://localhost:8081');
+        (new SessionCookie(new RequestScheme()))->configure([], 'http://localhost:8081');
 
         $this->assertFalse(session_get_cookie_params()['secure']);
     }
@@ -85,6 +84,6 @@ final class SessionCookieTest extends TestCase
 
         $this->expectException(SessionAlreadyActiveException::class);
 
-        (new SessionCookie())->configure(['HTTPS' => 'on']);
+        (new SessionCookie(new RequestScheme()))->configure(['HTTPS' => 'on']);
     }
 }

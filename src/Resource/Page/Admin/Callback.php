@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Resource\Page\Admin;
 
-use BEAR\Kata\Auth\AuthInterface;
-use BEAR\Kata\Auth\AuthorIdentityResolver;
-use BEAR\Kata\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\AuthInterface;
+use BEAR\Kata\Service\Auth\AuthorIdentityResolver;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;

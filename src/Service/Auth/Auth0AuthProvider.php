@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Auth;
+namespace BEAR\Kata\Service\Auth;
 
 use Auth0\SDK\Contract\Auth0Interface;
 use BEAR\Kata\Exception\UnexpectedAuthProviderResponseException;

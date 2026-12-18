@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Service;
+namespace BEAR\Kata\Service\Auth;
 
-use BEAR\Kata\Auth\RequestScheme;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

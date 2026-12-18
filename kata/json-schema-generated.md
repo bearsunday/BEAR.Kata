@@ -112,7 +112,7 @@ Schemaファイルは2系統あり、置き場所と命名で区別する:
 
 - [`tests/Smoke/ResourceSmokeTest.php`](../tests/Smoke/ResourceSmokeTest.php)
 - [`tests/Resource/App/ArticleTest.php`](../tests/Resource/App/ArticleTest.php)
-- [`tests/Validation/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Validation/JsonSchemaRequestExceptionHandlerTest.php)
+- [`tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php)
 
 ## Key points
 

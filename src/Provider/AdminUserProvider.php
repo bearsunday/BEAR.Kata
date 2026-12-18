@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Provider;
 
-use BEAR\Kata\Auth\AdminUserInterface;
-use BEAR\Kata\Auth\UserInterface;
 use BEAR\Kata\Exception\UnauthenticatedException;
+use BEAR\Kata\Service\Auth\AdminUserInterface;
+use BEAR\Kata\Service\Auth\UserInterface;
 use Ray\Di\ProviderInterface;
 
 /** @implements ProviderInterface<AdminUserInterface> */

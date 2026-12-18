@@ -6,13 +6,13 @@ namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
-use BEAR\Kata\Auth\AdminGuard;
-use BEAR\Kata\Auth\AdminUserInterface;
 use BEAR\Kata\Entity\Article;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\AuthorQueryInterface;
 use BEAR\Kata\Query\CategoryQueryInterface;
 use BEAR\Kata\Query\TagQueryInterface;
+use BEAR\Kata\Service\Auth\AdminGuard;
+use BEAR\Kata\Service\Auth\AdminUserInterface;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
