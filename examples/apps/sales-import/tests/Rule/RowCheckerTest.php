@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\SalesImport\Rule;
 
-use MyVendor\SalesImport\Import\RowChecker;
-use MyVendor\SalesImport\Import\SaleRow;
+use MyVendor\SalesImport\Service\Import\RowChecker;
+use MyVendor\SalesImport\Service\Import\SaleRow;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

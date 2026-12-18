@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\SalesImport\Notice;
+namespace MyVendor\SalesImport\Service\Notice;
 
 use MyVendor\SalesImport\Entity\Import;
 use MyVendor\SalesImport\Result\ImportOutcome;

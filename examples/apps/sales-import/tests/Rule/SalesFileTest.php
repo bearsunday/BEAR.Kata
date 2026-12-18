@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\SalesImport\Rule;
 
-use MyVendor\SalesImport\Import\SalesFile;
+use MyVendor\SalesImport\Service\Import\SalesFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

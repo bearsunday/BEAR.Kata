@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\SalesImport\Import;
+namespace MyVendor\SalesImport\Service\Import;
 
 /** Reads the register's CSV as the app keeps it: UTF-8, with the header checked. */
 interface SalesFileInterface

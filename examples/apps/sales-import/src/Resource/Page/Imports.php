@@ -13,7 +13,7 @@ use BEAR\Resource\ResourceObject;
 use Koriym\FileUpload\ErrorFileUpload;
 use Koriym\FileUpload\FileUpload;
 use Koriym\HttpConstants\ResponseHeader;
-use MyVendor\SalesImport\Import\SalesFile;
+use MyVendor\SalesImport\Service\Import\SalesFile;
 use Ray\InputQuery\Attribute\InputFile;
 
 class Imports extends ResourceObject
