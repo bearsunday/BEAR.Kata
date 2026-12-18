@@ -22,7 +22,7 @@ composer serve
 
 Open http://127.0.0.1:8080/lists in a browser.
 
-`composer serve:fake` serves the same screens on the sample data in `var/fake`, with no database (`composer sqlite:up` is not needed). Changes are not kept.
+`composer serve:fake` serves the same screens at http://127.0.0.1:8081/lists on the sample data in `var/fake`, with no database (`composer sqlite:up` is not needed). It can run alongside `composer serve`. Changes are not kept.
 
 ```bash
 composer tests
