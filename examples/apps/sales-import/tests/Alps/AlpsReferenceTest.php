@@ -130,7 +130,7 @@ final class AlpsReferenceTest extends TestCase
         }
 
         $this->assertNotSame([], $rels);
-        $this->assertSame([], $this->unknown($rels), 'Link rels not in alps.json');
+        $this->assertSame([], array_values(array_diff(array_unique($rels), $this->transitions())), 'Link rels that are not transitions in alps.json');
     }
 
     public function testEveryClassOfThePagesIsADescriptorOfTheProfile(): void

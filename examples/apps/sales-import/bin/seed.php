@@ -17,10 +17,17 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 $conn = require dirname(__DIR__) . '/migrations-db.php';
 assert($conn instanceof Connection);
 
-$load = static fn (string $name): array => array_map(
-    static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
-    file(dirname(__DIR__) . '/var/fake/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [],
-);
+$load = static function (string $name): array {
+    $lines = file(dirname(__DIR__) . '/var/fake/' . $name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) {
+        throw new RuntimeException('Cannot read var/fake/' . $name);
+    }
+
+    return array_map(
+        static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+        $lines,
+    );
+};
 
 $conn->beginTransaction();
 $imports = $load('import.jsonl');

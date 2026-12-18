@@ -115,7 +115,7 @@ $schemas = [
                     'type' => 'object',
                     'required' => ['rowNumber', 'rowText', 'failReason'],
                     'properties' => [
-                        'rowNumber' => ['type' => 'integer', 'description' => 'Line in the file; the header is line 1', 'minimum' => min(array_column($failedLines, 'rowNumber'))],
+                        'rowNumber' => ['type' => 'integer', 'description' => 'Line in the file; the header is line 1', 'minimum' => 2],
                         // A line is as long as the file makes it; no upper bound.
                         'rowText' => ['type' => 'string', 'description' => 'The line as it was in the file', 'minLength' => 1],
                         'failReason' => str($failedLines, 'failReason', 'Why the row could not be imported'),

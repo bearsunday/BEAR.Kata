@@ -76,7 +76,7 @@
                     "rowNumber": {
                         "type": "integer",
                         "description": "Line in the file; the header is line 1",
-                        "minimum": 3
+                        "minimum": 2
                     },
                     "rowText": {
                         "type": "string",
