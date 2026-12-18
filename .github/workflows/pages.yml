@@ -76,6 +76,22 @@ jobs:
         run: |
           cp alps.json tags.html ../../../docs/apps/todo/
           ./vendor/bin/story-docs --out=../../../docs/apps/todo/stories --alps=../../../docs/apps/todo
+      - name: Install the Approval app
+        working-directory: examples/apps/approval
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Approval API and HTML stories over HTTP
+        working-directory: examples/apps/approval
+        run: |
+          composer sqlite:test
+          ./vendor/bin/phpunit --filter 'HttpStoryTest|HtmlStoryTest'
+      - name: Screenshots of the Approval story screens
+        working-directory: examples/apps/approval
+        run: ./vendor/bin/story-screens
+      - name: Approval Story Docs with the logs and the screenshots
+        working-directory: examples/apps/approval
+        run: |
+          cp alps.json tags.html ../../../docs/apps/approval/
+          ./vendor/bin/story-docs --out=../../../docs/apps/approval/stories --alps=../../../docs/apps/approval
       - name: Compile the ToDo app into app.phar
         working-directory: examples/apps/todo
         run: |
@@ -85,7 +101,6 @@ jobs:
       - name: Compile the Approval app into app.phar
         working-directory: examples/apps/approval
         run: |
-          composer install --no-interaction --prefer-dist --no-progress
           composer sqlite:wasm
           composer install --no-dev --no-interaction --prefer-dist --no-progress
           composer compile
