@@ -25,7 +25,7 @@ public function onPost(): static
     // ...鍵のファイルを開く
     if (! flock($lock, LOCK_EX | LOCK_NB)) {
         fclose($lock);
-        // The previous run is still going; it takes the waiting imports too.
+        // The previous run is still going; an import it did not list waits for the next run.
         $this->body = ['imports' => []];
 
         return $this;
