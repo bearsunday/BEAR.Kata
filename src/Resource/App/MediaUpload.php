@@ -12,6 +12,7 @@ use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use Koriym\FileUpload\ErrorFileUpload;
 use Koriym\FileUpload\FileUpload;
+use Koriym\HttpConstants\ResponseHeader;
 use Ray\InputQuery\Attribute\InputFile;
 use Throwable;
 
@@ -126,7 +127,7 @@ class MediaUpload extends ResourceObject
         }
 
         $this->code = Code::CREATED;
-        $this->headers['Location'] = '/media?id=' . $created->id;
+        $this->headers[ResponseHeader::LOCATION] = '/media?id=' . $created->id;
         $this->body = [
             'id' => $created->id,
             'filename' => $filename,

@@ -22,6 +22,8 @@ use BEAR\Resource\Code;
 use BEAR\Resource\Exception\ParameterException;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
+use Koriym\HttpConstants\StatusCode;
 
 use function array_map;
 use function array_values;
@@ -59,7 +61,7 @@ class Article extends ResourceObject
         $admin = $this->admin->user();
         $article = $id === null ? null : $this->article->item($id);
         if ($id !== null && $article === null) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -157,7 +159,7 @@ class Article extends ResourceObject
         $values['id'] = $articleId;
         $updated = $this->resource->put('app://self/article', $values);
         if ($updated->code === 404) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -309,8 +311,8 @@ class Article extends ResourceObject
 
     private function redirect(string $location): void
     {
-        $this->code = 303;
-        $this->headers['Location'] = $location;
+        $this->code = StatusCode::SEE_OTHER;
+        $this->headers[ResponseHeader::LOCATION] = $location;
         $this->body = [];
     }
 

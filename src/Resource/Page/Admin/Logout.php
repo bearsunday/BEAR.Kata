@@ -8,6 +8,8 @@ use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
 use BEAR\Kata\Auth\AuthSessionInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
+use Koriym\HttpConstants\StatusCode;
 
 /** @property array{message?: string} $body */
 class Logout extends ResourceObject
@@ -19,7 +21,7 @@ class Logout extends ResourceObject
 
     public function onGet(): static
     {
-        $this->code = 405;
+        $this->code = StatusCode::METHOD_NOT_ALLOWED;
         $this->body = ['message' => 'Method not allowed'];
 
         return $this;
@@ -30,8 +32,8 @@ class Logout extends ResourceObject
     public function onPost(): static
     {
         $this->session->logout();
-        $this->code = 303;
-        $this->headers['Location'] = '/';
+        $this->code = StatusCode::SEE_OTHER;
+        $this->headers[ResponseHeader::LOCATION] = '/';
         $this->body = [];
 
         return $this;

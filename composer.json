@@ -21,6 +21,7 @@
         "bear/streamer": "^1.4",
         "bear/sunday": "^1.6",
         "koriym/env-json": "^1.0",
+        "koriym/http-constants": "^1.2",
         "league/commonmark": "^2.8",
         "league/oauth2-google": "^5.0",
         "qiq/qiq": "^3.0",

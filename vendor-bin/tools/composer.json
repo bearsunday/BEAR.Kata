@@ -1,14 +1,8 @@
 {
     "name": "bear/qatools",
     "description": "QA tools",
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/bearsunday/coding-standard"
-        }
-    ],
     "require-dev": {
-        "bear/conding-standard": "1.x-dev",
+        "bear/coding-standard": "^0.2",
         "doctrine/coding-standard": "^14.0",
         "phpmd/phpmd": "^3.0",
         "phpstan/phpstan": "^2.1",

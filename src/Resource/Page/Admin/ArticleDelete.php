@@ -14,6 +14,8 @@ use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
+use Koriym\HttpConstants\StatusCode;
 
 use function is_array;
 
@@ -33,7 +35,7 @@ class ArticleDelete extends ResourceObject
         $admin = $this->admin->user();
         $article = $this->article->item($id);
         if ($article === null) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -55,7 +57,7 @@ class ArticleDelete extends ResourceObject
         $admin = $this->admin->user();
         $article = $this->article->item($id);
         if ($article === null) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -67,7 +69,7 @@ class ArticleDelete extends ResourceObject
 
         $deleted = $this->resource->delete('app://self/article', ['id' => $id]);
         if ($deleted->code === 404) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -80,8 +82,8 @@ class ArticleDelete extends ResourceObject
             return $this;
         }
 
-        $this->code = 303;
-        $this->headers['Location'] = '/admin/articlelist?deleted=1';
+        $this->code = StatusCode::SEE_OTHER;
+        $this->headers[ResponseHeader::LOCATION] = '/admin/articlelist?deleted=1';
         $this->body = [];
 
         return $this;

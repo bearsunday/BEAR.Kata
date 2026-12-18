@@ -10,6 +10,7 @@ use BEAR\Kata\Query\MediaQueryInterface;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 
 use function assert;
 
@@ -69,7 +70,7 @@ class Media extends ResourceObject
         $created = $this->media->byFilename($filename);
         assert($created !== null);
         $this->code = Code::CREATED;
-        $this->headers['Location'] = '/media?id=' . $created->id;
+        $this->headers[ResponseHeader::LOCATION] = '/media?id=' . $created->id;
         $this->body = ['id' => $created->id, 'filename' => $filename];
 
         return $this;
