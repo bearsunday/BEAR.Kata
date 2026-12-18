@@ -344,7 +344,7 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 2. 決まり（手順 1）の境目が見える行を入れる。ページ送りが見えるなら 21 件以上のリスト、空リスト、全部完了のリスト。
 3. `openCount` や `done` のように書き込みで嘘になる値を、表（`.jsonl`）に入れない。
 4. `.jsonl` は表の行（Fake の SQL と seed が読む）、`.json` は応答の見本（docs と schema の検査に使う）。見本は schema ごとに `var/fake/<schema 名>.json` に置き、同名の `.jsonl` と並んでよい。
-5. `mock/html/` の画面に出る値を、見本（`var/fake/<schema 名>.json`）の値にそろえる。全部の行を並べなくてよい。一覧が空の画面は、空の行（空リストなど）の値で描く。
+5. `mock/html/` の画面に出る値を、見本（`var/fake/<schema 名>.json`）の値にそろえる。一覧の画面には、見本の一覧の行を全部（1 ページ分）並べる。間引くと、1 ページの件数が利用者に見えず、手順 10 でできた画面と長さが合わなくなる。一覧が空の画面は、空の行（空リストなど）の値で描く。
 6. **利用者に画面を見せる。** 利用者がデータを見る最初の機会である（原則 4）。見せ方: `mock/html/*.html` の全部の画面のスクリーンショットを撮って渡す。利用者がブラウザで開けるときも撮る。手順 10 で、できた画面と比べるからである。スクリーンショットはページの下まで入る高さで撮り、撮った画像を開いて、下が切れていないことを確かめる。一覧が空のときの画面も撮る。承認までのスクリーンショットは `mock/preview/` に置く。`level2.css` は全要素に ALPS の id を `.xxx` のラベルで出す。要素が画面のどこに出るかを確かめるには、`mock/html/` をそのまま撮る（ラベル付き。手順 10 の見比べには使わない）。利用者の承認と手順 10 の見比べには、ラベルのない `level3.css` に差し替えた一時コピーを、`mock/html/` の中に作って撮り（相対パスの CSS・画像が変わらない）、撮ったら消す。`mock/preview/` と `mock/approved/` に置くのは、このラベルなしの画面である。ブラウザの headless 実行（`--headless=new --screenshot=<出力先> <html のパス>`）で撮れる。利用者が違和感を言ったら、手順 1 に戻る。
 7. **見本のデータも見せる。** 画面ごとに 1 行の表（画面の名前、スクリーンショットのパス、見本の JSON `var/fake/<schema 名>.json` のパス）で案内する（[報告の書き方](#report)）。一覧と 1 件の画面など代表の JSON は、メッセージにも載せ、キーごとに意味を 1 行添える。長い一覧は最初の 1 件に縮める。キーは ALPS の id なので、意味は `alps.json` の `title` と `doc` から書く。画面と見え方が違う値（世界標準時の日時など）と、見なくてよいファイル（`.jsonl` など）も書く。
 8. 利用者が承認したら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。手順 10 と最終報告で、できた画面をこのスクリーンショットと比べる。
@@ -545,7 +545,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 2. テンプレートは `mock/` の markup から作る。ページのリソース 1 つにテンプレートを 1 つ作る。POST だけを受ける専用のパス（`/list-delete`）も、303 と 4xx の応答を描くのでテンプレートが要る。無いと、その POST はすべて 500 になる。**変数は `isset` で守る。** 303 と 4xx でも同じテンプレートが描かれるので、`$message` や `$title` が無い応答で未定義変数の警告が出ないようにする。
 3. 書き込みは PRG（POST → 303 → GET）にする。
 4. 失敗（見つからない・名前が使われている・今の状態ではできない、など操作を断る画面）は `partial/Message` で、理由と一覧へのリンクを出す。手順 1 の観点 7 の既定。文は `stories.md` の決まりの文を出す。リソースが返す `message` は利用者に向けた文ではないので、そのまま画面に出さない。
-5. **HTML のコンテキストでは、4xx をすべて、利用者の言語の 1 文と一覧へのリンクで出す。** 入力が JSON Schema に合わないとき（空の名前）だけでなく、必須の引数が無い POST（`ParameterException`）、形の違う引数（番号に文字を渡したときの `BadRequestException`）、無いパス（`ResourceNotFoundException`、404）も同じである。BEAR の既定のままだと、エラーの JSON（`application/vnd.error+json`）とサーバのファイルのパスが画面に出る。`HtmlModule` で `QiqErrorModule`（`bear/qiq-module`）を install し、`templates/Error.php` で、渡される `$code` ごとに `stories.md` の決まりの文を出す。`$code` だけではどの決まりに外れたかが分からないので、400 の文は決まりをまとめた 1 文にする。例外の `message` は画面に出さない。空白だけの名前は、JSON Schema の `"pattern": "\\S"` で断る。フォームの `required`・`maxlength` だけに頼らない（空白だけの名前や、URL を直に開いた要求は通る）。実例は todo の `src/Module/HtmlModule.php` と `templates/Error.php`（[10 章](../../examples/apps/todo/tutorial/10-pages.md)の 5 節）。
+5. **HTML のコンテキストでは、4xx をすべて、利用者の言語の 1 文と一覧へのリンクで出す。** 入力が JSON Schema に合わないとき（空の名前）だけでなく、必須の引数が無い POST（`ParameterException`）、形の違う引数（番号に文字を渡したときの `BadRequestException`）、無いパス（`ResourceNotFoundException`、404）も同じである。BEAR の既定のままだと、エラーの JSON（`application/vnd.error+json`）とサーバのファイルのパスが画面に出る。`HtmlModule` で `QiqErrorModule`（`bear/qiq-module`）を install し、`templates/Error.php` で、渡される `$code` ごとに `stories.md` の決まりの文を出す。`$code` だけではどの決まりに外れたかが分からないので、400 の文は決まりをまとめた 1 文にする。例外の `message` は画面に出さない。空白だけの名前は、JSON Schema の `"pattern": "\\S"` で断る。フォームの `required`・`maxlength` だけに頼らない（空白だけの名前や、URL を直に開いた要求は通る）。実例は todo の `src/Module/HtmlModule.php` と `templates/Error.php`（[10 章](../../examples/apps/todo/tutorial/10-pages.md)の 5 節）。一覧が 2 つ以上あり、画面によって戻る一覧が違うとき（事務局の一覧と、買い物に来る人の一覧など）は、`QiqErrorModule` の install のあとで `ErrorInterface` を自分のクラスに束縛し、要求のパスとメソッドから決めた値を `templates/Error.php` に渡す。`QiqErrorModule` が渡す値には、要求のパスもメソッドも無い。
 6. 入口: `/` を開いたら、最初の画面（手順 1 の観点 6）へ 303 で移す。`/` のページリソースは `Location` を返すだけで、テンプレートも ALPS の状態も持たない。テンプレートを持たないページは `$this->view = '';` を置く。無いと Qiq の `FileNotFound` で 500 になる。
 7. `tests/Http/html-index.php` が、PHP の警告を例外にして 500 にする（`set_error_handler`）。これで警告が出るテンプレートは row で落ちる。
 8. 今日に依存する row があるなら、`tests/Http/html-index.php` が使うコンテキストでも時計を固定する。SQL は実物のまま、時計だけを Fake に束縛するモジュールを足す（`PersistedModule` と同じ考え）。実時計のままだと、Fake の今日を前提にした row が、日がたつと落ちる。
@@ -614,6 +614,15 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 - 使えるのは SQLite と一部の拡張だけである。外のサービスとつなぐアプリは、デモで何に代えるかを既定で決め、最終報告に書く。
 - 報告には、デモとリセットの 2 つの URL を並べて書く。
 - どこかに公開する（GitHub Pages などに置く）のは、利用者に頼まれたときだけにする。
+
+### 開発機のアプリを、利用者の端末から開いてもらう
+
+利用者の端末から開発機に VPN（Tailscale など）で届くときは、phar にせず、開発機で動かしたアプリを開いてもらってもよい。
+
+- `composer serve` と同じ形で、待つアドレスだけを VPN のアドレスにする（`php -S <VPN のアドレス>:<ポート> -t public`）。`0.0.0.0` で待たない。通信は暗号化されない HTTP である。
+- ページの POST を同じ origin に限っているアプリ（[`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md)）では、許す origin の環境変数を、渡す URL の origin（`http://<VPN のアドレス>:<ポート>`）にする。同じ機械でも、IP と名前は別の origin である。渡したのと違う形の URL で開くと、画面は出るが、書き込みは 403 で断られる。渡す URL は 1 つにする。
+- 開いてもらう前に、開発用の DB を `var/tmp/` に写しておく。初めのデータに戻してほしいと言われたら、写しから戻す。
+- 終わったらサーバーを止める。
 
 <a id="gaps"></a>
 ## 途中で見つかった欠け
