@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>取り込みの一覧 - 店の売上の取り込み</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="importlist.html">店の売上の取り込み</a>
+    <nav>
+      <a href="importlist.html" class="goImportList" title="アプリを開いて最初に出る。">取り込みの一覧</a>
+      <a href="monthlist.html" class="goMonthList" title="月ごとの合計を見て、開く月を選ぶ。">月の一覧</a>
+    </nav>
+  </header>
+  <main>
+    <section class="ImportList">
+      <h1>取り込みの一覧</h1>
+
+      <form method="get" action="import-waiting.html" class="doUploadSales">
+        <label>売上の CSV <input type="file" name="salesFile" accept=".csv" class="salesFile" required></label>
+        <button type="submit" title="受け付けて、待っている状態の取り込みを作る。取り込みはあとで行う。">売上の CSV を上げる</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr><th>ファイル名</th><th>上げた日時</th><th>状態</th><th>取り込んだ行</th><th>取り込み済みだった行</th><th>取り込めなかった行</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="importId" hidden>26a8dff8-5542-4ae0-be00-83321304400c</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-11.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:38:00Z">2026-12-01 10:38</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">180</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>429327f1-2618-4d81-a678-cb9f241901c5</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-10.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:36:00Z">2026-12-01 10:36</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">186</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>8ab383ac-8154-4b5c-b413-5cfefd3c9025</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-09.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:34:00Z">2026-12-01 10:34</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">182</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>f21a0ae2-dc01-4366-9064-ae14fc396584</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-08.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:32:00Z">2026-12-01 10:32</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">162</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>1fbb201e-5e0a-4556-8578-74818fe7a268</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-07.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:30:00Z">2026-12-01 10:30</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">176</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>8f9e22a0-d9a6-4e5d-bcad-16a4b87298db</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-06.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:28:00Z">2026-12-01 10:28</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">160</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>4454510a-1444-4262-b55a-73f093c1ead7</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-05.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:26:00Z">2026-12-01 10:26</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">203</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>13c1ecf7-492d-4ad5-88d6-4c9da844c188</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-04.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:24:00Z">2026-12-01 10:24</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">178</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>317af2a7-89f9-46f3-b382-404b50e656cb</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-03.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:22:00Z">2026-12-01 10:22</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">196</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>ebf60bff-422b-4163-861b-adac04100a7e</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-02.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:20:00Z">2026-12-01 10:20</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">170</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>749472f8-7340-4594-911a-9d69517af0c5</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2026-01.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:18:00Z">2026-12-01 10:18</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">181</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>85b43d42-ddf5-4b59-af91-c588ab251e56</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-12.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:16:00Z">2026-12-01 10:16</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">166</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>661ce4c2-d1f9-454d-aeff-3b183d2ffb40</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-11.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:14:00Z">2026-12-01 10:14</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">163</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>ce97c4d6-7341-48a5-be1e-07729ce71f19</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-10.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:12:00Z">2026-12-01 10:12</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">217</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>96cfe749-efb0-44bf-969f-283f42f26301</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-09.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:10:00Z">2026-12-01 10:10</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">187</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>b9ef43f5-aa8e-433b-b15e-ba2907e8e12a</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-08.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:08:00Z">2026-12-01 10:08</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">187</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">3</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>e5958163-708a-45f6-af39-f4ad001cf3a2</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-07.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:06:00Z">2026-12-01 10:06</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">186</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>2d28d481-c524-44ac-becf-7bafbc170c62</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-06.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:04:00Z">2026-12-01 10:04</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">178</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>50803c5a-0e5b-463e-881c-dad1960be14c</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-05.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:02:00Z">2026-12-01 10:02</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">188</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+          <tr>
+            <td><span class="importId" hidden>95cb5084-b342-4a8a-8078-1a5db5c3c3c4</span><a href="import.html" class="goImport" title="取り込みの結果を見る"><span class="fileName">sales-2025-04.csv</span></a></td>
+            <td><time class="uploadedAt" datetime="2026-12-01T01:00:00Z">2026-12-01 10:00</time></td>
+            <td><span class="importStatus">終わった</span></td>
+            <td><span class="importedCount">186</span></td>
+            <td><span class="duplicateCount">0</span></td>
+            <td><span class="failedCount">0</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav>
+        <a href="importlist.html" class="goImportList" title="アプリを開いて最初に出る。">前のページ</a>
+        <span class="page">2</span> / <span class="lastPage">2</span>
+      </nav>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: 店の売上の取り込み</footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+name: Sales import app
+
+on:
+  push:
+    branches: [1.x]
+    paths:
+      - 'examples/apps/sales-import/**'
+      - '.github/workflows/sales-import-app.yml'
+      - '.github/scripts/**'
+  pull_request:
+    paths:
+      - 'examples/apps/sales-import/**'
+      - '.github/workflows/sales-import-app.yml'
+      - '.github/scripts/**'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        php: ['8.5']
+
+    defaults:
+      run:
+        working-directory: examples/apps/sales-import
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, mbstring, pdo_sqlite
+          coverage: none
+          tools: none
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-sales-import-composer-${{ matrix.php }}-${{ hashFiles('examples/apps/sales-import/composer.json') }}
+          restore-keys: ${{ runner.os }}-sales-import-composer-${{ matrix.php }}-
+
+      # composer.lock is ignored on purpose: the latest dependencies show upstream changes that break the example.
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run the coding standard and the test suite
+        run: composer tests
+
+      - name: Run static analysis
+        run: composer sa

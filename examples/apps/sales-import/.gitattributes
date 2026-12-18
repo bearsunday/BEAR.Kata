@@ -1,0 +1,2 @@
+# The register writes CRLF and Excel writes Shift_JIS: keep the fixtures byte for byte
+/tests/fixtures/* -text

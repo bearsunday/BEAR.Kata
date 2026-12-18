@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>取り込みの結果 - 店の売上の取り込み</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="importlist.html">店の売上の取り込み</a>
+    <nav>
+      <a href="importlist.html" class="goImportList" title="アプリを開いて最初に出る。">取り込みの一覧</a>
+    </nav>
+  </header>
+  <main>
+    <section class="Import">
+      <span class="importId" hidden>27b53810-2612-4ada-b145-a3e25e772264</span>
+      <h1 class="fileName">sales-20261215.csv</h1>
+      <p class="duplicateCount">このファイルの行は、すべて取り込み済みでした。</p>
+      <dl>
+        <dt>上げた日時</dt>
+        <dd><time class="uploadedAt" datetime="2026-12-16T12:25:00Z">2026-12-16 21:25</time></dd>
+        <dt>状態</dt>
+        <dd class="importStatus">終わった</dd>
+        <dt>取り込んだ行</dt>
+        <dd class="importedCount">0</dd>
+        <dt>取り込み済みだった行</dt>
+        <dd class="duplicateCount">6</dd>
+        <dt>取り込めなかった行</dt>
+        <dd class="failedCount">0</dd>
+      </dl>
+
+      <h2>取り込めなかった行</h2>
+      <p class="empty">取り込めなかった行はありません。</p>
+
+      <form method="get" action="importlist.html" class="doCancelImport">
+        <input type="hidden" name="importId" value="27b53810-2612-4ada-b145-a3e25e772264" class="importId">
+        <p>取り消すと、この取り込みで入った売上が、月の売上から消えます。元に戻せません。</p>
+        <button type="submit" title="終わった取り込みだけ。その取り込みで入った売上を月の売上から消し、取り込みも消す。元に戻せない。">取り込みを取り消す</button>
+      </form>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: 店の売上の取り込み</footer>
+</body>
+</html>
