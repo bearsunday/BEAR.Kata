@@ -113,6 +113,21 @@ $spy->flush();
 $this->assertSame(['publish:100'], $log->calls);
 ```
 
+### アプリでの使い方 — 終わった件数だけお知らせを積む
+
+[店の売上の取り込み](../examples/apps/sales-import/README.md)の取り込みのバッチは、その回に終わった取り込みごとにお知らせのメールを 1 通積む。何も無い回は何も積まない。積む数が実行の中で決まるので、`#[Defer]` ではなく `add()` を使う:
+
+```php
+foreach ($this->import->listPending() as ['id' => $importId]) {
+    $this->importCmd->start($importId);
+    $this->resource->post('command://self/import-sales', ['importId' => $importId]);
+    // ...
+    $this->defer->add($this->resource->newRequest(Method::POST, 'command://self/send-import-notice', ['importId' => $importId]));
+}
+```
+
+取り込みそのものは積まない。失ってはいけない処理なので、受け付けたときに DB に保存し、バッチが行う（[`batch-command-resource`](./batch-command-resource.md)）。お知らせは届かなくても、取り込んだ売上と結果は画面で見られる。1 通が送れなくても `flush()` は残りを送り終えてから `DeferFlushException` を投げ、送り直さない。
+
 ## Naming
 
 この型に固有の命名はほぼ無い — 機構は bear/defer（external package）の `DeferInterface` / `ConnectionCloserInterface` をそのまま使う。Resource側の依存プロパティは役割そのままの名詞で:
@@ -138,10 +153,16 @@ $this->assertSame(['publish:100'], $log->calls);
 - [`vendor/bear/defer/src/SapiConnectionCloser.php`](../vendor/bear/defer/src/SapiConnectionCloser.php) *(external package)*
 - [`tests/Fake/Defer/Resource/App/ConditionalArticle.php`](../tests/Fake/Defer/Resource/App/ConditionalArticle.php)
 - [`tests/Fake/Defer/SpyDefer.php`](../tests/Fake/Defer/SpyDefer.php)
+- [`examples/apps/sales-import/src/Resource/Command/RunImports.php`](../examples/apps/sales-import/src/Resource/Command/RunImports.php) — アプリでの `add()`
+- [`examples/apps/sales-import/src/Resource/Command/SendImportNotice.php`](../examples/apps/sales-import/src/Resource/Command/SendImportNotice.php) — 積むお知らせ
+- [`examples/apps/sales-import/src/Module/CommandModule.php`](../examples/apps/sales-import/src/Module/CommandModule.php) — バッチのコンテキストの `DeferTransfer`
+- [`examples/apps/sales-import/src/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Transfer/CommandResponder.php)
 
 ## Tests
 
 - [`tests/Resource/App/DeferTest.php`](../tests/Resource/App/DeferTest.php)
+- [`examples/apps/sales-import/tests/Rule/RunImportsTest.php`](../examples/apps/sales-import/tests/Rule/RunImportsTest.php) — `testOneNoticeForEachFinishedImportAfterTheResponse`、`testARunWithNothingWaitingSendsNothing`
+- [`examples/apps/sales-import/tests/Rule/NoticeFailureTest.php`](../examples/apps/sales-import/tests/Rule/NoticeFailureTest.php) — 送れなかったお知らせはほかを止めず、送り直さない
 
 ## Key points
 

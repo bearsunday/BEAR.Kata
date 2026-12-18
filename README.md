@@ -107,7 +107,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 | `#[Embed]` graphを並列実行する | [`async-embed-parallel`](kata/async-embed-parallel.md) | showcase |
 | 応答後にfollow-upを実行する（`#[Defer]`・202） | [`defer-resource-request`](kata/defer-resource-request.md) | showcase |
 | 条件付きでdeferを手動制御する | [`defer-conditional`](kata/defer-conditional.md) | showcase |
-| cron/queueワーカーをCommand Resourceにする | [`batch-command-resource`](kata/batch-command-resource.md) | external |
+| cron/queueワーカーをCommand Resourceにする | [`batch-command-resource`](kata/batch-command-resource.md) | canonical |
 | ResourceをCLIコマンドとして公開する | [`cli-resource`](kata/cli-resource.md) | showcase |
 | 他アプリのResourceをimportして呼ぶ | [`import-app`](kata/import-app.md) | showcase |
 | ブラウザだけで動くデモにする（PHP WebAssembly・`?reset`） | [`wasm-demo`](kata/wasm-demo.md) | canonical |

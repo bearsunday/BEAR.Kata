@@ -107,6 +107,28 @@ $this->assertTrue($first->isPublished());
 $this->assertContainsOnlyInstancesOf(Article::class, iterator_to_array($articles));
 ```
 
+### アプリでの使い方 — 1 回の取り込みの結果
+
+[店の売上の取り込み](../examples/apps/sales-import/README.md)は、1 回の取り込みの行ごとの結果（取り込んだ・取り込み済みだった・取り込めなかった）を `ImportOutcome` にする。結果の種類は表の列に持たず、SQL の式で出す:
+
+```sql
+SELECT row_number, 'imported' AS outcome, NULL AS row_text, NULL AS fail_reason
+FROM sales
+WHERE import_id = :importId
+UNION ALL
+SELECT row_number, CASE WHEN fail_reason IS NULL THEN 'duplicate' ELSE 'failed' END, row_text, fail_reason
+FROM import_lines
+WHERE import_id = :importId
+ORDER BY row_number;
+```
+
+```php
+#[DbQuery('import_line_list', factory: ImportLineFactory::class)]
+public function list(string $importId): ImportOutcome;
+```
+
+結果の画面は `failed()`、バッチの応答とお知らせのメールは `importedCount()`・`duplicateCount()`・`failedCount()`・`firstFailed(10)` を読む。月の売上の `MonthSales` は、商品ごとの行と `total()` を持つ。
+
 ## Naming
 
 Result wrapperでも Read の命名は通常どおり:
@@ -131,10 +153,18 @@ Result wrapperでも Read の命名は通常どおり:
 - [`src/Result/ArticleSelection.php`](../src/Result/ArticleSelection.php)
 - [`src/Factory/ArticleFactory.php`](../src/Factory/ArticleFactory.php)
 - [`var/db/sql/article_selection_list.sql`](../var/db/sql/article_selection_list.sql)
+- [`examples/apps/sales-import/src/Result/ImportOutcome.php`](../examples/apps/sales-import/src/Result/ImportOutcome.php) — アプリでの Result object
+- [`examples/apps/sales-import/src/Query/ImportLineQueryInterface.php`](../examples/apps/sales-import/src/Query/ImportLineQueryInterface.php)
+- [`examples/apps/sales-import/var/db/sql/import_line_list.sql`](../examples/apps/sales-import/var/db/sql/import_line_list.sql)
+- [`examples/apps/sales-import/src/Result/MonthSales.php`](../examples/apps/sales-import/src/Result/MonthSales.php)
+- [`examples/apps/sales-import/src/Query/MonthQueryInterface.php`](../examples/apps/sales-import/src/Query/MonthQueryInterface.php)
+- [`examples/apps/sales-import/var/db/sql/month_item.sql`](../examples/apps/sales-import/var/db/sql/month_item.sql)
 
 ## Tests
 
 - [`tests/Smoke/MediaQuerySamplesTest.php`](../tests/Smoke/MediaQuerySamplesTest.php)
+- [`examples/apps/sales-import/tests/Rule/RunImportsTest.php`](../examples/apps/sales-import/tests/Rule/RunImportsTest.php) — 行ごとの結果と 3 つの数
+- [`examples/apps/sales-import/tests/Rule/PersistedRunImportsTest.php`](../examples/apps/sales-import/tests/Rule/PersistedRunImportsTest.php) — 同じテストを SQLite の SQL で
 
 ## Key points
 

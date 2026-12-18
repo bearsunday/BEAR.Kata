@@ -140,6 +140,7 @@ property 名は read 役を主 entity に予約し、補助的な write-only リ
 - Entity prefix を付けます: `articleId`、`articleSlug`、`articleTitle`、
   `categoryParentId`、`mediaAlt`。`id` / `slug` 単体ではいけません
   (entity 間で衝突するリスクがあります)。
+- `#[Alps]`: App リソースのクラスに状態の id、メソッドに遷移の id を、メソッドの最初の属性として付けます。クラス名は ALPS の id ではなく URL に従います ([`alps-reference-integrity`](../../kata/alps-reference-integrity.md))。
 
 ### HAL rel 命名 — ALPS layer で分割する
 これは決定的なルールです。ALPS には 2 つの層があり、HAL にも 2 つの collection
