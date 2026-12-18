@@ -7,7 +7,7 @@ namespace MyVendor\SalesImport\Module;
 use BEAR\Package\AbstractAppModule;
 use BEAR\QiqModule\QiqErrorModule;
 use BEAR\QiqModule\QiqModule;
-use MyVendor\SalesImport\Renderer\SalesHelpers;
+use MyVendor\SalesImport\Provide\Representation\SalesHelpers;
 use Override;
 use Qiq\Helpers;
 

@@ -135,7 +135,7 @@ public function onPost(): static
 - [`examples/apps/sales-import/src/Resource/Command/RunImports.php`](../examples/apps/sales-import/src/Resource/Command/RunImports.php) — アプリでの `#[Defer]`
 - [`examples/apps/sales-import/src/Resource/Command/PurgeImportFiles.php`](../examples/apps/sales-import/src/Resource/Command/PurgeImportFiles.php) — follow-up
 - [`examples/apps/sales-import/src/Module/AppModule.php`](../examples/apps/sales-import/src/Module/AppModule.php) — `installDefer()`
-- [`examples/apps/sales-import/src/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Transfer/CommandResponder.php)
+- [`examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php)
 
 ## Tests
 

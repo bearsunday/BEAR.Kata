@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\SalesImport\Transfer;
+namespace MyVendor\SalesImport\Provide\Transfer;
 
 use BEAR\Defer\DeferTransfer;
 use BEAR\Resource\ResourceObject;

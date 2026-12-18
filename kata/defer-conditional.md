@@ -156,7 +156,7 @@ foreach ($this->import->listPending() as ['id' => $importId]) {
 - [`examples/apps/sales-import/src/Resource/Command/RunImports.php`](../examples/apps/sales-import/src/Resource/Command/RunImports.php) — アプリでの `add()`
 - [`examples/apps/sales-import/src/Resource/Command/SendImportNotice.php`](../examples/apps/sales-import/src/Resource/Command/SendImportNotice.php) — 積むお知らせ
 - [`examples/apps/sales-import/src/Module/CommandModule.php`](../examples/apps/sales-import/src/Module/CommandModule.php) — バッチのコンテキストの `DeferTransfer`
-- [`examples/apps/sales-import/src/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Transfer/CommandResponder.php)
+- [`examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php)
 
 ## Tests
 

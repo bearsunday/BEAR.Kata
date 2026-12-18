@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MyVendor\SalesImport\Renderer;
+namespace MyVendor\SalesImport\Provide\Representation;
 
 use BEAR\Csrf\Html\CsrfHiddenInput;
 use DateTimeImmutable;
