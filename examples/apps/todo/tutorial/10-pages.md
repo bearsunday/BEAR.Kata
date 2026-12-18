@@ -91,7 +91,7 @@ class Lists extends ResourceObject
         $app = $this->resource->post('app://self/lists', ['listName' => $listName]);
         if ($app->code === Code::CREATED) {
             $this->code = Code::SEE_OTHER;
-            $this->headers[ResponseHeader::LOCATION] = $app->headers['Location'];
+            $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
 
             return $this;
         }
@@ -133,7 +133,7 @@ public function onPost(
     $this->code = $app->code;
     $this->body = $app->body;
     if ($app->code === Code::SEE_OTHER) {
-        $this->headers[ResponseHeader::LOCATION] = $app->headers['Location'];
+        $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
     }
 
     return $this;
@@ -164,7 +164,7 @@ class TodoComplete extends ResourceObject
         $this->code = $app->code;
         $this->body = $app->body;
         if ($app->code === Code::SEE_OTHER) {
-            $this->headers[ResponseHeader::LOCATION] = $app->headers['Location'];
+            $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
         }
 
         return $this;

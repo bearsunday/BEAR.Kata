@@ -41,7 +41,7 @@ class Todo extends ResourceObject
         $this->code = $app->code;
         $this->body = $app->body;
         if ($app->code === Code::SEE_OTHER) {
-            $this->headers[ResponseHeader::LOCATION] = $app->headers['Location'];
+            $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
         }
 
         return $this;

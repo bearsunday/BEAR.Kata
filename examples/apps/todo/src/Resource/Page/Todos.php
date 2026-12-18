@@ -37,7 +37,7 @@ class Todos extends ResourceObject
         ]);
         if ($app->code === Code::CREATED) {
             $this->code = Code::SEE_OTHER;
-            $this->headers[ResponseHeader::LOCATION] = $app->headers['Location'];
+            $this->headers[ResponseHeader::LOCATION] = $app->headers[ResponseHeader::LOCATION];
 
             return $this;
         }
