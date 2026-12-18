@@ -105,6 +105,14 @@ jobs:
       - name: Install the Sales import app
         working-directory: examples/apps/sales-import
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Sales import API docs
+        working-directory: examples/apps/sales-import
+        run: |
+          ./vendor/bin/apidoc
+          mv docs/index.html docs/api.html
+          perl -pi -e 's/href="index\.html"/href="api.html"/' docs/terms.html
+          rm docs/object-graph.dot
+          cp -R docs/. ../../../docs/apps/sales-import/
       - name: Sales import API and HTML stories over HTTP
         working-directory: examples/apps/sales-import
         run: |
