@@ -16,7 +16,7 @@ use function sprintf;
 use const FILE_APPEND;
 use const LOCK_EX;
 
-/** Without MAILER_DSN (development), a notice is written to notice.log in the log directory of the context instead of being mailed. */
+/** Without MAILER_DSN (development), writes each notice to notice.log in the log directory of the context. */
 final readonly class LogNoticeMailer implements NoticeMailerInterface
 {
     public function __construct(
