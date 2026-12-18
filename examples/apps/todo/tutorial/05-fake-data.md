@@ -230,7 +230,7 @@ lists=8 todos=50
 
 値を入れた `mock/html/*.html` の、全部の画面のスクリーンショットを撮って、利用者に見せる。利用者が画面とデータを最初に目にする時である。一覧が空の画面も見せる。「こんな画面ではない」と言われたら、1 章に戻る。
 
-承認されたら、見せたスクリーンショットを `mock/approved/` に置く。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。スキーマ、骨組み、リソースは、この承認のあとに作る。
+承認されたら、見せたスクリーンショットを `mock/approved/` に置く。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。`mock/approved/` はコミットしない（`.gitignore` の `/mock/approved/`）。スキーマ、骨組み、リソースは、この承認のあとに作る。
 
 ## つまずきやすい所
 
@@ -246,6 +246,6 @@ lists=8 todos=50
 - `var/fake/list.jsonl` と `var/fake/todo.jsonl`。7 章の `FakeSqlQuery` と、9 章の seed の入力になる。
 - `listIndex.json` と `todoList.json`。6 章でスキーマの形を観察する。
 - フィールド名は ALPS の id と同じなので、スキーマの項目名と一致する。
-- 利用者が承認したスクリーンショット（`mock/approved/`）。
+- 利用者が承認したスクリーンショット（`mock/approved/`、コミットしない）。
 
 [06. JSON Schema](06-json-schema.md)へ進む。

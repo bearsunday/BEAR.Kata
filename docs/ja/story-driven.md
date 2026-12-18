@@ -315,14 +315,15 @@ comm -23 <(jq -r '.alps.descriptor[]|select(.type=="unsafe" or .type=="idempoten
 
 **入力**: `alps.json`。
 
-**出力**: [`mock/`](../../examples/apps/todo/mock/)。状態ごとの HTML、CSS 3 段階、HAL+JSON の見本、`i18n/labels.json`、`mock-switch`。
+**出力**: [`mock/`](../../examples/apps/todo/mock/)。状態ごとの HTML、CSS 3 段階、HAL+JSON の見本、`i18n/labels.json`、`mock-switch`、`README.md`。
 
 **やること**:
 
 1. Claude Code のスキル `alps-to-mock`（alps-skills プラグイン）で、`alps.json` から `mock/` を作る。依頼の例: 「alps.json から mock/ にモックを生成して」。スキルは生成の規則で、HTML はエージェントが書く。スキルは段階・ラベル・出力先を質問するが、利用者には聞かず、level2・ラベルあり・`mock/` を選ぶ。スキルが使えないときは、完成版の `mock/` をコピーする。
 2. HTML の `class` は、すべて ALPS の descriptor id にする。見た目のための class を足さない。
-3. 画面に出る値が、すべて ALPS にあるか確かめる。無ければ ALPS に足す（`lastPage`、空文字で外す扱い、など）。一覧が空のときの文（「ありません」）を出す要素にも descriptor を置き、空の状態の画面も描く。
-4. **利用者にワイヤーフレームを見せる**（原則 4）。`mock/html/` の全部の画面を、`level2.css` のまま（ALPS の id のラベル付き）`var/tmp/wire/` に撮り、画面ごとの表（画面の名前、スクリーンショットのパス）で渡す（[報告の書き方](#report)）。ラベルは、承認した ALPS のどの項目とリンクが、画面のどこに出るかを示す。見せる画面はできるだけ多くする。全部の状態に加えて、一覧が空のときや、ページ送りの 2 ページ目など、見え方が変わる場面も撮る。撮り方は手順 5 と同じで、ページの下まで入る高さで撮る。
+3. `mock/README.md` に、このディレクトリが何かを数行で書く（ALPS から作ったワイヤーフレームで、`class` は ALPS の id、`html/*.html` をブラウザで開くと見られ、アプリは読まない）。リポジトリを開いた人が、トップの `mock/` を見て迷わないようにする（[`examples/apps/todo/mock/README.md`](../../examples/apps/todo/mock/README.md)）。
+4. 画面に出る値が、すべて ALPS にあるか確かめる。無ければ ALPS に足す（`lastPage`、空文字で外す扱い、など）。一覧が空のときの文（「ありません」）を出す要素にも descriptor を置き、空の状態の画面も描く。
+5. **利用者にワイヤーフレームを見せる**（原則 4）。`mock/html/` の全部の画面を、`level2.css` のまま（ALPS の id のラベル付き）`var/tmp/wire/` に撮り、画面ごとの表（画面の名前、スクリーンショットのパス）で渡す（[報告の書き方](#report)）。ラベルは、承認した ALPS のどの項目とリンクが、画面のどこに出るかを示す。見せる画面はできるだけ多くする。全部の状態に加えて、一覧が空のときや、ページ送りの 2 ページ目など、見え方が変わる場面も撮る。撮り方は手順 5 と同じで、ページの下まで入る高さで撮る。
 
 **完了条件**:
 
@@ -364,7 +365,7 @@ comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l
 5. `mock/html/` の画面に出る値を、見本（`var/fake/<schema 名>.json`）の値にそろえる。一覧の画面には、見本の一覧の行を全部（1 ページ分）並べる。間引くと、1 ページの件数が利用者に見えず、手順 10 でできた画面と長さが合わなくなる。一覧が空の画面は、空の行（空リストなど）の値で描く。
 6. **利用者に画面を見せる。** 利用者がデータを見る最初の機会である（原則 4）。見せ方: `mock/html/*.html` の全部の画面のスクリーンショットを撮って渡す。利用者がブラウザで開けるときも撮る。手順 10 で、できた画面と比べるからである。スクリーンショットはページの下まで入る高さで撮り、撮った画像を開いて、下が切れていないことを確かめる。一覧が空のときの画面も撮る。承認までのスクリーンショットは `mock/preview/` に置く。`level2.css` は全要素に ALPS の id を `.xxx` のラベルで出す。要素が画面のどこに出るかを確かめるには、`mock/html/` をそのまま撮る（ラベル付き。手順 10 の見比べには使わない）。利用者の承認と手順 10 の見比べには、ラベルのない `level3.css` に差し替えた一時コピーを、`mock/html/` の中に作って撮り（相対パスの CSS・画像が変わらない）、撮ったら消す。`mock/preview/` と `mock/approved/` に置くのは、このラベルなしの画面である。ブラウザの headless 実行（`--headless=new --screenshot=<出力先> <html のパス>`）で撮れる。利用者が違和感を言ったら、手順 1 に戻る。
 7. **見本のデータも見せる。** 画面ごとに 1 行の表（画面の名前、スクリーンショットのパス、見本の JSON `var/fake/<schema 名>.json` のパス）で案内する（[報告の書き方](#report)）。一覧と 1 件の画面など代表の JSON は、メッセージにも載せ、キーごとに意味を 1 行添える。長い一覧は最初の 1 件に縮める。キーは ALPS の id なので、意味は `alps.json` の `title` と `doc` から書く。画面と見え方が違う値（世界標準時の日時など）と、見なくてよいファイル（`.jsonl` など）も書く。
-8. 利用者が承認したら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。手順 10 と最終報告で、できた画面をこのスクリーンショットと比べる。
+8. 利用者が承認したら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。手順 10 と最終報告で、できた画面をこのスクリーンショットと比べる。どちらもコミットしない（アプリの `.gitignore` に `/mock/preview/` と `/mock/approved/` を足す）。見比べが済んだあとの画面の記録は、Story Docs のスクリーンショットが受け持つ。
 
 **完了条件**:
 
@@ -698,7 +699,7 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 | `alps.html` | 生成（コミットしない。アプリの `.gitignore` に `/alps.html` を足す） | `asd --label title alps.json` |
 | `kata.md` | 手書き | なし |
 | `mock/` | スキル `alps-to-mock` で生成、手で直せる | スキルに依頼 |
-| `mock/approved/` | 利用者が承認したスクリーンショット | なし。承認したときに `mock/preview/` から移す |
+| `mock/approved/` | 利用者が承認したスクリーンショット（コミットしない。`.gitignore` に `/mock/preview/` と `/mock/approved/` を足す） | なし。承認したときに `mock/preview/` から移す |
 | `var/fake/*.jsonl`、`var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
 | `var/json_schema/{listIndex,todoList,todo}.json`、`var/fake/observations.md` | 生成（`bin/gen-schemas.php` は手書き） | `composer schema` |
 | `var/json_schema/{list,todoRef}.json`、`var/json_validate/*.json` | 手書き | なし |
