@@ -34,6 +34,8 @@ composer run-imports
 
 Without `MAILER_DSN`, the notice of each finished import goes to `notice.log` under `var/log/`. To mail it, set `MAILER_DSN` (a [Symfony Mailer DSN](https://symfony.com/doc/current/mailer.html#transport-setup)), `SALES_NOTICE_FROM`, `SALES_NOTICE_TO` and `SALES_APP_URL`, the address the link in the mail opens.
 
+A run whose notice mail cannot be sent exits with 1 although its imports have finished, so cron monitoring sees it as a failed run.
+
 | Environment variable | Purpose |
 |---|---|
 | `SALES_DB_DSN` | PDO DSN of the database (`SALES_DB_USER`, `SALES_DB_PASSWORD` for a server) |
