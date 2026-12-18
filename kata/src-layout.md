@@ -27,13 +27,13 @@
 | `Result` | Query が返すものを包む型 | Query の戻り値を型にしたものか |
 | `Input` | `#[Input]` で受ける要求の値 | 要求の値をまとめたものか |
 | `Query` | SQL の interface（読みと書き） | SQL を 1 つ呼ぶか |
-| `Service` | 振る舞いを持つもの全部。規則、値オブジェクト、外との通信。機能ごとの下位ディレクトリは自由（`Service/Import`、`Service/Auth`） | 振る舞いがあるか |
 | `Module`・`Provider`・`Factory` | 束縛、Ray.Di の Provider、Ray.MediaQuery の factory | オブジェクトを組み立てるか |
 | `Attribute`・`Interceptor` | アプリの属性と AOP の interceptor | 属性で横から差し込むか |
 | `Provide` | BEAR の拡張点の実装。`Provide/<役割>` | BEAR のインターフェイスを差し替えるか |
 | `Exception` | アプリの言葉で名付けた例外 | 投げるものか |
+| `Service` | 上のどれにも当たらない、振る舞いを持つもの全部。規則、値オブジェクト、外との通信。機能ごとの下位ディレクトリは自由（`Service/Import`、`Service/Auth`） | 振る舞いがあるか |
 
-問いは上から順に当てる。DB の行なら `Entity`、要求の値なら `Input`、入口なら `Resource`。どれでもなく振る舞いを持つなら `Service` に入る。
+問いは上から順に当てる。DB の行なら `Entity`、要求の値なら `Input`、入口なら `Resource`。どれにも当たらず振る舞いを持つものは、最後の `Service` に入る。
 
 [店の売上の取り込み](../examples/apps/sales-import/README.md)の `src/`:
 
