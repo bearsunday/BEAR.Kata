@@ -33,7 +33,7 @@ class Imports extends ResourceObject
     #[SameOrigin]
     #[CsrfToken]
     public function onPost(
-        #[InputFile(maxSize: SalesFile::MAX_BYTES, allowedExtensions: ['csv', 'CSV', 'Csv'])]
+        #[InputFile(maxSize: SalesFile::MAX_BYTES, allowedExtensions: SalesFile::EXTENSIONS)]
         FileUpload|ErrorFileUpload $salesFile,
     ): static {
         $app = $this->resource->post('app://self/imports', ['salesFile' => $salesFile]);

@@ -10,6 +10,7 @@ use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use MyVendor\SalesImport\Entity\ImportLine;
+use MyVendor\SalesImport\Entity\ImportStatus;
 use MyVendor\SalesImport\Query\ImportLineQueryInterface;
 use MyVendor\SalesImport\Query\ImportQueryInterface;
 
@@ -38,7 +39,7 @@ class Import extends ResourceObject
             return $this;
         }
 
-        $failed = $import->isFinished() ? $this->importLine->list($importId)->failed() : [];
+        $failed = $import->importStatus === ImportStatus::Finished ? $this->importLine->list($importId)->failed() : [];
         $this->body = [
             'importId' => $import->importId,
             'fileName' => $import->fileName,

@@ -17,9 +17,4 @@ final readonly class Import
         public int|null $failedCount,
     ) {
     }
-
-    public function isFinished(): bool
-    {
-        return $this->importStatus === ImportStatus::Finished;
-    }
 }

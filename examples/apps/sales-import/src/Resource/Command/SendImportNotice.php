@@ -6,6 +6,7 @@ namespace MyVendor\SalesImport\Resource\Command;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use MyVendor\SalesImport\Entity\ImportStatus;
 use MyVendor\SalesImport\Notice\NoticeMailerInterface;
 use MyVendor\SalesImport\Notice\NoticeWriter;
 use MyVendor\SalesImport\Query\ImportLineQueryInterface;
@@ -27,7 +28,7 @@ class SendImportNotice extends ResourceObject
     public function onPost(string $importId): static
     {
         $import = $this->import->item($importId);
-        if ($import === null || ! $import->isFinished()) {
+        if ($import === null || $import->importStatus !== ImportStatus::Finished) {
             // Cancelled between the run and the notice: nothing to tell.
             $this->code = Code::NOT_FOUND;
             $this->body = ['message' => 'Import not found', 'importId' => $importId];

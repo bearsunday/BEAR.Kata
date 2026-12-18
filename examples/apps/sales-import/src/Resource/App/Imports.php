@@ -41,7 +41,6 @@ use const UPLOAD_ERR_NO_FILE;
 class Imports extends ResourceObject
 {
     private const int PER_PAGE = 20;
-    private const array CSV_EXTENSIONS = ['csv', 'CSV', 'Csv'];
     public const string NO_FILE = 'noFile';
     public const string NOT_CSV = 'notCsv';
 
@@ -93,7 +92,7 @@ class Imports extends ResourceObject
     #[Transactional]
     #[JsonSchema(schema: 'importRef.json')]
     public function onPost(
-        #[InputFile(maxSize: SalesFile::MAX_BYTES, allowedExtensions: self::CSV_EXTENSIONS)]
+        #[InputFile(maxSize: SalesFile::MAX_BYTES, allowedExtensions: SalesFile::EXTENSIONS)]
         FileUpload|ErrorFileUpload $salesFile,
     ): static {
         if ($salesFile instanceof ErrorFileUpload) {

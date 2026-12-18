@@ -19,13 +19,14 @@ use function trim;
 /**
  * Excel saves a CSV in Shift_JIS (CP932) or in UTF-8 with a BOM; both are read.
  *
- * The limits are constants because #[InputFile] reads MAX_BYTES.
+ * The limits are constants because #[InputFile] reads MAX_BYTES and EXTENSIONS.
  */
 final class SalesFile implements SalesFileInterface
 {
     public const array HEADER = ['売上日', 'レシート番号', '明細番号', '商品名', '数量', '金額'];
     public const int MAX_ROWS = 10_000;
     public const int MAX_BYTES = 2_097_152;
+    public const array EXTENSIONS = ['csv', 'CSV', 'Csv'];
 
     public const string EMPTY = 'empty';
     public const string BAD_HEADER = 'badHeader';
