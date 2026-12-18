@@ -27,6 +27,7 @@ phpunit.xml
 !/.claude/skills/
 /examples/apps/*/alps.html
 /docs/apps/*/alps.html
+/docs/apps/*/alps*.svg
 /docs/apps/*/alps.json
 /docs/apps/*/tags.html
 /docs/apps/*/stories/

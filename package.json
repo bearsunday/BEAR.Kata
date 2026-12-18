@@ -8,7 +8,7 @@
     "alps:validate": "asd --validate var/alps/profile.json"
   },
   "devDependencies": {
-    "@alps-asd/app-state-diagram": "^2.0.0"
+    "@alps-asd/app-state-diagram": "^2.4.0"
   },
   "overrides": {
     "fast-xml-parser": "^5.8.0"

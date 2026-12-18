@@ -58,6 +58,16 @@ jobs:
             mkdir -p "docs/apps/$slug"
             cp "$f" "docs/apps/$slug/alps.html"
           done
+      - name: ALPS diagrams of the ToDo and Approval story flows
+        run: |
+          for slug in todo approval; do
+            alps="examples/apps/$slug/alps.json"
+            out="docs/apps/$slug"
+            npx asd -f svg --label title -o "$out/alps.svg" "$alps"
+            for flow in $(jq -r '[.. | objects | .tag? // empty | splits("[ ,]+") | select(startswith("flow-"))] | unique[]' "$alps"); do
+              npx asd -f svg --label title --tag "$flow" -o "$out/alps.$flow.svg" "$alps"
+            done
+          done
       - name: Install the ToDo app
         working-directory: examples/apps/todo
         run: composer install --no-interaction --prefer-dist --no-progress
