@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\ResourceObject;
@@ -26,6 +27,7 @@ class RequestEdit extends ResourceObject
     }
 
     /** A null argument keeps the value. */
+    #[Alps('doUpdateRequest')]
     #[RequiredPermission(Permission::Member)]
     #[JsonSchema(params: 'request_update.json')]
     public function onPut(string $requestId, string|null $title = null, string|null $body = null, int|null $amount = null): static

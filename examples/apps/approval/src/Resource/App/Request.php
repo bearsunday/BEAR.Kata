@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
@@ -19,6 +20,7 @@ use MyVendor\Approval\Service\RequestAccessInterface;
 
 use function array_map;
 
+#[Alps('Request')]
 #[NoHttpCache]
 class Request extends ResourceObject
 {
@@ -31,6 +33,7 @@ class Request extends ResourceObject
     ) {
     }
 
+    #[Alps('goRequest')]
     #[RequiredPermission(Permission::Member)]
     #[Link(rel: 'goAttachment', href: 'app://self/attachment{?attachmentId}')]
     #[Link(rel: 'doUpdateRequest', href: 'app://self/request-edit{?requestId}', method: 'put')]

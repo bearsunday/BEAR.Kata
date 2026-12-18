@@ -71,6 +71,14 @@ jobs:
       - name: Install the ToDo app
         working-directory: examples/apps/todo
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: ToDo API docs
+        working-directory: examples/apps/todo
+        run: |
+          ./vendor/bin/apidoc
+          mv docs/index.html docs/api.html
+          perl -pi -e 's/href="index\.html"/href="api.html"/' docs/terms.html
+          rm docs/object-graph.dot
+          cp -R docs/. ../../../docs/apps/todo/
       - name: ToDo API and HTML stories over HTTP
         working-directory: examples/apps/todo
         run: |
@@ -89,6 +97,14 @@ jobs:
       - name: Install the Approval app
         working-directory: examples/apps/approval
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Approval API docs
+        working-directory: examples/apps/approval
+        run: |
+          ./vendor/bin/apidoc
+          mv docs/index.html docs/api.html
+          perl -pi -e 's/href="index\.html"/href="api.html"/' docs/terms.html
+          rm docs/object-graph.dot
+          cp -R docs/. ../../../docs/apps/approval/
       - name: Approval API and HTML stories over HTTP
         working-directory: examples/apps/approval
         run: |

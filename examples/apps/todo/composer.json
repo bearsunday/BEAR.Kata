@@ -5,6 +5,7 @@
     "description": "ToDo: the sample app of the story-driven tutorial",
     "require": {
         "php": "^8.5",
+        "bear/api-doc": "^1.12",
         "bear/package": "^1.28",
         "bear/qiq-module": "^2.2",
         "bear/resource": "^1.37.1",
@@ -50,6 +51,7 @@
             "TODO_DB_DSN=sqlite:var/db/wasm.sqlite3 php bin/seed.php"
         ],
         "compile": "php bin/compile.php",
+        "doc": "./vendor/bin/apidoc",
         "test": [
             "@sqlite:test",
             "./vendor/bin/phpunit"
@@ -79,6 +81,7 @@
         "sqlite:test": "Recreate the test database var/db/test.sqlite3 with sample data",
         "sqlite:wasm": "Recreate var/db/wasm.sqlite3, the sample data the browser app starts with",
         "compile": "Compile prod-html-app into app.phar for the browser app in wasm/",
+        "doc": "Generate API document",
         "test": "Recreate the test database and run the tests",
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",

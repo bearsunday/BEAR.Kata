@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;
@@ -20,6 +21,7 @@ class TodoComplete extends ResourceObject
     ) {
     }
 
+    #[Alps('doCompleteTodo')]
     public function onPut(string $todoId): static
     {
         $todo = $this->todo->item($todoId);

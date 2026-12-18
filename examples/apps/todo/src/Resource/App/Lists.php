@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
@@ -16,6 +17,7 @@ use MyVendor\Todo\Query\ListQueryInterface;
 use function array_map;
 use function assert;
 
+#[Alps('ListIndex')]
 class Lists extends ResourceObject
 {
     private const int CONFLICT = 409;
@@ -26,6 +28,7 @@ class Lists extends ResourceObject
     ) {
     }
 
+    #[Alps('goListIndex')]
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[Link(rel: 'doCreateList', href: 'app://self/lists', method: 'post')]
     #[JsonSchema('listIndex.json')]
@@ -42,6 +45,7 @@ class Lists extends ResourceObject
         return $this;
     }
 
+    #[Alps('doCreateList')]
     #[JsonSchema(schema: 'list.json', params: 'list_create.json')]
     public function onPost(string $listName): static
     {

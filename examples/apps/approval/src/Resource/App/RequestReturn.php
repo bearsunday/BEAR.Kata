@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\ResourceObject;
@@ -20,6 +21,7 @@ class RequestReturn extends ResourceObject
     ) {
     }
 
+    #[Alps('doReturnRequest')]
     #[RequiredPermission(Permission::Approver)]
     #[JsonSchema(params: 'request_return.json')]
     public function onPut(string $requestId, string $submittedAt, string $comment): static

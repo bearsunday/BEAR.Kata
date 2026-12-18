@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
@@ -27,6 +28,7 @@ use function count;
 use function max;
 use function min;
 
+#[Alps('TodoList')]
 class Todos extends ResourceObject
 {
     private const int PER_PAGE = 20;
@@ -42,6 +44,7 @@ class Todos extends ResourceObject
     }
 
     /** @param int|null $done 1 for completed todos only, 0 for open ones only */
+    #[Alps('goTodoList')]
     #[Link(rel: 'goListIndex', href: 'app://self/lists')]
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[Link(rel: 'goTodo', href: 'app://self/todo{?todoId}')]
@@ -84,6 +87,7 @@ class Todos extends ResourceObject
         return $this;
     }
 
+    #[Alps('doCreateTodo')]
     #[JsonSchema(schema: 'todoRef.json', params: 'todo_create.json')]
     public function onPost(#[Input]
     TodoCreateInput $input,): static
@@ -102,6 +106,7 @@ class Todos extends ResourceObject
         return $this;
     }
 
+    #[Alps('doDeleteList')]
     public function onDelete(int $listId): static
     {
         if ($this->list->item($listId) === null) {

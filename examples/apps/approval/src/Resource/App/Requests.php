@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
@@ -28,6 +29,7 @@ use function count;
 use function max;
 use function min;
 
+#[Alps('MyRequestList')]
 #[NoHttpCache]
 class Requests extends ResourceObject
 {
@@ -43,6 +45,7 @@ class Requests extends ResourceObject
     ) {
     }
 
+    #[Alps('goMyRequestList')]
     #[RequiredPermission(Permission::Member)]
     #[Link(rel: 'goMyRequestList', href: 'app://self/requests{?page}')]
     #[Link(rel: 'goRequest', href: 'app://self/request{?requestId}')]
@@ -72,6 +75,7 @@ class Requests extends ResourceObject
         return $this;
     }
 
+    #[Alps('doCreateRequest')]
     #[RequiredPermission(Permission::Member)]
     #[JsonSchema(schema: 'requestRef.json', params: 'request_create.json')]
     public function onPost(string $title, string $body, int $amount): static

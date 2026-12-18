@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
@@ -21,6 +22,7 @@ class ListRename extends ResourceObject
     ) {
     }
 
+    #[Alps('doRenameList')]
     #[JsonSchema(schema: 'list.json', params: 'list_update.json')]
     public function onPut(int $listId, string $listName): static
     {
