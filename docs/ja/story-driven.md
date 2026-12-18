@@ -638,7 +638,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/
 
 ページの POST を CSRF で守っているアプリ（手順 3）では、トークンの検査が、JSON Schema の検査より先に働く。必須の引数が 1 つも無い POST は、引数の解決で先に 400 になるので、そのまま通る。引数がそろっていてトークンだけ無い POST は 403 になり、`templates/Error.php` の「その他」の文が出る。空の項目の 400 を確かめるときは、フォームからトークンを取り（`curl -c`・`-b`）、`Sec-Fetch-Site: same-origin` を付けて送る。
 
-`composer clean:screens` で `var/tmp/screens/` を空にしてから、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。一覧が空の画面は、承認した Fake と同じく、一覧の中身だけが無い DB で撮る。表を作っただけの DB では親の行（todo ならリスト）も無く、親の中の一覧の画面は 404 になる。空の DB を migrate し、親の行をアプリの画面から作ってから撮る。DB は、DSN の環境変数に `sqlite:` に続けて**絶対パス**で渡す（相対パスだと DB を開けず 503 になる）。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`。todo は `composer clean:screens` にしている）、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。一覧が空の画面は、承認した Fake と同じく、一覧の中身だけが無い DB で撮る。表を作っただけの DB では親の行（todo ならリスト）も無く、親の中の一覧の画面は 404 になる。空の DB を migrate し、親の行をアプリの画面から作ってから撮る。DB は、DSN の環境変数に `sqlite:` に続けて**絶対パス**で渡す（相対パスだと DB を開けず 503 になる）。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
 
 ```bash
 comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
@@ -771,7 +771,7 @@ ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下�
 | 項目を足す | 直（決まりも） | 確 | 直（descriptor） | 確 | 直（値の欄） | 直→作 | 直→作 | 直（一覧の body を配列で比べる row も） | 作 | 直（マイグレーションを足す・SQL） | 直 |
 | 機能を外す | 直（「作らないもの」へ） | 直（フローを外す） | 直（遷移を外す） | 直 | 直（画面・ボタンを外す） | 確 | 確 | 直（row を消す） | 消す | 直 | 直 |
 
-mock を直したら、手順 4 の `comm` を流す。画面が変わる変更は、直した画面のスクリーンショットを最終報告に添え、利用者が承認したら `mock/approved/` のスクリーンショットを差し替える。`mock/approved/` はコミットしないので、別の場所で変更を始めると手元に無い。そのときは、変える画面の承認したスクリーンショットだけを `mock/approved/` に置いて見比べ、変えない画面は、公開している Story Docs の画面と変わっていないことを確かめる。
+mock を直したら、手順 4 の `comm` を流す。画面が変わる変更は、直した画面のスクリーンショットを最終報告に添え、利用者が承認したら `mock/approved/` のスクリーンショットを差し替える。`mock/approved/` はコミットしないので、別の場所で変更を始めると手元に無い。そのときは、変える画面の承認したスクリーンショットだけを `mock/approved/` に置いて見比べ、変えない画面は、公開している Story Docs の画面と変わっていないことを確かめる。置いた画面が全部撮れたかは、`comm -23 <(ls mock/approved) <(ls var/tmp/screens)` が何も出さないことで確かめる（手順 10 の `comm -3` は、承認した全部の画面がそろっているときに使う）。
 
 ### 直す順
 
@@ -785,7 +785,7 @@ mock を直したら、手順 4 の `comm` を流す。画面が変わる変更�
 8. **row**: `Stories.php` を直す。`phpunit`（red を確かめる）。並び順の変更は、同順位を作る row を足す。古い並びの鍵で同順位になり、新しい鍵で違いが出る ToDo を作って一覧を取り、その位置を確かめる。`ResourceStoryTest`（Fake）と `PersistedStoryTest`（実 SQLite）の両方で red になること。ID は、Fake は先頭に並ぶ値、実 DB は乱数なので、新しい ToDo が古い並びで最後になる例（優先度の低いもの）を選ぶか、2 回流す。古い SQL に戻して red を確かめてから受け入れる。
 9. **リソース・SQL・テンプレート**: 実装して green にする。`composer test`。列を足すときは新しいマイグレーションを足し、既存のマイグレーションは書き換えない。項目を足すと、一覧の `body` を配列で比べている row も落ちる。落ちた row の期待値に項目を足す。SQLite の真偽値は int で届く。Fake と実 SQL で型が合うよう、受ける側で bool に直す。
 10. **golden**: `var/tmp/story-received` を消してから `phpunit` を流し、作られた木を**読んで**から `composer story:accept`（引数なしは、前の試行で残った木も全部承認する。`composer story:accept -- <slug>` で絞るか、`ls tests/Story/golden | wc -l` が row と同数かを見る）。row を消したら、その golden も消す。golden は ToDo の並びを映さないので、並びを確かめるのは row の本体だけである。
-11. **Story Docs**: `./vendor/bin/story-docs --alps=.`。変えた画面は、手順 10 の 4xx の確かめと `mock/approved/` との見比べも流し直す。
+11. **Story Docs**: `./vendor/bin/story-docs --alps=.`。変えた画面は、手順 10 の 4xx の確かめと `mock/approved/` との見比べも流し直す。変える画面だけを `mock/approved/` に置いたときは、上の `comm -23` で確かめる。
 
 ### 変更の影響が大きいもの
 

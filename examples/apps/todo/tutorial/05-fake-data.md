@@ -230,7 +230,23 @@ lists=8 todos=50
 
 値を入れた `mock/html/*.html` の、全部の画面のスクリーンショットを撮って、利用者に見せる。利用者が画面とデータを最初に目にする時である。一覧が空の画面も見せる。「こんな画面ではない」と言われたら、1 章に戻る。
 
-承認されたら、見せたスクリーンショットを `mock/approved/` に置く。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。`mock/approved/` はコミットしない（`.gitignore` の `/mock/approved/`）。スキーマ、骨組み、リソースは、この承認のあとに作る。
+`mock/html/` はワイヤーフレームの `level2.css` を読み、各要素に ALPS の名前を出す（4 章）。そのまま撮ると名前が写るので、ラベルの無い `level3.css` に差し替えた一時コピーを `mock/html/` の中に作って撮り（相対パスの CSS が変わらない）、撮ったら消す。
+
+```bash
+mkdir -p mock/preview
+for f in mock/html/*.html; do
+  n=$(basename "$f" .html)
+  sed 's#\.\./css/level2\.css#../css/level3.css#' "$f" > "mock/html/_level3-$n.html"
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+    --screenshot="mock/preview/$n.png" --window-size=1000,2400 \
+    "file://$PWD/mock/html/_level3-$n.html"
+  rm "mock/html/_level3-$n.html"
+done
+```
+
+撮った画像を開いて、ページの下が切れていないことを確かめる。切れていたら `--window-size` の高さを上げる。
+
+承認されたら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。`mock/approved/` はコミットしない（`.gitignore` の `/mock/approved/`）。スキーマ、骨組み、リソースは、この承認のあとに作る。
 
 ## つまずきやすい所
 
