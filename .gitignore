@@ -31,3 +31,5 @@ phpunit.xml
 /docs/apps/*/alps.json
 /docs/apps/*/tags.html
 /docs/apps/*/stories/
+/var/build/
+/examples/import/ImportedCatalog/var/
