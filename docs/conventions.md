@@ -30,6 +30,7 @@ then the code/docs follow.
 |------|-----------|
 | Namespace root | `BEAR\Kata` |
 | Layer directories | `src/Entity/`, `src/Query/`, `src/Resource/App/`, `src/Module/`, `src/Service/` |
+| App root and `var/` | The files made in steps 1–4 of the [guide](ja/story-driven.md) (`stories.md`, `tags.html`, `alps.json`, `kata.md`, `mock/`) sit at the app root. The material made from step 5 on (`var/fake/`, `var/json_schema/`, `var/json_validate/`, `var/db/sql/`, `var/db/migrations/`) sits in `var/` |
 | Fake placement | `tests/Fake/` — `composer.json` maps `BEAR\Kata\` to both `src/` and `tests/` (autoload + autoload-dev), so `fake-hal-api-app` (dev) and `test-hal-api-app` (test) both resolve `BEAR\Kata\Fake\*`. Production (`composer install --no-dev`) does not load `tests/`, keeping the prod artefact free of fake bindings |
 | Module composition | `FakeModule` provides the binding; `TestModule` *installs* `FakeModule`. Two-stage so prod/cli/fake/test contexts can compose differently |
 | Resource placement | `src/Resource/App/<Class>.php` — every URI is a class. No `App/Index.php` unless a "/" entry-point is meaningful |
