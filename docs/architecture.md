@@ -72,8 +72,10 @@ fakeable, and keeps the Command interface `void`-returning. See
 
 ## Contexts
 
-BEAR.Sunday's context composition is used as-is: `prod`, `hal`, `api` and
-`cli` come from BEAR.Package. The app adds its own modules:
+BEAR.Sunday's context composition is used as-is: `hal`, `api` and `cli` come
+from BEAR.Package. The app adds its own modules:
+- `prod` — the app's ProdModule requires `CMS_ALLOWED_ORIGIN`, then installs
+  BEAR.Package's ProdModule.
 - `fake-hal-api-app` — runtime context that installs FakeModule. Lets the
   app run with no DB (e.g. for demos).
 - `test-hal-api-app` — TestModule composes FakeModule.

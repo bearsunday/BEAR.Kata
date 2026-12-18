@@ -284,7 +284,7 @@ public static function create(
 ): self
 ```
 
-コンテキストは `hal-api-app` である。`test-` を付けないので、Fake の SQL は束縛されず、`MediaQuerySqlModule` が `var/db/sql` を読む。
+コンテキストは `hal-api-app` である。`fake-` を付けないので、Fake の SQL は束縛されず、`MediaQuerySqlModule` が `var/db/sql` を読む。
 
 ### 8-3. トランザクションを巻き戻す
 
