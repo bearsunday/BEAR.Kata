@@ -52,6 +52,7 @@
 - In resources with `#[Embed]`, preserve embedded request slots by adding scalar fields with `$this->body += [...]`. Without embeds, assign a literal `$this->body = [...]`.
 - Use scalar resource parameters for short flat inputs. Use `src/Input/*Input.php` DTOs when the request has many fields, tri-state semantics, or a coherent named shape.
 - Keep `src/Resource/App/Variations/` to the existing three comparison-only article resources; do not add another variation.
+- The top of `src/` is a closed list (`kata/src-layout.md`); do not add a top-level directory. Behaviour goes under `src/Service/` (sub-folders by feature), implementations of BEAR extension points under `src/Provide/<role>` (`Error`, `Representation`, `Router`, `Transfer`, `DataLoader`).
 - Do not throw generic runtime exceptions from `src/`; add a domain exception under `src/Exception/` when a thrown exception is needed. Not-found reads should set 404 bodies instead of throwing.
 
 ## Generated And Data Files

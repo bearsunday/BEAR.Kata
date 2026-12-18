@@ -501,7 +501,7 @@ done
 
 **入力**: Fake データ、スキーマ、`kata.md`。
 
-**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`TestModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。
+**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`TestModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
 
 **やること**:
 
@@ -529,9 +529,10 @@ done
 ```bash
 php vendor/bin/phpunit tests/Story/ResourceStoryTest.php
 composer cs
+ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'
 ```
 
-`composer cs` は終了コード 0。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
+`composer cs` は終了コード 0。`ls src | grep` は何も出さない。出た名前は一覧に無い項目で、[`src-layout`](../../kata/src-layout.md) の問いで置き場所を決め直す。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
 
 **兆候と戻り先**:
 
