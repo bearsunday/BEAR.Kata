@@ -501,7 +501,7 @@ done
 
 **入力**: Fake データ、スキーマ、`kata.md`。
 
-**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`TestModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
+**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`FakeModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
 
 **やること**:
 
@@ -521,7 +521,7 @@ done
 2. Skeleton の見本を消す。`src/Resource/Page/Index.php`、`tests/Resource/Page/IndexTest.php`、`tests/Story/golden/` の見本、`Stories.php` の見本の row、`tests/Story/HttpStoryTest.php`（手順 9 で作り直す）。
 3. 時計と ID は interface にする。時計は `DateTimeImmutable` を返し、文字列にするのは保存する側。
 4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
-5. `TestModule` で Fake（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`）を束縛し、`ResourceStoryTest` のコンテキストを `test-hal-api-app` にする。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
+5. `FakeModule` で Fake（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`）を束縛し、`ResourceStoryTest` のコンテキストを `fake-hal-api-app` にする。モジュールの名前は束縛の中身で付ける。同じ束縛は、手順 10 で DB なしに画面を開くときにも使う。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
 6. row を 1 件書く。
 
 **完了条件**: 最初の row が **red** になる。期待する失敗は `ResourceNotFoundException: app://self/lists`（骨組みだけの時点。完成版の todo で流すと green になる）。
@@ -632,7 +632,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 **入力**: App リソース、`mock/` の markup。
 
-**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php`）、`public/index.php`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
+**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php`）、`public/index.php`、`composer.json` の `serve:fake`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
 
 **やること**:
 
@@ -645,8 +645,9 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 7. `tests/Http/html-index.php` が、PHP の警告を例外にして 500 にする（`set_error_handler`）。これで警告が出るテンプレートは row で落ちる。
 8. 今日に依存する row があるなら、`tests/Http/html-index.php` が使うコンテキストでも時計を固定する。SQL は実物のまま、時計だけを Fake に束縛するモジュールを足す（`PersistedModule` と同じ考え）。実時計のままだと、Fake の今日を前提にした row が、日がたつと落ちる。
 9. 同じ row（`followable()` だけ）を HTML で流す。
-10. row で書けない決まり（4xx の画面の文言、パスが出ないこと）は、PHPUnit の通常のテストで HTML の応答を確かめる（todo の `tests/Http/ErrorPageTest.php`）。断られた画面（400・404・409）ごとに、`stories.md` の決まりの文が出ていて、`.php`・`/vendor/`・`vnd.error` を含まないことを見る。決まりごとに、どの row かテストで確かめたかを、最終報告に書く。自分で `HttpResource::create` を使うテストは、ログのディレクトリを先に作る。無いと `file_put_contents` の警告が出る。
-11. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
+10. 画面を DB なしで開けるようにする。`public/index.php` は、コンテキストを環境変数 `BEAR_CONTEXT` から読み、無ければ `html-app` にする。`composer.json` に、`BEAR_CONTEXT` を `fake-html-app` にして `php -S` を動かす `serve:fake` を置く（todo の `composer.json`）。row と同じ `FakeModule` が束縛され、承認した画面と同じ Fake データ（手順 5）が出る。書き込みは 303 まで進むが、残らない（要求ごとに `var/fake/` を読み直す）。
+11. row で書けない決まり（4xx の画面の文言、パスが出ないこと）は、PHPUnit の通常のテストで HTML の応答を確かめる（todo の `tests/Http/ErrorPageTest.php`）。断られた画面（400・404・409）ごとに、`stories.md` の決まりの文が出ていて、`.php`・`/vendor/`・`vnd.error` を含まないことを見る。決まりごとに、どの row かテストで確かめたかを、最終報告に書く。自分で `HttpResource::create` を使うテストは、ログのディレクトリを先に作る。無いと `file_put_contents` の警告が出る。
+12. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
 
 **完了条件**:
 
@@ -680,7 +681,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/
 
 ページの POST を CSRF で守っているアプリ（手順 3）では、トークンの検査が、JSON Schema の検査より先に働く。必須の引数が 1 つも無い POST は、引数の解決で先に 400 になるので、そのまま通る。引数がそろっていてトークンだけ無い POST は 403 になり、`templates/Error.php` の「その他」の文が出る。空の項目の 400 を確かめるときは、フォームからトークンを取り（`curl -c`・`-b`）、`Sec-Fetch-Site: same-origin` を付けて送る。
 
-`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`。todo は `composer clean:screens` にしている）、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。一覧が空の画面は、承認した Fake と同じく、一覧の中身だけが無い DB で撮る。表を作っただけの DB では親の行（todo ならリスト）も無く、親の中の一覧の画面は 404 になる。空の DB を migrate し、親の行をアプリの画面から作ってから撮る。DB は、DSN の環境変数に `sqlite:` に続けて**絶対パス**で渡す（相対パスだと DB を開けず 503 になる）。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`。todo は `composer clean:screens` にしている）、できた画面を `composer serve:fake` で開き、`mock/approved/` と同じファイル名でそこに撮る。承認したときと同じ Fake データが出るので、DB は用意しない。一覧が空の画面も、Fake に入れた空の一覧（手順 5 の境目）を開いて撮る。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
 
 ```bash
 comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし

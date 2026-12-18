@@ -32,7 +32,7 @@ then the code/docs follow.
 | Top of `src/` | A closed list: `Bootstrap.php`, `Injector.php`, and the directories `Resource`, `Entity`, `Result`, `Input`, `Query`, `Service`, `Module`, `Provider`, `Factory`, `Attribute`, `Interceptor`, `Provide`, `Exception`. Anything with behaviour goes in `Service/`; implementations of BEAR's extension points go in `Provide/<role>` (`Error`, `Representation`, `Router`, `Transfer`, `DataLoader`). The question that decides each is in [`src-layout`](../kata/src-layout.md) (Japanese) |
 | App root and `var/` | The files made in steps 1–4 of the [guide](ja/story-driven.md) (`stories.md`, `tags.html`, `alps.json`, `kata.md`, `mock/`) sit at the app root. The material made from step 5 on (`var/fake/`, `var/json_schema/`, `var/json_validate/`, `var/db/sql/`, `var/db/migrations/`) sits in `var/` |
 | Fake placement | `tests/Fake/` — `composer.json` maps `BEAR\Kata\` to both `src/` and `tests/` (autoload + autoload-dev), so `fake-hal-api-app` (dev) and `test-hal-api-app` (test) both resolve `BEAR\Kata\Fake\*`. Production (`composer install --no-dev`) does not load `tests/`, keeping the prod artefact free of fake bindings |
-| Module composition | `FakeModule` provides the binding; `TestModule` *installs* `FakeModule`. Two-stage so prod/cli/fake/test contexts can compose differently |
+| Module composition | `FakeModule` provides the binding; `TestModule` *installs* `FakeModule`. Two-stage so prod/cli/fake/test contexts can compose differently. The apps in `examples/apps/` need no test-only bindings, so they have `FakeModule` only. Their Fake-backed tests (rows, rules) run in `fake-hal-api-app`; the real-DB tests do not |
 | Resource placement | `src/Resource/App/<Class>.php` — every URI is a class. No `App/Index.php` unless a "/" entry-point is meaningful |
 | Read/Write split | Always two interfaces per entity: `<Entity>QueryInterface` (Read) and `<Entity>CommandInterface` (Write). Both live in `src/Query/` — the interface name suffix carries the Read/Write distinction so `MediaQuerySqlModule` can scan a single directory. Never mix Read and Write methods on the same interface |
 | MediaQuery result placement | `src/Result/*` contains typed Ray.MediaQuery result objects returned from `src/Query/*Interface` methods. These are not domain entities; they wrap query execution context or DML metadata. For read queries, treat them as query-local projections: typed read-side views assembled from a specific `#[DbQuery]` result, not controller/service helpers. Keep the directory dedicated to query results so `src/Query` and `src/Result` stay a readable pair |
@@ -73,7 +73,7 @@ for the short reading guide.
 |---------|--------------|
 | `hal-api-app` | Production HTTP |
 | `cli-hal-api-app` | `bin/app.php`, `composer app`, `bin/cli/*` scripts |
-| `fake-hal-api-app` | Dev runtime against `FakeSqlQuery` (no DB) — e.g. `composer fake`, manual exploration |
+| `fake-hal-api-app` | Dev runtime against `FakeSqlQuery` (no DB) — manual exploration |
 | `test-hal-api-app` | PHPUnit (composes `FakeModule`) |
 
 `fake-` and `test-` are the canonical prefixes; do not invent variants.

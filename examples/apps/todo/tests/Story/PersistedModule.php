@@ -13,7 +13,7 @@ use Override;
 use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 
-/** The SQL of var/db/sql on the connection the test rolls back, with the clock and ids of the `test` context. */
+/** The SQL of var/db/sql on the connection the test rolls back, with the clock and ids of the `fake` context. */
 final class PersistedModule extends AbstractModule
 {
     public function __construct(

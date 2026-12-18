@@ -14,8 +14,8 @@ use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 use Ray\MediaQuery\SqlQueryInterface;
 
-/** The `test` context: var/fake/*.jsonl in memory, a fixed clock and sequential ids. */
-final class TestModule extends AbstractModule
+/** The `fake` context: var/fake/*.jsonl in memory, a fixed clock and sequential ids. */
+final class FakeModule extends AbstractModule
 {
     #[Override]
     protected function configure(): void

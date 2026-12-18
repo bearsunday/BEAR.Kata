@@ -16,7 +16,7 @@ use Override;
 use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 
-/** The SQL of var/db/sql on a copy of var/db/test.sqlite3, with the clock, the ids and the notices of the `test` context. */
+/** The SQL of var/db/sql on a copy of var/db/test.sqlite3, with the clock, the ids and the notices of the `fake` context. */
 final class PersistedModule extends AbstractModule
 {
     public function __construct(
