@@ -7,7 +7,8 @@
 /var/db/*.sqlite3
 /tests/Http/log/
 /var/build/
-/docs/stories/
+/docs/
+/alps.html
 /app.phar
 /autoload.php
 /preload.php
