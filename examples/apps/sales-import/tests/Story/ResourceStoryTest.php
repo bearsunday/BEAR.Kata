@@ -10,7 +10,7 @@ use BEAR\Resource\ResourceInterface;
 use Override;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 
-/** Follows every story on var/fake (the `test` context). */
+/** Follows every story on var/fake (the `fake` context). */
 class ResourceStoryTest extends AbstractStoryTest
 {
     #[Override]
@@ -28,7 +28,7 @@ class ResourceStoryTest extends AbstractStoryTest
     #[Override]
     protected function newResource(): ResourceInterface
     {
-        return StoryResource::create('MyVendor\SalesImport', 'test-hal-api-app');
+        return StoryResource::create('MyVendor\SalesImport', 'fake-hal-api-app');
     }
 
     /**

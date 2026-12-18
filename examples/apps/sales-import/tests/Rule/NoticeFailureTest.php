@@ -23,7 +23,7 @@ final class NoticeFailureTest extends RuleTestCase
     #[Override]
     protected function newInjector(): InjectorInterface
     {
-        return Injector::getOverrideInstance('test-hal-api-app', new class extends AbstractModule {
+        return Injector::getOverrideInstance('fake-hal-api-app', new class extends AbstractModule {
             protected function configure(): void
             {
                 $this->bind(NoticeMailerInterface::class)->to(ThrowingNoticeMailer::class)->in(Scope::SINGLETON);

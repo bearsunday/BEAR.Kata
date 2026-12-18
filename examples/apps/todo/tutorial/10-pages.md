@@ -20,6 +20,7 @@ cd examples/apps/todo
 | [`src/Resource/Page/`](../src/Resource/Page/) | Page リソース 9 本 |
 | [`templates/`](../templates/) | `layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php` |
 | [`public/index.php`](../public/index.php)・[`public/css/`](../public/css/) | 入口と CSS |
+| [`composer.json`](../composer.json) の `serve:fake` | DB なしで、Fake データのまま画面を開く |
 | [`tests/Http/html-index.php`](../tests/Http/html-index.php) | HTML の row が叩くサーバーの入口 |
 | [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php) | 同じ row を HTML で流すテスト |
 | [`tests/Http/ErrorPageTest.php`](../tests/Http/ErrorPageTest.php) | 断られた画面に、決まりの文と一覧へのリンクが出ることを確かめるテスト |
@@ -344,7 +345,7 @@ HTML の row は状態コードとパスしか見ないので、文とリンク�
 
 ```php
 require dirname(__DIR__) . '/vendor/autoload.php';
-exit((new Bootstrap())('html-app', $GLOBALS, $_SERVER));
+exit((new Bootstrap())(getenv('BEAR_CONTEXT') ?: 'html-app', $GLOBALS, $_SERVER));
 ```
 
 [`public/index.php`](../public/index.php)
@@ -362,6 +363,16 @@ composer serve
 日時と PHP の版は環境で変わる。この行が出たまま端末が戻らなければ、起動している。止めるのは Ctrl-C である。`/lists` を開くと、`GET /lists` の `[200]` がこの端末に出る。
 
 `composer serve` は `php -S 127.0.0.1:8080 -t public` を動かす。開発用 DB（`composer sqlite:up`）を使う。
+
+### DB なしで開く
+
+```bash
+composer serve:fake
+```
+
+`public/index.php` は、環境変数 `BEAR_CONTEXT` のコンテキストで動く（無ければ `html-app`）。`serve:fake` はそれを `fake-html-app` にして、同じ `php -S` を動かす。row と同じ `FakeModule`（[7 章](07-skeleton.md)）が束縛されるので、DB を作らなくても、5 章で承認した画面と同じデータが出る。書き込みは 303 まで進むが、残らない。要求ごとに `var/fake/` を読み直すためである。
+
+できた画面は、これで開いて撮り、`mock/approved/` と見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。`/lists`・`/todos?listId=1`・空の `/todos?listId=7`・1 件の `/todo` の 4 画面で、`<main>` の文字は `mock/html/` と同じだった。違ったのは、完了した日時の見せ方だけである。mock は見本の値（世界標準時の `2026-01-04T03:33:08Z`）のまま、画面は日本の時刻（`2026-01-04 12:33`）で出す。
 
 ## 7. 書き込みのページを叩く
 

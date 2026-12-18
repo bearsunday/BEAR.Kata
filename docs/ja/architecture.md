@@ -64,8 +64,8 @@ natural unique key を使って `by<NaturalKey>` メソッドを呼びます。�
 
 ## Contexts
 
-BEAR.Sunday の `prod-hal-api-app` / `test-hal-api-app` 規約はそのまま使います。
-追加分は次のとおりです。
+BEAR.Sunday のコンテキストの合成をそのまま使います。`prod`・`hal`・`api`・`cli` は
+BEAR.Package のものです。このアプリが足すモジュールは次のとおりです。
 
 - `fake-hal-api-app` — FakeModule をインストールするランタイム context。
   DB なしでアプリを動かせます (デモ用途など)。

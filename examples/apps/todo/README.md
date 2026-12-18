@@ -22,6 +22,8 @@ composer serve
 
 Open http://127.0.0.1:8080/lists in a browser.
 
+`composer serve:fake` serves the same screens on the sample data in `var/fake`, with no database. Changes are not kept.
+
 ```bash
 composer tests
 composer run-script --list

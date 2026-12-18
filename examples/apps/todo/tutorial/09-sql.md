@@ -239,10 +239,10 @@ Fake の土台で流した row は、実 DB の誤りを見つけられない。
 
 ### 8-1. Fake だけを外す束縛
 
-`test` コンテキストは、Fake の SQL と、固定した時計・ID を一緒に束縛する（[`TestModule`](../src/Module/TestModule.php)）。`test` を外すと全部外れるので、実 DB のために時計と ID だけを束縛し直す。
+`fake` コンテキストは、Fake の SQL と、固定した時計・ID を一緒に束縛する（[`FakeModule`](../src/Module/FakeModule.php)）。`fake` を外すと全部外れるので、実 DB のために時計と ID だけを束縛し直す。
 
 ```php
-/** The SQL of var/db/sql on the connection the test rolls back, with the clock and ids of the `test` context. */
+/** The SQL of var/db/sql on the connection the test rolls back, with the clock and ids of the `fake` context. */
 final class PersistedModule extends AbstractModule
 {
     public function __construct(
@@ -263,7 +263,7 @@ final class PersistedModule extends AbstractModule
 
 [`tests/Story/PersistedModule.php`](../tests/Story/PersistedModule.php)
 
-時計と ID を固定したままなので、row の期待値（`completedAt` が `2026-01-15T09:00:00Z`、新しい ToDo の ID）は、Fake と実 DB で同じである。時計や ID の束縛を変えるときは、`TestModule` と `PersistedModule` の両方を直す。
+時計と ID を固定したままなので、row の期待値（`completedAt` が `2026-01-15T09:00:00Z`、新しい ToDo の ID）は、Fake と実 DB で同じである。時計や ID の束縛を変えるときは、`FakeModule` と `PersistedModule` の両方を直す。
 
 ### 8-2. `$overrideModule`
 
@@ -319,7 +319,7 @@ INSERT INTO lists → rollBack → INSERT INTO lists   の ID は 9, 9（seed �
 
 ### 8-4. `assertEnd` を使う
 
-Fake の土台の row は [`ResourceStoryTest`](../tests/Story/ResourceStoryTest.php) が流す。コンテキストは `test-hal-api-app` で、Fake の SQL と固定した時計・ID が束縛される。`PersistedStoryTest` は同じ row を `hal-api-app` と実 SQLite で流す。
+Fake の土台の row は [`ResourceStoryTest`](../tests/Story/ResourceStoryTest.php) が流す。コンテキストは `fake-hal-api-app` で、Fake の SQL と固定した時計・ID が束縛される。`PersistedStoryTest` は同じ row を `hal-api-app` と実 SQLite で流す。
 
 ```php
 /** @param array<string, mixed> $body */

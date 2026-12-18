@@ -15,7 +15,7 @@ class ResourceStoryTest extends AbstractStoryTest
     #[Override]
     protected function newResource(): ResourceInterface
     {
-        return StoryResource::create('MyVendor\Todo', 'test-hal-api-app');
+        return StoryResource::create('MyVendor\Todo', 'fake-hal-api-app');
     }
 
     /** @param array<string, mixed> $body */

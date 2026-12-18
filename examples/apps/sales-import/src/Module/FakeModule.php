@@ -19,11 +19,11 @@ use Ray\Di\Scope;
 use Ray\MediaQuery\SqlQueryInterface;
 
 /**
- * The `test` context: var/fake/*.jsonl in memory, a fixed clock, sequential ids and notices kept in memory.
+ * The `fake` context: var/fake/*.jsonl in memory, a fixed clock, sequential ids and notices kept in memory.
  *
  * #[Transactional] begins and commits on an empty in-memory database; the data is in FakeSqlQuery.
  */
-final class TestModule extends AbstractModule
+final class FakeModule extends AbstractModule
 {
     #[Override]
     protected function configure(): void

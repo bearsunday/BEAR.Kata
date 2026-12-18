@@ -54,7 +54,7 @@ public function testStory(string $uri, int $code, string $path, array $body, mix
 }
 ```
 
-`newResource()` は `StoryResource::create('MyVendor\Todo', 'test-hal-api-app')` を返す。`test-hal-api-app` コンテキストは Fake の `SqlQuery` を束ねる（7 章）。
+`newResource()` は `StoryResource::create('MyVendor\Todo', 'fake-hal-api-app')` を返す。`fake-hal-api-app` コンテキストは Fake の `SqlQuery` を束ねる（7 章）。
 
 ### body の指し方
 
@@ -69,7 +69,7 @@ public function testStory(string $uri, int $code, string $path, array $body, mix
 ```bash
 cd examples/apps/todo
 php -r 'require "vendor/autoload.php";
-$r = BEAR\Dev\Story\StoryResource::create("MyVendor\Todo", "test-hal-api-app");
+$r = BEAR\Dev\Story\StoryResource::create("MyVendor\Todo", "fake-hal-api-app");
 try { $r->get("app://self/lists#link=self:doCreateList?listName=Study room,self:goListIndex"); }
 catch (Throwable $e) { echo get_class($e), ": ", $e->getMessage(), "\n"; }'
 ```
@@ -424,7 +424,7 @@ row は 1 つのリクエストの鎖で閉じる。「前の row で作った�
 
 ```bash
 php -r 'require "vendor/autoload.php";
-$r = BEAR\Dev\Story\StoryResource::create("MyVendor\Todo", "test-hal-api-app");
+$r = BEAR\Dev\Story\StoryResource::create("MyVendor\Todo", "fake-hal-api-app");
 try { $r->get("app://self/todos?listId=2#link=self:doCreateTodo?title="); }
 catch (Throwable $e) { echo get_class($e), ": ", $e->getMessage(), "\n"; }'
 ```
@@ -451,7 +451,7 @@ app://self/todos?listId=1#link=self:goTodo?todoId=<ない id>,self:doCompleteTod
 
 ```bash
 php -r 'require "vendor/autoload.php";
-$r = BEAR\Dev\Story\StoryResource::create("MyVendor\Todo", "test-hal-api-app");
+$r = BEAR\Dev\Story\StoryResource::create("MyVendor\Todo", "fake-hal-api-app");
 $ro = $r->put("app://self/todo-complete", ["todoId" => "nope"]);
 echo $ro->code, " ", json_encode($ro->body), "\n";'
 ```

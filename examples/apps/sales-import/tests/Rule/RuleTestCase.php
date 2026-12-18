@@ -42,7 +42,7 @@ abstract class RuleTestCase extends TestCase
 
     protected function newInjector(): InjectorInterface
     {
-        return Injector::getOverrideInstance('test-hal-api-app', new class extends AbstractModule {
+        return Injector::getOverrideInstance('fake-hal-api-app', new class extends AbstractModule {
             protected function configure(): void
             {
             }

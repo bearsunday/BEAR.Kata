@@ -13,7 +13,7 @@ use Override;
 use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 
-/** The SQL of var/db/sql on a copy of the test database, with the clock and ids of the `test` context. */
+/** The SQL of var/db/sql on a copy of the test database, with the clock and ids of the `fake` context. */
 final class PersistedModule extends AbstractModule
 {
     public function __construct(
