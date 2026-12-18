@@ -57,7 +57,6 @@ final class PersistedStoryTest extends AbstractStoryTest
     #[DataProviderExternal(Stories::class, 'apiOnly')]
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
-        unset($meta);
         $this->assertEnd($this->resource()->get($uri), $code, $path, $body);
     }
 

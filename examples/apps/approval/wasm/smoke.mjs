@@ -100,6 +100,13 @@ expect(r.status === 303 && r.location === '/login', 'a visitor is not sent to si
 console.log('signed in as', await signInAs(false));
 r = await request('GET', '/requests');
 expect(r.status === 200 && r.html.includes('doCreateRequest'), 'the requests page has no create form');
+expect(r.html.includes('/css/level2.css'), 'the app does not start with the wireframe look');
+
+// The rest runs with the production look, through an attachment download and an error page.
+r = await request('GET', '/?level=3');
+expect(r.status === 303 && r.location === '/', 'choosing a look does not go to the start page');
+r = await request('GET', '/requests');
+expect(r.html.includes('/css/level3.css') && !r.html.includes('/css/level2.css'), 'the chosen look is not used');
 
 const form = csrf(r.html);
 r = await post('/requests', { ...form, title: '', body: 'x', amount: '1' });
@@ -116,10 +123,12 @@ const requestId = new URL(requestPage, origin).searchParams.get('requestId');
 r = await request('GET', requestPage);
 expect(r.status === 200 && r.html.includes('Smoke laptop'), 'the draft does not show its title');
 
-r = await post('/request-edit', { ...formFields(r.html, 'doUpdateRequest'), title: 'Smoke laptop 2' });
+// The look swaps the stylesheet only, not a title that reads like it.
+const editedTitle = 'Smoke laptop /css/level2.css';
+r = await post('/request-edit', { ...formFields(r.html, 'doUpdateRequest'), title: editedTitle });
 expect(r.status === 303, 'editing does not redirect');
 r = await request('GET', requestPage);
-expect(r.html.includes('Smoke laptop 2'), 'the edited title is not shown');
+expect(r.html.includes(editedTitle), 'the edited title is not shown as written');
 
 const [[tokenName, token]] = Object.entries(csrf(r.html));
 const boundary = '----smoke';
@@ -147,7 +156,7 @@ await signOut();
 
 console.log('signed in as', await signInAs(true));
 r = await request('GET', '/inbox?page=99');
-expect(r.status === 200 && r.html.includes('Smoke laptop 2'), 'the approver does not see the submitted request');
+expect(r.status === 200 && r.html.includes(editedTitle), 'the approver does not see the submitted request');
 r = await request('GET', `/review?requestId=${requestId}`);
 expect(r.status === 200, 'the review does not open');
 const confirmFields = formFields(r.html, 'goApproveConfirm');
@@ -156,7 +165,7 @@ expect(r.status === 200, 'the confirmation does not open');
 r = await post('/request-approve', { ...formFields(r.html, 'doApproveRequest'), comment: 'OK' });
 expect(r.status === 303, 'approving does not redirect');
 r = await request('GET', '/inbox?page=99');
-expect(!r.html.includes('Smoke laptop 2'), 'the approved request is still in the inbox');
+expect(!r.html.includes(editedTitle), 'the approved request is still in the inbox');
 r = await request('GET', `/request?requestId=${requestId}`);
 expect(r.status === 404, 'the approver can still read the request after deciding');
 await signOut();
@@ -166,6 +175,8 @@ r = await request('GET', `/request-history?requestId=${requestId}`);
 expect(r.status === 200 && r.html.includes('OK'), 'the applicant does not see the decision');
 r = await request('GET', '/no-such-page');
 expect(r.status === 404 && r.html.includes('href="/requests"'), 'the not-found page has no way back');
+r = await request('GET', '/requests');
+expect(r.html.includes('/css/level3.css'), 'the chosen look is lost after an error page');
 
 r = await request('GET', '/?reset');
 expect(r.status === 200 && r.html.includes('リセットされました'), 'a reset does not say so');

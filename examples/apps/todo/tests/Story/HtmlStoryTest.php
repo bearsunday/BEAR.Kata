@@ -46,7 +46,7 @@ final class HtmlStoryTest extends AbstractStoryTest
     #[DataProviderExternal(Stories::class, 'followable')]
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
-        unset($body, $meta);
+        unset($body);
         $this->assertStory($uri, $code, $path);
     }
 }

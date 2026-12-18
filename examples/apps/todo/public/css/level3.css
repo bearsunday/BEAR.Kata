@@ -2,14 +2,19 @@
 /* Selectors are elements and ALPS descriptor ids only; the HTML has no classes for looks. */
 
 :root {
-  --bg: #f5f6f8;
-  --surface: #fff;
-  --text: #1f2328;
-  --muted: #656d76;
-  --border: #d9dee3;
-  --accent: #3b5bdb;
-  --accent-dark: #2f49b0;
-  --accent-weak: #edf1ff;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --text: #1f1f1f;
+  --muted: #6b6b6b;
+  --border: #e6e6e6;
+  /* Orange marks BEAR, black is what you press, and red is kept for deleting. */
+  --accent: #efac3b;
+  --accent-weak: #fdefd3;
+  --accent-ink: #7c4a03;
+  --on-accent: #1f1f1f;
+  --action: #191919;
+  --action-dark: #000000;
+  --on-action: #ffffff;
   --done: #1a7f37;
   --done-weak: #dcf5e3;
   --danger: #c92a2a;
@@ -28,8 +33,17 @@ body {
   line-height: 1.6;
 }
 
-a { color: var(--accent); }
+a { color: var(--action); }
 h1 { margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.3; }
+h1::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 0.2rem;
+  margin-top: 0.45rem;
+  border-radius: 0.1rem;
+  background: var(--accent);
+}
 ul { list-style: none; margin: 0; padding: 0; }
 
 /* Header */
@@ -39,6 +53,7 @@ body > header {
   gap: 1.5rem;
   padding: 0.85rem max(1.5rem, calc((100% - 46rem) / 2 + 1.5rem));
   background: var(--surface);
+  border-top: 3px solid var(--accent);
   border-bottom: 1px solid var(--border);
 }
 body > header > a {
@@ -56,12 +71,12 @@ body > header > a::before {
   margin-right: 0.5rem;
   border-radius: 7px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.95rem;
 }
 body > header > nav { margin-left: auto; }
 body > header > nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
-body > header > nav a:hover { color: var(--accent); }
+body > header > nav a:hover { color: var(--text); }
 
 main { max-width: 46rem; margin: 2.25rem auto 4rem; padding: 0 1.5rem; }
 
@@ -89,14 +104,14 @@ input, textarea, select {
 textarea { min-height: 2.5rem; resize: vertical; }
 input:focus, textarea:focus, select:focus {
   outline: 3px solid var(--accent-weak);
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 button {
   padding: 0.5rem 1.1rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--action);
   border-radius: 7px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--action);
+  color: var(--on-action);
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -104,7 +119,7 @@ button {
   white-space: nowrap;
   cursor: pointer;
 }
-button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+button:hover { background: var(--action-dark); border-color: var(--action-dark); }
 form { margin: 0; }
 
 /* Secondary and destructive actions */
@@ -118,7 +133,7 @@ li form button,
 li form button { min-height: 0; padding: 0.3rem 0.8rem; font-size: 0.8rem; }
 li form button:hover,
 .doClearCompleted button:hover,
-.doRenameList button:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+.doRenameList button:hover { background: var(--surface); border-color: var(--action); color: var(--text); }
 .doDeleteList button,
 .doDeleteTodo button {
   background: var(--surface);
@@ -161,7 +176,7 @@ li form button:hover,
   gap: 0.2rem;
   padding: 0.2rem;
   border-radius: 8px;
-  background: #e8ebef;
+  background: #f1f1f1;
 }
 .TodoList > nav:first-of-type a {
   padding: 0.2rem 0.9rem;
@@ -192,13 +207,13 @@ li form button:hover,
   text-decoration: none;
 }
 .goTodo:hover,
-.ListIndex .goTodoList:hover { color: var(--accent); text-decoration: underline; }
+.ListIndex .goTodoList:hover { color: var(--action); text-decoration: underline; }
 .TodoList li .done {
   min-width: 3.2rem;
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
   background: var(--accent-weak);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 0.72rem;
   font-weight: 700;
   text-align: center;
@@ -223,7 +238,7 @@ li form button:hover,
   font-size: 0.75rem;
   text-align: center;
 }
-.ListIndex .openCount { border-color: transparent; background: var(--accent-weak); color: var(--accent); font-weight: 700; }
+.ListIndex .openCount { border-color: transparent; background: var(--accent-weak); color: var(--accent-ink); font-weight: 700; }
 
 /* Paging */
 .TodoList > nav:last-of-type {
@@ -284,4 +299,21 @@ body > footer {
   padding: 0 1.5rem;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+/* Narrow screens */
+@media (max-width: 40rem) {
+  main { padding: 0 1rem; }
+  .doCreateTodo,
+  .doUpdateTodo { grid-template-columns: 1fr 1fr; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .title) { grid-area: 1 / 1 / 2 / 3; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .dueDate) { grid-area: 2 / 1; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .priority) { grid-area: 2 / 2; }
+  :is(.doCreateTodo, .doUpdateTodo) label:has(> .note) { grid-area: 3 / 1 / 4 / 3; }
+  :is(.doCreateTodo, .doUpdateTodo) button { grid-area: 4 / 1 / 5 / 3; }
+  /* The state and the title on the first line; the date, the priority and the button below the title */
+  .TodoList > ul li { flex-wrap: wrap; row-gap: 0.4rem; }
+  .TodoList > ul li .goTodo { flex-basis: calc(100% - 4rem); }
+  .TodoList > ul li .goTodo + * { margin-left: 3.95rem; }
+  .TodoList > ul li form { margin-left: auto; }
 }

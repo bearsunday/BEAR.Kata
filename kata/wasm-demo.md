@@ -4,7 +4,7 @@
 
 - **Category:** Runtime / delivery
 - **Status:** `canonical`
-- **Aliases:** wasm, WebAssembly, PHP WebAssembly, php-cgi-wasm, phar, app.phar, `Compiler::phar()`, service worker, GitHub Pages, play, `?reset`, リセット, デモ, ブラウザで試す
+- **Aliases:** wasm, WebAssembly, PHP WebAssembly, php-cgi-wasm, phar, app.phar, `Compiler::phar()`, service worker, GitHub Pages, play, `?reset`, リセット, `?level`, ワイヤーフレーム, 見た目, デモ, ブラウザで試す
 - **Use when:** サーバを用意せずに、利用者が自分のブラウザでアプリを触れるようにしたい。
 
 ## 着手前チェック（Before）
@@ -45,6 +45,31 @@ exit((new Bootstrap())('prod-html-app', $GLOBALS, $_SERVER));
 
 `/?reset` は Bootstrap より前に受けるので、アプリが起きられない DB からも戻れる。セッションを使うアプリは、リセットでセッションのファイルも消す（[`examples/apps/approval/bin/wasm.php`](../examples/apps/approval/bin/wasm.php)）。
 
+### 見た目を選ぶ `/?level=N`
+
+```php
+$levelCookie = 'todo_level';
+$levelRequest = '#^/\?level=([123])$#';
+// Only the layout's tag: the page escapes its data, so no data can make a <link> tag.
+$stylesheet = '#<link rel="stylesheet" href="/css/level[123]\.css">#';
+if (preg_match($levelRequest, $_SERVER['REQUEST_URI'] ?? '', $match) === 1) {
+    setcookie($levelCookie, $match[1], ['path' => '/']);
+    header('Location: /lists', true, 303);
+    exit(0);
+}
+
+$level = $_COOKIE[$levelCookie] ?? null;
+if (in_array($level, ['1', '2', '3'], true)) {
+    ob_start(static function (string $output) use ($stylesheet, $level): string {
+        $isPage = preg_grep('#^Content-Type:(?! *text/html)#i', headers_list()) === [];
+
+        return $isPage ? (string) preg_replace($stylesheet, "<link rel=\"stylesheet\" href=\"/css/level{$level}.css\">", $output, 1) : $output;
+    });
+}
+```
+
+`/?level=2` はワイヤーフレーム（[`alps-to-mock`](../docs/ja/story-driven.md#step-4) の level2.css。画面の各部分に ALPS の語を出す）、`/?level=3` は完成の見た目にする。選んだ番号は cookie に残り、どのページでもレイアウトが読む `levelN.css` を差し替える。ファイルを返す応答（`Content-Type` が text/html でない）は書き換えない。cookie も同じ origin のデモで共有なので、名前にアプリの名前を入れる。level3.css は ALPS の descriptor id と要素だけで選ぶ。ほかのアプリの CSS を写すと、語が合わず画面が仕上がらない。
+
 ### compile して phar にする `bin/compile.php`
 
 ```php
@@ -81,9 +106,9 @@ exit($code === 0 ? $compiler->phar('bin/wasm.php') : $code);
 | `sw.js` | service worker。PHP を起こし、`app.phar` を `/index.php` に書いて要求を渡す。置いたパス（`/play` など）を要求から外し、リンクと `Location` に付け直す | 入口の扱い（下） |
 | `index.html` | service worker を登録し、ページを制御し始めたら最初の画面へ移る | `title`、移る先 |
 | `build.mjs` | `dist/` を作る。`sw.js` の bundle、`app.phar`、wasm、拡張、`public/css` | `public/` から写すもの |
-| `smoke.mjs` | Node で `app.phar` を動かし、書き込み、エラーのあと、リセットを確かめる | 開く画面と送る項目 |
+| `smoke.mjs` | Node で `app.phar` を動かし、書き込み、エラーのあと、リセット、見た目の切り替えを確かめる | 開く画面と送る項目 |
 
-`/` が最初の画面へ 303 を返すアプリ（[手順書](../docs/ja/story-driven.md#step-10)の既定）は、approval の形にする。`sw.js` は `/` も PHP に渡し、`index.html` は `./` へ移る。todo は `/` を静的な `index.html` に任せ、`./lists` へ移る。
+`/` が最初の画面へ 303 を返すアプリ（[手順書](../docs/ja/story-driven.md#step-10)の既定）は、approval の形にする。`sw.js` は `/` も PHP に渡し、`index.html` は `./` へ移る。todo はクエリのない `/` を静的な `index.html` に任せ、`./lists` へ移る。ほかのクエリが付いた `/`（`?ref=` など）は、`bin/wasm.php` が `/lists` へ送る。初めて開くときは service worker がまだ無く、サーバが `play/?level=2` にも `index.html` を返すので、`index.html` はクエリを付けたまま移る。
 
 ### 作る順
 
@@ -102,7 +127,7 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
 ### README
 
 ```markdown
-[Try it](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. [Reset](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/?reset) puts the sample data back.
+[Try it](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. [Reset](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/?reset) puts the sample data back. [Wireframe](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/?level=2) and [finished](https://bearsunday.github.io/BEAR.Kata/apps/todo/play/?level=3) switch the look; the wireframe labels each part of the page with its ALPS name.
 ```
 
 [`examples/apps/todo/README.md`](../examples/apps/todo/README.md)
@@ -131,13 +156,14 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
 
 - `/persist` を丸ごと消さない — 同じ origin のほかのデモのデータも消える。
 - リセットを Bootstrap のあとに置かない。リセットの画面やボタンをアプリの中に作らない — `/?reset` を開けば済む。
+- 見た目ごとにビルドしない — 同じ `app.phar` で `/?level=N` が CSS を選ぶ。
 - 残すデータを `/persist` の外に置かない — PHP が作り直されると消える。
 - 開発の依存を phar に入れない — `composer install --no-dev` のあとに compile する。
 - `app.phar`、`autoload.php`、`preload.php`、`wasm/node_modules/`、`wasm/dist/`、`wasm/persist/` をコミットしない — `.gitignore` に入れる。
 
 ## マスター確認（After）
 
-- [ ] `npm run smoke` が `smoke test passed` で終わる。smoke は、書き込み、エラーの画面のあともデータが残ること、`/?reset` で初めのデータに戻ること、空の DB ファイルから `/?reset` で戻ることを確かめている。
+- [ ] `npm run smoke` が `smoke test passed` で終わる。smoke は、書き込み、エラーの画面のあともデータが残ること、`/?reset` で初めのデータに戻ること、空の DB ファイルから `/?reset` で戻ること、`/?level=N` で選んだ CSS がエラーの画面のあとも続くことを確かめている。
 - [ ] `bin/wasm.php` で `/?reset` を受ける行が `Bootstrap` より前にある。
 - [ ] `dist/` をパスの下に置いてブラウザで開き、最初の画面が出る、書き込める、再読み込みしてもデータが残る、`?reset` で戻る、を確かめた。
 
@@ -146,7 +172,8 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
   php -S 127.0.0.1:8731 -t var/tmp/site   # http://127.0.0.1:8731/play/ と /play/?reset
   ```
 
-- [ ] `/persist` のファイル名にアプリの名前が入っている。
+- [ ] `/persist` のファイル名と、見た目の cookie の名前にアプリの名前が入っている。
+- [ ] `?level=2` と `?level=3` で全部の画面を開き、どちらの見た目でも仕上がっている。
 - [ ] README のデモへのリンクの隣に、リセットのリンクがある。
 
 ## See also
