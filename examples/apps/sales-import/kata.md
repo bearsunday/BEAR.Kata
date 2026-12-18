@@ -20,7 +20,7 @@ ALPS に無い、サーバーが自分でする仕事（店長がたどる遷移
 | 終わったお知らせのメール（実行の応答のあと） | `Resource/Command/SendImportNotice::onPost`（`importId`） | [`defer-conditional`](../../../kata/defer-conditional.md) の follow-up |
 | 終わった取り込みのファイルの中身を消す（実行の応答のあと） | `Resource/Command/PurgeImportFiles::onPost` | [`defer-resource-request`](../../../kata/defer-resource-request.md) の follow-up |
 
-どの遷移にも共通して使う Kata: [`error-status-mapping`](../../../kata/error-status-mapping.md)、[`alps-profile-ssot`](../../../kata/alps-profile-ssot.md)、[`alps-reference-integrity`](../../../kata/alps-reference-integrity.md)、[`app-resource-test`](../../../kata/app-resource-test.md)、[`page-resource-test`](../../../kata/page-resource-test.md)、[`hypermedia-workflow-test`](../../../kata/hypermedia-workflow-test.md)、[`app-readme`](../../../kata/app-readme.md)、[`wasm-demo`](../../../kata/wasm-demo.md)。ページの POST は [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md)。ページの一覧は [`page-resource-list`](../../../kata/page-resource-list.md)。
+どの遷移にも共通して使う Kata: [`error-status-mapping`](../../../kata/error-status-mapping.md)、[`alps-profile-ssot`](../../../kata/alps-profile-ssot.md)、[`alps-reference-integrity`](../../../kata/alps-reference-integrity.md)、[`app-resource-test`](../../../kata/app-resource-test.md)、[`page-resource-test`](../../../kata/page-resource-test.md)、[`hypermedia-workflow-test`](../../../kata/hypermedia-workflow-test.md)、[`app-readme`](../../../kata/app-readme.md)、[`src-layout`](../../../kata/src-layout.md)、[`wasm-demo`](../../../kata/wasm-demo.md)。ページの POST は [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md)。ページの一覧は [`page-resource-list`](../../../kata/page-resource-list.md)。
 
 ## 実装の前に決めたこと
 

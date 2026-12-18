@@ -51,6 +51,12 @@ BEAR.Kata の各エントリは「Kata（型）」です。武道の型と同じ
 
 「やりたいこと」から Kata を引きます。`Status` の意味は [前提](#前提) を参照。
 
+### アプリの構成
+
+| やりたいこと | Kata | Status |
+|---|---|---|
+| `src/` の直下に置くものを閉じた一覧で決める | [`src-layout`](kata/src-layout.md) | canonical |
+
 ### DBを読み書きする
 
 | やりたいこと | Kata | Status |

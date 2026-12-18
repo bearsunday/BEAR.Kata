@@ -59,4 +59,5 @@
 | [`resource-permission-authorization`](../../kata/resource-permission-authorization.md) | [approval](approval/kata.md) |
 | [`semantic-fake-data`](../../kata/semantic-fake-data.md) | [todo](todo/kata.md) |
 | [`signed-url-verification`](../../kata/signed-url-verification.md) | [event](event/kata.md) |
+| [`src-layout`](../../kata/src-layout.md) | [sales-import](sales-import/kata.md) |
 | [`wasm-demo`](../../kata/wasm-demo.md) | [sales-import](sales-import/kata.md) |
