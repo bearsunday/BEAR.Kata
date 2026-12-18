@@ -5,7 +5,7 @@
 - **入力**: 利用者のストーリー（散文。`stories.md` の形）。技術の知識は前提にしない。
 - **出力**: 同じ row（ストーリーの 1 件を実行するテスト）が、Fake・実 SQLite・HTML の 3 つの土台で通る BEAR.Sunday アプリ。途中の成果物（`stories.md`、`tags.html`、`alps.json`、`kata.md`、Fake データ、JSON Schema、`Stories.php`、golden、SQL、テンプレート）はすべてリポジトリに残る。
 - **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、61 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
-- **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.4.0（ALPS の検査と図）、BEAR.Skeleton 1.20 以上（手順 7 で作るプロジェクトの元。`bear/devtools` 1.11 以上の `story-accept`、`story-docs` が入る）。PHP 8.5 以上が要る。
+- **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.6.0（ALPS の検査と図、利用者が ALPS を直すエディタ）、BEAR.Skeleton 1.20 以上（手順 7 で作るプロジェクトの元。`bear/devtools` 1.11 以上の `story-accept`、`story-docs` が入る）。PHP 8.5 以上が要る。
 
 この文書は日本語だけである。作るアプリと成果物の言語は、利用者に合わせる（[始める前に](#before)）。
 
@@ -34,7 +34,7 @@ Story Docs（手順 10）は、row ごとのページに 2 つのログを並べ
 - BEAR.Kata を clone し、この文書とリンク先（`examples/apps/todo`、`kata/`）を手元で読む。clone は、アプリを作るディレクトリの外（一時ディレクトリなど）に置く。
 - アプリは、エージェントを起動したディレクトリに作る。
 - 手順のコマンドは、clone の中の例（`cd examples/apps/todo`）で流して確かめたものである。自分のアプリでは `cd` を除き、アプリのディレクトリで流す。
-- 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.4.0、`jq`、`rsync`（手順 7）、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。最初に `php -v` で 8.5 以上かを確かめる。PATH の先頭の `php` が古くても、8.5 以上が別の場所に入っていることがある（Homebrew なら `/opt/homebrew/opt/php@8.5/bin`）。以降の `php` と `composer` は、その版で流す。
+- 足りないツールはインストールし、入れたものと版を報告する。要るのは PHP 8.5 以上、Composer、asd 2.6.0、`jq`、`rsync`（手順 7）、ヘッドレス Chrome（スクリーンショットを撮るときだけ）である。入れ方はチュートリアルの[前提](../../examples/apps/todo/tutorial/README.md#前提)にある。最初に `php -v` で 8.5 以上かを確かめる。PATH の先頭の `php` が古くても、8.5 以上が別の場所に入っていることがある（Homebrew なら `/opt/homebrew/opt/php@8.5/bin`）。以降の `php` と `composer` は、その版で流す。
 - 成果物（`stories.md`、`tags.html`、`kata.md`、row の名前と `description`、見本データ、画面の文言）と報告は、利用者がストーリーを書いた言語で書く。`alps.json` の `title` と `doc` もストーリーの言語で書き、その言語で良いかを[手順 3](#step-3) の確認で聞く。README は英語で書く（[`app-readme`](../../kata/app-readme.md)）。検査の `grep` が読む印は、言語ごとに次のとおりである。ほかの言語では、同じ役の印をその言語で決め、`grep` をその印に替える。`kata.md` の BDR の表の見出しは、どの言語でも `BDR` で始める（[手順 3](#step-3) の検査が `## BDR` で探す）。
 
 | 印 | 日本語 | 英語（todo） |
@@ -263,12 +263,23 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 7. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）と無いパス（404）も、`QiqErrorModule` と `templates/Error.php` で 1 文と一覧へのリンクにする（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストも入れる。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
 8. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
 9. **利用者に ALPS を見せる**（原則 4）。`asd --label title alps.json` で `alps.json` の隣に作ったドキュメント（`alps.html`）を、パスとリンクで渡し（[報告の書き方](#report)）、書いた言語で良いかも聞く。`--label title` で、図に `title` を出す（付けないと `id` が出る）。日本語なら「ALPS ダイアグラムを日本語で作成しました。日本語で良いですか？」と聞く。別の言語を選ばれたら、`title` と `doc` をその言語で書き直して見せ直す。`alps.json` を直したら（言語、エディタから返ってきた直し、頼まれた直し）、`alps.html` を作り直してから見せ直す。
-   利用者が自分で直せるように、`alps.json` を読み込んだ ALPS エディタの URL も渡す。`#profile=` に `alps.json` を圧縮して入れ、`view=preview` で図と表を、`label=title` で `title` を出す。
+   利用者が自分で直せるように、`asd --edit` で ALPS エディタを開き、その URL も渡す。エディタで保存すると `alps.json` に書き戻され、`-o` に渡した `alps.html` も作り直される。開く前に `alps.json` の写しを取る。`asd --edit` は止めるまで終わらないので、バックグラウンドで動かす。
+   ```bash
+   mkdir -p var/tmp && cp alps.json var/tmp/alps.before-edit.json
+   asd --edit alps.json -o alps.html --label title
+   ```
+   ```
+   Editing alps.json at http://127.0.0.1:<ポート>/?token=<token>
+   ```
+   - 渡すのは、表示された URL の末尾に `&label=title` を足した URL（図と表に `title` を出す）。`token` の無い URL は 403（`Open the editor from the URL that asd --edit printed.`）になる。一度開いたブラウザは、cookie で通る。
+   - 既定では、同じ機械からしか開けない。利用者がほかの端末から開くときは、`--listen <VPN のアドレス>:<ポート>` を付ける。条件は[開発機のアプリを、利用者の端末から開いてもらう](#remote)と同じで、`0.0.0.0` で待たない。
+   - 利用者には「Preview で開きます。変えたいところがあれば、F8 で編集に切り替えて直し、Save を押してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。
+   - 保存されると、`asd --edit` の出力に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
+   - 終わったら `asd --edit` を止める（Ctrl+C）。止めると URL は開けなくなる。保存で置き換えた版は、出力の `Backups:` のディレクトリに残る。
+
+   開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。返ってきた URL は、`#profile=` のあとを戻して `alps.json` との差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
    ```bash
    php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("alps.json"), 9)), "+/", "-_"), "="), "\n";'
-   ```
-   利用者には「Preview で開きます。変えたいところがあれば、表示を Document に切り替えて（F8）直し、**Share URL** を押してコピーされた URL を返してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。URL が返ってきたら、`#profile=` のあとを戻して `alps.json` との差を見て、変わった行を `alps.json` に写す。
-   ```bash
    php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff alps.json -
    ```
 
@@ -297,6 +308,13 @@ comm -23 <(jq -r '.alps.descriptor[]|select(.type=="unsafe" or .type=="idempoten
   <(awk -F'|' '/^## /{b=/^## BDR/} b && /^\|/{print $2}' kata.md | grep -o '`[^`]*`' | tr -d '`' | sort -u) | wc -l   # 0
 ```
 
+逆に、「BDR の対応表」の最初の列の名前が、すべて `alps.json` の `id` にあることを確かめる。エディタで消した遷移や状態の行が残っていると、ここで出る。
+
+```bash
+comm -13 <(jq -r '..|objects|.id? // empty' alps.json | sort -u) \
+  <(awk -F'|' '/^## /{b=/^## BDR/} b && /^\|/{print $2}' kata.md | grep -o '`[^`]*`' | tr -d '`' | sort -u) | wc -l   # 0
+```
+
 利用者が ALPS のドキュメントを確認し、承認した。
 
 **兆候と戻り先**:
@@ -307,6 +325,7 @@ comm -23 <(jq -r '.alps.descriptor[]|select(.type=="unsafe" or .type=="idempoten
 | kata の着手前チェックが、ストーリーに無い決まりを求める | → 手順 1、利用者に提案 |
 | kata と ALPS の説明が食い違う（409 と 200 など） | 手順 3 で決め、決まりと `kata.md` に書く |
 | 利用者が ALPS の画面や遷移を直したいと言った | 手順 3 で直す。決まりが変わるなら → 手順 1 |
+| 「BDR の対応表」に、`alps.json` に無い名前が残る（上の 2 つ目の `comm`） | 手順 3。消えた遷移や状態の行を `kata.md` から消す。手順 9 はこの表から SQL を書く |
 
 **実例**: `alps.json`、`kata.md`、[3 章](../../examples/apps/todo/tutorial/03-alps.md)。
 
@@ -617,7 +636,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/
 
 ページの POST を CSRF で守っているアプリ（手順 3）では、トークンの検査が、JSON Schema の検査より先に働く。必須の引数が 1 つも無い POST は、引数の解決で先に 400 になるので、そのまま通る。引数がそろっていてトークンだけ無い POST は 403 になり、`templates/Error.php` の「その他」の文が出る。空の項目の 400 を確かめるときは、フォームからトークンを取り（`curl -c`・`-b`）、`Sec-Fetch-Site: same-origin` を付けて送る。
 
-`composer clean:screens` で `var/tmp/screens/` を空にしてから、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。一覧が空の画面は、空の DB（DSN の環境変数に、`sqlite:` に続けて**絶対パス**で渡す。相対パスだと DB を開けず 503 になる）で撮る。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+`composer clean:screens` で `var/tmp/screens/` を空にしてから、できた画面を、承認したときと同じ状態（データ・利用者）にして、`mock/approved/` と同じファイル名でそこに撮る。一覧が空の画面は、承認した Fake と同じく、一覧の中身だけが無い DB で撮る。表を作っただけの DB では親の行（todo ならリスト）も無く、親の中の一覧の画面は 404 になる。空の DB を migrate し、親の行をアプリの画面から作ってから撮る。DB は、DSN の環境変数に `sqlite:` に続けて**絶対パス**で渡す（相対パスだと DB を開けず 503 になる）。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
 
 ```bash
 comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
@@ -645,15 +664,37 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 
 - 使えるのは SQLite と一部の拡張だけである。外のサービスとつなぐアプリは、デモで何に代えるかを既定で決め、最終報告に書く。
 - 報告には、デモとリセットの 2 つの URL を並べて書く。
-- どこかに公開する（GitHub Pages などに置く）のは、利用者に頼まれたときだけにする。
+- どこかに公開する（GitHub Pages などに置く）のは、利用者に頼まれたときだけにする。公開するときは、[公開するサイトの形](#site)にする。
 
+<a id="site"></a>
+### 公開するサイトの形
+
+GitHub Pages などに公開するときは、次の 4 つの場所を持つサイトにする。どれも 1 つの workflow で作り、生成物はコミットしない。
+
+| パス | 中身 | 作り方 |
+|---|---|---|
+| `/` | 何のアプリかの 1 段落と、ほかの 3 つ・ALPS の図・リポジトリへのリンク | `docs/index.md`（手書き、英語）を Jekyll で `index.html` にする |
+| `/play/` | ブラウザで動くデモ。隣に `/play/?reset` のリンクを置く | [`wasm-demo`](../../kata/wasm-demo.md) の `wasm/dist/` を写す |
+| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require-dev に入れ、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
+| `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg` で作る |
+
+ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下に置く。Story Docs のページは、図を `../alps.html` で指す。
+
+- BEAR.ApiDoc の再利用 workflow は、自分で Pages に deploy する。ほかの場所と同じサイトにするので、その workflow は使わず、同じ手順を自分の workflow の中で流す。
+- スクリーンショットの日本語のために、CI でフォント（`fonts-noto-cjk`）を入れる。
+- README の `Links` に、サイトのトップと 4 つの場所を並べる（[`app-readme`](../../kata/app-readme.md)）。
+- 場所を移したときは、前のパス（`/stories/` など）に、移った先へ送るページ（`<meta http-equiv="refresh">`）を置く。
+
+実例は [MyVendor.StreetNotices](https://github.com/bearsunday/MyVendor.StreetNotices) の [`pages.yml`](https://github.com/bearsunday/MyVendor.StreetNotices/blob/1.x/.github/workflows/pages.yml) と、公開した[サイト](https://bearsunday.github.io/MyVendor.StreetNotices/)である。このリポジトリの例（todo・approval）は、1 つのサイトに複数のアプリを並べているので、この形ではない。
+
+<a id="remote"></a>
 ### 開発機のアプリを、利用者の端末から開いてもらう
 
 利用者の端末から開発機に VPN（Tailscale など）で届くときは、phar にせず、開発機で動かしたアプリを開いてもらってもよい。VPN の中の端末なら誰でも開けるので、VPN に利用者のほかの人がいるときは、VPN の設定で届く端末を限るか、この方法を使わない。
 
-- `composer serve` と同じ形で、待つアドレスだけを VPN のアドレスにする（`php -S <VPN のアドレス>:<ポート> -t public`）。`0.0.0.0` で待たない。通信は暗号化されない HTTP である。
+- `composer.json` の `serve` のコマンドを、待つアドレスだけ VPN のアドレスに替えて流す（`php -S 127.0.0.1:8080 -t public` なら `php -S <VPN のアドレス>:<ポート> -t public`）。router の引数（`public/page.php` など）があれば、そのまま残す。`0.0.0.0` で待たない。通信は暗号化されない HTTP である。
 - ページの POST を同じ origin に限っているアプリ（[`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md)）では、許す origin の環境変数を、渡す URL の origin（`http://<VPN のアドレス>:<ポート>`）にする。同じ機械でも、IP と名前は別の origin である。渡したのと違う形の URL で開くと、画面は出るが、書き込みは 403 で断られる。渡す URL は 1 つにする。
-- 開いてもらう前に、開発用の DB の写しを `var/tmp/` に取る（`sqlite3 <DB> ".backup <写し>"`）。初めのデータに戻してほしいと言われたら、サーバーを止めてから写しを戻す。
+- 開いてもらう前に、開発用の DB の写しを `var/tmp/` に取る（`sqlite3 <DB> ".backup <写し>"`）。初めのデータに戻してほしいと言われたら、サーバーを止めてから `sqlite3 <DB> ".restore <写し>"` で戻す。写しをファイルの `cp` で上書きしない。DB の隣に `-wal` のファイルが残っていると、写しを取ったあとの書き込みが、戻した DB に入り直す。
 - 終わったらサーバーを止める。
 
 <a id="gaps"></a>

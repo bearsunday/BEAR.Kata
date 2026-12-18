@@ -24,11 +24,11 @@ ToDo アプリ。リストに分けて ToDo を書き、期日と優先度を付
 |---|---|
 | PHP 8.5 以上 | `composer.json` が `"php": "^8.5"` を要求する |
 | Composer | 依存のインストール、`composer` スクリプト |
-| Node.js（`npx`）または Homebrew の asd | ALPS の検査と図の生成。例は asd 2.4.0 で確かめた |
+| Node.js（`npx`）または Homebrew の asd | ALPS の検査と図の生成。例は asd 2.6.0 で確かめた |
 | `jq` | [4 章](04-wireframe.md)の class の検査 |
 | ヘッドレス Chrome | `story-screens` だけが使う（`story-docs` は使わない）。なくても他の章は進められる |
 
-asd は 2.4.0 を使う。リポジトリ直下の [`package-lock.json`](../../../../package-lock.json) は `@alps-asd/app-state-diagram` を 2.0.0 に固定している。2.0.0 は `tags.html` を読まず、図の絞り込み（`--tag`）もない。フロータグを使う [2 章](02-flows.md)と [3 章](03-alps.md)の操作には 2.4.0 が要る（2.3.0 は `tags.html` を読むが `--tag` がない）。
+asd は 2.6.0 を使う。リポジトリ直下の [`package-lock.json`](../../../../package-lock.json) は `@alps-asd/app-state-diagram` を 2.0.0 に固定している。2.0.0 は `tags.html` を読まず、図の絞り込み（`--tag`）もない。フロータグを使う [2 章](02-flows.md)と [3 章](03-alps.md)の操作には 2.4.0 以上が要る（2.3.0 は `tags.html` を読むが `--tag` がない）。利用者に ALPS を直してもらうエディタ（`asd --edit`）は 2.6.0 から使える。
 
 Homebrew の場合。
 
@@ -37,18 +37,18 @@ asd --version
 ```
 
 ```
-2.4.0
+2.6.0
 ```
 
 npm の場合は、以降の章で使うシェルに次の関数を定義する。別の端末で続きを実行するときは、そこでも定義する。
 
 ```bash
-asd() { npx --yes @alps-asd/app-state-diagram@2.4.0 "$@"; }
+asd() { npx --yes @alps-asd/app-state-diagram@2.6.0 "$@"; }
 asd --version
 ```
 
 ```
-2.4.0
+2.6.0
 ```
 
 `md5`、Chrome の起動パス、Claude Code のスキルを使うコマンドは、macOS での例である。Linux では `md5sum` を使い、mock は完成版の `mock/` をコピーする。
