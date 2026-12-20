@@ -47,6 +47,35 @@
 
 数え方：既存の 3 本が使う 32 本（[アプリの README](../../examples/apps/README.md) の「Kata からアプリを引く」）に、下の 36 本を足して 68 本。残る 6 本は「使わない Kata」に理由を書いた。
 
+## 計画の Kata がストーリーから選ばれるか（12-19 の試行）
+
+配信と API に割り当てた Kata の多くは、エージェントがストーリーを読んでも選ばない。配信と API の 3 本で、計画の Kata のうち選ばれたものを数えた。試行の 2 本は、手順 3 の `kata.md` で数えた。
+
+| アプリ | ストーリー | 選ばれた | 選ばれなかった |
+|---|---|---|---|
+| 商店街のお知らせ（配信、MyVendor.StreetNotices） | 上の粗いストーリー | `db-link-table-sync` | `hal-embed`、`cache-embed-dependency`、`cache-body-derived-dependency`、`cacheable-response`、`donut-cache`、`conditional-request-304`、`crawl-data-loader` |
+| レシピ集（配信の試行） | 監督が 12-19 に書いた | `cache-body-derived-dependency`、`db-link-table-sync` | `hal-embed`、`cache-embed-dependency`、`cacheable-response`、`donut-cache`、`conditional-request-304`、`crawl-data-loader` |
+| 在庫の台帳（API の試行） | 監督が 12-19 に書いた。上の「取引先に出す在庫と注文」ではない（監督が 12-18 の判断を読み落とした） | `api-patch-partial-update`、`api-options-method`、`apidoc-llms-generated`、`tool-use-instrument` | `content-negotiation`、`cli-resource`、イベントソーシングの 4 本 |
+
+選ばれなかった理由（`kata.md` に書かれた判断）:
+
+- 埋め込み（`hal-embed`・`cache-embed-dependency`・`crawl-data-loader`）: 一覧の行に関連の値（先生の名前）を足すだけなので、JOIN した 1 本の SQL で読んだ。関連の側（先生・お店）を単独で直す話がストーリーに無いので、子ごとに依存を持つ理由が無い。
+- `cacheable-response`・`donut-cache`・`conditional-request-304`: HTTP のキャッシュも、ページの一部だけが変わることも、決まりが求めていない。
+- `content-negotiation`: 月末の在庫の CSV を、JSON の一覧とは別の専用のパス（`stream-response`）にした。同じものを JSON と CSV の両方で受け取る話が無い。
+- `cli-resource`: 夜の棚卸しも HTTP の PUT にした。サーバーの上でネットワークを通さずに流す、という決まりが無い。
+- イベントソーシングの 4 本: 誰がいつ数を変えたかを、入出庫の記録（業務のデータ）として表に持った。在庫の台帳では、変えた記録そのものが台帳の中身で、観測のイベントではない。
+
+見直しの案（オーナーの判断を待つ）:
+
+1. 計画の Kata を使わせたいアプリでは、粗いストーリーに、その Kata が要る決まりを 1 行書く。Kata の名前と技術の語は書かない。候補:
+   - `hal-embed`・`cache-embed-dependency`: 「お店の名前や営業時間を直したら、そのお店が出ているお知らせにもすぐ出る」
+   - `conditional-request-304`: 「教室のホームページは数分ごとに新しい一覧を読みに来る。変わっていないときは、中身を送り直さない」
+   - `content-negotiation`: 「同じ月末の在庫を、システムは JSON で、経理は表計算で開ける形で受け取る」
+   - `cli-resource`: 「夜の棚卸しの取り込みは、台帳のサーバーの上で、ネットワークを通さずに流す」
+   - `donut-cache`・`cacheable-response`・`crawl-data-loader`: 自然に求める決まりが、まだ見つからない。見つからなければ「使わない Kata」に移す
+2. イベントソーシングの 4 本は API から外し、8 本目の条件（履歴から状態を作り直すことが要るストーリー）がそろうまで待つ。
+3. 68 本の数え方は、1 と 2 が決まってから数え直す。
+
 ## 0. 既存のアプリを直す
 
 - todo：一覧をキャッシュし、書き込みのイベントで消す（`#[Cacheable(expiry: 'never')]`・`#[Purge]`・`#[Refresh]`）。作業は別の枝で進んでいる。merge したら、`examples/apps/todo/kata.md:84` の「キャッシュ：入れない」を直す。キャッシュの 2 本を todo に置くのは、オーナーの 12-16 の判断。配信でも使う。
@@ -71,7 +100,7 @@
 ## 3. API
 
 - Kata：`content-negotiation`、`api-patch-partial-update`、`api-options-method`、`apidoc-llms-generated`、`tool-use-instrument`、`cli-resource`、`resource-observation-bridge`、`event-extraction`、`event-store-persistence`、`event-filter-replay`。
-- 先に、画面のないアプリの手順 4（ワイヤーフレーム）・5（Fake データの承認）・10（HTML ページ）を手順書に書く。今の手順は画面があることを前提にしている。
+- 画面のないアプリの手順 4（ワイヤーフレーム）・5（Fake データの承認）・10（HTML ページ）を手順書に書いた（枝 `story-driven-trial-gaps`）。在庫の台帳の試行で手順 10 まで確かめた。`mock/api/` の見本と、できた応答を比べる手順はまだ無い。
 - 2 段で作る。イベントソーシングなしで golden を作り、同じ golden のまま観測のコンテキストを足して記録する。イベントソーシングは記録と絞り込みにだけ使う。
 - 削除は 204 を返す（`kata/api-delete-no-content.md`）。
 - トランザクションの境目のテスト：2 つ書く操作を途中で失敗させ、状態もイベントも増えないことを確かめる。
