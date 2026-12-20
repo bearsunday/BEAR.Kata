@@ -40,7 +40,7 @@
 
 rollbackが起きるのは `PDOException` throw時で、`RollbackException` へ包み直される。ほかの例外では rollback も commit もせず、トランザクションを開いたまま例外が抜ける（Ray.AuraSqlModule 1.17.1 で、`RuntimeException` のあとも `inTransaction()` が true で、書いた行が接続に残った）。AuraSqlModule系のbindingにinterceptorが含まれる。
 
-どの例外でも rollback する境界は、Service のメソッドで `ExtendedPdoInterface` を使って書く（`RuntimeException` のあと `inTransaction()` が false で、書いた行が 0 になることを確かめた）:
+どの例外でも rollback する境界が要るときは、Service のメソッドで `ExtendedPdoInterface` を使って書ける（`RuntimeException` のあと `inTransaction()` が false で、書いた行が 0 になることを確かめた）:
 
 ```php
 $this->pdo->beginTransaction();
@@ -57,7 +57,7 @@ try {
 ## Do not
 
 - トランザクション内で外部API呼び出しなどrollback不能な副作用を起こさない。
-- トランザクションの中で `PDOException` 以外の例外を投げない — rollback されず、トランザクションが開いたまま抜ける。依存が投げる例外（`RuntimeException` など）が中で起きうるなら、`#[Transactional]` を使わず、Service のメソッドで境界を書く（Key points の例）。入力の検査は `#[Transactional]` のメソッドを呼ぶ前に済ませる。中で「見つからない」を戻り値で返すのは、まだ何も書いていないときだけにする — 書いたあとに戻り値で返すと、書いた分が COMMIT される。
+- トランザクションの中で `PDOException` 以外の例外を投げない — rollback されず、トランザクションが開いたまま抜ける。依存が投げる例外（`RuntimeException` など）でも rollback が要るときは、Key points の例のように境界を書く（ほかの例外を捕まえないのは Ray.AuraSqlModule の課題の候補）。入力の検査は `#[Transactional]` のメソッドを呼ぶ前に済ませる。中で「見つからない」を戻り値で返すのは、まだ何も書いていないときだけにする — 書いたあとに戻り値で返すと、書いた分が COMMIT される。
 - `#[Transactional]` と `#[Purge]`・`#[Refresh]` を同じメソッドに付けない — BEAR.QueryRepository 1.22.0 では purge の割り込みが `#[Transactional]` より内側に付き、COMMIT の前に purge が走る。purge から COMMIT までに読んだ要求は、書く前の行をキャッシュに保存しうる（割り込みの順から導いたこと。保存までは実行で確かめていない）。書き込みを `#[Transactional]` を付けた Service のメソッドに出す。
 
 ## マスター確認（After）
