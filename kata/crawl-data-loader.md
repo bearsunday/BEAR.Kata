@@ -6,7 +6,7 @@
 - **Status:** `showcase`
 - **Aliases:** crawl, linkCrawl, DataLoader, DataLoaderInterface, N+1, batch query, resource graph, クロール, リソースグラフ, バッチクエリ, N+1解消
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/resource_link.html
-- **Use when:** `#[Link(crawl:...)]`でリソースグラフを構築し、子リソースのN+1クエリをバッチで解消したい。
+- **Use when:** 一覧の行ごとに、関連（作者・タグなど）を子のリソースとして読みたい（子を単独でもGETでき、キャッシュも子ごとに持つ）。そのとき行の数だけ子のSQLが出るN+1を、DataLoaderで1回にまとめたい。
 
 ## 例
 
@@ -104,7 +104,7 @@ DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsData
 
 - [ ] `#[Link(crawl: ...)]` でcrawl名を指定し、リソースグラフを宣言的に構築すると決めたか。
 - [ ] N+1が起きる子リソースに `dataLoader: DataLoaderClass::class` を指定し、`DataLoaderInterface::__invoke()` でバッチクエリを実装すると決めたか。
-- [ ] DataLoaderはBeta（`bear/resource:1.x-dev`）である前提を確認したか。
+- [ ] DataLoaderはマニュアルでBetaとされている。`bear/resource` が1.30.0以上か（DataLoaderは1.30.0から入っている）。
 
 ## Source
 
@@ -125,6 +125,7 @@ DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsData
 ## Do not
 
 - DataLoaderが返す行からkey column（この例では `articleId`）を落とさない — 分配keyが無い行は例外になる。
+- 一覧の行に関連の値（名前など）を足すだけで、子を単独のリソースにしないなら使わない — JOINした1本のSQLで読む（[`db-read-list-pager`](./db-read-list-pager.md)）。
 
 ## マスター確認（After）
 
