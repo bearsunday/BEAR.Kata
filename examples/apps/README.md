@@ -25,10 +25,10 @@
 | [`hal-link`](../../kata/hal-link.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`json-schema-validation`](../../kata/json-schema-validation.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`not-found-response`](../../kata/not-found-response.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
-| [`api-delete-no-content`](../../kata/api-delete-no-content.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] |
 | [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) | [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`db-transactional`](../../kata/db-transactional.md) | [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`state-transition-resource`](../../kata/state-transition-resource.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [sales-import](sales-import/kata.md) |
+| [`api-delete-no-content`](../../kata/api-delete-no-content.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) |
 | [`error-status-mapping`](../../kata/error-status-mapping.md) | [approval](approval/kata.md) [event](event/kata.md) [sales-import](sales-import/kata.md) |
 | [`page-resource-list`](../../kata/page-resource-list.md) | [todo](todo/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`admin-auth-boundary`](../../kata/admin-auth-boundary.md) | [approval](approval/kata.md) [event](event/kata.md) |
