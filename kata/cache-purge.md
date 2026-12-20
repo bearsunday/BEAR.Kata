@@ -87,10 +87,13 @@ Purge対象のURIは複数形のcollection resource — `item` ↔ `list` の語
 ## Do not
 
 - `#[Purge]` にitem URIを渡さない — write methodが属するresource自身（同一URI）の無効化は自動で行われる。手動purgeが要るのは別URIのcollection cacheだけ。
+- `#[Purge]` と `#[Transactional]` を同じメソッドに付けない — BEAR.QueryRepository 1.22.0 では purge が COMMIT の前に走る。書き込みを `#[Transactional]` を付けた Service に出す（[`db-transactional`](./db-transactional.md)）。
+- URI template の変数を、要求で省ける値に頼らない — 変数は応答の body と要求の query（URI を通さない呼び出しではメソッドの引数）から埋まり、どちらにも無いと `PurgeNotExpandable` で落ちる（BEAR.QueryRepository 1.22.0 の `RefreshAnnotatedCommand.php:55-56`）。省ける値（何も選ばない書き込みの id の一覧など）は body に返す。
 
 ## マスター確認（After）
 
 - [ ] POST/PUT/DELETE後にキャッシュログ（`#[CacheLog]` の SemanticLogger）へ対象collection URIの `purge` が出ることを `CacheTest.php` 相当で green。
+- [ ] 読んでキャッシュさせ、書き込み、もう一度読んで新しい中身が返ることをテストで green。story の row は code と path しか見ないので、古いキャッシュが返っても通る。golden を記録する run にはキャッシュを入れないので、golden でも見えない。
 
 ## See also
 

@@ -29,7 +29,7 @@
 | What | Convention |
 |------|-----------|
 | Namespace root | `BEAR\Kata` |
-| `src/` の直下 | 閉じた一覧です。`Bootstrap.php`、`Injector.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置きます。振る舞いを持つものは `Service/` に、BEAR の拡張点の実装は `Provide/<役割>`（`Error`、`Representation`、`Router`、`Transfer`、`DataLoader`）に置きます。どこに入るかを決める問いは [`src-layout`](../../kata/src-layout.md) にあります |
+| `src/` の直下 | 閉じた一覧です。`Bootstrap.php`、`Injector.php`、`Types.php`（Psalm の型の別名）と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置きます。振る舞いを持つものは `Service/` に、BEAR の拡張点の実装は `Provide/<役割>`（`Error`、`Representation`、`Router`、`Transfer`、`DataLoader`）に置きます。どこに入るかを決める問いは [`src-layout`](../../kata/src-layout.md) にあります |
 | アプリ直下と `var/` | [手順書](story-driven.md)の手順 1〜4 で作るファイル（`stories.md`、`tags.html`、`alps.json`、`kata.md`、`mock/`）はアプリの直下に置きます。手順 5 から作る材料（`var/fake/`、`var/json_schema/`、`var/json_validate/`、`var/db/sql/`、`var/db/migrations/`）は `var/` に置きます |
 | Fake の配置 | `tests/Fake/` — `composer.json` は `BEAR\Kata\` を `src/` と `tests/` の両方にマッピング (autoload + autoload-dev) しているので、`fake-hal-api-app` (dev) と `test-hal-api-app` (test) のどちらでも `BEAR\Kata\Fake\*` を解決できます。Production (`composer install --no-dev`) では `tests/` をロードしないので、prod 成果物に fake binding が混入しません |
 | Module 構成 | `FakeModule` が binding を提供し、`TestModule` が `FakeModule` を *install* します。prod / cli / fake / test の各 context が異なる構成を取れるよう二段階にしています。`examples/apps/` のアプリはテストだけの束縛が要らないので、`FakeModule` だけを持ちます。Fake で流すテスト（row・ルール）は `fake-hal-api-app` で動かし、実 DB のテストは使いません |
