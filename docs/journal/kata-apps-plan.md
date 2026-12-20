@@ -8,7 +8,7 @@
 
 利用者が最初に書いてくるような、粗いストーリーのまま残す。
 
-- **配信: 商店街のお知らせ** — [MyVendor.StreetNotices](https://github.com/bearsunday/MyVendor.StreetNotices) として 12-18 に作った。
+- **配信: 商店街のお知らせ** — [MyVendor.StreetNotices](https://github.com/bearsunday/MyVendor.StreetNotices) として 12-18 に作った。12-20 に、商店街のホームページが読み込む新しいお知らせの一覧と、買い物に来る人のページのキャッシュを足した（[PR #8](https://github.com/bearsunday/MyVendor.StreetNotices/pull/8)）。
   - 事務局として、セールやお休みのお知らせを載せたい。チラシを配るのが大変なので。
   - 買い物に来る人として、新しいお知らせを見たい。
   - 買い物に来る人として、お店のページで、そのお店のお知らせも見たい。
@@ -26,7 +26,7 @@
   - 社員として、そこからそれぞれの画面に飛びたい。
   - 部長として、自分が承認しないといけないものをいちばん上に出してほしい。
   - 遅いのはいや。
-- **バッチ: 店の売上の取り込み** — 12-18 に手順 1 から作り始めた。
+- **バッチ: 店の売上の取り込み** — [`examples/apps/sales-import`](../../examples/apps/sales-import/README.md) として作った。
   - 店長として、レジから出した売上の CSV を毎日上げたい。手で打ち込むのをやめたい。
   - 店長として、月ごとの売上を見たい。仕入れを決めるため。
   - 店長として、取り込めなかった行を知りたい。直して上げ直すので。
@@ -94,8 +94,10 @@
 
 - Kata：`hal-embed`、`cache-embed-dependency`、`cache-body-derived-dependency`、`cacheable-response`、`donut-cache`、`conditional-request-304`、`db-link-table-sync`、`crawl-data-loader`。
 - `crawl-data-loader` は安定版で使える。`bear/resource` 1.37.1 に DataLoader がある。
-- 完成の条件：キャッシュあり・なしで golden が同じ。
-- 先に、event の節の purge の競合を調べる。長引くなら API を先に作る。
+- golden はキャッシュなしで取る。キャッシュのある run のログは観測用で、キャッシュのない run が記録しない読み込みも記録する（12-20 のオーナーの前提）。書き込みのあとにページが新しくなることは、golden とは別のテストで確かめる（StreetNotices の `tests/Story/CacheFreshnessTest.php`）。
+- purge の競合は、StreetNotices では BEAR.QueryRepository 1.22.0 の限界として `kata.md` に書き、アプリでは直していない。
+- 12-20 の StreetNotices の `kata.md` が名を挙げる計画の Kata は、`db-link-table-sync` だけ。キャッシュは、todo に置く予定の `cacheable-leaf`・`cache-purge` で作った。
+- StreetNotices で見つかったライブラリの課題の候補（12-20）：skeleton の `Bootstrap` が経路の前に呼ぶ `isNotModified()` は、メソッドも URI も見ない（保存済みの ETag を付けた POST が 304 で終わり、書かれない。`prod-html-app` で再現）。ストアの purge が `false` を返しても、`CommandInterceptor` は失敗にしない。purge が失敗したあとのやり直しが、書き込みを繰り返す。todo・approval・sales-import と CMS の `Bootstrap` も同じ形。
 
 ## 3. API
 
