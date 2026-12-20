@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Smoke;
 
-use BEAR\Kata\Auth\GoogleAuthProvider;
 use BEAR\Kata\Provider\GoogleProvider;
+use BEAR\Kata\Service\Auth\GoogleAuthProvider;
 use PHPUnit\Framework\TestCase;
 
 use function getenv;

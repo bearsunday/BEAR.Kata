@@ -6,9 +6,9 @@ namespace MyVendor\Approval\Resource\Page;
 
 use BEAR\Resource\Annotation\Embed;
 use BEAR\Resource\ResourceObject;
-use MyVendor\Approval\Auth\Member;
-use MyVendor\Approval\Auth\UserInterface;
 use MyVendor\Approval\Query\RequestQueryInterface;
+use MyVendor\Approval\Service\Auth\Member;
+use MyVendor\Approval\Service\Auth\UserInterface;
 
 class Request extends ResourceObject
 {

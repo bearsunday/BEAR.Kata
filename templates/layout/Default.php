@@ -2,7 +2,7 @@
 /**
  * @var int $cssLevel
  * @var array<int, string> $cssLinks
- * @var \BEAR\Kata\Auth\UserInterface $user
+ * @var \BEAR\Kata\Service\Auth\UserInterface $user
  */
 ?>
 <!DOCTYPE html>
@@ -23,7 +23,7 @@
       <li><a class="goCategoryList" href="/categorylist">Categories</a></li>
       <li><a class="goTagList" href="/taglist">Tags</a></li>
     </ul>
-    <?php if ($user instanceof \BEAR\Kata\Auth\AdminUserInterface): ?>
+    <?php if ($user instanceof \BEAR\Kata\Service\Auth\AdminUserInterface): ?>
       <a class="goAdminIndex" href="/admin/index">Admin</a>
       <form class="doLogout" method="post" action="/admin/logout">{{= csrfField() }}<button type="submit">Sign out</button></form>
     <?php else: ?>

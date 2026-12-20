@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Provider;
 
-use BEAR\Kata\Auth\AuthSessionInterface;
-use BEAR\Kata\Auth\UserInterface;
+use BEAR\Kata\Service\Auth\AuthSessionInterface;
+use BEAR\Kata\Service\Auth\UserInterface;
 use Ray\Di\ProviderInterface;
 
 /** @implements ProviderInterface<UserInterface> */

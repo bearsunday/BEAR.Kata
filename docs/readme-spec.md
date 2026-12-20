@@ -67,6 +67,8 @@ others. Write the README in English; a translation such as
 ### Documentation
 
 - One line per link: the link, then what the reader finds there.
+- Open with the four files at the app root, in the order they are
+  read: `stories.md`, `tags.html`, `alps.json`, `kata.md`.
 - Link a set of documents by its entry page. For the API docs that is
   the ApiDoc index, which links OpenAPI, `llms.txt`, the ALPS diagram
   and the schemas. Link a document separately only when no entry page

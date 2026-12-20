@@ -44,7 +44,7 @@ public function onGet(int $page = 1, int $perPage = 20): static
 
 ### ALPS Choreography
 
-rel名は `var/alps/profile.json` のChoreography descriptor（`type: safe` の遷移）と一致する:
+rel名は `alps.json` のChoreography descriptor（`type: safe` の遷移）と一致する:
 
 ```json
 {"id": "goArticleList", "type": "safe", "rt": "#ArticleList", "title": "View Article List"},
@@ -82,7 +82,7 @@ HAL relはALPSの層で分ける — `_links` と `_embedded` は別の命名空
 
 - [`src/Resource/App/Article.php::onGet()`](../src/Resource/App/Article.php)
 - [`src/Resource/App/Articles.php::onGet()`](../src/Resource/App/Articles.php)
-- [`var/alps/profile.json`](../var/alps/profile.json)
+- [`alps.json`](../alps.json)
 
 ## Tests
 

@@ -162,9 +162,9 @@ application が所有する部分のみ。library は [`bear/csrf`](https://gith
 - [`src/Module/AppModule.php`](../src/Module/AppModule.php) — どちらの門を arm するか
 - [`src/Module/ProdModule.php`](../src/Module/ProdModule.php) — prod の fail-closed
 - [`src/Exception/MissingAllowedOriginException.php`](../src/Exception/MissingAllowedOriginException.php)
-- [`src/Renderer/CmsHelpers.php`](../src/Renderer/CmsHelpers.php) / [`src/Module/HtmlModule.php`](../src/Module/HtmlModule.php) — `csrfField()` helper と、QiqModule の `Helpers` をそれに置き換える binding
+- [`src/Provide/Representation/CmsHelpers.php`](../src/Provide/Representation/CmsHelpers.php) / [`src/Module/HtmlModule.php`](../src/Module/HtmlModule.php) — `csrfField()` helper と、QiqModule の `Helpers` をそれに置き換える binding
 - [`src/Resource/Page/Admin/Article.php`](../src/Resource/Page/Admin/Article.php) — attribute の置き場
-- [`src/Auth/NativeAuthSession.php`](../src/Auth/NativeAuthSession.php) — 回転と破棄に同期した token の `clear()`
+- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php) — 回転と破棄に同期した token の `clear()`
 
 ## Tests
 
@@ -172,8 +172,8 @@ application が所有する部分のみ。library は [`bear/csrf`](https://gith
 - [`tests/Interceptor/SameOriginWiringTest.php`](../tests/Interceptor/SameOriginWiringTest.php)
 - [`tests/Interceptor/PageCsrfAttributeCoverageTest.php`](../tests/Interceptor/PageCsrfAttributeCoverageTest.php) — 付け忘れ検出
 - [`tests/Interceptor/ProdCsrfBootTest.php`](../tests/Interceptor/ProdCsrfBootTest.php) — origin 未設定で prod が boot に失敗する
-- [`tests/Service/NativeAuthSessionTest.php`](../tests/Service/NativeAuthSessionTest.php) — login の回転と logout の破棄で `clear()` が呼ばれる
-- [`tests/Renderer/CmsHelpersTest.php`](../tests/Renderer/CmsHelpersTest.php) — helper が bound field 名で描画する。POST form はすべて helper 経由で、手書きの input がない
+- [`tests/Service/Auth/NativeAuthSessionTest.php`](../tests/Service/Auth/NativeAuthSessionTest.php) — login の回転と logout の破棄で `clear()` が呼ばれる
+- [`tests/Provide/Representation/CmsHelpersTest.php`](../tests/Provide/Representation/CmsHelpersTest.php) — helper が bound field 名で描画する。POST form はすべて helper 経由で、手書きの input がない
 
 interceptor 単体の挙動 (signal 優先順位、malformed origin、token 比較) は library 側の
 test が持つ。ここで再実装すると、同じ契約の記述が二つになって必ずずれる。

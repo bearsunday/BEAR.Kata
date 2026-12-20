@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8fd7b7b47ff55281a3a13021f44da6ad",
+    "content-hash": "a46ed7588eb66757b09466347d199edb",
     "packages": [
         {
             "name": "aura/cli",

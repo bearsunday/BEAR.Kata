@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Resource\App\Crawl;
 
-use BEAR\Kata\DataLoader\ArticleTagsDataLoader;
 use BEAR\Kata\Factory\ArticleFactory;
+use BEAR\Kata\Provide\DataLoader\ArticleTagsDataLoader;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;

@@ -22,6 +22,8 @@ composer serve
 
 Open http://127.0.0.1:8080/lists in a browser.
 
+`composer serve:fake` serves the same screens at http://127.0.0.1:8082/lists on the sample data in `var/fake`, with no database (`composer sqlite:up` is not needed). It can run alongside `composer serve`. Changes are not kept.
+
 ```bash
 composer tests
 composer run-script --list
@@ -46,9 +48,10 @@ npm run build
 ## Documentation
 
 - [User stories](stories.md) — what the app does (Japanese)
+- [Flows](tags.html) — the goal and the evidence of each story
 - [ALPS profile](alps.json) and its [state diagram](https://bearsunday.github.io/BEAR.Kata/apps/todo/alps.html) — vocabulary and transitions
-- [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) — every story run against the app, with screenshots (generated)
 - [Kata map](kata.md) — the Kata used for each transition (Japanese)
+- [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/todo/stories/) — every story run against the app, with screenshots (generated)
 - [Tutorial](tutorial/README.md) — building this app from the stories, step by step (Japanese)
 
 ## Links

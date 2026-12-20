@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Factory;
 
-use MyVendor\Approval\Auth\Member;
+use MyVendor\Approval\Service\Auth\Member;
 
 final readonly class MemberFactory
 {

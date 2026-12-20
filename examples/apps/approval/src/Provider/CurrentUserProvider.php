@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Provider;
 
-use MyVendor\Approval\Auth\AuthSessionInterface;
-use MyVendor\Approval\Auth\UserInterface;
+use MyVendor\Approval\Service\Auth\AuthSessionInterface;
+use MyVendor\Approval\Service\Auth\UserInterface;
 use Override;
 use Ray\Di\ProviderInterface;
 

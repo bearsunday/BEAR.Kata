@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace BEAR\Kata\Module;
 
 use BEAR\Kata\Provide\Error\HtmlThrowableHandler;
-use BEAR\Kata\Renderer\CmsHelpers;
-use BEAR\Kata\Renderer\CmsQiqRenderer;
+use BEAR\Kata\Provide\Representation\CmsHelpers;
+use BEAR\Kata\Provide\Representation\CmsQiqRenderer;
 use BEAR\QiqModule\QiqModule;
 use BEAR\Resource\RenderInterface;
 use BEAR\Sunday\Extension\Error\ThrowableHandlerInterface;

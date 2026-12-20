@@ -6,17 +6,19 @@ namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
-use BEAR\Kata\Auth\AdminGuard;
-use BEAR\Kata\Auth\AdminUserInterface;
 use BEAR\Kata\Entity\Article;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\AuthorQueryInterface;
 use BEAR\Kata\Query\CategoryQueryInterface;
 use BEAR\Kata\Query\TagQueryInterface;
+use BEAR\Kata\Service\Auth\AdminGuard;
+use BEAR\Kata\Service\Auth\AdminUserInterface;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
+use Koriym\HttpConstants\StatusCode;
 
 use function is_array;
 
@@ -62,7 +64,7 @@ class ArticleConfirm extends ResourceObject
         $admin = $this->admin->user();
         $article = $this->article->item($id);
         if ($article === null) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -84,7 +86,7 @@ class ArticleConfirm extends ResourceObject
         $admin = $this->admin->user();
         $article = $this->article->item($id);
         if ($article === null) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -103,7 +105,7 @@ class ArticleConfirm extends ResourceObject
             $message = is_array($result->body) && isset($result->body['message'])
                 ? (string) $result->body['message']
                 : 'Article is already published';
-            $this->code = 409;
+            $this->code = StatusCode::CONFLICT;
             $this->body = $this->previewBody($article, [$message], true);
 
             return $this;
@@ -119,8 +121,8 @@ class ArticleConfirm extends ResourceObject
             return $this;
         }
 
-        $this->code = 303;
-        $this->headers['Location'] = '/article?id=' . $id;
+        $this->code = StatusCode::SEE_OTHER;
+        $this->headers[ResponseHeader::LOCATION] = '/article?id=' . $id;
         $this->body = [];
 
         return $this;

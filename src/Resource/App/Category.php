@@ -12,6 +12,7 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 
 use function assert;
 
@@ -63,7 +64,7 @@ class Category extends ResourceObject
         $created = $this->category->bySlug($slug);
         assert($created !== null);
         $this->code = Code::CREATED;
-        $this->headers['Location'] = '/category?id=' . $created->id;
+        $this->headers[ResponseHeader::LOCATION] = '/category?id=' . $created->id;
         $this->body = ['id' => $created->id, 'slug' => $slug];
 
         return $this;

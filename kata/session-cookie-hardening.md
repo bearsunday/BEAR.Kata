@@ -19,7 +19,7 @@ Bootstrap がどの start よりも前に一度決める:
 
 ```php
 // Bootstrap — Injector を作るより前、どの session_start() よりも前
-(new SessionCookie())->configure($server, (string) getenv('CMS_ALLOWED_ORIGIN') ?: null);
+(new SessionCookie(new RequestScheme()))->configure($server, (string) getenv('CMS_ALLOWED_ORIGIN') ?: null);
 ```
 
 ```php
@@ -241,17 +241,17 @@ session を開始しないのはその前提を整える側で、どちらの ca
 ## Source
 
 - [`src/Bootstrap.php`](../src/Bootstrap.php) — 呼び出し位置（Injector より前）
-- [`src/Auth/SessionCookie.php`](../src/Auth/SessionCookie.php) — 属性と fail-closed
-- [`src/Auth/RequestScheme.php`](../src/Auth/RequestScheme.php) — `Secure` の判定
-- [`src/Auth/NativeAuthSession.php`](../src/Auth/NativeAuthSession.php) — `rotate()` / `destroy()` / `hasSession()`
+- [`src/Service/Auth/SessionCookie.php`](../src/Service/Auth/SessionCookie.php) — 属性と fail-closed
+- [`src/Service/Auth/RequestScheme.php`](../src/Service/Auth/RequestScheme.php) — `Secure` の判定
+- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php) — `rotate()` / `destroy()` / `hasSession()`
 - [`src/Provider/Auth0Provider.php`](../src/Provider/Auth0Provider.php) — 外部 SDK の cookie に同じ判定を渡す
 - [`src/Exception/SessionAlreadyActiveException.php`](../src/Exception/SessionAlreadyActiveException.php) / [`src/Exception/SessionRotationException.php`](../src/Exception/SessionRotationException.php) / [`src/Exception/SessionDestroyException.php`](../src/Exception/SessionDestroyException.php)
 
 ## Tests
 
-- [`tests/Service/SessionCookieTest.php`](../tests/Service/SessionCookieTest.php) — 属性が start 前に決まる。start 後なら拒否する
-- [`tests/Service/RequestSchemeTest.php`](../tests/Service/RequestSchemeTest.php) — public origin と `$_SERVER['HTTPS']` の組み合わせ表
-- [`tests/Service/NativeAuthSessionTest.php`](../tests/Service/NativeAuthSessionTest.php) — login で id が変わり `clear()` が呼ばれ、回せなければ中断する。logout で session が無くなり cookie が忘れられ、同じ request の `currentUser()` が再開しない。破棄に失敗しても保存済みの session は空で、token と `$_COOKIE` の id は既に無い。空の session の保存に失敗したら、開き直さずに例外を投げる。cookie の無い request では開始しない
+- [`tests/Service/Auth/SessionCookieTest.php`](../tests/Service/Auth/SessionCookieTest.php) — 属性が start 前に決まる。start 後なら拒否する
+- [`tests/Service/Auth/RequestSchemeTest.php`](../tests/Service/Auth/RequestSchemeTest.php) — public origin と `$_SERVER['HTTPS']` の組み合わせ表
+- [`tests/Service/Auth/NativeAuthSessionTest.php`](../tests/Service/Auth/NativeAuthSessionTest.php) — login で id が変わり `clear()` が呼ばれ、回せなければ中断する。logout で session が無くなり cookie が忘れられ、同じ request の `currentUser()` が再開しない。破棄に失敗しても保存済みの session は空で、token と `$_COOKIE` の id は既に無い。空の session の保存に失敗したら、開き直さずに例外を投げる。cookie の無い request では開始しない
 - [`tests/Provider/Auth0ProviderTest.php`](../tests/Provider/Auth0ProviderTest.php) — SDK の cookie にも同じ判定が渡る
 
 ## Key points

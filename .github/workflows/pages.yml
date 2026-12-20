@@ -58,6 +58,16 @@ jobs:
             mkdir -p "docs/apps/$slug"
             cp "$f" "docs/apps/$slug/alps.html"
           done
+      - name: ALPS diagrams of the ToDo, Approval and Sales import story flows
+        run: |
+          for slug in todo approval sales-import; do
+            alps="examples/apps/$slug/alps.json"
+            out="docs/apps/$slug"
+            npx asd -f svg --label title -o "$out/alps.svg" "$alps"
+            for flow in $(jq -r '[.. | objects | .tag? // empty | splits("[ ,]+") | select(startswith("flow-"))] | unique[]' "$alps"); do
+              npx asd -f svg --label title --tag "$flow" -o "$out/alps.$flow.svg" "$alps"
+            done
+          done
       - name: Install the ToDo app
         working-directory: examples/apps/todo
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -76,6 +86,46 @@ jobs:
         run: |
           cp alps.json tags.html ../../../docs/apps/todo/
           ./vendor/bin/story-docs --out=../../../docs/apps/todo/stories --alps=../../../docs/apps/todo
+      - name: Install the Approval app
+        working-directory: examples/apps/approval
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Approval API and HTML stories over HTTP
+        working-directory: examples/apps/approval
+        run: |
+          composer sqlite:test
+          ./vendor/bin/phpunit --filter 'HttpStoryTest|HtmlStoryTest'
+      - name: Screenshots of the Approval story screens
+        working-directory: examples/apps/approval
+        run: ./vendor/bin/story-screens
+      - name: Approval Story Docs with the logs and the screenshots
+        working-directory: examples/apps/approval
+        run: |
+          cp alps.json tags.html ../../../docs/apps/approval/
+          ./vendor/bin/story-docs --out=../../../docs/apps/approval/stories --alps=../../../docs/apps/approval
+      - name: Install the Sales import app
+        working-directory: examples/apps/sales-import
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Sales import API docs
+        working-directory: examples/apps/sales-import
+        run: |
+          ./vendor/bin/apidoc
+          mv docs/index.html docs/api.html
+          perl -pi -e 's/href="index\.html"/href="api.html"/' docs/terms.html
+          rm docs/object-graph.dot
+          cp -R docs/. ../../../docs/apps/sales-import/
+      - name: Sales import API and HTML stories over HTTP
+        working-directory: examples/apps/sales-import
+        run: |
+          composer sqlite:test
+          ./vendor/bin/phpunit --filter 'HttpStoryTest|HtmlStoryTest'
+      - name: Screenshots of the Sales import story screens
+        working-directory: examples/apps/sales-import
+        run: ./vendor/bin/story-screens
+      - name: Sales import Story Docs with the logs and the screenshots
+        working-directory: examples/apps/sales-import
+        run: |
+          cp alps.json tags.html ../../../docs/apps/sales-import/
+          ./vendor/bin/story-docs --out=../../../docs/apps/sales-import/stories --alps=../../../docs/apps/sales-import
       - name: Compile the ToDo app into app.phar
         working-directory: examples/apps/todo
         run: |
@@ -85,7 +135,12 @@ jobs:
       - name: Compile the Approval app into app.phar
         working-directory: examples/apps/approval
         run: |
-          composer install --no-interaction --prefer-dist --no-progress
+          composer sqlite:wasm
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          composer compile
+      - name: Compile the Sales import app into app.phar
+        working-directory: examples/apps/sales-import
+        run: |
           composer sqlite:wasm
           composer install --no-dev --no-interaction --prefer-dist --no-progress
           composer compile
@@ -96,6 +151,7 @@ jobs:
           cache-dependency-path: |
             examples/apps/todo/wasm/package-lock.json
             examples/apps/approval/wasm/package-lock.json
+            examples/apps/sales-import/wasm/package-lock.json
       - name: Run the ToDo app.phar in PHP WebAssembly and bundle it for the browser
         working-directory: examples/apps/todo/wasm
         run: |
@@ -104,6 +160,12 @@ jobs:
           npm run build
       - name: Run the Approval app.phar in PHP WebAssembly and bundle it for the browser
         working-directory: examples/apps/approval/wasm
+        run: |
+          npm ci
+          npm run smoke
+          npm run build
+      - name: Run the Sales import app.phar in PHP WebAssembly and bundle it for the browser
+        working-directory: examples/apps/sales-import/wasm
         run: |
           npm ci
           npm run smoke
@@ -119,6 +181,7 @@ jobs:
         run: |
           cp -R examples/apps/todo/wasm/dist _site/apps/todo/play
           cp -R examples/apps/approval/wasm/dist _site/apps/approval/play
+          cp -R examples/apps/sales-import/wasm/dist _site/apps/sales-import/play
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

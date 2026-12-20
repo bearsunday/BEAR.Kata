@@ -234,7 +234,7 @@ use BEAR\Dev\Story\StoryResource;
 
 require __DIR__ . '/vendor/autoload.php';
 
-$resource = StoryResource::create('MyVendor\Todo', 'test-hal-api-app');
+$resource = StoryResource::create('MyVendor\Todo', 'fake-hal-api-app');
 $try = static function (string $label, callable $call): void {
     try {
         $ro = $call();

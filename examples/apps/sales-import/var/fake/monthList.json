@@ -1,0 +1,86 @@
+{
+    "page": 1,
+    "lastPage": 2,
+    "months": [
+        {
+            "month": "2026-12",
+            "monthTotal": 64400
+        },
+        {
+            "month": "2026-11",
+            "monthTotal": 112860
+        },
+        {
+            "month": "2026-10",
+            "monthTotal": 118340
+        },
+        {
+            "month": "2026-09",
+            "monthTotal": 120370
+        },
+        {
+            "month": "2026-08",
+            "monthTotal": 95770
+        },
+        {
+            "month": "2026-07",
+            "monthTotal": 104440
+        },
+        {
+            "month": "2026-06",
+            "monthTotal": 99680
+        },
+        {
+            "month": "2026-05",
+            "monthTotal": 131590
+        },
+        {
+            "month": "2026-04",
+            "monthTotal": 110770
+        },
+        {
+            "month": "2026-03",
+            "monthTotal": 126300
+        },
+        {
+            "month": "2026-02",
+            "monthTotal": 106680
+        },
+        {
+            "month": "2026-01",
+            "monthTotal": 111920
+        },
+        {
+            "month": "2025-12",
+            "monthTotal": 103990
+        },
+        {
+            "month": "2025-11",
+            "monthTotal": 94190
+        },
+        {
+            "month": "2025-10",
+            "monthTotal": 135520
+        },
+        {
+            "month": "2025-09",
+            "monthTotal": 121170
+        },
+        {
+            "month": "2025-08",
+            "monthTotal": 116560
+        },
+        {
+            "month": "2025-07",
+            "monthTotal": 119800
+        },
+        {
+            "month": "2025-06",
+            "monthTotal": 109310
+        },
+        {
+            "month": "2025-05",
+            "monthTotal": 111790
+        }
+    ]
+}

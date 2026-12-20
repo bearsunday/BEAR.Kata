@@ -12,6 +12,7 @@ use BEAR\Kata\Service\SqlDateTime;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\StatusCode;
 
 use function gmdate;
 
@@ -58,7 +59,7 @@ class ArticlePublish extends ResourceObject
         if ($article->isPublished()) {
             // 409 Conflict: state-machine guard. The transition itself is the
             // resource's contract; "already in target state" is not a success.
-            $this->code = 409;
+            $this->code = StatusCode::CONFLICT;
             $this->body = [
                 'message' => 'Article is already published',
                 'id' => $id,
@@ -101,7 +102,7 @@ class ArticlePublish extends ResourceObject
             return $this;
         }
 
-        $this->code = 409;
+        $this->code = StatusCode::CONFLICT;
         $this->body = [
             'message' => 'Article is already published',
             'id' => $id,

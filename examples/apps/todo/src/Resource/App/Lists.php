@@ -8,6 +8,7 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Todo\Entity\TodoList;
 use MyVendor\Todo\Query\ListCommandInterface;
 use MyVendor\Todo\Query\ListQueryInterface;
@@ -56,7 +57,7 @@ class Lists extends ResourceObject
         assert($created !== null);
 
         $this->code = Code::CREATED;
-        $this->headers['Location'] = '/todos?listId=' . $created->listId;
+        $this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $created->listId;
         $this->body = ['listId' => $created->listId, 'listName' => $created->listName];
 
         return $this;

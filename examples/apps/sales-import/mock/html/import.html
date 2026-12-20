@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>取り込みの結果 - 店の売上の取り込み</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="importlist.html">店の売上の取り込み</a>
+    <nav>
+      <a href="importlist.html" class="goImportList" title="アプリを開いて最初に出る。">取り込みの一覧</a>
+    </nav>
+  </header>
+  <main>
+    <section class="Import">
+      <span class="importId" hidden>6a210253-7398-4ec3-a349-f4c951571754</span>
+      <h1 class="fileName">sales-20261216.csv</h1>
+      <dl>
+        <dt>上げた日時</dt>
+        <dd><time class="uploadedAt" datetime="2026-12-17T12:30:00Z">2026-12-17 21:30</time></dd>
+        <dt>状態</dt>
+        <dd class="importStatus">終わった</dd>
+        <dt>取り込んだ行</dt>
+        <dd class="importedCount">11</dd>
+        <dt>取り込み済みだった行</dt>
+        <dd class="duplicateCount">0</dd>
+        <dt>取り込めなかった行</dt>
+        <dd class="failedCount">7</dd>
+      </dl>
+
+      <h2>取り込めなかった行</h2>
+      <table>
+        <thead>
+          <tr><th>何行目</th><th>その行の中身</th><th>理由</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rowNumber">3</td>
+            <td><code class="rowText">2026-12-16,0001,2,ベーグル,0,0</code></td>
+            <td class="failReason">数量が 0 です。</td>
+          </tr>
+          <tr>
+            <td class="rowNumber">5</td>
+            <td><code class="rowText">2026-12-16,0001,3,アイスコーヒー,2,1100</code></td>
+            <td class="failReason">同じファイルの中で、同じ明細が 2 回目に出ました。</td>
+          </tr>
+          <tr>
+            <td class="rowNumber">7</td>
+            <td><code class="rowText">2026-12-32,0003,1,カフェモカ,2,1300</code></td>
+            <td class="failReason">売上日が日付として読めません。</td>
+          </tr>
+          <tr>
+            <td class="rowNumber">9</td>
+            <td><code class="rowText">2026-12-26,0003,3,カフェラテ,1,600</code></td>
+            <td class="failReason">売上日が今日より先です。</td>
+          </tr>
+          <tr>
+            <td class="rowNumber">11</td>
+            <td><code class="rowText">2026-12-16,0005,1,,1,550</code></td>
+            <td class="failReason">商品名が空です。</td>
+          </tr>
+          <tr>
+            <td class="rowNumber">13</td>
+            <td><code class="rowText">2026-12-16,0006,1,シナモンロール,1,350円</code></td>
+            <td class="failReason">金額が円の整数ではありません。</td>
+          </tr>
+          <tr>
+            <td class="rowNumber">15</td>
+            <td><code class="rowText">2026-12-16,0007,1,スコーン,1</code></td>
+            <td class="failReason">列が 6 つではありません。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <form method="get" action="importlist.html" class="doCancelImport">
+        <input type="hidden" name="importId" value="6a210253-7398-4ec3-a349-f4c951571754" class="importId">
+        <p>取り消すと、この取り込みで入った売上が、月の売上から消えます。元に戻せません。</p>
+        <button type="submit" title="終わった取り込みだけ。その取り込みで入った売上を月の売上から消し、取り込みも消す。元に戻せない。">取り込みを取り消す</button>
+      </form>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: 店の売上の取り込み</footer>
+</body>
+</html>

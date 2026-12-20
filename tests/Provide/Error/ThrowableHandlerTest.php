@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace BEAR\Kata\Provide\Error;
 
 use BEAR\Kata\Exception\ValidationException;
+use BEAR\Kata\Fake\FakeError;
+use BEAR\Kata\Fake\FakeTransfer;
 use BEAR\Resource\Code;
-use BEAR\Resource\ResourceObject;
-use BEAR\Sunday\Extension\Error\ErrorInterface;
-use BEAR\Sunday\Extension\Error\ThrowableHandlerInterface;
 use BEAR\Sunday\Extension\Router\RouterMatch as Request;
-use BEAR\Sunday\Extension\Transfer\TransferInterface;
 use PHPUnit\Framework\TestCase;
-use Throwable;
 
 /**
  * Integration tests: ValidationException → handler → response body.
@@ -25,7 +22,7 @@ final class ThrowableHandlerTest extends TestCase
     public function testAppThrowableHandlerSurfacesErrorsInJsonBody(): void
     {
         $transfer = new FakeTransfer();
-        $handler = new AppThrowableHandler($transfer, new FakeErrorInterface(), new ExceptionStatusMapper());
+        $handler = new AppThrowableHandler($transfer, new FakeError(), new ExceptionStatusMapper());
 
         $errors = ['email' => ['Invalid email address.']];
         $handler->handle(new ValidationException($errors), new Request());
@@ -41,7 +38,7 @@ final class ThrowableHandlerTest extends TestCase
     public function testAppThrowableHandlerOmitsErrorsWhenEmpty(): void
     {
         $transfer = new FakeTransfer();
-        $handler = new AppThrowableHandler($transfer, new FakeErrorInterface(), new ExceptionStatusMapper());
+        $handler = new AppThrowableHandler($transfer, new FakeError(), new ExceptionStatusMapper());
 
         $handler->handle(new ValidationException([]), new Request());
         $handler->transfer();
@@ -53,7 +50,7 @@ final class ThrowableHandlerTest extends TestCase
     public function testHtmlThrowableHandlerSurfacesErrorsInHtml(): void
     {
         $transfer = new FakeTransfer();
-        $handler = new HtmlThrowableHandler($transfer, new FakeErrorInterface(), new ExceptionStatusMapper());
+        $handler = new HtmlThrowableHandler($transfer, new FakeError(), new ExceptionStatusMapper());
 
         $handler->handle(
             new ValidationException(['email' => ['Invalid email address.']]),
@@ -66,38 +63,5 @@ final class ThrowableHandlerTest extends TestCase
         $view = (string) $transfer->captured->view;
         $this->assertStringContainsString('Validation failed.', $view);
         $this->assertStringContainsString('<li>Invalid email address.</li>', $view);
-    }
-}
-
-/** Fake TransferInterface that captures the transferred ResourceObject. */
-final class FakeTransfer implements TransferInterface
-{
-    public ResourceObject|null $captured = null;
-
-    public function __invoke(ResourceObject $ro, array $server): void
-    {
-        $this->captured = $ro;
-    }
-}
-
-/** Minimal fake ErrorInterface for the fallback path. */
-final class FakeErrorInterface implements ErrorInterface
-{
-    public function handle(Throwable $e, Request $request): ThrowableHandlerInterface
-    {
-        return new class implements ThrowableHandlerInterface {
-            public function handle(Throwable $e, Request $request): self
-            {
-                return $this;
-            }
-
-            public function transfer(): void
-            {
-            }
-        };
-    }
-
-    public function transfer(): void
-    {
     }
 }

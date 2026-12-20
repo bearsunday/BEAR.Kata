@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace BEAR\Kata\Interceptor;
 
 use BEAR\Csrf\Exception\ForbiddenException;
-use BEAR\Kata\Auth\Visitor;
 use BEAR\Kata\Fake\FakeUserModule;
 use BEAR\Kata\Injector;
+use BEAR\Kata\Service\Auth\Visitor;
 use BEAR\Resource\ResourceInterface;
 use PHPUnit\Framework\TestCase;
 

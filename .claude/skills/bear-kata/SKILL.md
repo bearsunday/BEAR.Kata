@@ -1,6 +1,6 @@
 ---
 name: bear-kata
-description: BEAR.Sunday実装の「型(Kata)」をソース索引から引く。「BEAR.Sundayで〜を実装したい」時に、どの正規形(canonical)ソースを真似し、どのテストで振る舞いを確認し、実装後にどうマスターを検証するかを案内する。Use when user says "ストーリーを渡されたら", "ストーリーからアプリを作って", "stories.md からアプリ", "〜をkataに従って実装してください", "kataに従って実装", "kata に従って", "BEAR.Sundayで〜を実装したい", "Kata", "ソース索引", "source index", "どのソースを見れば", "pager/HAL embed/streaming/PRG/Cacheable/CSRF/session cookie/OAuth/ファイルアップロード/イベントソーシング/defer/conditional request/content negotiation/PATCH/OPTIONS/form validation/FakeSqlQuery を実装", "wasm デモ", "ブラウザで動くデモ", or asks which BEAR.Sunday reference implementation to copy/follow for a feature.
+description: BEAR.Sunday実装の「型(Kata)」をソース索引から引く。「BEAR.Sundayで〜を実装したい」時に、どの正規形(canonical)ソースを真似し、どのテストで振る舞いを確認し、実装後にどうマスターを検証するかを案内する。Use when user says "ストーリーを渡されたら", "ストーリーからアプリを作って", "stories.md からアプリ", "〜をkataに従って実装してください", "kataに従って実装", "kata に従って", "BEAR.Sundayで〜を実装したい", "src にどのディレクトリを置くか", "Kata", "ソース索引", "source index", "どのソースを見れば", "pager/HAL embed/streaming/PRG/Cacheable/CSRF/session cookie/OAuth/ファイルアップロード/イベントソーシング/defer/conditional request/content negotiation/PATCH/OPTIONS/form validation/FakeSqlQuery を実装", "wasm デモ", "ブラウザで動くデモ", or asks which BEAR.Sunday reference implementation to copy/follow for a feature.
 user-invocable: true
 ---
 
@@ -22,7 +22,7 @@ user-invocable: true
 
 - 技術の質問（HTTP code、URL、テーブル、JSON、kata 名）を利用者にしない。聞くのは、利用者にしか決められず、あとで変えると高くつくこと（使う人と数、ログイン、データの共有・公開、お金、法律・個人情報）だけ。
 - それ以外は、既定を先に実装して「〜にしました。変えたいときは言ってください。」と平易な言葉で報告する。
-- 利用者に見えること（何）は `stories.md` の決まりに、実現の方法（どう）は `kata.md` に書く。確認するのは、手順 1 の `stories.md`、手順 4 のワイヤーフレーム、ストーリーに戻ったときの 3 回だけ。
+- 利用者に見えること（何）は `stories.md` の決まりに、実現の方法（どう）は `kata.md` に書く。確認するのは、手順 1 の `stories.md`、手順 3 の ALPS（書いた言語もここで聞く）、手順 4 のワイヤーフレーム、手順 5 の画面と見本データ、ストーリーに戻ったときの 5 回だけ。
 
 ## Kata を引く手順（6ステップ）
 
@@ -54,12 +54,13 @@ user-invocable: true
 
 この索引がカバーするBEAR.Sunday機能とカバーしない機能:
 
-**カバー済み（実装あり 59 Kata）:**
+**カバー済み（実装あり 61 Kata）:**
+- Structure: `src/` の直下の閉じた一覧（Resource / Entity / Service / Provide/<BEAR の役割> …）
 - Resource: GET/POST/PUT/DELETE, not-found, JSON Schema, HAL link/embed, crawl/DataLoader, state transition, error mapping
 - DB: BDR read/write, entity factory（`#[DbQuery(factory:)]`）, pager, natural key, link table, result projection
 - Cache: `#[Cacheable]`, `#[DonutCache]`, `#[CacheableResponse]`, `#[Purge]`, embed dependency, `fromAssoc`, 条件付きリクエスト/304
 - HTML: Page/Qiq detail/list, Markdown, PRG, 確認画面, session OAuth login, admin auth boundary
-- Runtime: stream, async/parallel, CLI, CSRF/Same-Origin, session cookie hardening, import-app, wasm demo（`?reset`）
+- Runtime: stream, async/parallel, CLI, batch（Command Resource）, CSRF/Same-Origin, session cookie hardening, import-app, wasm demo（`?reset`）
 - Event Sourcing: extraction, filter/replay, store, observation bridge
 - Deferred: `#[Defer]`, conditional defer
 - Tests: resource/page/hypermedia/fake/MySQL
@@ -74,10 +75,9 @@ user-invocable: true
 - `db-transactional` — `#[Transactional]`
 - `aop-validation-valid` — `#[Valid]` / `#[OnValidate]`（正規形は `json-schema-validation`）
 
-**external（外部参照実装 5 Kata — 型を読み取り再実装する）:**
+**external（外部参照実装 4 Kata — 型を読み取り再実装する）:**
 - `rate-limit-interceptor` — `#[RateLimiter]` × interceptor（429、総当たり対策。参照: apple-x-co/bear-app）
 - `resource-permission-authorization` — `#[RequiredPermission]` × AccessControl（RBAC/ACL。参照: apple-x-co/bear-app）
-- `batch-command-resource` — cron/queue workerをCommand Resource化（参照: apple-x-co/bear-app）
 - `signed-url-verification` — 有効期限付き署名URL（メール検証。参照: apple-x-co/bear-app）
 - `tool-use-instrument` — `#[Tool]` でResourceをLLM tool定義に（参照: bearsunday/BEAR.ToolUse）
 

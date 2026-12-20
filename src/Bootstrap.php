@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace BEAR\Kata;
 
-use BEAR\Kata\Auth\SessionCookie;
 use BEAR\Kata\Module\App;
+use BEAR\Kata\Service\Auth\RequestScheme;
+use BEAR\Kata\Service\Auth\SessionCookie;
 use BEAR\Resource\ResourceObject;
 use BEAR\Sunday\Extension\Application\AppInterface;
 use BEAR\Sunday\Extension\Router\RouterInterface;
@@ -28,7 +29,7 @@ final class Bootstrap
      */
     public function __invoke(string $context, array $globals, array $server): int
     {
-        (new SessionCookie())->configure($server, (string) getenv('CMS_ALLOWED_ORIGIN') ?: null);
+        (new SessionCookie(new RequestScheme()))->configure($server, (string) getenv('CMS_ALLOWED_ORIGIN') ?: null);
         $app = Injector::getInstance($context)->getInstance(AppInterface::class);
         assert($app instanceof App);
         if ($app->httpCache->isNotModified($server)) {

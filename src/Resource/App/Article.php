@@ -19,6 +19,7 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 use Ray\InputQuery\Attribute\Input;
 
 use function assert;
@@ -99,7 +100,7 @@ class Article extends ResourceObject
         }
 
         $this->code = Code::CREATED;
-        $this->headers['Location'] = '/article?id=' . $created->id;
+        $this->headers[ResponseHeader::LOCATION] = '/article?id=' . $created->id;
         $this->body = [
             'id' => $created->id,
             'slug' => $input->slug,

@@ -11,6 +11,7 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 
 use function assert;
 
@@ -55,7 +56,7 @@ class Author extends ResourceObject
         $created = $this->author->byEmail($email);
         assert($created !== null);
         $this->code = Code::CREATED;
-        $this->headers['Location'] = '/author?id=' . $created->id;
+        $this->headers[ResponseHeader::LOCATION] = '/author?id=' . $created->id;
         $this->body = ['id' => $created->id, 'email' => $email];
 
         return $this;

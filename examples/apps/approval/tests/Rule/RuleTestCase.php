@@ -36,10 +36,10 @@ abstract class RuleTestCase extends TestCase
     protected function injector(int $userId): InjectorInterface
     {
         if ($userId === 0) {
-            return Injector::getInstance('test-hal-api-app');
+            return Injector::getInstance('fake-hal-api-app');
         }
 
-        return Injector::getOverrideInstance('test-hal-api-app', new ActorModule($userId));
+        return Injector::getOverrideInstance('fake-hal-api-app', new ActorModule($userId));
     }
 
     protected function body(ResourceObject $ro, string $key): mixed

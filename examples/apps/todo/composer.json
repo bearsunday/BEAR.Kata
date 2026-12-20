@@ -9,14 +9,15 @@
         "bear/qiq-module": "^2.2",
         "bear/resource": "^1.37.1",
         "bear/sunday": "^1.6",
+        "koriym/http-constants": "^1.2",
         "ray/aura-sql-module": "^1.17",
         "ray/di": "^2.19",
         "ray/input-query": "^1.0",
         "ray/media-query": "^1.2.1"
     },
     "require-dev": {
+        "bear/coding-standard": "^0.2",
         "bear/devtools": "^1.9",
-        "doctrine/coding-standard": "^14.0",
         "doctrine/migrations": "^3.9",
         "phpunit/phpunit": "^11.5"
     },
@@ -57,7 +58,16 @@
             "@cs",
             "@test"
         ],
-        "serve":"php -S 127.0.0.1:8080 -t public",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "php -S 127.0.0.1:8080 -t public"
+        ],
+        "serve:fake": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv BEAR_CONTEXT=fake-html-app",
+            "php -S 127.0.0.1:8082 -t public"
+        ],
+        "clean:screens": "rm -rf var/tmp/screens && mkdir -p var/tmp/screens",
         "story:accept": "./vendor/bin/story-accept",
         "cs": "./vendor/bin/phpcs",
         "cs-fix": "./vendor/bin/phpcbf"
@@ -72,6 +82,8 @@
         "test": "Recreate the test database and run the tests",
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",
+        "serve:fake": "Start the built-in server at http://127.0.0.1:8082 on the data in var/fake, with no database; changes are not kept",
+        "clean:screens": "Empty var/tmp/screens before taking the screenshots of the built app",
         "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
         "cs": "Check the coding standard",
         "cs-fix": "Fix the coding standard"

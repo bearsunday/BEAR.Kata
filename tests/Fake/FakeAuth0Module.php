@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Fake;
 
-use BEAR\Kata\Auth\AuthInterface;
+use BEAR\Kata\Service\Auth\AuthInterface;
 use Ray\Di\AbstractModule;
 
 final class FakeAuth0Module extends AbstractModule

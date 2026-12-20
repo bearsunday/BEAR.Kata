@@ -108,7 +108,7 @@ asd --validate alps.json
 
 実際の出力は、5 件の `[S001]` の提案（各 2 行、URL つき）のあとに、この `✓` の行が出る。5 件の提案は `S001`（遷移に `doc` が無い）。`goListIndex` のように名前で足りる遷移なので、このアプリでは足していない。
 
-asd の版は [README の前提](README.md#前提)のとおり 2.4.0 を使う。
+asd の版は [README の前提](README.md#前提)のとおり 2.6.0 を使う。
 
 ### タグの綴りを検査する（W005）
 
@@ -197,7 +197,7 @@ PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `L
 ```php
 $this->todoCmd->complete($todoId, $this->clock->now());
 $this->code = Code::SEE_OTHER;
-$this->headers['Location'] = '/todo?todoId=' . $todo->todoId;
+$this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
 $this->body = [];
 ```
 
@@ -205,7 +205,7 @@ $this->body = [];
 
 ```php
 $this->code = Code::CREATED;
-$this->headers['Location'] = '/todos?listId=' . $created->listId;
+$this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $created->listId;
 $this->body = ['listId' => $created->listId, 'listName' => $created->listName];
 ```
 

@@ -12,7 +12,7 @@ composer プロジェクトと、Fake で動くモジュールを用意して、
 |---|---|
 | [`composer.json`](../composer.json)、[`.gitignore`](../.gitignore)、[`phpunit.xml.dist`](../phpunit.xml.dist)、[`phpcs.xml`](../phpcs.xml) | プロジェクトの設定 |
 | [`src/Bootstrap.php`](../src/Bootstrap.php)、[`src/Injector.php`](../src/Injector.php)、[`src/Module/App.php`](../src/Module/App.php) | アプリの入口 |
-| [`src/Module/AppModule.php`](../src/Module/AppModule.php)、[`src/Module/TestModule.php`](../src/Module/TestModule.php) | 本番と `test` の束縛 |
+| [`src/Module/AppModule.php`](../src/Module/AppModule.php)、[`src/Module/FakeModule.php`](../src/Module/FakeModule.php) | 本番と `fake` の束縛 |
 | [`src/Query/`](../src/Query) の 4 interface | 読み書きの契約 |
 | [`src/Entity/`](../src/Entity)、[`src/Factory/TodoFactory.php`](../src/Factory/TodoFactory.php) | 値の型と、行から作る工場 |
 | [`src/Service/`](../src/Service) | 時計と ID の interface と本物 |
@@ -37,14 +37,15 @@ kata は [`fake-sql-query`](../../../../kata/fake-sql-query.md)、[`db-entity-fa
     "bear/qiq-module": "^2.0",
     "bear/resource": "^1.37",
     "bear/sunday": "^1.6",
+    "koriym/http-constants": "^1.2",
     "ray/aura-sql-module": "^1.17",
     "ray/di": "^2.19",
     "ray/input-query": "^1.0",
     "ray/media-query": "^1.2"
 },
 "require-dev": {
+    "bear/coding-standard": "^0.2",
     "bear/devtools": "^1.9",
-    "doctrine/coding-standard": "^14.0",
     "doctrine/migrations": "^3.9",
     "phpunit/phpunit": "^11.5"
 },
@@ -178,17 +179,19 @@ Ray\Di\Exception\NotFound: MyVendor\Todo\Module\App
 </phpunit>
 ```
 
-[`phpcs.xml`](../phpcs.xml) は、PSR-12 と Doctrine Coding Standard を `src` と `tests` に適用する。このアプリのファイルをそのまま写す。
+[`phpcs.xml`](../phpcs.xml) は、PSR-12 と BEAR.Sunday Coding Standard（Doctrine Coding Standard に BEAR.Sunday の規則を足したもの）を `src` と `tests` に適用する。このアプリのファイルをそのまま写す。
 
-## 3. コンテキストと、`AppModule`・`TestModule`
+## 3. コンテキストと、`AppModule`・`FakeModule`
 
-コンテキスト `test-hal-api-app` は、`-` で分けた `test`・`hal`・`api`・`app` の 4 つを、右から順に重ねたものである。それぞれ、`MyVendor\Todo\Module\<Name>Module` を探し、無ければ `BEAR\Package\Context\<Name>Module` を使う。
+コンテキスト `fake-hal-api-app` は、`-` で分けた `fake`・`hal`・`api`・`app` の 4 つを、右から順に重ねたものである。それぞれ、`MyVendor\Todo\Module\<Name>Module` を探し、無ければ `BEAR\Package\Context\<Name>Module` を使う。
 
 | 部品 | 場所 | 役割 |
 |---|---|---|
 | `AppModule` | `src/Module/AppModule.php`（このアプリ） | DB、MediaQuery、JSON Schema、時計と ID |
 | `ApiModule`、`HalModule` | `BEAR\Package\Context\` | API の形、HAL の出力 |
-| `TestModule` | `src/Module/TestModule.php`（このアプリ） | Fake への差し替え |
+| `FakeModule` | `src/Module/FakeModule.php`（このアプリ） | Fake への差し替え |
+
+`fake` は、束縛の中身で付けた名前である。row を流すときのほか、10 章で DB なしに画面を開くとき（`composer serve:fake`）にも使う。
 
 [`AppModule`](../src/Module/AppModule.php) は、本番の束縛を持つ。
 
@@ -205,7 +208,7 @@ $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
 
 `JsonSchemaModule` の 2 つのディレクトリが、6 章の `var/json_schema` と `var/json_validate` である。`MediaQuerySqlModule` の `src/Query` から interface を拾い、`var/db/sql` の SQL につなぐ。
 
-[`TestModule`](../src/Module/TestModule.php) は、3 つを差し替える。
+[`FakeModule`](../src/Module/FakeModule.php) は、3 つを差し替える。
 
 ```php
 $this->bind(SqlQueryInterface::class)->to(FakeSqlQuery::class)->in(Scope::SINGLETON);
@@ -215,7 +218,7 @@ $this->bind(IdGeneratorInterface::class)->to(FakeIdGenerator::class)->in(Scope::
 
 `SqlQueryInterface` を差し替えるので、`DbQuery` の付いた interface は、SQL ファイルを読まずに `FakeSqlQuery` が答える。SQL ファイルは、この時点では存在しなくてよい。
 
-`AppModule` と `TestModule` は、それぞれ [`AppModule.php`](../src/Module/AppModule.php)・[`TestModule.php`](../src/Module/TestModule.php) に束縛の全体がある。上の抜粋のほかに足す束縛は無い。
+`AppModule` と `FakeModule` は、それぞれ [`AppModule.php`](../src/Module/AppModule.php)・[`FakeModule.php`](../src/Module/FakeModule.php) に束縛の全体がある。上の抜粋のほかに足す束縛は無い。
 
 ## 4. Query・Command の interface、Entity、`TodoFactory`
 
@@ -350,12 +353,12 @@ kata の `FakePages` を写すときは、`getNbPages()` があるかを確か�
 `Injector`（`BEAR\Package\Injector`）は、DI のコンパイル結果を `var/build/<context>/di` に出す。`Bootstrap` や `public/index.php` からアプリを起こしたときに出来る。
 
 ```bash
-php -r 'require "vendor/autoload.php"; MyVendor\Todo\Injector::getInstance("test-hal-api-app")->getInstance(BEAR\Sunday\Extension\Application\AppInterface::class);'
+php -r 'require "vendor/autoload.php"; MyVendor\Todo\Injector::getInstance("fake-hal-api-app")->getInstance(BEAR\Sunday\Extension\Application\AppInterface::class);'
 ls var/build
 ```
 
 ```text
-test-hal-api-app
+fake-hal-api-app
 ```
 
 `StoryResource::create()` は、プロセスごとの一時ディレクトリを使うので、story のテストだけでは `var/build` は出来ない。10 章で HTML の story を足すと、`html-app` も並ぶ。`.gitignore` には `var/tmp` も入れてあるが、`var/build` は別のディレクトリなので、別に書く。
@@ -368,7 +371,7 @@ test-hal-api-app
 #[Override]
 protected function newResource(): ResourceInterface
 {
-    return StoryResource::create('MyVendor\Todo', 'test-hal-api-app');
+    return StoryResource::create('MyVendor\Todo', 'fake-hal-api-app');
 }
 
 /** @param array<string, mixed> $body */
@@ -490,13 +493,13 @@ Time: 216ms; Memory: 14MB
 - **kata の `FakePages` を写して、ray/media-query 1.2.0 で動かす。** `getNbPages()` が無く、致命的エラーになる。
 - **`/var/build/` を `.gitignore` に入れ忘れる。** DI の結果がリポジトリに出る。
 - **時計を文字列で返す。** 実 DB で、列に 2 つの形が混ざる。`DateTimeImmutable` で返す。
-- **実 DB の story で、時計と ID を束縛し直し忘れる。** `hal-api-app` に `TestModule` は無いので、`SystemClock` と `UuidGenerator` が使われ、row の期待値が実行ごとに変わる。[9 章 8-1](09-sql.md#8-1-fake-だけを外す束縛)の `PersistedModule` に、時計と ID の束縛を足す。
+- **実 DB の story で、時計と ID を束縛し直し忘れる。** `hal-api-app` に `FakeModule` は無いので、`SystemClock` と `UuidGenerator` が使われ、row の期待値が実行ごとに変わる。[9 章 8-1](09-sql.md#8-1-fake-だけを外す束縛)の `PersistedModule` に、時計と ID の束縛を足す。
 
 ## 次の章へ
 
 次の章へ渡すもの。
 
-- `test-hal-api-app` で動くインジェクタ。`SqlQueryInterface` は `FakeSqlQuery`、時計は `2026-01-15T09:00:00Z`、ID は連番。
+- `fake-hal-api-app` で動くインジェクタ。`SqlQueryInterface` は `FakeSqlQuery`、時計は `2026-01-15T09:00:00Z`、ID は連番。
 - red になっている最初の row。
 - `Query`・`Command` の interface と `Entity`。リソースはこれを注入して使う。
 

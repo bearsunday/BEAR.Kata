@@ -186,12 +186,13 @@ private function toList(array $list): TodoList
 
 ## 6. 画面に見本の値を入れる
 
-4 章の `mock/html/` に出る値を、見本の値にそろえる。全部の行を並べなくてよい。決まりの境目が見える行を選ぶ。
+4 章の `mock/html/` に出る値を、見本の値にそろえる。一覧の画面には、見本の行を全部（1 ページ分）並べる。1 ページの件数を利用者に見せ、10 章でできた画面とスクリーンショットをそのまま見比べるためである。
 
 | 画面 | 見本 | 出す行 |
 |---|---|---|
-| [`listindex.html`](../mock/html/listindex.html) | `listIndex.json` | 8 件のうち 3 件。「Work」18、「Personal」7、全部完了の「Moving」0 |
-| [`todolist.html`](../mock/html/todolist.html) | `todoList.json` | 「Work」の ToDo。題名・期日・優先度は見本の行の値 |
+| [`listindex.html`](../mock/html/listindex.html) | `listIndex.json` | 8 件すべて。「Work」18、「Personal」7、全部完了の「Moving」0 など |
+| [`todolist.html`](../mock/html/todolist.html) | `todoList.json` | 「Work」の 1 ページ目の 20 件（終わっていないもの 18、終わったもの 2）。題名・期日・優先度は見本の行の値 |
+| [`todolist-empty.html`](../mock/html/todolist-empty.html) | `list.jsonl` の「Someday」 | ToDo の無いリスト。一覧は空で、ページは 1 / 1 |
 
 見本に無い値を画面に書かない。画面に入れたい値が見本に無いなら、`bin/gen-fake.php` に行を足す。
 
@@ -230,7 +231,24 @@ lists=8 todos=50
 
 値を入れた `mock/html/*.html` の、全部の画面のスクリーンショットを撮って、利用者に見せる。利用者が画面とデータを最初に目にする時である。一覧が空の画面も見せる。「こんな画面ではない」と言われたら、1 章に戻る。
 
-承認されたら、見せたスクリーンショットを `mock/approved/` に置く。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。スキーマ、骨組み、リソースは、この承認のあとに作る。
+`mock/html/` はワイヤーフレームの `level2.css` を読み、各要素に ALPS の名前を出す（4 章）。そのまま撮ると名前が写るので、ラベルの無い `level3.css` に差し替えた一時コピーを `mock/html/` の中に作って撮り（相対パスの CSS が変わらない）、撮ったら消す。途中で止まって一時コピーが残っても、次に流したときに最初の行で消える。
+
+```bash
+CHROME=${CHROME_PATH:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+rm -rf mock/preview mock/html/_level3-*.html && mkdir -p mock/preview
+for f in mock/html/*.html; do
+  n=$(basename "$f" .html)
+  sed 's#\.\./css/level2\.css#../css/level3.css#' "$f" > "mock/html/_level3-$n.html"
+  "$CHROME" --headless=new --screenshot="mock/preview/$n.png" --window-size=1000,2400 \
+    "file://$PWD/mock/html/_level3-$n.html"
+  rm "mock/html/_level3-$n.html"
+done
+comm -3 <(ls mock/html | sed 's/\.html$//') <(ls mock/preview | sed 's/\.png$//')   # 出力なし
+```
+
+Chrome の場所は `CHROME_PATH` で変えられる（Linux なら `google-chrome` など）。最後の `comm` が画面の名前を出したら、その画面は撮れていない。承認に出す前に撮り直す。撮った画像を開いて、ページの下が切れていないことも確かめる。切れていたら `--window-size` の高さを上げる。
+
+承認されたら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。できあがった画面は、最後にこれと見比べる（手順書の[手順 10](../../../../docs/ja/story-driven.md#step-10)）。`mock/approved/` はコミットしない（`.gitignore` の `/mock/approved/`）。スキーマ、骨組み、リソースは、この承認のあとに作る。
 
 ## つまずきやすい所
 
@@ -246,6 +264,6 @@ lists=8 todos=50
 - `var/fake/list.jsonl` と `var/fake/todo.jsonl`。7 章の `FakeSqlQuery` と、9 章の seed の入力になる。
 - `listIndex.json` と `todoList.json`。6 章でスキーマの形を観察する。
 - フィールド名は ALPS の id と同じなので、スキーマの項目名と一致する。
-- 利用者が承認したスクリーンショット（`mock/approved/`）。
+- 利用者が承認したスクリーンショット（`mock/approved/`、コミットしない）。
 
 [06. JSON Schema](06-json-schema.md)へ進む。

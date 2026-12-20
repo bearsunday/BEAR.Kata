@@ -7,6 +7,7 @@ namespace BEAR\Kata\Resource\Page;
 use BEAR\Kata\Entity\Author as AuthorEntity;
 use BEAR\Kata\Query\AuthorQueryInterface;
 use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\StatusCode;
 
 /** @property array{message: string}|array{author: AuthorEntity} $body */
 class Author extends ResourceObject
@@ -20,7 +21,7 @@ class Author extends ResourceObject
     {
         $author = $this->author->item($id);
         if ($author === null) {
-            $this->code = 404;
+            $this->code = StatusCode::NOT_FOUND;
             $this->body = ['message' => 'Author not found'];
 
             return $this;

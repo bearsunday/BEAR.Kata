@@ -6,12 +6,13 @@ namespace MyVendor\Approval\Resource\Page;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceInterface;
-use MyVendor\Approval\Resource\AbstractPageForward;
+use BEAR\Resource\ResourceObject;
+use Koriym\HttpConstants\ResponseHeader;
 
 use function is_resource;
 use function stream_get_contents;
 
-class Attachment extends AbstractPageForward
+class Attachment extends ResourceObject
 {
     private const string BINARY = 'application/octet-stream';
 
@@ -25,14 +26,17 @@ class Attachment extends AbstractPageForward
     {
         $app = $this->resource->get('app://self/attachment', ['attachmentId' => $attachmentId]);
         if ($app->code !== Code::OK || ! is_resource($app->body)) {
-            return $this->forward($app);
+            $this->code = $app->code;
+            $this->body = $app->body;
+
+            return $this;
         }
 
         $this->view = (string) stream_get_contents($app->body);
-        $this->headers['Content-Type'] = self::BINARY;
-        $this->headers['Content-Length'] = $app->headers['Content-Length'];
-        $this->headers['Content-Disposition'] = $app->headers['Content-Disposition'];
-        $this->headers['X-Content-Type-Options'] = 'nosniff';
+        $this->headers[ResponseHeader::CONTENT_TYPE] = self::BINARY;
+        $this->headers[ResponseHeader::CONTENT_LENGTH] = $app->headers[ResponseHeader::CONTENT_LENGTH];
+        $this->headers[ResponseHeader::CONTENT_DISPOSITION] = $app->headers[ResponseHeader::CONTENT_DISPOSITION];
+        $this->headers[ResponseHeader::X_CONTENT_TYPE_OPTIONS] = 'nosniff';
 
         return $this;
     }

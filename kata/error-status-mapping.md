@@ -164,13 +164,13 @@ public function handleRequestException(
 - [`src/Provide/Error/HtmlThrowableHandler.php`](../src/Provide/Error/HtmlThrowableHandler.php)
 - [`src/Provide/Error/AppErrorPage.php`](../src/Provide/Error/AppErrorPage.php)
 - [`src/Module/AppErrorModule.php`](../src/Module/AppErrorModule.php)
-- [`src/Validation/JsonSchemaRequestExceptionHandler.php`](../src/Validation/JsonSchemaRequestExceptionHandler.php)
+- [`src/Provide/Error/JsonSchemaRequestExceptionHandler.php`](../src/Provide/Error/JsonSchemaRequestExceptionHandler.php)
 
 ## Tests
 
 - [`tests/Provide/Error/ExceptionStatusMapperTest.php`](../tests/Provide/Error/ExceptionStatusMapperTest.php)
 - [`tests/Provide/Error/ThrowableHandlerTest.php`](../tests/Provide/Error/ThrowableHandlerTest.php)
-- [`tests/Validation/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Validation/JsonSchemaRequestExceptionHandlerTest.php)
+- [`tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php)
 
 ## Key points
 

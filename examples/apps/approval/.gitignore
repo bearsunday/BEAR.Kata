@@ -7,10 +7,13 @@
 /var/db/*.sqlite3
 /tests/Http/log/
 /var/build/
-/docs/stories/
+/docs/
+/alps.html
 /autoload.php
 /preload.php
 /app.phar
 /wasm/node_modules/
 /wasm/dist/
 /wasm/persist/
+/mock/preview/
+/mock/approved/

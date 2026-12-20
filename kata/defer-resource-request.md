@@ -98,6 +98,18 @@ public function flush(): void
 }
 ```
 
+### アプリでの使い方 — バッチの応答のあとで後始末する
+
+[店の売上の取り込み](../examples/apps/sales-import/README.md)の取り込みのバッチは、毎回の実行の応答のあとで、終わった取り込みのファイルの中身を消す。消し損ねても次の回で消えるので、at-most-once で足りる。follow-up は `command://` の Command Resource:
+
+```php
+#[Defer(['doPurgeImportFiles'])]
+#[Link(rel: 'doPurgeImportFiles', href: 'command://self/purge-import-files', method: 'post')]
+public function onPost(): static
+```
+
+バッチのコンテキストでは `DeferModule` を使わず、応答の transfer を `DeferTransfer` に渡す `CommandResponder` を束縛する（[`batch-command-resource`](./batch-command-resource.md)）。テストは `post` のあとで `DeferInterface::flush()` を呼んで、後始末が応答のあとに走ることを確かめる。
+
 ## Naming
 
 `#[Defer]` に渡すrelは同じ method の `#[Link]` relと一致させる（無ければ `LinkRelNotFoundException`）。`#[Link]` relはALPS Choreography層の遷移動詞で命名する（`goArticleList`, `doCreateArticle` 等）— `#[Embed]` のTaxonomy名詞と混ぜない。
@@ -120,10 +132,15 @@ public function flush(): void
 - [`tests/Fake/Defer/Resource/App/Article.php`](../tests/Fake/Defer/Resource/App/Article.php)
 - [`tests/Fake/Defer/Resource/App/Publish.php`](../tests/Fake/Defer/Resource/App/Publish.php)
 - [`tests/Fake/Defer/SpyDefer.php`](../tests/Fake/Defer/SpyDefer.php)
+- [`examples/apps/sales-import/src/Resource/Command/RunImports.php`](../examples/apps/sales-import/src/Resource/Command/RunImports.php) — アプリでの `#[Defer]`
+- [`examples/apps/sales-import/src/Resource/Command/PurgeImportFiles.php`](../examples/apps/sales-import/src/Resource/Command/PurgeImportFiles.php) — follow-up
+- [`examples/apps/sales-import/src/Module/AppModule.php`](../examples/apps/sales-import/src/Module/AppModule.php) — `installDefer()`
+- [`examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php)
 
 ## Tests
 
 - [`tests/Resource/App/DeferTest.php`](../tests/Resource/App/DeferTest.php)
+- [`examples/apps/sales-import/tests/Rule/RunImportsTest.php`](../examples/apps/sales-import/tests/Rule/RunImportsTest.php) — `testTheFileOfAFinishedImportIsDeletedAfterTheRun`
 
 ## Key points
 

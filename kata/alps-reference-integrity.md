@@ -6,9 +6,35 @@
 - **Status:** `support`
 - **Aliases:** ALPS, reference integrity, drift, SSOT, allowlist, 参照整合, ドリフト
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/apidoc.html
-- **Use when:** `#[Alps]` の参照が profile からずれたまま残るのを防ぎたい時。
+- **Use when:** `#[Alps]` の参照が profile からずれたまま残るのを防ぎたい時。ALPS の遷移と状態が、どのリソースのどのメソッドで実装されているかを、漏れも重なりもなく引けるようにしたい時。
 
 ## 例
+
+### 位置づけ — `#[Alps]` は何を宣言するか
+
+`#[Alps('id')]` は、リソースやメソッドが ALPS のどの状態・遷移を実装しているかを宣言する。実行時の振る舞いは何も変えない。エージェントやツールが ALPS の語からコードを引くための索引で、ApiDoc は operationId にこの id を使う。索引なので、合っていることと、漏れがないことの両方をテストで保つ（下の差集合と完全性の検査）。
+
+### 付け方 — クラスに状態、メソッドに遷移
+
+App のリソースのクラスに状態の id を、メソッドに遷移の id を付ける。メソッドでは `#[Alps]` を最初の属性にする:
+
+```php
+#[Alps('ImportList')]
+class Imports extends ResourceObject
+{
+    #[Alps('goImportList')]
+    #[Link(rel: 'goImport', href: 'app://self/import{?importId}')]
+    #[JsonSchema('importList.json')]
+    public function onGet(int $page = 1): static
+
+    #[Alps('doUploadSales')]
+    #[Transactional]
+    #[JsonSchema(schema: 'importRef.json')]
+    public function onPost(/* ... */): static
+}
+```
+
+クラス名は URL に従い、ALPS の id に合わせない（`Imports` は `/imports`、状態は `ImportList`）。URL はエンジニアリングの外で決まることが多く、宣伝用の URL が要るときはルーターで写す。ALPS の id とクラス名を結ぶのは `#[Alps]` の役目で、名前を揃えることではない。遷移だけを受け持つリソース（`ImportCancel` の `onDelete`）は、GET が無いのでクラスには付けない。
 
 ### 走査 — `src/` の `#[Alps('id')]` を reflection で集める
 
@@ -32,7 +58,7 @@ autoload できないファイルがあると、その中の参照が見えな�
 
 ### 差集合 — profileに実在しないidを見つける
 
-`var/alps/profile.json` の `descriptor[].id` と比較する。allowlistで説明できるのは「そのidの宣言箇所が**すべて** cache showcase配下」のときだけ:
+`alps.json` の `descriptor[].id` と比較する。allowlistで説明できるのは「そのidの宣言箇所が**すべて** cache showcase配下」のときだけ:
 
 ```php
 foreach ($this->referencedIdsByFile() as $id => $files) {
@@ -52,7 +78,7 @@ $this->assertSame([], $unexplained, '...');
 
 ### allowlist — idだけでは判定しない
 
-allowlistは「黙らせる」ためではなく「意図的にprofile外」と言えるものだけを列挙する。`Cache\*` 名前空間はcache属性の見せ方に特化したshowcaseで、そこで宣言されるidのうちshowcase専用の状態・遷移は、`profile.json` 自身の `doc` が "Covers articles, categories, tags, authors and media" と明言する本流のCMS意味論に含まれない。allowlistに入れるのはそのidだけで、`Cache\Author` / `Cache\Tag` のクラスに付いた `Author` / `Tag` のようにprofileで解決するidは入れない:
+allowlistは「黙らせる」ためではなく「意図的にprofile外」と言えるものだけを列挙する。`Cache\*` 名前空間はcache属性の見せ方に特化したshowcaseで、そこで宣言されるidのうちshowcase専用の状態・遷移は、`alps.json` 自身の `doc` が "Covers articles, categories, tags, authors and media" と明言する本流のCMS意味論に含まれない。allowlistに入れるのはそのidだけで、`Cache\Author` / `Cache\Tag` のクラスに付いた `Author` / `Tag` のようにprofileで解決するidは入れない:
 
 ```php
 private const CACHE_SHOWCASE_GAP = [
@@ -89,6 +115,34 @@ foreach (self::CACHE_SHOWCASE_GAP as $id) {
 }
 ```
 
+### 完全性 — 遷移と状態がそれぞれ 1 か所にある
+
+差集合は「付いている id が profile にある」ことしか見ない。索引として引けるには、逆向きも要る。[店の売上の取り込み](../examples/apps/sales-import/README.md)のテストは、`alps.json` から遷移（`type` のある descriptor）と状態（遷移の `rt`）を集め、次の 3 つを確かめる:
+
+- 遷移はどれも、App のリソースのちょうど 1 つのメソッドに付いている（0 なら漏れ、2 以上なら重なり）。
+- `onGet` を持つ App のリソースのクラスは、状態の id をちょうど 1 つ持つ。
+- 状態はどれも、ちょうど 1 つのクラスに付いている。
+
+```php
+public function testEveryTransitionIsOnExactlyOneAppMethod(): void
+{
+    $counts = array_count_values($this->alpsIdsOfAppMethods());
+    $wrong = [];
+    foreach ($this->transitions() as $transition) {
+        $count = $counts[$transition] ?? 0;
+        if ($count === 1) {
+            continue;
+        }
+
+        $wrong[] = sprintf('%s on %d methods', $transition, $count);
+    }
+
+    $this->assertSame([], $wrong);
+}
+```
+
+同じテストは、`#[Link]` の rel とテンプレートの `class` も profile の id と照らす。`src/Resource/Command` のように、利用者がリンクでたどらないリソースには `#[Alps]` を付けない。
+
 ### 空虚防止 — profileやsrc走査が壊れていないか
 
 profileのJSONパースが壊れた、または `src/` の走査先が空になったら、上の2つのassertは両方 `[] === []` になり常にgreenになる。最低件数のlower boundで空虚化を検出する:
@@ -116,20 +170,25 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 ## 着手前チェック（Before）
 
-- [ ] `npm run alps:validate`（`asd --validate var/alps/profile.json`）はprofile単体の構文しか見ない — コード側の参照はチェックしないと理解したか。リポジトリ直下の `vendor/bin/asd` は位置引数しか受けない別実装で、`--validate` を渡しても検証せず図を生成するだけ。
+- [ ] `npm run alps:validate`（`asd --validate alps.json`）はprofile単体の構文しか見ない — コード側の参照はチェックしないと理解したか。リポジトリ直下の `vendor/bin/asd` は位置引数しか受けない別実装で、`--validate` を渡しても検証せず図を生成するだけ。
 - [ ] `vendor/bin/apidoc audit`（BEAR.ApiDoc）に頼れないと理解したか — 見るのは `#[Alps]` が付いているかだけで、idがprofileにあるかは見ない。指摘があっても終了コードは0なので、CIを止めるゲートにもならない。だからこの検査はテストに置く。
 - [ ] allowlistに入れてよいのは「理由を1文で説明できるもの」だけと決めたか（「いま落ちているのを黙らせるため」は不可）。
+- [ ] `#[Alps]` は実行時の振る舞いを変えず、ALPS からコードを引く索引だと理解したか。状態はクラス、遷移はメソッドの最初の属性に付け、クラス名は URL に従うと決めたか。
 - [ ] 新しい `tests/<Dir>/` を作ったら `phpunit.xml.dist` の `<testsuites>` にその directory を追加したか。登録を忘れると `vendor/bin/phpunit`（デフォルト実行）がそのディレクトリを一切走らせず、このテストは書いた瞬間から誰にも実行されない「存在しない検査」になる。
 
 ## Source
 
-- [`var/alps/profile.json`](../var/alps/profile.json)
+- [`alps.json`](../alps.json)
 - [`tests/Alps/AlpsReferenceIntegrityTest.php`](../tests/Alps/AlpsReferenceIntegrityTest.php)
 - [`phpunit.xml.dist`](../phpunit.xml.dist) — `tests/Alps` を `<testsuites>` に登録する側
+- [`examples/apps/sales-import/alps.json`](../examples/apps/sales-import/alps.json) — アプリの profile
+- [`examples/apps/sales-import/src/Resource/App/Imports.php`](../examples/apps/sales-import/src/Resource/App/Imports.php) — クラスに状態、メソッドに遷移
+- [`examples/apps/sales-import/tests/Alps/AlpsReferenceTest.php`](../examples/apps/sales-import/tests/Alps/AlpsReferenceTest.php) — 完全性の検査
 
 ## Tests
 
 - [`tests/Alps/AlpsReferenceIntegrityTest.php`](../tests/Alps/AlpsReferenceIntegrityTest.php)
+- [`examples/apps/sales-import/tests/Alps/AlpsReferenceTest.php`](../examples/apps/sales-import/tests/Alps/AlpsReferenceTest.php)
 
 ## Key points
 
@@ -146,6 +205,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 - [ ] `src/` の `#[Alps]` 参照がすべてprofileに存在するか、allowlistで1件ずつ説明できる。
 - [ ] `tests/Alps/AlpsReferenceIntegrityTest.php` 相当が green。
+- [ ] 遷移はどれもちょうど 1 つのメソッドに、状態はどれもちょうど 1 つのクラスにあり、`onGet` を持つ App のリソースはどれも状態の id を 1 つ持つ（`AlpsReferenceTest.php` 相当が green）。
 
 ## See also
 
