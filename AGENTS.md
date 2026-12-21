@@ -73,5 +73,5 @@
 
 - Use English commit messages.
 - Keep commits scoped to one logical phase.
-- Add a sample app under `examples/apps/` in two PRs: first the app and its CI workflow, then Pages and the Kata docs (`docs/`, `kata/`, the apps tables). CodeRabbit on GitHub reviews at most 100 files per PR; `sales-import` had 148. Generated files and the artifacts the user approves are already outside its reviews (`.coderabbit.yaml`).
+- Add a sample app under `examples/apps/` in two PRs: first the app and its CI workflow, then Pages and the Kata docs (`docs/`, `kata/`, the apps tables). CodeRabbit on GitHub reviews at most 100 files per PR. Generated files and the artifacts the user approves are already outside its reviews (`.coderabbit.yaml`).
 - Do not add `codex`, `[codex]`, or other Codex branding to PR, issue, or commit titles.
