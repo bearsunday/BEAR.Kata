@@ -40,7 +40,7 @@
 
 rollbackが起きるのは `PDOException` throw時で、`RollbackException` へ包み直される。ほかの例外では rollback も commit もせず、トランザクションを開いたまま例外が抜ける（Ray.AuraSqlModule 1.17.1 で、`RuntimeException` のあとも `inTransaction()` が true で、書いた行が接続に残った）。AuraSqlModule系のbindingにinterceptorが含まれる。
 
-どの例外でも rollback する境界が要るときは、Service のメソッドで `ExtendedPdoInterface` を使って書ける（`RuntimeException` のあと `inTransaction()` が false で、書いた行が 0 になることを確かめた）。この境界は `#[Transactional]` の代わりなので、そのメソッドに `#[Transactional]` を付けない — 付けると interceptor が先にトランザクションを始め、例の `beginTransaction()` が `PDOException`（There is already an active transaction）で落ちる:
+どの例外でも rollback する境界が要るときは、Service のメソッドで `ExtendedPdoInterface` を使って書ける（`RuntimeException` のあと `inTransaction()` が false で、書いた行が 0 になることを確かめた）。この境界は `#[Transactional]` の代わりなので、そのメソッドにも、それを呼ぶリソースのメソッドにも `#[Transactional]` を付けない — 付けると interceptor が先に同じ接続でトランザクションを始め、例の `beginTransaction()` が `PDOException`（There is already an active transaction）で落ちる:
 
 ```php
 $this->pdo->beginTransaction();
