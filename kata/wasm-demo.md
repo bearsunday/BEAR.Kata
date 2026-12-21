@@ -178,7 +178,7 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
 
 ## See also
 
-- [ストーリーから BEAR.Sunday アプリを作る（完成後: ブラウザで試せるようにする）](../docs/ja/story-driven.md#demo)
+- [ストーリーから BEAR.Sunday アプリを作る（完成後: 試してもらい、終わり方を選んでもらう）](../docs/ja/story-driven.md#demo)
 - [公開するサイトの形](../docs/ja/story-driven.md#site) — `/`・`/play/`・`/apidoc/`・`/storydoc/`
 - [`app-readme`](./app-readme.md) — アプリの README
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — ページの POST を守る

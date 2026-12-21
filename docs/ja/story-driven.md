@@ -313,10 +313,12 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    Editing alps.json at http://127.0.0.1:<ポート>/?token=<token>
    ```
    - 渡すのは、表示された URL の末尾に `&label=title` を足した URL（図と表に `title` を出す）。`token` の無い URL は 403（`Open the editor from the URL that asd --edit printed.`）になる。一度開いたブラウザは、cookie で通る。
+   - 渡す前に、渡す URL を自分で開いて確かめる。`curl -s -o /dev/null -w '%{http_code}\n' '<渡す URL>'` が `200` なら開ける。`token` が無いと `403`、エディタが止まっていると `000` になる。`--listen` を付けたときは、利用者に渡す VPN のアドレスの URL で確かめる。
    - 既定では、同じ機械からしか開けない。利用者がほかの端末から開くときは、`--listen <VPN のアドレス>:<ポート>` を付ける。条件は[開発機のアプリを、利用者の端末から開いてもらう](#remote)と同じで、`0.0.0.0` で待たない。
    - 利用者には「Preview で開きます。変えたいところがあれば、F8 で編集に切り替えて直し、Save を押してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。
    - 保存されると、`var/tmp/asd-edit.log` に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
-   - 終わったら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。止めると URL は開けなくなる。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
+   - 利用者の返事（承認か直し）が来るまで止めない。止めると URL は開けなくなる。返事が来たら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
+   - 開けないと言われたら、確かめた URL と同じかを聞き、それでも開けなければ、下の Share URL の形に切り替える。
 
    開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。返ってきた URL は、`#profile=` のあとを戻して `alps.json` との差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
    ```bash
@@ -659,6 +661,15 @@ composer test                          # OK (61 tests, 276 assertions)
 
 `docs/stories/index.md` の末尾が `## Unfollowed Transitions (0)`（どの遷移も、400 未満で終わる row にたどられている）で、`grep -c Untagged docs/stories/index.md` が 0（`flow` の無い row が無い）であること。
 
+テンプレートの `class` が、ALPS の id だけであることを確かめる。手順 4 の `comm` は `mock/` しか見ないので、テンプレートを書くときに足した名前は、ここで初めて見つかる。
+
+```bash
+tclasses() { grep -rhoE "class=(\"[^\"]*\"|'[^']*')" templates | sed -E "s/^class=.//;s/.$//" | tr ' ' '\n' | grep -v '^$' | sort -u; }
+comm -23 <(tclasses) <(jq -r '.alps.descriptor[].id' alps.json | sort -u)   # allowlist に置いた名前のほかは出力なし
+```
+
+出た名前が画面に出る意味（項目、空の一覧の文、入力の誤りの文）なら、ALPS に足し、`mock/` の `class` にも足して（→ 手順 3、手順 4）、最終報告に書く。ストーリーの外の画面（試用のサインインなど）の名前は ALPS に入れず、[`alps-reference-integrity`](../../kata/alps-reference-integrity.md) のテストの allowlist に、理由と一緒に置く。出てよいのは、この allowlist の名前だけである。
+
 4xx の画面を、`composer serve` で動かしたアプリで確かめる。次の 4 つは、どれも応答が 4xx で、利用者の言語の理由の 1 文と一覧へのリンクがあり、`.php`・`/vendor/`・`vnd.error` を含まないこと。`/` が最初の画面へ 303 で移ること。`probe` は、全部を満たすと `ok` を出す。つながらないときや、どれかが外れたときは、外れたものを出して止まる。禁じた文字列が 0 件なだけでは、合格にしない（つながらなくても 0 件になる）。
 
 ```bash
@@ -696,6 +707,7 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 | 兆候 | 戻り先 |
 |---|---|
 | 303・201 の応答の body に PHP の警告が出ている | 手順 10 のテンプレート（下の B10）。**警告があっても、ステータスの row は通る**ので、エラーハンドラで例外にしておく |
+| テンプレートの `class` に、ALPS に無い名前がある | 手順 3 で ALPS に足し、手順 4 の `mock/` にも足す |
 | HTML で `LinkRelException`（ページが出さないリンク） | その row を `apiOnly()` に移す（手順 8） |
 | 書き込みの応答の形・パスが、API と HTML で食い違う | 手順 3（303 + Location、専用のパス）。row は手順 8 で直す |
 | 画面にストーリーに無い操作がほしくなる | → 手順 1、利用者に提案 |
@@ -703,13 +715,20 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 **実例**: `src/Resource/Page/`、`templates/`、`tests/Http/html-index.php`、[10 章](../../examples/apps/todo/tutorial/10-pages.md)。
 
 <a id="demo"></a>
-## 完成後: ブラウザで試せるようにする（任意）
+## 完成後: 試してもらい、終わり方を選んでもらう
 
-利用者が「自分の端末で触りたい」と言ったときだけ作る。手順 1〜10 には入らない。アプリを 1 つの phar にまとめ、PHP WebAssembly で利用者のブラウザの中で動かす。データはそのブラウザに残り、`play/?reset` を開くと初めのデータに戻る。作り方と確かめ方は [`wasm-demo`](../../kata/wasm-demo.md) にある。
+最終報告のあと、できたアプリを利用者に触ってもらう。原則 4 の 5 回の確認には数えない。
 
-- 使えるのは SQLite と一部の拡張だけである。外のサービスとつなぐアプリは、デモで何に代えるかを既定で決め、最終報告に書く。
+1. 利用者の端末から開発機に届くなら（VPN など）、開発機で動かしたアプリを開いてもらう（[開発機のアプリを、利用者の端末から開いてもらう](#remote)）。届かなければ、この 1 は飛ばす。
+2. 次のどちらにするかを、利用者に選んでもらう。ボタンを出せるクライアントでは、ボタンにする。
+   - **終了**: 開発機のサーバーを止める。
+   - **ブラウザで動く形にして公開する**: 下のデモを作り、[公開するサイトの形](#site)で公開する。
+
+ブラウザで動く形は、アプリを 1 つの phar にまとめ、PHP WebAssembly で利用者のブラウザの中で動かす。手順 1〜10 には入らない。データはそのブラウザに残り、`play/?reset` を開くと初めのデータに戻る。作り方と確かめ方は [`wasm-demo`](../../kata/wasm-demo.md) にある。
+
+- 使えるのは SQLite と一部の拡張だけである。外のサービスと、ブラウザの中に無いもの（cron、メール）は、デモで何に代えるかを既定で決め、最終報告に書く。sales-import は、上げる要求の応答のあとで取り込みを 1 回動かし、メールの代わりにログに書く（[`kata.md`](../../examples/apps/sales-import/kata.md) のデモの行）。
 - 報告には、デモとリセットの 2 つの URL を並べて書く。
-- どこかに公開する（GitHub Pages などに置く）のは、利用者に頼まれたときだけにする。公開するときは、[公開するサイトの形](#site)にする。
+- 公開する（GitHub Pages などに置く）のは、利用者が選んだときだけにする。
 
 <a id="site"></a>
 ### 公開するサイトの形
@@ -720,7 +739,7 @@ GitHub Pages などに公開するときは、次の 4 つの場所を持つサ�
 |---|---|---|
 | `/` | 何のアプリかの 1 段落と、ほかの 3 つ・ALPS の図・リポジトリへのリンク | `docs/index.md`（手書き、英語）を Jekyll で `index.html` にする |
 | `/play/` | ブラウザで動くデモ。隣に `/play/?reset` のリンクを置く | [`wasm-demo`](../../kata/wasm-demo.md) の `wasm/dist/` を写す |
-| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require-dev に入れ、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
+| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require に入れ（`src/` の `#[Alps]` がこのパッケージの属性なので、require-dev では、dev の依存を外した phar で要求が失敗する）、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
 | `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg alps.json` で作る |
 
 ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下に置く。Story Docs のページは、図を `../alps.html` で指す。

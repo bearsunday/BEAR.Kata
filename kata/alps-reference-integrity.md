@@ -199,6 +199,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 - allowlistを「いま落ちているものを黙らせるため」に使わない — 1件ごとに理由（なぜprofile外で正しいか）が言えるものだけを入れる。理由が言えない参照は `#[Alps]` 側を直すか、profileにdescriptorを足す。
 - allowlistをidの集合としてだけ扱わない — 同じidがcache showcaseの外で使われたら素通りする。宣言箇所が `src/Resource/App/Cache/` 配下であることまで条件にする。
 - `src/` の走査をテキストやトークンで書かない — 定数で書いたidを解決できず、正しい参照を未解決として報告するか、見逃す。
+- `bear/api-doc` を `require-dev` に置かない — `#[Alps]` はこのパッケージの属性で、dev の依存を外すと、属性を読む要求が失敗する（sales-import の phar では POST が 503、Kata のルートでは `OPTIONS /articles` が 500 になった）。
 - profileを触らずテストを緩める方向に倒さない — 参照がprofileに実在しないなら、まず「属性側の綴りが間違っているか」「profile側に真の欠落があるか」を疑い、allowlistは最後の選択肢にする。
 
 ## マスター確認（After）
