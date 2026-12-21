@@ -416,13 +416,12 @@ classes() { for f in mock/html/*.html; do grep -o 'class="[^"]*"' $f; done \
 comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l   # 0
 ```
 
-画面のないアプリでは、`mock/api/` のキーが、ALPS の id と上の例外だけであることを確かめる。
+画面のないアプリでは、`mock/api/` のキーが、ALPS の id と上の例外だけであることを確かめる。値が配列のキー（一覧の配列の名前）は除き、ほかは出てくるところごとに見る。
 
 ```bash
 jq empty mock/api/*.json || echo 'mock/api に JSON として読めないファイルがある'
-keys() { jq -r '[paths|map(select(type=="string"))|.[]]|.[]' mock/api/*.json | sort -u; }
-lists() { jq -r '[paths(type=="array")|.[-1]|select(type=="string")]|.[]' mock/api/*.json | sort -u; }
-comm -23 <(keys) <(sort -u <(jq -r '..|objects|.id? // empty' alps.json) <(lists) \
+keys() { jq -r '..|objects|to_entries[]|select(.value|type!="array")|.key' mock/api/*.json | sort -u; }
+comm -23 <(keys) <(sort -u <(jq -r '..|objects|.id? // empty' alps.json) \
   <(printf '%s\n' _links _embedded href templated self next prev message)) | wc -l   # 0
 ```
 
@@ -698,7 +697,7 @@ composer test                          # OK (61 tests, 276 assertions)
 
 `docs/stories/index.md` の末尾が `## Unfollowed Transitions (0)`（どの遷移も、400 未満で終わる row にたどられている）で、`grep -c Untagged docs/stories/index.md` が 0（`flow` の無い row が無い）であること。
 
-アプリの外から入る遷移（手順 3 の、どの状態にも入っていない遷移の `comm` が出すもの）は、row の `uri` がその行き先から始まっても、たどった遷移に数えられない。どの状態からもリンクが無いからである。そうした遷移が残るときは、`## Unfollowed Transitions` に残るのが手順 3 の `comm` の出す遷移だけで、どれにも行き先から始まる row があることを確かめる。番号を入れて読む遷移が残っていたら、手順 3 に戻り、それを出す状態に入れる（画面のないアプリの試行では、受付番号で記録を読む遷移を入口の状態に入れて 0 にした）。
+アプリの外から入る遷移（手順 3 の、どの状態にも入っていない遷移の `comm` が出すもの）は、row の `uri` がその行き先から始まっても、たどった遷移に数えられない。どの状態からもリンクが無いからである。そうした遷移が残るときは、`## Unfollowed Transitions` に残るのが手順 3 の `comm` の出す遷移だけで、どれにも行き先から始まる row があることを確かめる。外から入る遷移が書き込み（POST など）のときは、行き先から始まる row は GET しか確かめないので、その書き込みを送って結果を見る row（`apiOnly()`）か PHPUnit のテストを別に置く。番号を入れて読む遷移が残っていたら、手順 3 に戻り、それを出す状態に入れる（画面のないアプリの試行では、受付番号で記録を読む遷移を入口の状態に入れて 0 にした）。
 
 4xx の画面を、`composer serve` で動かしたアプリで確かめる。次の 4 つは、どれも応答が 4xx で、利用者の言語の理由の 1 文と一覧へのリンクがあり、`.php`・`/vendor/`・`vnd.error` を含まないこと。`/` が最初の画面へ 303 で移ること。`probe` は、全部を満たすと `ok` を出す。つながらないときや、どれかが外れたときは、外れたものを出して止まる。禁じた文字列が 0 件なだけでは、合格にしない（つながらなくても 0 件になる）。
 
@@ -857,12 +856,14 @@ ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下�
 
 mock を直したら、手順 4 の `comm` を流す。画面が変わる変更は、直した画面のスクリーンショットを最終報告に添え、利用者が承認したら `mock/approved/` のスクリーンショットを差し替える。`mock/approved/` はコミットしないので、別の場所で変更を始めると手元に無い。そのときは、変える画面の承認したスクリーンショットだけを `mock/approved/` に置いて見比べ、変えない画面は、公開している Story Docs の画面と変わっていないことを確かめる。置いた画面が全部撮れたかは、`comm -23 <(ls mock/approved) <(ls var/tmp/screens)` が何も出さないことで確かめる（手順 10 の `comm -3` は、承認した全部の画面がそろっているときに使う）。
 
+画面のないアプリには `mock/html/` も `mock/approved/` も無い。スクリーンショットの代わりに、直した `mock/api/` の見本を最終報告で見せ、利用者の承認を取る。
+
 ### 直す順
 
 1. **`stories.md`**: 利用者に見せて承認を得る（原則 4）。変えた行を先に見せる。操作を足すときは、誰が、どの状態のときにその操作をできるかの既定を決まりに書いて、一緒に承認を取る。新しい決まりが古い決まりと食い違うときは、古い決まりを書き換える（足さない）。先に、古い語句を `stories.md`・`kata.md`・`tags.html` で `grep` する。決まりの数（手順 1 の `grep -c`）は、既存の行を直しただけでは変わらない。
 2. **`tags.html`**: フローの目的と根拠を直す。ストーリーの数とフローの数を合わせる。
 3. **`alps.json`**: 状態・遷移・descriptor・タグを直す。`asd --validate alps.json`。
-4. **`mock/`**: 変わった画面の HTML を直し、手順 4 の `comm` を流す。
+4. **`mock/`**: 変わった画面の HTML を直し、手順 4 の `comm` を流す。画面のないアプリでは、変わった状態の `mock/api/` の見本を直し、手順 4 の `mock/api/` の確かめを流す。
 5. **`kata.md`**: 決めたことと、BDR の対応表を直す。
 6. **Fake**: `bin/gen-fake.php` を直し、`composer fake`。並び順は `tests/Fake/FakeSqlQuery.php`（手書き）にも同じ並びがあるので、両方を直す。
 7. **スキーマ**: `bin/gen-schemas.php` と手書きのスキーマを直し、`composer schema`。項目が 1 件の応答だけにあるときは、共通の項目の定義を一覧と 1 件で共有し、1 件のスキーマにだけ足す。

@@ -6,7 +6,7 @@
 - **Status:** `showcase`
 - **Aliases:** crawl, linkCrawl, DataLoader, DataLoaderInterface, N+1, batch query, resource graph, クロール, リソースグラフ, バッチクエリ, N+1解消
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/resource_link.html
-- **Use when:** 一覧の行ごとに、関連（作者・タグなど）を子のリソースとして読みたい（子を単独でもGETでき、キャッシュも子ごとに持つ）。そのとき行の数だけ子のSQLが出るN+1を、DataLoaderで1回にまとめたい。
+- **Use when:** 一覧の行ごとに、関連（作者・タグなど）を子のリソースとして読みたい（子は単独でもGETできる）。そのとき行の数だけ子のSQLが出るN+1を、DataLoaderで1回にまとめたい。
 
 ## 例
 
@@ -104,7 +104,7 @@ DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsData
 
 - [ ] `#[Link(crawl: ...)]` でcrawl名を指定し、リソースグラフを宣言的に構築すると決めたか。
 - [ ] N+1が起きる子リソースに `dataLoader: DataLoaderClass::class` を指定し、`DataLoaderInterface::__invoke()` でバッチクエリを実装すると決めたか。
-- [ ] DataLoaderはマニュアルでBetaとされている。`bear/resource` が1.30.0以上か（DataLoaderは1.30.0から入っている）。
+- [ ] DataLoaderはマニュアルでBetaとされている。`bear/resource` が1.31.0以上か（DataLoaderは1.30.0から入っているが、上の `ResourceInterface::crawl()` は1.31.0から）。
 
 ## Source
 
@@ -126,6 +126,7 @@ DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsData
 
 - DataLoaderが返す行からkey column（この例では `articleId`）を落とさない — 分配keyが無い行は例外になる。
 - 一覧の行に関連の値（名前など）を足すだけで、子を単独のリソースにしないなら使わない — JOINした1本のSQLで読む（[`db-read-list-pager`](./db-read-list-pager.md)）。
+- DataLoaderで読む子に、子ごとのキャッシュが効くと考えない — DataLoaderを付けたリンクは子のリソースを呼ばずにローダーを呼ぶ（BEAR.Resource 1.31.0 の `LinkCrawler.php:73-74`）。子のキャッシュが効くのは、子を単独でGETしたときだけ。
 
 ## マスター確認（After）
 
