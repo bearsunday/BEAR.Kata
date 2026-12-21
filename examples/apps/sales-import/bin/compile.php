@@ -20,6 +20,8 @@ if (! is_file(dirname(__DIR__) . '/var/db/wasm.sqlite3')) {
 // AppModule reads the DSN while compiling, so the compiled app opens the database bin/wasm.php keeps.
 // Without MAILER_DSN the notices go to notice.log: the demo sends no mail.
 putenv('SALES_DB_DSN=sqlite:/persist/sales-import.sqlite3');
+// php-cgi-wasm passes no Origin to PHP, so an origin left in the shell would refuse every POST.
+putenv('SALES_ALLOWED_ORIGIN=');
 
 $compiler = new Compiler('MyVendor\SalesImport', 'prod-html-app', dirname(__DIR__));
 $code = $compiler();
