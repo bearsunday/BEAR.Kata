@@ -18,7 +18,7 @@
 
 ### 一覧 — 問いで置き場所が決まる
 
-`src/` の直下に置けるのは `Bootstrap.php`、`Injector.php` と次のディレクトリだけである。
+`src/` の直下に置けるのは `Bootstrap.php`、`Injector.php`、`Types.php`（Psalm の型の別名 `@psalm-type` を集める。使う側は `@psalm-import-type` で取り込む）と次のディレクトリだけである。
 
 | ディレクトリ | 置くもの | 決める問い |
 |---|---|---|
@@ -111,7 +111,7 @@ public function testEveryTopLevelEntryIsListed(string $src): void
 Kata の外のアプリでは、同じ一覧をシェルで照らす（[手順 7](../docs/ja/story-driven.md#step-7) の完了条件）:
 
 ```bash
-ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'
+ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Types\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'
 ```
 
 何も出なければ一覧の中にある。
@@ -139,7 +139,7 @@ ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Resource|Entity|Result|Input|Qu
 
 ## マスター確認（After）
 
-- [ ] `ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'` が何も出さない。
+- [ ] `ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Types\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'` が何も出さない。
 - [ ] `ls src/Provide` に `Error`、`Representation`、`Router`、`Transfer`、`DataLoader` 以外が無い。
 - [ ] `composer cs` が green で、`phpcs:ignore` を使わずに `NoNewService` が通る。`allowedClasses` の名前はすべて値オブジェクトである。
 - [ ] `tests/Architecture/SrcLayoutTest.php` 相当が green で、一覧に無いディレクトリを足すと落ちる。

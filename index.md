@@ -98,7 +98,7 @@ BEAR.Kata の各エントリは「Kata（型）」です。武道の型と同じ
 |---|---|---|
 | 遷移先を `_links` で宣言する（`#[Link]`） | [`hal-link`](kata/hal-link.md) | canonical |
 | 関連Resourceを `_embedded` に埋め込む（`#[Embed]`） | [`hal-embed`](kata/hal-embed.md) | canonical |
-| リソースグラフのN+1をDataLoaderで解消する | [`crawl-data-loader`](kata/crawl-data-loader.md) | showcase |
+| 一覧の行ごとに関連を子リソースで読み、N+1をDataLoaderで1回にまとめる | [`crawl-data-loader`](kata/crawl-data-loader.md) | showcase |
 
 ### HTMLページを作る（Page Resource + Qiq）
 
