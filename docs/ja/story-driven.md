@@ -664,11 +664,11 @@ composer test                          # OK (61 tests, 276 assertions)
 テンプレートの `class` が、ALPS の id だけであることを確かめる。手順 4 の `comm` は `mock/` しか見ないので、テンプレートを書くときに足した名前は、ここで初めて見つかる。
 
 ```bash
-tclasses() { grep -rhoE "class=(\"[^\"]*\"|'[^']*')" templates | sed -E "s/^class=.//;s/.$//" | tr ' ' '\n' | grep -v '^$' | sort -u; }
+tclasses() { grep -rhoE "(^|[[:space:]])class[[:space:]]*=[[:space:]]*(\"[^\"]*\"|'[^']*')" templates | sed -E "s/^[[:space:]]*class[[:space:]]*=[[:space:]]*.//;s/.$//" | tr -s '[:space:]' '\n' | grep -v '^$' | sort -u; }
 comm -23 <(tclasses) <(jq -r '.alps.descriptor[].id' alps.json | sort -u)   # allowlist に置いた名前のほかは出力なし
 ```
 
-出た名前が画面に出る意味（項目、空の一覧の文、入力の誤りの文）なら、ALPS に足し、`mock/` の `class` にも足して（→ 手順 3、手順 4）、最終報告に書く。ストーリーの外の画面（試用のサインインなど）の名前は ALPS に入れず、[`alps-reference-integrity`](../../kata/alps-reference-integrity.md) のテストの allowlist に、理由と一緒に置く。出てよいのは、この allowlist の名前だけである。
+出た名前が画面に出る意味（項目、空の一覧の文、入力の誤りの文）なら、ALPS に足し、`mock/` の `class` にも足して（→ 手順 3、手順 4）、最終報告に書く。ストーリーの外の画面（試用のサインインなど）の名前は ALPS に入れず、[`alps-reference-integrity`](../../kata/alps-reference-integrity.md) のテストに、テンプレートの `class` の allowlist（名前と、それを使うテンプレート）を設けて、理由と一緒に置く。`#[Alps]` の allowlist とは分ける。出てよいのは、この allowlist の名前だけである。
 
 4xx の画面を、`composer serve` で動かしたアプリで確かめる。次の 4 つは、どれも応答が 4xx で、利用者の言語の理由の 1 文と一覧へのリンクがあり、`.php`・`/vendor/`・`vnd.error` を含まないこと。`/` が最初の画面へ 303 で移ること。`probe` は、全部を満たすと `ok` を出す。つながらないときや、どれかが外れたときは、外れたものを出して止まる。禁じた文字列が 0 件なだけでは、合格にしない（つながらなくても 0 件になる）。
 
