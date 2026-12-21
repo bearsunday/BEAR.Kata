@@ -27,7 +27,7 @@ async function loadApp() {
 const origin = 'http://localhost';
 
 async function request(method, path, body, contentType = 'application/x-www-form-urlencoded') {
-    const headers = { host: 'localhost', origin, 'sec-fetch-site': 'same-origin' };
+    const headers = { host: 'localhost' };
     if (body !== undefined) {
         headers['Content-Type'] = contentType;
     }
