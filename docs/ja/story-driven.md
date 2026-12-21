@@ -664,7 +664,7 @@ composer test                          # OK (61 tests, 276 assertions)
 テンプレートの `class` が、ALPS の id だけであることを確かめる。手順 4 の `comm` は `mock/` しか見ないので、テンプレートを書くときに足した名前は、ここで初めて見つかる。
 
 ```bash
-tclasses() { grep -rhoE "(^|[[:space:]])class[[:space:]]*=[[:space:]]*(\"[^\"]*\"|'[^']*')" templates | sed -E "s/^[[:space:]]*class[[:space:]]*=[[:space:]]*.//;s/.$//" | tr -s '[:space:]' '\n' | grep -v '^$' | sort -u; }
+tclasses() { find templates -type f -exec perl -0777 -ne 'while (/(?:^|\s)class\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27)/g) { print "$_\n" for grep { length } split /\s+/, $1 // $2 }' {} + | sort -u; }
 comm -23 <(tclasses) <(jq -r '.alps.descriptor[].id' alps.json | sort -u)   # allowlist に置いた名前のほかは出力なし
 ```
 
