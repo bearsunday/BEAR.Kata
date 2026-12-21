@@ -13,7 +13,7 @@
 - [ ] 無い拡張を呼ぶ依存がないか — fileinfo は無い。`mime_content_type()` を呼ぶ依存があれば、`bin/wasm.php` で同じ名前の関数を定義する（approval）。
 - [ ] 残すものの置き場所を決めたか — ブラウザが残すのは `/persist`（IndexedDB）だけ。PHP はエラーで終わったときと service worker が止まったときに作り直され、`/tmp` を含むほかのファイルは消える。DB は `/persist/<アプリ名>.sqlite3`、セッションは `/persist/sessions` に置く。`/persist` は同じ origin のデモで共有なので、ファイル名にアプリの名前を入れる。
 - [ ] ログインや外のサービスを、デモで何に代えるか決めたか — compile のときの環境変数で決める（approval の `APPROVAL_DEV_SIGN_IN=1`）。
-- [ ] ページの POST を CSRF で守るアプリは、same-origin の確かめを外して compile するか — php-cgi-wasm は `Origin`・`Referer`・`Sec-Fetch-Site` を PHP に渡さないので、[`csrf-same-origin-protection`](./csrf-same-origin-protection.md) の same-origin の確かめは、どの POST も 403 にする。compile のときに許す origin を渡さず、`withoutSameOriginCheck()`（トークンだけ）にする（approval の `bin/compile.php` は `APPROVAL_ALLOWED_ORIGIN` を設定しない）。`ProdModule` が origin の欠けで boot を止めるアプリは、欠けたときではなく、`bin/compile.php` が環境変数で明示して外したときだけ止めないようにする。
+- [ ] ページの POST を CSRF で守るアプリは、same-origin の確かめを外して compile するか — php-cgi-wasm は `Origin`・`Referer`・`Sec-Fetch-Site` を PHP に渡さないので、[`csrf-same-origin-protection`](./csrf-same-origin-protection.md) の same-origin の確かめは、どの POST も 403 にする。`bin/compile.php` で許す origin の環境変数を空にし、`withoutSameOriginCheck()`（トークンだけ）にする（approval の `putenv('APPROVAL_ALLOWED_ORIGIN=')`。設定しないだけでは、ビルドするシェルに残った値が効く）。`ProdModule` が origin の欠けで boot を止めるアプリは、欠けたときではなく、`bin/compile.php` が環境変数で明示して外したときだけ止めないようにする。
 
 ## 例
 
