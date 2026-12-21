@@ -71,7 +71,10 @@
     ],
     "run-imports": "php bin/command.php post /run-imports",
     "compile": "php bin/compile.php",
-    "doc": "./vendor/bin/apidoc",
+    "doc": [
+      "./vendor/bin/apidoc",
+      "asd --label title -o docs/alps.html alps.json"
+    ],
     "test": [
       "@sqlite:test",
       "./vendor/bin/phpunit"
@@ -105,7 +108,7 @@
     "sqlite:wasm": "Recreate var/db/wasm.sqlite3, the sample data the browser app starts with",
     "run-imports": "Run the waiting imports once, as cron does every 5 minutes",
     "compile": "Compile prod-html-app into app.phar for the browser app in wasm/",
-    "doc": "Generate API document",
+    "doc": "Generate the API document and the state diagram it links to in docs/",
     "test": "Recreate the test database and run the tests",
     "tests": "Check the coding standard and run the tests",
     "serve": "Start the built-in server at http://127.0.0.1:8080",

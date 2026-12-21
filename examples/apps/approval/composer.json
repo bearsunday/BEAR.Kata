@@ -52,7 +52,10 @@
             "APPROVAL_DB_DSN=sqlite:var/db/wasm.sqlite3 php bin/seed.php"
         ],
         "compile": "php bin/compile.php",
-        "doc": "./vendor/bin/apidoc",
+        "doc": [
+            "./vendor/bin/apidoc",
+            "asd --label title -o docs/alps.html alps.json"
+        ],
         "test": [
             "@sqlite:test",
             "./vendor/bin/phpunit"
@@ -71,7 +74,7 @@
         "schema": "Generate the response JSON Schemas in var/json_schema from var/fake",
         "sqlite:up": "Recreate the development database var/db/approval.sqlite3 with sample data",
         "sqlite:test": "Recreate the test database var/db/test.sqlite3 with sample data",
-        "doc": "Generate API document",
+        "doc": "Generate the API document and the state diagram it links to in docs/",
         "test": "Recreate the test database and run the tests",
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",
