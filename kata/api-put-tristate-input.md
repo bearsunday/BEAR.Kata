@@ -65,7 +65,7 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
         return $this;
     }
 
-    $this->writer->update($input, $this->sqlDateTime->fromRfc3339($input->publishedAt));
+    $this->writer->update($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
     $this->code = Code::OK;
     $this->body = ['id' => $input->id];
@@ -80,7 +80,7 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
 
 ```php
 #[Transactional]
-public function update(ArticleUpdateInput $input, string|null $publishedAt): void
+public function update(ArticleUpdateInput $input, DateTimeInterface|null $publishedAt): void
 {
     $this->articleCmd->update(
         $input->id,

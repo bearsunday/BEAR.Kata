@@ -15,8 +15,8 @@ composer プロジェクトと、Fake で動くモジュールを用意して、
 | [`src/Module/AppModule.php`](../src/Module/AppModule.php)、[`src/Module/FakeModule.php`](../src/Module/FakeModule.php) | 本番と `fake` の束縛 |
 | [`src/Query/`](../src/Query) の 4 interface | 読み書きの契約 |
 | [`src/Entity/`](../src/Entity)、[`src/Factory/TodoFactory.php`](../src/Factory/TodoFactory.php) | 値の型と、行から作る工場 |
-| [`src/Service/`](../src/Service) | 時計と ID の interface と本物 |
-| [`tests/Fake/`](../tests/Fake) | `FakeSqlQuery`、`FakePages`、`FakeClock`、`FakeIdGenerator` |
+| [`src/Service/`](../src/Service) | ID の interface と本物 |
+| [`tests/Fake/`](../tests/Fake) | `FakeSqlQuery`、`FakePages`、`FakeIdGenerator` |
 | [`tests/Story/ResourceStoryTest.php`](../tests/Story/ResourceStoryTest.php)、[`tests/Story/Stories.php`](../tests/Story/Stories.php) | row を流す土台 |
 | [`tests/Schema/FakeSampleSchemaTest.php`](../tests/Schema/FakeSampleSchemaTest.php) | 5 章の応答の見本が、6 章のスキーマに通ることを確かめるテスト |
 
@@ -64,7 +64,7 @@ kata は [`fake-sql-query`](../../../../kata/fake-sql-query.md)、[`db-entity-fa
 - PHP は `^8.5` にした。それより低い版では確かめていない。`php` と `composer` が 8.5 以上を指していることを先に確かめる。
 - `bear/qiq-module` と `doctrine/migrations` は、使う章（10 章、9 章）で足してよい。完成したアプリの `composer.json` には、すでに入っている。
 - `bear/devtools` は `require-dev` に置く。story のテスト基盤（`AbstractStoryTest`、`StoryResource`）はここにある。
-- 同じ名前空間 `MyVendor\Todo\` を `src/` と `tests/` の両方に割り当てる。`tests/Fake/FakeClock.php` の名前空間は `MyVendor\Todo\Fake` になる。本番の `composer install --no-dev` は `tests/` を読まないので、Fake は本番に入らない。
+- 同じ名前空間 `MyVendor\Todo\` を `src/` と `tests/` の両方に割り当てる。`tests/Fake/FakeIdGenerator.php` の名前空間は `MyVendor\Todo\Fake` になる。本番の `composer install --no-dev` は `tests/` を読まないので、Fake は本番に入らない。
 
 ```bash
 cd examples/apps/todo
@@ -187,7 +187,7 @@ Ray\Di\Exception\NotFound: MyVendor\Todo\Module\App
 
 | 部品 | 場所 | 役割 |
 |---|---|---|
-| `AppModule` | `src/Module/AppModule.php`（このアプリ） | DB、MediaQuery、JSON Schema、時計と ID |
+| `AppModule` | `src/Module/AppModule.php`（このアプリ） | DB、MediaQuery、JSON Schema、現在時刻のタイムゾーン、ID |
 | `ApiModule`、`HalModule` | `BEAR\Package\Context\` | API の形、HAL の出力 |
 | `FakeModule` | `src/Module/FakeModule.php`（このアプリ） | Fake への差し替え |
 
@@ -202,7 +202,7 @@ $this->install(new AuraSqlModule($dsn, (string) getenv('TODO_DB_USER'), (string)
 $this->install(new MediaQuerySqlModule($appDir . '/src/Query', $appDir . '/var/db/sql'));
 $this->install(new JsonSchemaModule($appDir . '/var/json_schema', $appDir . '/var/json_validate'));
 $this->bind(TodoFactory::class)->in(Scope::SINGLETON);
-$this->bind(ClockInterface::class)->to(SystemClock::class);
+$this->bind(DateTimeZone::class)->toInstance(new DateTimeZone('UTC'));
 $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
 ```
 
@@ -212,7 +212,7 @@ $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
 
 ```php
 $this->bind(SqlQueryInterface::class)->to(FakeSqlQuery::class)->in(Scope::SINGLETON);
-$this->bind(ClockInterface::class)->to(FakeClock::class);
+$this->bind(DateTimeInterface::class)->toInstance(new DateTimeImmutable('2026-01-15T09:00:00Z'));
 $this->bind(IdGeneratorInterface::class)->to(FakeIdGenerator::class)->in(Scope::SINGLETON);
 ```
 
@@ -252,40 +252,37 @@ public function list(int $listId, int|null $done = null, int $perPage = 20): Pag
 
 `Todo`、`TodoList`、`TodoPriority` のプロパティ名は、ALPS の descriptor の id と同じにした。body のキーと `#[Link]` の URI テンプレートが、1 つの語彙で済む。
 
-## 5. 時計と ID を interface にする
+## 5. 現在時刻と ID を固定できるようにする
 
-story の golden は、リクエストの params に ID を含む。body で `completedAt` を検査したい row もある。時計と ID が実行ごとに変わると、どちらも比べられない。
+story の golden は、リクエストの params に ID を含む。body で `completedAt` を検査したい row もある。現在時刻と ID が実行ごとに変わると、どちらも比べられない。
 
-[`ClockInterface`](../src/Service/ClockInterface.php) と [`IdGeneratorInterface`](../src/Service/IdGeneratorInterface.php) を足し、テストでは固定値を返す。
+現在時刻は、PHP 標準の `DateTimeInterface` を constructor に注入して得る。時計の interface は作らない。
 
 ```php
-interface ClockInterface
-{
-    /** @return DateTimeImmutable The current time in UTC */
-    public function now(): DateTimeImmutable;
+public function __construct(
+    // ...
+    private readonly DateTimeInterface $now,
+) {
 }
 ```
 
-`now()` は文字列ではなく `DateTimeImmutable` を返す。
+[`src/Resource/App/TodoComplete.php`](../src/Resource/App/TodoComplete.php)
 
-`now()` が返す型と、保存するときの文字列への直し方は、[9 章 1 節](09-sql.md#1-日時は-datetimeinterface-で渡す)で決める。
+`DateTimeInterface` は Ray.MediaQuery が `DateTimeImmutable` に束縛していて、注入のたびに現在時刻のオブジェクトを作る。タイムゾーンは、`AppModule` の `DateTimeZone` の束縛で UTC にする。時刻はオブジェクトを作ったときに決まるので、singleton のクラスには注入しない。
 
-[`SystemClock`](../src/Service/SystemClock.php) は UTC の現在時刻を返す。[`UuidGenerator`](../src/Service/UuidGenerator.php) は UUID v4 を返す。`IdGeneratorInterface` は `next(): string` だけを持つ。
-
-テスト用の実装は、固定値を返す。
+テストでは、固定した時刻を束縛する。
 
 ```php
-// ...
-final class FakeClock implements ClockInterface
-{
-    public const string NOW = '2026-01-15T09:00:00Z';
+$this->bind(DateTimeInterface::class)->toInstance(new DateTimeImmutable('2026-01-15T09:00:00Z'));
 ```
+
+保存するときの文字列への直し方は、[9 章 1 節](09-sql.md#1-日時は-datetimeinterface-で渡す)で決める。
+
+ID は [`IdGeneratorInterface`](../src/Service/IdGeneratorInterface.php) を足して得る。`next(): string` だけを持つ。[`UuidGenerator`](../src/Service/UuidGenerator.php) は UUID v4 を返す。テスト用の [`FakeIdGenerator`](../tests/Fake/FakeIdGenerator.php) は連番の UUID を返すので、row が、いま作った ToDo の ID を名指しできる。
 
 ```php
 return sprintf('00000000-0000-4000-8000-%012d', ++$this->count);
 ```
-
-[`FakeIdGenerator`](../tests/Fake/FakeIdGenerator.php) は連番の UUID を返す。row が、いま作った ToDo の ID を名指しできる。
 
 ## 6. `FakeSqlQuery` と `FakePages`
 
@@ -312,7 +309,7 @@ return match ($sqlId) {
 | 影響行数（完了済みの完了は 0 行） | 2 度目の完了を 200 にする判断 |
 | `openCount` は読むたびに数える | データに焼き込むと、書き込みのあとで嘘になる |
 
-`todo_complete` の Fake は、時計の値を自分で整形する。
+`todo_complete` の Fake は、受け取った日時を自分で整形する。
 
 ```php
 static fn (array $t): array => ['completedAt' => $values['completedAt']->format(self::RFC3339_UTC)] + $t,
@@ -340,7 +337,7 @@ PHP Fatal error:  Class MyVendor\Todo\Fake\FakePages contains 1 abstract method 
 
 kata の `FakePages` を写すときは、`getNbPages()` があるかを確かめる。
 
-同じ row を実 SQLite で流すときの時計と ID の束縛（`PersistedModule`）は、[9 章 8-1](09-sql.md#8-1-fake-だけを外す束縛)で書く。
+同じ row を実 SQLite で流すときの現在時刻と ID の束縛（`PersistedModule`）は、[9 章 8-1](09-sql.md#8-1-fake-だけを外す束縛)で書く。
 
 ## 7. `.gitignore` と最初の row
 
@@ -492,14 +489,14 @@ Time: 216ms; Memory: 14MB
 - **`Module\App` を作り忘れる。** `zend.assertions=1` なら `AssertionError`、そうでなければ `Ray\Di\Exception\NotFound` になる。
 - **kata の `FakePages` を写して、ray/media-query 1.2.0 で動かす。** `getNbPages()` が無く、致命的エラーになる。
 - **`/var/build/` を `.gitignore` に入れ忘れる。** DI の結果がリポジトリに出る。
-- **時計を文字列で返す。** 実 DB で、列に 2 つの形が混ざる。`DateTimeImmutable` で返す。
-- **実 DB の story で、時計と ID を束縛し直し忘れる。** `hal-api-app` に `FakeModule` は無いので、`SystemClock` と `UuidGenerator` が使われ、row の期待値が実行ごとに変わる。[9 章 8-1](09-sql.md#8-1-fake-だけを外す束縛)の `PersistedModule` に、時計と ID の束縛を足す。
+- **日時を文字列で渡す。** 実 DB で、列に 2 つの形が混ざる。`DateTimeInterface` で渡す。
+- **実 DB の story で、現在時刻と ID を束縛し直し忘れる。** `hal-api-app` に `FakeModule` は無いので、実際の時刻と `UuidGenerator` が使われ、row の期待値が実行ごとに変わる。[9 章 8-1](09-sql.md#8-1-fake-だけを外す束縛)の `PersistedModule` に、現在時刻と ID の束縛を足す。
 
 ## 次の章へ
 
 次の章へ渡すもの。
 
-- `fake-hal-api-app` で動くインジェクタ。`SqlQueryInterface` は `FakeSqlQuery`、時計は `2026-01-15T09:00:00Z`、ID は連番。
+- `fake-hal-api-app` で動くインジェクタ。`SqlQueryInterface` は `FakeSqlQuery`、現在時刻は `2026-01-15T09:00:00Z`、ID は連番。
 - red になっている最初の row。
 - `Query`・`Command` の interface と `Entity`。リソースはこれを注入して使う。
 

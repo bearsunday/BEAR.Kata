@@ -54,7 +54,7 @@ method parameterは `#[Input] <Dto>` の1つだけ。成功時は 201 + `Locatio
 #[JsonSchema(schema: 'write_response.json', params: 'article_create.json')]
 public function onPost(#[Input] ArticleCreateInput $input): static
 {
-    $created = $this->writer->create($input, $this->sqlDateTime->fromRfc3339($input->publishedAt));
+    $created = $this->writer->create($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
     $this->code = Code::CREATED;
     $this->headers['Location'] = '/article?id=' . $created->id;

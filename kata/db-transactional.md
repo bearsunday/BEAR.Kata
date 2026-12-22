@@ -20,7 +20,7 @@ class ArticleWriter
 {
     // ...
     #[Transactional]
-    public function update(ArticleUpdateInput $input, string|null $publishedAt): void
+    public function update(ArticleUpdateInput $input, DateTimeInterface|null $publishedAt): void
     {
         $this->articleCmd->update(
             $input->id,
@@ -51,7 +51,7 @@ AOP がサブクラスを作るので、class も method も `final` にしな�
 public function onPut(#[Input] ArticleUpdateInput $input): static
 {
     // 404 の判定
-    $this->writer->update($input, $this->sqlDateTime->fromRfc3339($input->publishedAt));
+    $this->writer->update($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
     // ...
 }
 ```

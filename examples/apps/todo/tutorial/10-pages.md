@@ -455,7 +455,7 @@ exit((new Bootstrap())('html-app', $GLOBALS, $_SERVER));
 
 `html-app` は `prod-` を付けないコンテキストなので、`TODO_DB_DSN` が効く。`html.sqlite3` だけが更新され、`todo.sqlite3` は変わらないことを、更新時刻で確かめた。本番ではコンパイル済みの束縛が使われるので、環境変数での切り替えは当てにしない。
 
-時計は `SystemClock`、ID は UUID のままである。HTML の row は `code` と `path` だけを見るので、通る。
+現在時刻は実際の時刻、ID は UUID のままである。HTML の row は `code` と `path` だけを見るので、通る。
 
 ### 8-2. row は `followable` だけを読む
 
