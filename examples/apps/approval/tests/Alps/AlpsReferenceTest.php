@@ -175,7 +175,7 @@ final class AlpsReferenceTest extends TestCase
         $dir = dirname(__DIR__, 2) . '/templates/';
         $classes = [];
         foreach (glob($dir . '{,*/}*.php', GLOB_BRACE) ?: [] as $file) {
-            preg_match_all('/\sclass=(["\'])(.*?)\1/s', (string) file_get_contents($file), $matches);
+            preg_match_all('/\sclass\s*=\s*(["\'])(.*?)\1/s', (string) file_get_contents($file), $matches);
             foreach ($matches[2] as $value) {
                 foreach (preg_split('/\s+/', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $class) {
                     $classes[$class][] = substr($file, strlen($dir));
