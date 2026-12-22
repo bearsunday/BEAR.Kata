@@ -25,7 +25,6 @@ use function basename;
 use function class_exists;
 use function count;
 use function dirname;
-use function explode;
 use function file_get_contents;
 use function glob;
 use function implode;
@@ -35,6 +34,7 @@ use function json_decode;
 use function ltrim;
 use function method_exists;
 use function preg_match_all;
+use function preg_split;
 use function sort;
 use function sprintf;
 use function str_replace;
@@ -43,6 +43,7 @@ use function substr;
 
 use const GLOB_BRACE;
 use const JSON_THROW_ON_ERROR;
+use const PREG_SPLIT_NO_EMPTY;
 
 /**
  * The app names its resources, links and page elements with the ids of alps.json (alps-reference-integrity).
@@ -137,8 +138,8 @@ final class AlpsReferenceTest extends TestCase
     {
         $classes = [];
         foreach (glob(dirname(__DIR__, 2) . '/templates/{,*/}*.php', GLOB_BRACE) ?: [] as $file) {
-            preg_match_all('/class="([^"]*)"/', (string) file_get_contents($file), $matches);
-            $classes = array_merge($classes, ...array_map(static fn (string $c): array => explode(' ', $c), $matches[1]));
+            preg_match_all('/\sclass=(["\'])(.*?)\1/s', (string) file_get_contents($file), $matches);
+            $classes = array_merge($classes, ...array_map(static fn (string $c): array => preg_split('/\s+/', $c, -1, PREG_SPLIT_NO_EMPTY) ?: [], $matches[2]));
         }
 
         $this->assertNotSame([], $classes);
