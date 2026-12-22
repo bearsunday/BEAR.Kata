@@ -241,7 +241,7 @@ if (! isset($article) || $article === null) {
 | POST (アクション / 非作成) | 200 + body | n/a | `ValidationException` を throw | 422 + form 再描画 |
 | PUT | 200 | 404 | `ValidationException` を throw | 422 + form 再描画 |
 | DELETE | 204 | 404 | n/a | n/a |
-| unique key・外部キーの違反 (例: 重複 `slug`) | — | — | `PDOException` を throw。HTTP では 409 (`ExceptionStatusMapper`) | 409 (記事フォームは再描画) |
+| unique key・外部キーの違反 (例: 重複 `slug`) | — | — | `PDOException` を throw（`#[Transactional]` の中では `RollbackException`）。HTTP では 409 (`ExceptionStatusMapper`) | 409 (記事フォームは再描画) |
 | POST (状態遷移、すでに目的状態) | — | — | 409 + `{message, id, status}` (例: `ArticlePublish` を public 済み article に対して) | — |
 
 App リソースは検証失敗を `ValidationException` (`field => list<string>`

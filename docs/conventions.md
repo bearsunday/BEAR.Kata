@@ -264,7 +264,7 @@ Every Page test for such a resource includes
 | POST (action / non-creating) | 200 + body | n/a | `ValidationException` thrown | 422 + form re-render |
 | PUT | 200 | 404 | `ValidationException` thrown | 422 + form re-render |
 | DELETE | 204 | 404 | n/a | n/a |
-| Unique key or foreign key violation (e.g. duplicate `slug`) | — | — | `PDOException` thrown; 409 over HTTP (`ExceptionStatusMapper`) | 409 (article form: re-render) |
+| Unique key or foreign key violation (e.g. duplicate `slug`) | — | — | `PDOException` thrown (inside `#[Transactional]`: `RollbackException`); 409 over HTTP (`ExceptionStatusMapper`) | 409 (article form: re-render) |
 | POST (state transition, already in target state) | — | — | 409 + `{message, id, status}` (e.g. `ArticlePublish` on an already-published article) | — |
 
 App resources surface validation failure as a thrown
