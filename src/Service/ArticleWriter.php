@@ -10,6 +10,7 @@ use BEAR\Kata\Input\ArticleUpdateInput;
 use BEAR\Kata\Query\ArticleCommandInterface;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\ArticleTagCommandInterface;
+use DateTimeInterface;
 use Ray\AuraSqlModule\Annotation\Transactional;
 
 use function assert;
@@ -18,7 +19,7 @@ use function assert;
  * Writes an article and its tag links in one transaction.
  *
  * Only a PDOException rolls back, so callers convert and check values first:
- * `$publishedAt` is the SQL datetime (UTC) of `$input->publishedAt`.
+ * `$publishedAt` is `$input->publishedAt` in UTC.
  */
 class ArticleWriter
 {
@@ -30,7 +31,7 @@ class ArticleWriter
     }
 
     #[Transactional]
-    public function create(ArticleCreateInput $input, string|null $publishedAt): Article
+    public function create(ArticleCreateInput $input, DateTimeInterface|null $publishedAt): Article
     {
         $this->articleCmd->add(
             $input->slug,
@@ -55,7 +56,7 @@ class ArticleWriter
 
     /** Leaves the tag links untouched when `$input->tagIds` is null. */
     #[Transactional]
-    public function update(ArticleUpdateInput $input, string|null $publishedAt): void
+    public function update(ArticleUpdateInput $input, DateTimeInterface|null $publishedAt): void
     {
         $this->articleCmd->update(
             $input->id,

@@ -50,7 +50,7 @@ private function syncTags(int $articleId, array $tagIds): void
 
 ```php
 #[Transactional]
-public function update(ArticleUpdateInput $input, string|null $publishedAt): void
+public function update(ArticleUpdateInput $input, DateTimeInterface|null $publishedAt): void
 {
     $this->articleCmd->update(
         $input->id,

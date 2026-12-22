@@ -299,7 +299,7 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    - 書き換え（PUT・DELETE）と、作成ではない POST（「完了にする」など）は、行き先の状態へ 303 + `Location`。
    - ページが POST する遷移は、専用のパスを持つリソースにする。HTML のフォームは GET と POST しか送れず、DevTools は `_method` で PUT・DELETE に変える POST を `LinkException` で拒む。ページから消す・直す遷移には、最初からページの専用のパス（todo の `/list-delete`）を置く。その遷移の失敗（「使われているものは消せない」など）を row にするなら、App も同じ専用のパスにする。パスが違うと、着いたパスが API と HTML で食い違う。専用のパスには、手順 10 でテンプレートも作る（`templates/Page/ListDelete.php`）。
    - 同じ操作の 2 回目: ALPS の `type` を `idempotent` にし、`doc` で「繰り返しても変わらない」と約束した遷移は、2 回目も 303 で返す（観点 3 の既定）。2 回目を断る決まりがある遷移（「予約済みの枠はもう予約できない」）は `unsafe` にし、409 で断る。
-4. 遷移ごとに kata を選ぶ。[`index.md`](../../index.md) の Use when だけで選ばず、選んだ kata の「着手前チェック」（Before）と Do not を全部読み、答えを `kata.md` の「実装の前に決めたこと」に書く。ぴったりの kata が無い場面は、いちばん近い kata に従い、自分で決めたこと（ページの境目で並びを安定させる最後の鍵、時計の注入など）を `kata.md` に書く。
+4. 遷移ごとに kata を選ぶ。[`index.md`](../../index.md) の Use when だけで選ばず、選んだ kata の「着手前チェック」（Before）と Do not を全部読み、答えを `kata.md` の「実装の前に決めたこと」に書く。ぴったりの kata が無い場面は、いちばん近い kata に従い、自分で決めたこと（ページの境目で並びを安定させる最後の鍵、現在時刻の注入など）を `kata.md` に書く。
 5. 手順 1 の「決まり」を、`kata.md` の決めたことの行に写す。決まり 1 つにつき、少なくとも 1 行が、どう実現するかを持つ（例: 「同じ名前のリストは 2 つ作れない」→ 一意索引 `uq_lists_name`、409）。
 6. `kata.md` の「BDR の対応表」に、状態ごとに読む SQL（Query のメソッドと SQL id）と、状態を変える遷移ごとの Command を書く。遷移の行は最初の列に遷移の id をコードの書式（`doCreateList`）で書き、DB が守る不変条件と、繰り返したときの結果も書く。手順 9 は、この表から SQL を書く。
 7. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）と無いパス（404）も、`QiqErrorModule` と `templates/Error.php` で 1 文と一覧へのリンクにする（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストも入れる。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
@@ -535,7 +535,7 @@ done
 
 **入力**: Fake データ、スキーマ、`kata.md`。
 
-**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`FakeModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php`、`Types.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
+**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`FakeModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php`、`Types.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
 
 **やること**:
 
@@ -553,9 +553,9 @@ done
    - 重ねるのは `rsync --ignore-existing` にする。手順 1〜6 の成果物を上書きしない。macOS の `cp -n` は、飛ばしたファイルがあると終了コード 1 を返す。
    - `composer require` の 3 つは DB とクエリの部品。HTML の部品は手順 10、マイグレーションは手順 9 で足す。
 2. Skeleton の見本を消す。`src/Resource/Page/Index.php`、`tests/Resource/Page/IndexTest.php`、`tests/Story/golden/` の見本、`Stories.php` の見本の row、`tests/Story/HttpStoryTest.php`（手順 9 で作り直す）。
-3. 時計と ID は interface にする。時計は `DateTimeImmutable` を返し、文字列にするのは保存する側。
+3. 現在時刻は `DateTimeInterface` を constructor に注入して得る。Ray.MediaQuery が束縛しているので、時計の interface は作らない。`AppModule` で `DateTimeZone` を UTC に束縛する。文字列にするのは保存する側。時刻はオブジェクトを作ったときに決まるので、singleton のクラスには注入しない。ID は interface（`IdGeneratorInterface`）にする。
 4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
-5. `FakeModule` で Fake（`FakeSqlQuery`、`FakeClock`、`FakeIdGenerator`）を束縛し、`ResourceStoryTest` のコンテキストを `fake-hal-api-app` にする。モジュールの名前は束縛の中身で付ける。同じ束縛は、手順 10 で DB なしに画面を開くときにも使う。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
+5. `FakeModule` で Fake（`FakeSqlQuery`、`FakeIdGenerator`）と、固定した現在時刻（`DateTimeInterface` に `DateTimeImmutable` のインスタンス）を束縛し、`ResourceStoryTest` のコンテキストを `fake-hal-api-app` にする。モジュールの名前は束縛の中身で付ける。同じ束縛は、手順 10 で DB なしに画面を開くときにも使う。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
 6. row を 1 件書く。
 
 **完了条件**: 最初の row が **red** になる。期待する失敗は `ResourceNotFoundException: app://self/lists`（骨組みだけの時点。完成版の todo で流すと green になる）。
@@ -623,7 +623,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 | 期日を「外す」などで、API が null を前提にしていた | 手順 3（ALPS の説明を空文字に直す） |
 | row を書こうとして、ストーリーにも決まりにも無い挙動を選ばされた | → 手順 1、利用者に提案 |
 | row がどのフローにも属さない | → 手順 1。ストーリーの欠け（[途中で見つかった欠け](#gaps)） |
-| golden が毎回変わる | 手順 7。時計と ID を Fake に任せる |
+| golden が毎回変わる | 手順 7。現在時刻と ID を `FakeModule` で固定する |
 | golden が、前に読んだかどうかで変わる | この手順のやること 5。golden の run からキャッシュを外す |
 
 **実例**: `tests/Story/Stories.php`、`tests/Story/golden/`、`src/Resource/App/`、[8 章](../../examples/apps/todo/tutorial/08-stories.md)。
@@ -639,7 +639,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 
 1. 読む SQL と書く SQL を、BDR の対応表に従って書く。複数文の `.sql` は最後の文にも `;` を付ける。
 2. 手順 1 の決まりを、SQL で守る。重複は一意索引、並び順は `ORDER BY`、「消すと中身も消える」は 2 文の削除。外部キーの CASCADE に頼らない。
-3. 時計と ID だけを固定し、SQL は実物にする束縛（`PersistedModule`）で、同じ row を実 SQLite で流す。
+3. 現在時刻と ID だけを固定し、SQL は実物にする束縛（`PersistedModule`）で、同じ row を実 SQLite で流す。
 4. Fake と実 SQL が食い違う所（並び順、連鎖削除、`openCount`）は、実 DB の row で突き合わせる。
 5. 日付で状態が変わるデータ（期日など）は、`bin/seed.php` が開発用の DB（`composer sqlite:up`）に入れるときだけ、「実行した日 − Fake の今日」だけずらす。ずらさないと、`composer serve` で開いたアプリでは、Fake の今日より前の日付がすべて過ぎた日になる（期日のあるものがすべて期限切れに見える）。テスト用の DB（`composer sqlite:test`）はずらさない。row は固定の時計で流す。
 6. 同じ row を HTTP の API で流す（`HttpStoryTest`）。Story Docs の「HTTP Log (API)」は、このテストが書く `tests/Http/log/http/` から作られる。入口（`tests/Http/index.php`）のコンテキストは、row の `uri` が `app://` なら `hal-api-app` にする。DB は row ごとに `var/db/test.sqlite3` のコピーを使う。サーバーは実の時計と ID で動くので、body は比べず、コードとパスだけを見る。
@@ -658,7 +658,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 | 兆候 | 戻り先 |
 |---|---|
 | 実 DB だけ並びが違う | 手順 9 の SQL |
-| 日時の列に形の違う値が混ざる | 手順 7（時計を `DateTimeImmutable` に） |
+| 日時の列に形の違う値が混ざる | 手順 7（日時を `DateTimeInterface` で渡す） |
 | 決まりが SQL で守れない（長さの上限など） | スキーマ（手順 6）と SQL の両方。決まりが不明なら → 手順 1 |
 
 **実例**: `var/db/sql/`、`bin/seed.php`、[9 章](../../examples/apps/todo/tutorial/09-sql.md)。
@@ -679,7 +679,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 5. **HTML のコンテキストでは、4xx をすべて、利用者の言語の 1 文と一覧へのリンクで出す。** 入力が JSON Schema に合わないとき（空の名前）だけでなく、必須の引数が無い POST（`ParameterException`）、形の違う引数（番号に文字を渡したときの `BadRequestException`）、無いパス（`ResourceNotFoundException`、404）も同じである。BEAR の既定のままだと、エラーの JSON（`application/vnd.error+json`）とサーバのファイルのパスが画面に出る。`HtmlModule` で `QiqErrorModule`（`bear/qiq-module`）を install し、`templates/Error.php` で、渡される `$code` ごとに `stories.md` の決まりの文を出す。`$code` だけではどの決まりに外れたかが分からないので、400 の文は決まりをまとめた 1 文にする。例外の `message` は画面に出さない。空白だけの名前は、JSON Schema の `"pattern": "\\S"` で断る。フォームの `required`・`maxlength` だけに頼らない（空白だけの名前や、URL を直に開いた要求は通る）。実例は todo の `src/Module/HtmlModule.php` と `templates/Error.php`（[10 章](../../examples/apps/todo/tutorial/10-pages.md)の 5 節）。一覧が 2 つ以上あり、画面によって戻る一覧が違うとき（事務局の一覧と、買い物に来る人の一覧など）は、`QiqErrorModule` の install のあとで `ErrorInterface` を自分のクラスに束縛し、要求のパスとメソッドから決めた値を `templates/Error.php` に渡す。`QiqErrorModule` が渡す値には、要求のパスもメソッドも無い。
 6. 入口: `/` を開いたら、最初の画面（手順 1 の観点 6）へ 303 で移す。`/` のページリソースは `Location` を返すだけで、テンプレートも ALPS の状態も持たない。テンプレートを持たないページは `$this->view = '';` を置く。無いと Qiq の `FileNotFound` で 500 になる。
 7. `tests/Http/html-index.php` が、PHP の警告を例外にして 500 にする（`set_error_handler`）。これで警告が出るテンプレートは row で落ちる。
-8. 今日に依存する row があるなら、`tests/Http/html-index.php` が使うコンテキストでも時計を固定する。SQL は実物のまま、時計だけを Fake に束縛するモジュールを足す（`PersistedModule` と同じ考え）。実時計のままだと、Fake の今日を前提にした row が、日がたつと落ちる。
+8. 今日に依存する row があるなら、`tests/Http/html-index.php` が使うコンテキストでも現在時刻を固定する。SQL は実物のまま、現在時刻だけを固定するモジュールを足す（`PersistedModule` と同じ考え）。実際の時刻のままだと、Fake の今日を前提にした row が、日がたつと落ちる。
 9. 同じ row（`followable()` だけ）を HTML で流す。
 10. 画面を DB なしで開けるようにする。`public/index.php` は、コンテキストを環境変数 `BEAR_CONTEXT` から読み、無ければ `html-app` にする。`composer.json` に、`BEAR_CONTEXT` を `fake-html-app` にして `php -S` を動かす `serve:fake` を、`serve` とも、ほかのサーバーとも重ならないポートで置く（todo の `composer.json`）。両方を動かしたまま、同じ画面を並べて開ける。row と同じ `FakeModule` が束縛され、承認した画面と同じ Fake データ（手順 5）が出る。書き込みは 303 まで進むが、残らない（要求ごとに `var/fake/` を読み直す）。
 11. row で書けない決まり（4xx の画面の文言、パスが出ないこと）は、PHPUnit の通常のテストで HTML の応答を確かめる（todo の `tests/Http/ErrorPageTest.php`）。断られた画面（400・404・409）ごとに、`stories.md` の決まりの文が出ていて、`.php`・`/vendor/`・`vnd.error` を含まないことを見る。決まりごとに、どの row かテストで確かめたかを、最終報告に書く。自分で `HttpResource::create` を使うテストは、ログのディレクトリを先に作る。無いと `file_put_contents` の警告が出る。
@@ -801,7 +801,7 @@ ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下�
 | 消す・直す操作がページから送れない（`_method` の POST を `LinkException` で拒まれる）。失敗の row の `path` が API と HTML で違う | 手順 3 で、ページから送る PUT・DELETE を専用のパスにしていなかった | 手順 3。App と Page を同じ専用のパスにし、row と golden を直す |
 | 4xx の画面に、エラーの JSON やファイルのパス、決まりの文ではないメッセージが出ている | 4xx を BEAR の既定のまま返している。row は status code と path しか見ないので、テストは全部通る | 手順 10 のやること 4・5。決まりの文を出し、PHPUnit で持つ |
 | ページの専用のパスへの POST が、すべて 500 になる | そのパスのテンプレートが無い | 手順 10 のやること 2 |
-| HTML の row だけが、日によって 409 になる | HTML のコンテキストの時計が実時計 | 手順 10 のやること 8 |
+| HTML の row だけが、日によって 409 になる | HTML のコンテキストの現在時刻が固定されていない | 手順 10 のやること 8 |
 | `composer serve` で開いたアプリで、期日のあるものがすべて期限切れに見える | 開発用の DB の日付が Fake の今日のまま | 手順 9 のやること 5 |
 | 画面の日時が UTC のまま出ている。過ぎた日を入れられるかが決まりに無い（B11） | 時間と日付の決まり（観点 9）が欠けている | → 手順 1。決まりに書き、テンプレートで直して報告する |
 | 利用者が、完成した画面を見て「こうではない」と言った | ストーリーか決まりが違う | → 手順 1 |

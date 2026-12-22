@@ -455,7 +455,7 @@ exit((new Bootstrap())('html-app', $GLOBALS, $_SERVER));
 
 `html-app` は `prod-` を付けないコンテキストなので、`TODO_DB_DSN` が効く。`html.sqlite3` だけが更新され、`todo.sqlite3` は変わらないことを、更新時刻で確かめた。本番ではコンパイル済みの束縛が使われるので、環境変数での切り替えは当てにしない。
 
-時計は `SystemClock`、ID は UUID のままである。HTML の row は `code` と `path` だけを見るので、通る。
+現在時刻は実際の時刻、ID は UUID のままである。HTML の row は `code` と `path` だけを見るので、通る。
 
 ### 8-2. row は `followable` だけを読む
 
@@ -550,10 +550,10 @@ composer test
 ```
 
 ```text
-OK (78 tests, 310 assertions)
+OK (79 tests, 311 assertions)
 ```
 
-Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5 である。同じ row が、4 つの土台（Fake・実 SQLite・HTTP の API・HTML）で成り立つ。
+Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5、現在時刻が UTC であることの検査 1 である。同じ row が、4 つの土台（Fake・実 SQLite・HTTP の API・HTML）で成り立つ。
 
 ## 入れなかったもの
 

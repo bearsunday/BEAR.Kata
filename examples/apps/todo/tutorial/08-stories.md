@@ -170,7 +170,7 @@ href に URI テンプレートを書く（`{?listId}`）。URI テンプレー�
 書き込みは、行き着く状態へ 303 + `Location` で答える。作成は 201 + `Location` である。[`TodoComplete::onPut`](../src/Resource/App/TodoComplete.php) を示す。
 
 ```php
-$this->todoCmd->complete($todoId, $this->clock->now());
+$this->todoCmd->complete($todoId, $this->now);
 $this->code = Code::SEE_OTHER;
 $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
 $this->body = [];
@@ -253,7 +253,7 @@ OK (17 tests, 105 assertions)
 OK (17 tests, 105 assertions)
 ```
 
-ここに示す数は、完成後（17 row）のものである。フロー 1 だけの段階では row は 2 つ（成功と 409）で、tests の数も 2 になる。見るのは、2 回とも同じ結果になることである。golden に日時や乱数が入っていると、2 回目に落ちる。`durationMs` は `[volatile]` に置き換わる。Fake の `FakeClock` と `FakeIdGenerator` が固定値を返すので、時刻と採番の値は変わらない。
+ここに示す数は、完成後（17 row）のものである。フロー 1 だけの段階では row は 2 つ（成功と 409）で、tests の数も 2 になる。見るのは、2 回とも同じ結果になることである。golden に日時や乱数が入っていると、2 回目に落ちる。`durationMs` は `[volatile]` に置き換わる。現在時刻を固定し、`FakeIdGenerator` が連番を返すので、時刻と採番の値は変わらない。
 
 ## 3. 他のフローで見える red
 
@@ -548,7 +548,7 @@ ls tests/Story/golden | wc -l
       17
 ```
 
-`composer test`（9 章の実 DB と HTTP の API、10 章の HTML を含む）は `OK (78 tests, 310 assertions)` になる。この章では `ResourceStoryTest` だけを見ればよい。
+`composer test`（9 章の実 DB と HTTP の API、10 章の HTML を含む）は `OK (79 tests, 311 assertions)` になる。この章では `ResourceStoryTest` だけを見ればよい。
 
 ## つまずきやすい所
 
@@ -557,7 +557,7 @@ ls tests/Story/golden | wc -l
 - **`JsonSchemaNotFoundException`**: `#[JsonSchema(params: ...)]` だけを書いた。応答のスキーマ（`schema:`）も要る。404 と 409 の body は応答のスキーマで検査されない。検査されるのは 200 と 201 である。
 - **`MethodNotAllowedException`**: rel が指す URI にメソッドがない。`doCompleteTodo` は `app://self/todo-complete` の PUT なので、`TodoComplete::onPut` が要る。クラス名は URI のハイフン区切りを PascalCase にしたものである。
 - **row が Fake の id に依存して壊れる**: Fake を作り直すと、row の id と数字（`lists.8`）が合わなくなる。row を直す。
-- **golden が毎回変わる**: 時計と採番を `FakeClock` と `FakeIdGenerator` に任せていない。
+- **golden が毎回変わる**: `FakeModule` で、現在時刻を固定し、採番を `FakeIdGenerator` に任せていない。
 - **row を `apiOnly()` に移し忘れる**: 10 章で `HtmlStoryTest` が `LinkRelException` で落ちる。
 - **`story-accept` を読まずに流す**: 引数なしは全部承認する。受け取った木を読んでから承認する。
 

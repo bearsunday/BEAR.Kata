@@ -30,7 +30,7 @@
 | `doCreateEvent` の入力 | `title`・`startsAt`・`endsAt`・`place`・`capacity`・`description` の 6 項目で、どれも必須。スカラー引数にし、DTO にしない。 |
 | `doUpdateEvent` の入力 | 6 項目とも省略できるスカラー引数。省略（`null`）は元のまま。どれも必須の項目なので、空にして外すことはない。ALPS が idempotent なので PUT。 |
 | 入力の決まり | JSON Schema に書く。`title` は 1〜60 文字、`place` は 1〜100 文字、`description` は 1〜4,000 文字、`capacity` は 1〜500 の整数、`attendeeName` は 1〜50 文字、`email` は `format: email`。15 分刻み、始まりと同じ日（日本の時刻）、終わりが始まりより後、はリソースが確かめて 400。 |
-| 日時 | ページは日本の時刻（`datetime-local`）で受け取り、App には RFC 3339 で渡す。保存は UTC。「同じ日」は日本の時刻で比べる。今の時刻は注入した時計から読み、テストでは止めた時計を使う。 |
+| 日時 | ページは日本の時刻（`datetime-local`）で受け取り、App には RFC 3339 で渡す。保存は UTC。「同じ日」は日本の時刻で比べる。今の時刻は注入した `DateTimeInterface` を使い、テストでは固定した時刻を束縛する。 |
 | 状態 | `status` は `draft`・`published`・`closed`・`cancelled` の enum（`EventStatus`）。始まったかどうかは状態に持たず、`starts_at` と今の時刻で決める。 |
 | 受付の状態 | `availability`（`open`・`full`・`closed`・`started`・`cancelled`）は保存せず、`status`・`starts_at`・`taken`・`capacity`・今の時刻から作る。いくつも当たるときは、中止 > 始まった > 締切 > 満席 > 受付中 の順で 1 つを出す。 |
 | 状態の遷移 | フィールドの直し（`event-edit`）と分け、遷移ごとのリソースにする。SQL の `WHERE` で今の状態を確かめ、更新が 0 行なら読み直す。すでに行き先の状態なら `Location` へ 303（ALPS が idempotent。Kata は 409）、ほかの状態なら 409、無ければ 404。 |

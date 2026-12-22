@@ -84,7 +84,7 @@ public function onPost(#[Input] ArticleCreateInput $input): static
         $input->body,
         $input->excerpt,
         $input->status,
-        $this->sqlDateTime->fromRfc3339($input->publishedAt),
+        $this->utcDateTime->fromRfc3339($input->publishedAt),
         $input->authorId,
         $input->categoryId,
     );

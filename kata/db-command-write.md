@@ -24,7 +24,7 @@ interface ArticleCommandInterface
         string $body,
         string|null $excerpt,
         string $status,
-        string|null $publishedAt,
+        DateTimeInterface|null $publishedAt,
         int $authorId,
         int $categoryId,
     ): void;
@@ -36,7 +36,7 @@ interface ArticleCommandInterface
         string $body,
         string|null $excerpt,
         string $status,
-        string|null $publishedAt,
+        DateTimeInterface|null $publishedAt,
     ): void;
 
     #[DbQuery('article_delete')]
@@ -56,7 +56,7 @@ public function update(
     string $body,
     string|null $excerpt,
     string $status,
-    string|null $publishedAt,
+    DateTimeInterface|null $publishedAt,
 ): AffectedRows;
 
 #[DbQuery('article_delete')]
@@ -67,7 +67,7 @@ public function delete(int $id): AffectedRows;
 
 ```php
 #[DbQuery('article_publish')]
-public function publish(int $id, string $status, string $publishedAt): AffectedRows;
+public function publish(int $id, string $status, DateTimeInterface $publishedAt): AffectedRows;
 ```
 
 ### Resource
@@ -176,10 +176,11 @@ Resource の依存プロパティ名は read と write で非対称にする:
 
 ## Key points
 
-readは `<Entity>QueryInterface`、writeは `<Entity>CommandInterface` に分ける。write methodは `add`, `update`, `delete` の命令形。同じSQL idでも宣言した戻り値型だけで挙動が切り替わる：`void`=実行のみ / `AffectedRows`=影響行数 / `InsertedRow`=auto-increment idと解決済み値。影響行数が要る遷移系writeの実例は `ArticleCommandInterface::publish(): AffectedRows`。Ray.MediaQueryは `DateTimeInterface` 引数の自動SQL文字列変換や `ToScalarInterface` / `__toString()` による値オブジェクト変換も提供する（本リポジトリはwire値を `SqlDateTime::fromRfc3339()` で明示変換して渡す方式）。
+readは `<Entity>QueryInterface`、writeは `<Entity>CommandInterface` に分ける。write methodは `add`, `update`, `delete` の命令形。同じSQL idでも宣言した戻り値型だけで挙動が切り替わる：`void`=実行のみ / `AffectedRows`=影響行数 / `InsertedRow`=auto-increment idと解決済み値。影響行数が要る遷移系writeの実例は `ArticleCommandInterface::publish(): AffectedRows`。日時は `DateTimeInterface` で渡し、`Y-m-d H:i:s` への変換はRay.MediaQueryに任せる。変換は渡した値のタイムゾーンのまま行われるので、wire値は `UtcDateTime::fromRfc3339()` でUTCにしてから渡す。現在時刻は `DateTimeInterface` をconstructorに注入して得る（Ray.MediaQueryが束縛する。`AppModule` で `DateTimeZone` をUTCに束縛する）。注入した時刻はオブジェクトの生成時に決まるので、singletonのクラスには注入しない。`ToScalarInterface` / `__toString()` による値オブジェクト変換も使える。
 
 ## Do not
 
+- `gmdate()` や `new DateTimeImmutable()` で現在時刻を作らない — テストで時刻を固定できない。`DateTimeInterface` を注入する。
 - `lastInsertId` で新規IDを回収しない — write は `void` を返し、INSERT後のIDは自然キーの `by<NaturalKey>` 再SELECTで取る（→ [`db-read-by-natural-key`](./db-read-by-natural-key.md)）。`lastInsertId` はdriver依存で、fakeでも再現しにくい。
 
 ## マスター確認（After）

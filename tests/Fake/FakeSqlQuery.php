@@ -12,10 +12,12 @@ use BEAR\Kata\Entity\Author;
 use BEAR\Kata\Entity\Category;
 use BEAR\Kata\Entity\Media;
 use BEAR\Kata\Entity\Tag;
+use Ray\InputQuery\ToArray;
 use Ray\MediaQuery\Exception\LogicException;
 use Ray\MediaQuery\FetchAssoc;
 use Ray\MediaQuery\FetchInterface;
 use Ray\MediaQuery\PagesInterface;
+use Ray\MediaQuery\ParamConverter;
 use Ray\MediaQuery\Result\AffectedRows;
 use Ray\MediaQuery\Result\InsertedRow;
 use Ray\MediaQuery\Result\PostQueryContext;
@@ -400,6 +402,7 @@ final class FakeSqlQuery implements SqlQueryInterface
      */
     private function mutate(string $sqlId, array $values): array
     {
+        (new ParamConverter(new ToArray()))($values);
         $this->execLog[] = ['sqlId' => $sqlId, 'values' => $values];
         $logIdx = count($this->execLog) - 1;
 

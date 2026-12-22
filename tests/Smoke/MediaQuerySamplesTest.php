@@ -10,6 +10,7 @@ use BEAR\Kata\Query\ArticleCommandInterface;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\ArticleSelectionQueryInterface;
 use BEAR\Kata\Query\Samples\ArticleAffectedRowsCommandInterface;
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Ray\AuraSqlModule\Pagerfanta\Page;
 use Ray\MediaQuery\PagesInterface;
@@ -67,7 +68,7 @@ final class MediaQuerySamplesTest extends TestCase
             'Body',
             null,
             'published',
-            '2026-01-01 00:00:00',
+            new DateTimeImmutable('2026-01-01T00:00:00Z'),
         );
         $deleted = $resultCommand->delete($created->id);
         $missing = $resultCommand->delete($created->id);

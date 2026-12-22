@@ -12,7 +12,7 @@ use BEAR\Kata\Input\ArticleUpdateInput;
 use BEAR\Kata\Query\ArticleCommandInterface;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Service\ArticleWriter;
-use BEAR\Kata\Service\SqlDateTime;
+use BEAR\Kata\Service\UtcDateTime;
 use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Annotation\Embed;
 use BEAR\Resource\Annotation\JsonSchema;
@@ -29,7 +29,7 @@ class Article extends ResourceObject
         private readonly ArticleQueryInterface $article,
         private readonly ArticleCommandInterface $articleCmd,
         private readonly ArticleWriter $writer,
-        private readonly SqlDateTime $sqlDateTime,
+        private readonly UtcDateTime $utcDateTime,
     ) {
     }
 
@@ -76,7 +76,7 @@ class Article extends ResourceObject
     #[Purge(uri: 'app://self/articles')]
     public function onPost(#[Input] ArticleCreateInput $input): static
     {
-        $created = $this->writer->create($input, $this->sqlDateTime->fromRfc3339($input->publishedAt));
+        $created = $this->writer->create($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
         $this->code = Code::CREATED;
         $this->headers[ResponseHeader::LOCATION] = '/article?id=' . $created->id;
@@ -100,7 +100,7 @@ class Article extends ResourceObject
             return $this;
         }
 
-        $this->writer->update($input, $this->sqlDateTime->fromRfc3339($input->publishedAt));
+        $this->writer->update($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
         $this->code = Code::OK;
         $this->body = ['id' => $input->id];

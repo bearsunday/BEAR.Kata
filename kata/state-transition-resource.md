@@ -36,13 +36,11 @@ public function onPost(int $id, string|null $publishedAt = null): static
         return $this;
     }
 
-    $effectiveAt = $publishedAt ?? gmdate('Y-m-d\\TH:i:s\\Z');
-    $publishedAtSql = (string) $this->sqlDateTime->fromRfc3339($effectiveAt);
-    $publishedAtUtc = (string) $this->sqlDateTime->toRfc3339Utc($effectiveAt);
+    $effectiveAt = $this->utcDateTime->fromRfc3339($publishedAt) ?? $this->now;
     $affectedRows = $this->articleCmd->publish(
         $id,
         ArticleStatus::Published->value,
-        $publishedAtSql,
+        $effectiveAt,
     );
     if (! $affectedRows->isAffected()) {
         return $this->publishConflict($id);
@@ -53,7 +51,7 @@ public function onPost(int $id, string|null $publishedAt = null): static
         'id' => $id,
         'slug' => $article->slug,
         'status' => ArticleStatus::Published->value,
-        'publishedAt' => $publishedAtUtc,
+        'publishedAt' => $effectiveAt->format('Y-m-d\TH:i:s\Z'),
     ];
 
     return $this;
@@ -92,7 +90,7 @@ private function publishConflict(int $id): static
 
 ```php
 #[DbQuery('article_publish')]
-public function publish(int $id, string $status, string $publishedAt): AffectedRows;
+public function publish(int $id, string $status, DateTimeInterface $publishedAt): AffectedRows;
 ```
 
 ### SQL
