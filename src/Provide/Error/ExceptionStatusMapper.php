@@ -73,11 +73,15 @@ final class ExceptionStatusMapper
             return 'Invalid input. ' . ($message ?: 'Request parameters do not match the schema.');
         }
 
-        if ($e->getMessage() !== '') {
-            return $e->getMessage();
+        // BEAR.Resource puts the class name or resource URI in these messages.
+        $isFrameworkError = $e instanceof BadRequestException
+            && ! $e instanceof UnauthenticatedException
+            && ! $e instanceof ForbiddenException;
+        if ($isFrameworkError || $e->getMessage() === '') {
+            return $this->statusText($status);
         }
 
-        return $this->statusText($status);
+        return $e->getMessage();
     }
 
     /**

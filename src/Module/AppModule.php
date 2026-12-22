@@ -60,8 +60,9 @@ final class AppModule extends AbstractAppModule
     {
         (new EnvJson())->load(dirname(__DIR__, 2));
 
-        $this->install(new PackageModule());
+        // The first binding wins, and PackageModule also binds ThrowableHandlerInterface.
         $this->install(new AppErrorModule());
+        $this->install(new PackageModule());
 
         $dsn = (string) (getenv('DB_DSN') ?: 'mysql:host=127.0.0.1;dbname=bear_cms;charset=utf8mb4');
         $user = (string) (getenv('DB_USER') ?: 'root');

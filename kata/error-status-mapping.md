@@ -42,7 +42,7 @@ public function status(Throwable $e): int|null
 }
 ```
 
-`message()` / `errors()` も同じmapperが持つ — JSONとHTMLの両handlerがステータスと文言で一致するのはこの共有のおかげ。
+`message()` / `errors()` も同じmapperが持つ — JSONとHTMLの両handlerがステータスと文言で一致するのはこの共有のおかげ。frameworkの `BadRequestException`（404・405など）はmessageにクラス名やURIを含むので、`message()` はstatusの標準の文言だけを返す。
 
 ### AppThrowableHandler
 
