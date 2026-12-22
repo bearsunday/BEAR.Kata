@@ -38,7 +38,11 @@ public function status(Throwable $e): int|null
         return Code::NOT_FOUND;
     }
 
-    // BadRequestException（frameworkの4xx）は自身のcodeを使う
+    if ($e instanceof BadRequestException) {
+        $code = $e->getCode();
+
+        return $code >= 400 && $code < 600 ? $code : Code::BAD_REQUEST;
+    }
 
     return $this->conflictMessage($e) === null ? null : StatusCode::CONFLICT;
 }
