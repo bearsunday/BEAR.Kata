@@ -264,7 +264,7 @@ Every Page test for such a resource includes
 | POST (action / non-creating) | 200 + body | n/a | `ValidationException` thrown | 422 + form re-render |
 | PUT | 200 | 404 | `ValidationException` thrown | 422 + form re-render |
 | DELETE | 204 | 404 | n/a | n/a |
-| Duplicate `slug` (or other unique key) | — | — | — | 409 (via DB `UniqueConstraintViolation`, no manual catch) |
+| Unique key or foreign key violation (e.g. duplicate `slug`) | — | — | `PDOException` thrown (inside `#[Transactional]`: `RollbackException`); 409 over HTTP (`ExceptionStatusMapper`) | 409 (article form: re-render) |
 | POST (state transition, already in target state) | — | — | 409 + `{message, id, status}` (e.g. `ArticlePublish` on an already-published article) | — |
 
 App resources surface validation failure as a thrown
@@ -432,12 +432,11 @@ documented in the official manual:
 https://bearsunday.github.io/manuals/1.0/ja/database_media.html#rayinputqueryとの連携).
 We deliberately do **not** use it.
 
-Reason — the Resource layer here is not a passthrough.
-`Article::onPost` / `onPut` unpacks the DTO into named scalar args at
-the Command boundary because the Resource also runs `syncTags()`,
-performs a `bySlug` round-trip, and may rearrange write/read
-sequencing. Hiding that work behind a single DTO pass would
-misrepresent what the Resource does. The unpack step (~8 lines) reads
+Reason — the layer that calls the Command is not a passthrough.
+`ArticleWriter::create()` / `update()` unpacks the DTO into scalar args
+at the Command boundary because it also runs `syncTags()`, performs a
+`bySlug` round-trip, and may rearrange write/read sequencing. Hiding
+that work behind a single DTO pass would misrepresent what it does. The unpack step (~8 lines) reads
 as documentation of which fields hit SQL versus which fields drive
 separate orchestration (e.g. `tagIds` → `syncTags`, never bound into
 `article_update.sql`).

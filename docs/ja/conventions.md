@@ -241,7 +241,7 @@ if (! isset($article) || $article === null) {
 | POST (アクション / 非作成) | 200 + body | n/a | `ValidationException` を throw | 422 + form 再描画 |
 | PUT | 200 | 404 | `ValidationException` を throw | 422 + form 再描画 |
 | DELETE | 204 | 404 | n/a | n/a |
-| 重複 `slug` (または他の unique key) | — | — | — | 409 (DB の `UniqueConstraintViolation` 経由、手動 catch なし) |
+| unique key・外部キーの違反 (例: 重複 `slug`) | — | — | `PDOException` を throw（`#[Transactional]` の中では `RollbackException`）。HTTP では 409 (`ExceptionStatusMapper`) | 409 (記事フォームは再描画) |
 | POST (状態遷移、すでに目的状態) | — | — | 409 + `{message, id, status}` (例: `ArticlePublish` を public 済み article に対して) | — |
 
 App リソースは検証失敗を `ValidationException` (`field => list<string>`
@@ -383,10 +383,10 @@ Ray.MediaQuery は `#[DbQuery]` interface で Input DTO を native にサポー�
 https://bearsunday.github.io/manuals/1.0/ja/database_media.html#rayinputqueryとの連携)。
 ここではあえて使いません。
 
-理由 — ここの Resource 層は passthrough ではないからです。`Article::onPost` /
-`onPut` は Command 境界で DTO を named scalar 引数に unpack します。Resource は
+理由 — Command を呼ぶ層は passthrough ではないからです。`ArticleWriter::create()` /
+`update()` は Command 境界で DTO を scalar 引数に unpack します。`ArticleWriter` は
 `syncTags()` も実行し、`bySlug` の round-trip もし、write/read の順序を入れ替える
-こともあるためです。その作業を 1 回の DTO pass に隠すと、Resource が何をして
+こともあるためです。その作業を 1 回の DTO pass に隠すと、`ArticleWriter` が何をして
 いるかを誤って表現してしまいます。unpack ステップ (~8 行) は、どのフィールドが
 SQL に届き、どのフィールドが別の orchestration を駆動するか
 (例: `tagIds` → `syncTags`、決して `article_update.sql` には bind しない)

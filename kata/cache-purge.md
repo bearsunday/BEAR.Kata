@@ -74,6 +74,8 @@ Purge対象のURIは複数形のcollection resource — `item` ↔ `list` の語
 - [`src/Resource/App/Article.php::onPost()`](../src/Resource/App/Article.php)
 - [`src/Resource/App/Article.php::onPut()`](../src/Resource/App/Article.php)
 - [`src/Resource/App/Article.php::onDelete()`](../src/Resource/App/Article.php)
+- [`src/Resource/App/ArticlePublish.php`](../src/Resource/App/ArticlePublish.php)
+- [`src/Resource/App/Author.php`](../src/Resource/App/Author.php)
 - [`src/Resource/App/Category.php`](../src/Resource/App/Category.php)
 
 ## Tests

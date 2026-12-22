@@ -36,7 +36,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 | 作成・更新・削除をCommandに分ける | [`db-command-write`](kata/db-command-write.md) | canonical |
 | 多対多のlink tableを同期する | [`db-link-table-sync`](kata/db-link-table-sync.md) | canonical |
 | SELECT結果を型付きコレクションで返す | [`db-result-projection`](kata/db-result-projection.md) | showcase |
-| 複数書き込みをトランザクションで原子化する | [`db-transactional`](kata/db-transactional.md) | manual-only |
+| 複数書き込みをトランザクションで原子化する | [`db-transactional`](kata/db-transactional.md) | canonical |
 | Entityを使わないarray実装と比較する | [`db-array-row-comparison`](kata/db-array-row-comparison.md) | comparison-only |
 | 複数SQLを`SqlQueryInterface`で調停する | [`db-sqlquery-orchestration`](kata/db-sqlquery-orchestration.md) | comparison-only |
 | Raw PDOとの責務差を見る | [`db-raw-pdo-comparison`](kata/db-raw-pdo-comparison.md) | comparison-only |

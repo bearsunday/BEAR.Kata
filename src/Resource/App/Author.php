@@ -7,6 +7,7 @@ namespace BEAR\Kata\Resource\App;
 use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Kata\Query\AuthorCommandInterface;
 use BEAR\Kata\Query\AuthorQueryInterface;
+use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
@@ -49,6 +50,7 @@ class Author extends ResourceObject
 
     #[Alps('doCreateAuthor')]
     #[JsonSchema(schema: 'write_response.json', params: 'author_create.json')]
+    #[Purge(uri: 'app://self/authors')]
     public function onPost(string $name, string $email, string $bio = ''): static
     {
         $this->authorCmd->add($name, $email, $bio);
@@ -64,6 +66,7 @@ class Author extends ResourceObject
 
     #[Alps('doUpdateAuthor')]
     #[JsonSchema(schema: 'write_response.json', params: 'author_update.json')]
+    #[Purge(uri: 'app://self/authors')]
     public function onPut(int $id, string $name, string $email, string $bio = ''): static
     {
         if ($this->author->item($id) === null) {

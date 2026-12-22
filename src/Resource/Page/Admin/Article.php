@@ -11,6 +11,7 @@ use BEAR\Kata\Entity\Author;
 use BEAR\Kata\Entity\Category;
 use BEAR\Kata\Entity\Tag;
 use BEAR\Kata\Exception\ValidationException;
+use BEAR\Kata\Provide\Error\ExceptionStatusMapper;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Query\AuthorQueryInterface;
 use BEAR\Kata\Query\CategoryQueryInterface;
@@ -24,6 +25,7 @@ use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;
 use Koriym\HttpConstants\StatusCode;
+use Ray\AuraSqlModule\Exception\RollbackException;
 
 use function array_map;
 use function array_values;
@@ -53,6 +55,7 @@ class Article extends ResourceObject
         private readonly AuthorQueryInterface $author,
         private readonly CategoryQueryInterface $category,
         private readonly TagQueryInterface $tag,
+        private readonly ExceptionStatusMapper $errorMapper,
     ) {
     }
 
@@ -134,6 +137,16 @@ class Article extends ResourceObject
                 : ['_global' => [$e->getMessage()]];
             $this->code = 422;
             $this->body = $this->formBody($article, $values, $errors, null);
+
+            return $this;
+        } catch (RollbackException $e) {
+            $status = $this->errorMapper->status($e);
+            if ($status === null) {
+                throw $e;
+            }
+
+            $this->code = $status;
+            $this->body = $this->formBody($article, $values, ['_global' => [$this->errorMapper->message($e, $status)]], null);
 
             return $this;
         }

@@ -2,16 +2,61 @@
 
 **`#[Transactional]`で複数書き込みを原子化する** · [← 索引に戻る](../index.md)
 
-- **Category:** Manual-only（型のみ記述 — 公式マニュアル準拠）
-- **Status:** `manual-only`
+- **Category:** Data access / BDR
+- **Status:** `canonical`
 - **Aliases:** Transactional, transaction, rollback, TransactionalModule, トランザクション, 原子性
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/database.html
 - **Use when:** 複数のwrite（例: entity本体 + link table）を1トランザクションで原子化したい。
-- **近いKata:** [`db-link-table-sync`](./db-link-table-sync.md)（clear→linkループはトランザクション化の典型候補）
+- **近いKata:** [`db-link-table-sync`](./db-link-table-sync.md)（同じ `ArticleWriter` の clear→link ループ）
 
 ## 例
 
-このリポジトリに正規実装は無い（manual-only）。[公式マニュアル（database）](https://bearsunday.github.io/manuals/1.0/en/database.html) を一次資料として読み、原子化したいuse case境界のResource methodに `Ray\AuraSqlModule\Annotation\Transactional` を付ける。AOPがmethod実行をbegin/commitで包み、`PDOException` throw時にrollbackして `RollbackException` へ包み直す（backing classは `vendor/ray/aura-sql-module/src/TransactionalInterceptor.php`、このリポジトリにインストール済み）。複数接続DBは `#[Transactional(["pdo", "userDb"])]` のようにproperty指定する。典型候補は [`db-link-table-sync`](./db-link-table-sync.md) の clear→link ループ — entity本体のwriteと合わせて1トランザクションに包む。マスター確認は自プロジェクトに書いたテストのgreenが最終確証。
+### Service
+
+記事の行とタグの行を 1 つのトランザクションで書く。`#[Transactional]` を付けたメソッドを AOP が begin / commit で包み、`PDOException` が投げられると rollback して `RollbackException` へ包み直す:
+
+```php
+class ArticleWriter
+{
+    // ...
+    #[Transactional]
+    public function update(ArticleUpdateInput $input, string|null $publishedAt): void
+    {
+        $this->articleCmd->update(
+            $input->id,
+            $input->title,
+            $input->body,
+            $input->excerpt,
+            $input->status,
+            $publishedAt,
+        );
+
+        if ($input->tagIds === null) {
+            return;
+        }
+
+        $this->syncTags($input->id, $input->tagIds);
+    }
+}
+```
+
+AOP がサブクラスを作るので、class も method も `final` にしない。
+
+### Resource
+
+リソースは存在の確認と値の変換を済ませてから Service を呼ぶ。`#[Purge]` はリソースのメソッドに残し、COMMIT のあとに purge が走るようにする:
+
+```php
+#[Purge(uri: 'app://self/articles')]
+public function onPut(#[Input] ArticleUpdateInput $input): static
+{
+    // 404 の判定
+    $this->writer->update($input, $this->sqlDateTime->fromRfc3339($input->publishedAt));
+    // ...
+}
+```
+
+複数接続DBは `#[Transactional(["pdo", "userDb"])]` のようにproperty指定する。
 
 ## Naming
 
@@ -34,7 +79,13 @@
 
 ## Source
 
+- [`src/Service/ArticleWriter.php`](../src/Service/ArticleWriter.php)
+- [`src/Resource/App/Article.php`](../src/Resource/App/Article.php)
 - [`vendor/ray/aura-sql-module/src/TransactionalInterceptor.php`](../vendor/ray/aura-sql-module/src/TransactionalInterceptor.php) *(external package)*
+
+## Tests
+
+- [`tests/Smoke/WriteConsistencySqliteTest.php`](../tests/Smoke/WriteConsistencySqliteTest.php)
 
 ## Key points
 
@@ -62,12 +113,12 @@ try {
 
 ## マスター確認（After）
 
-- [ ] 途中失敗時に先行writeがrollbackされることを自プロジェクトのtestでpinしてgreen。
+- [ ] 途中失敗時に先行writeがrollbackされ、トランザクションが開いたまま残らないことを `WriteConsistencySqliteTest.php` 相当で green。
 
 ## See also
 
-- [`db-link-table-sync`](./db-link-table-sync.md) — clear→linkループはトランザクション化の典型候補
+- [`db-link-table-sync`](./db-link-table-sync.md) — 同じトランザクションで行う clear→link ループ
 - [`db-command-write`](./db-command-write.md) — 原子化する個々のwrite Commandの基本形
 - [`api-post-input-dto`](./api-post-input-dto.md) — entity本体 + link tableを1 use caseで書くResource methodの実例
 - [`error-status-mapping`](./error-status-mapping.md) — rollback時にthrowされた例外をHTTP statusへマップする
-- [`mysql-integration-test`](./mysql-integration-test.md) — rollbackの検証は実DBで行う
+- [`mysql-integration-test`](./mysql-integration-test.md) — 実DBで書き込みを検証する
