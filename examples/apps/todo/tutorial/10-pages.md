@@ -550,10 +550,10 @@ composer test
 ```
 
 ```text
-OK (79 tests, 311 assertions)
+OK (85 tests, 323 assertions)
 ```
 
-Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5、現在時刻が UTC であることの検査 1 である。同じ row が、4 つの土台（Fake・実 SQLite・HTTP の API・HTML）で成り立つ。
+Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5、現在時刻が UTC であることの検査 1、ALPS の id と属性・リンク・class が合うことの検査 6 である。同じ row が、4 つの土台（Fake・実 SQLite・HTTP の API・HTML）で成り立つ。
 
 ## 入れなかったもの
 
