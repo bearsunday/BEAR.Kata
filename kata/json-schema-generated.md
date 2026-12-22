@@ -1,59 +1,46 @@
 # `json-schema-generated`
 
-**fake observationからJSON Schemaを生成する** · [← 索引に戻る](../index.md)
+**fake dataとinput schemaからJSON Schemaを生成する** · [← 索引に戻る](../index.md)
 
 - **Category:** Semantic / generated artifacts
 - **Status:** `support`
 - **Aliases:** generated schema, JSON Schema, semantic-ex constraints, response schema, validation schema, スキーマ生成, 制約導出, 観測
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/validation.html
-- **Use when:** 実例データから観察した制約をschemaとして固定したい。
+- **Use when:** 応答のschemaを、入力の制限と食い違わない形で生成したい。
 
 ## 例
 
 ### 導出規則（gen-schemas.php）
 
-制約は前もって決めず、`var/fake/*.jsonl` の観測値から導出する。観測最大長は 50/100/200/500/1000… の nice 境界へ切り上げる:
+項目と型は `var/fake/*.jsonl` に合わせ、文字列の長さは手書きのinput validation schema（`var/json_validate/`）から取る。書き込みで受け付けた値は、必ず読み戻せる:
 
 ```php
-function ceilToNice(int $n): int
-{
-    foreach ([50, 100, 200, 500, 1000, 2000, 5000, 10000] as $boundary) {
-        if ($n <= $boundary) {
-            return $boundary;
-        }
-    }
+$articleInputs = inputProperties($validate, 'article_create', 'article_update');
 
-    return (int) (ceil($n * 1.5 / 1000) * 1000);
-}
+'title' => strFieldSchema($articleInputs, 'title', 'Article headline'),
 ```
 
-文字列フィールドは `minLength` = 観測最小長、`maxLength` = nice 境界へ切り上げ:
-
-```php
-$obs = observeStr(fields($records, $key));
-$minLen = ($obs['max_len'] === 0 && $obs['nulls'] > 0) ? 0 : $obs['min_len'];
-$maxLen = ($obs['max_len'] === 0 && $obs['nulls'] > 0) ? 100 : ceilToNice($obs['max_len']);
-```
+入力が複数あるときは最も緩い制限を使い、どれかの入力に制限がなければ出力にも付けない（`lengthLimits()`）。
 
 再生成は `composer schema`（`php bin/semantic-ex/gen-schemas.php`）。決定的なので diff で変化を追える。
 
 ### 生成されるresponse schema
 
-`var/json_schema/article.json` — 観測から導出した制約が固定される:
+`var/json_schema/article.json` — 長さは `article_create.json`・`article_update.json` と同じになる:
 
 ```json
 "slug": {
     "type": "string",
     "description": "URL-safe unique slug",
     "minLength": 3,
-    "maxLength": 50,
+    "maxLength": 100,
     "pattern": "^[a-z0-9][a-z0-9-]*$"
 },
 "title": {
     "type": "string",
     "description": "Article headline",
-    "minLength": 10,
-    "maxLength": 50
+    "minLength": 1,
+    "maxLength": 255
 }
 ```
 
@@ -97,7 +84,7 @@ Schemaファイルは2系統あり、置き場所と命名で区別する:
 
 ## 着手前チェック（Before）
 
-- [ ] 制約を「前もって決める」のではなく fake observation から導出すると理解したか。
+- [ ] 出力の長さは入力の制限に合わせ、fake dataの観測値で狭めないと理解したか。狭めると、書き込めた値が読めなくなる。
 - [ ] 生成対象はentity/list **response schema**（`var/json_schema/` の9件）であり、`var/json_validate/*.json`（input validation schema）と `write_response.json` 等は手書き維持と理解したか。
 
 ## Source
@@ -111,16 +98,17 @@ Schemaファイルは2系統あり、置き場所と命名で区別する:
 ## Tests
 
 - [`tests/Smoke/ResourceSmokeTest.php`](../tests/Smoke/ResourceSmokeTest.php)
+- [`tests/Validation/InputLengthRoundTripTest.php`](../tests/Validation/InputLengthRoundTripTest.php)
 - [`tests/Resource/App/ArticleTest.php`](../tests/Resource/App/ArticleTest.php)
 - [`tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php)
 
 ## Key points
 
-生成response schemaとinput validation schema（手書き）をResourceの `#[JsonSchema]` に接続する。導出規則: `maxLength` は観測最大長×1.5を50/100/200/500/1000…のnice境界へ切り上げ、`minLength` は観測最小長。`ResourceSmokeTest` が全GET resourceを宣言schemaに対して検証する。
+生成response schemaとinput validation schema（手書き）をResourceの `#[JsonSchema]` に接続する。文字列の長さは入力のうち最も緩い制限で、`InputLengthRoundTripTest` が最短・最長の値を書き込んで読み戻す。`ResourceSmokeTest` が全GET resourceを宣言schemaに対して検証する。
 
 ## Do not
 
-- 生成対象の `var/json_schema/*.json` を手で編集しない — `composer schema` で上書きされる。制約を変えたいなら fake data（→ [`semantic-fake-data`](./semantic-fake-data.md)）か導出規則側を変えて再生成する。
+- 生成対象の `var/json_schema/*.json` を手で編集しない — `composer schema` で上書きされる。長さを変えたいなら `var/json_validate/` を、それ以外は `gen-schemas.php` を変えて再生成する。
 
 ## マスター確認（After）
 

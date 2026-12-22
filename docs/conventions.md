@@ -315,7 +315,8 @@ Keep the App resource and Page resources deliberately different:
   `status=published` are explicit API filters.
 - Public `page://self/articlelist` is reader-facing HTML. It always queries
   with `status=published`; caller-supplied `status=draft` must not expose draft
-  rows.
+  rows. The detail page `page://self/article` follows the same rule: a draft
+  is a 404.
 - `page://self/admin/articlelist` is editor-facing HTML. It may expose all,
   draft, or published rows, but only within the authenticated author's ownership
   boundary.
@@ -932,19 +933,17 @@ Rules:
    `#[Depends('previousStep')]` and receives that object as its
    first parameter. Method names are third-person narrative present
    so the testdox report reads like the user story.
-4. **Pass the specific id, do not rely on body-merge expansion.**
-   `Anchor::href()` automatically merges the source body into the
-   URI Template's variables, so `follow($ro, 'goAuthor')` would
-   *appear* to work. It does not, because every resource exposes its
-   own primary key as `id` (a deliberate, project-wide convention),
-   and Link templates also use `{?id}`. Body-merge silently feeds
-   the source's `id` into a foreign-key slot — for example, an
-   article's id ends up requesting an author with the same numeric
-   value, which usually returns a 200 for the wrong author. Always
-   pass the specific id explicitly:
-   `follow($article, 'goAuthor', ['id' => $article->body['authorId']])`.
-   This keeps the cross-entity flow (article's `authorId` → author's
-   `id`) visible at the call site instead of buried in a template.
+4. **Name the body field in the Link template; follow without vars.**
+   The template is expanded from the source body, both for the
+   `_links` a client sees and for `follow($ro, 'goAuthor')`. Every
+   resource exposes its own primary key as `id`, so `{?id}` always
+   means the source's own id. A link to another entity names the
+   foreign key: `app://self/author?id={authorId}`. With
+   `app://self/author{?id}` an article's id would request the author
+   with the same number, usually a 200 for the wrong author. Pass
+   vars only for a link followed from a collection, where the id
+   comes from the chosen item:
+   `follow($articles, 'goArticle', ['id' => $articles->body['items'][0]['id']])`.
 5. **Per-step shape validation belongs to `#[JsonSchema]`, not
    workflow tests.** Workflow tests assert status codes, rel
    chains, and business invariants (e.g. an edit must be visible to

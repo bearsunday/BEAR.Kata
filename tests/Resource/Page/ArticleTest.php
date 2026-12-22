@@ -63,6 +63,13 @@ final class ArticleTest extends AbstractPageTestCase
 
     public function testArticleFieldsAreEscaped(): void
     {
+        $this->resource->put('app://self/article', [
+            'id' => 51,
+            'title' => '<script>alert("xss")</script>Bad',
+            'body' => 'Escaping sample body.',
+            'excerpt' => 'Excerpt with <em>html</em> and & ampersand.',
+            'status' => 'published',
+        ]);
         $ro = $this->resource->get('page://self/article', ['id' => 51]);
         $html = $ro->toString();
 
@@ -87,7 +94,7 @@ final class ArticleTest extends AbstractPageTestCase
             'body' => "<script>alert(1)</script>\n\n[bad](javascript:alert(1))\n\n**safe**",
             'authorId' => 1,
             'categoryId' => 1,
-            'status' => 'draft',
+            'status' => 'published',
         ]);
         $this->assertSame(201, $created->code);
 
@@ -99,6 +106,18 @@ final class ArticleTest extends AbstractPageTestCase
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
         $this->assertStringContainsString('<a>bad</a>', $html);
         $this->assertStringContainsString('<strong>safe</strong>', $html);
+    }
+
+    public function testDraftReturns404(): void
+    {
+        $draft = $this->resource->get('app://self/article', ['id' => 6]);
+        $this->assertSame('draft', $draft->body['status']);
+
+        $ro = $this->resource->get('page://self/article', ['id' => 6]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertSame(['message' => 'Article not found'], $ro->body);
+        $this->assertStringNotContainsString((string) $draft->body['slug'], $ro->toString());
     }
 
     public function testNotFoundReturns404(): void

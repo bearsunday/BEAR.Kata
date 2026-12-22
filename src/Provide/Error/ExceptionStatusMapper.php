@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Provide\Error;
 
+use BEAR\Csrf\Exception\ForbiddenException as CsrfForbiddenException;
 use BEAR\Kata\Exception\ArticleNotFoundException;
 use BEAR\Kata\Exception\AuthorNotFoundException;
 use BEAR\Kata\Exception\CategoryNotFoundException;
@@ -14,6 +15,7 @@ use BEAR\Kata\Exception\ValidationException;
 use BEAR\Resource\Code;
 use BEAR\Resource\Exception\BadRequestException;
 use BEAR\Resource\Exception\JsonSchemaRequestException;
+use BEAR\Resource\Exception\ParameterException;
 use Throwable;
 
 use function preg_replace;
@@ -73,11 +75,20 @@ final class ExceptionStatusMapper
             return 'Invalid input. ' . ($message ?: 'Request parameters do not match the schema.');
         }
 
-        if ($e->getMessage() !== '') {
-            return $e->getMessage();
+        if ($e instanceof ParameterException) {
+            return 'Missing or invalid parameter: ' . $e->getMessage();
         }
 
-        return $this->statusText($status);
+        // Other BEAR.Resource messages contain class names or resource URIs.
+        $isFrameworkError = $e instanceof BadRequestException
+            && ! $e instanceof UnauthenticatedException
+            && ! $e instanceof ForbiddenException
+            && ! $e instanceof CsrfForbiddenException;
+        if ($isFrameworkError || $e->getMessage() === '') {
+            return $this->statusText($status);
+        }
+
+        return $e->getMessage();
     }
 
     /**

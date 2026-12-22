@@ -35,6 +35,7 @@ final class ArticleListTest extends AbstractAdminPageTestCase
         $html = $ro->toString();
         $this->assertStringContainsString('<option value="draft" selected>Draft</option>', $html);
         $this->assertStringNotContainsString('class="goNext"', $html);
+        $this->assertStringNotContainsString('class="goArticle"', $html);
         $this->assertStringContainsString('<span class="perPage">5</span>', $html);
         $this->assertStringNotContainsString('<script>alert("xss")</script>Bad', $html);
         $this->assertStringContainsString('&lt;script&gt;', $html);

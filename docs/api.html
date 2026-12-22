@@ -1021,7 +1021,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc">URL-safe unique slug</td>
   <td><div class="extra-info">
       <span class="badge constraint">minLength: 3</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">maxLength: 100</span>
       <span class="badge constraint">pattern: ^[a-z0-9][a-z0-9-]*$</span>
     </div></td>
 </tr>
@@ -1030,8 +1030,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">Article headline</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 10</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 255</span>
     </div></td>
 </tr>
 <tr>
@@ -1039,8 +1039,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">Full article body</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 5</span>
-      <span class="badge constraint">maxLength: 500</span>
+      <span class="badge constraint">minLength: 1</span>
     </div></td>
 </tr>
 <tr>
@@ -1048,8 +1047,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-stringnull">string|null</span></td>
   <td class="param-desc">Short summary used in list views</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 5</span>
-      <span class="badge constraint">maxLength: 200</span>
+
     </div></td>
 </tr>
 <tr>
@@ -1130,7 +1128,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc"></td>
   <td>
     <div class="extra-info">
-      <span class="badge href">href: app://self/author{?id}</span>
+      <span class="badge href">href: app://self/author?id={authorId}</span>
     </div>
   </td>
 </tr>
@@ -1140,7 +1138,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc"></td>
   <td>
     <div class="extra-info">
-      <span class="badge href">href: app://self/category{?id}</span>
+      <span class="badge href">href: app://self/category?id={categoryId}</span>
     </div>
   </td>
 </tr>
@@ -1383,8 +1381,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">Full name</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 5</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 100</span>
     </div></td>
 </tr>
 <tr>
@@ -1393,8 +1391,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc">Email address</td>
   <td><div class="extra-info">
       <span class="badge format">format: email</span>
-      <span class="badge constraint">minLength: 20</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">maxLength: 191</span>
     </div></td>
 </tr>
 <tr>
@@ -1402,8 +1399,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-stringnull">string|null</span></td>
   <td class="param-desc">Optional biography</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 0</span>
-      <span class="badge constraint">maxLength: 50</span>
+
     </div></td>
 </tr>
 <tr class="link-row">
@@ -1412,7 +1408,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc"></td>
   <td>
     <div class="extra-info">
-      <span class="badge href">href: app://self/articles</span>
+      <span class="badge href">href: app://self/articles?authorId={id}</span>
     </div>
   </td>
 </tr>
@@ -1514,8 +1510,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">URL-safe unique slug</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 2</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 100</span>
       <span class="badge constraint">pattern: ^[a-z0-9][a-z0-9-]*$</span>
     </div></td>
 </tr>
@@ -1524,8 +1520,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">Display name</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 2</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 100</span>
     </div></td>
 </tr>
 <tr>
@@ -1533,8 +1529,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-stringnull">string|null</span></td>
   <td class="param-desc">Optional description</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 0</span>
-      <span class="badge constraint">maxLength: 100</span>
+
     </div></td>
 </tr>
 <tr>
@@ -1561,7 +1556,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc"></td>
   <td>
     <div class="extra-info">
-      <span class="badge href">href: app://self/articles{?categoryId}</span>
+      <span class="badge href">href: app://self/articles?categoryId={id}</span>
     </div>
   </td>
 </tr>
@@ -1589,8 +1584,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">Original filename</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 13</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 191</span>
     </div></td>
 </tr>
 <tr>
@@ -1598,8 +1593,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">MIME type</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 9</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 3</span>
+      <span class="badge constraint">maxLength: 64</span>
     </div></td>
 </tr>
 <tr>
@@ -1608,8 +1603,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc">Public URL path</td>
   <td><div class="extra-info">
       <span class="badge format">format: uri-reference</span>
-      <span class="badge constraint">minLength: 20</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">maxLength: 255</span>
     </div></td>
 </tr>
 <tr>
@@ -1617,8 +1611,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-stringnull">string|null</span></td>
   <td class="param-desc">Accessibility alt text</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 0</span>
-      <span class="badge constraint">maxLength: 100</span>
+      <span class="badge constraint">maxLength: 255</span>
     </div></td>
 </tr>
 <tr>
@@ -1661,8 +1654,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">URL-safe unique slug</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 2</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 100</span>
       <span class="badge constraint">pattern: ^[a-z0-9][a-z0-9-]*$</span>
     </div></td>
 </tr>
@@ -1671,8 +1664,8 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td><span class="badge type-string">string</span></td>
   <td class="param-desc">Display name</td>
   <td><div class="extra-info">
-      <span class="badge constraint">minLength: 3</span>
-      <span class="badge constraint">maxLength: 50</span>
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 100</span>
     </div></td>
 </tr>
 <tr class="link-row">
@@ -1691,7 +1684,7 @@ on completion, so the next GET re-renders against the updated relation.</div><di
   <td class="param-desc"></td>
   <td>
     <div class="extra-info">
-      <span class="badge href">href: app://self/articles{?tagId}</span>
+      <span class="badge href">href: app://self/articles?tagId={id}</span>
     </div>
   </td>
 </tr>

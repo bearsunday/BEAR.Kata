@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Provide\Error;
 
+use BEAR\Csrf\Exception\InvalidCsrfTokenForbiddenException;
 use BEAR\Kata\Exception\ArticleNotFoundException;
 use BEAR\Kata\Exception\AuthorNotFoundException;
 use BEAR\Kata\Exception\CategoryNotFoundException;
@@ -14,6 +15,9 @@ use BEAR\Kata\Exception\ValidationException;
 use BEAR\Resource\Code;
 use BEAR\Resource\Exception\JsonSchemaRequestException;
 use BEAR\Resource\Exception\JsonSchemaResponseException;
+use BEAR\Resource\Exception\MethodNotAllowedException;
+use BEAR\Resource\Exception\ParameterException;
+use BEAR\Resource\Exception\ResourceNotFoundException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -61,6 +65,33 @@ final class ExceptionStatusMapperTest extends TestCase
         $e = new ValidationException([]);
         $message = $this->mapper->message($e, Code::BAD_REQUEST);
         $this->assertSame('Validation failed.', $message);
+    }
+
+    public function testFrameworkErrorMessageIsNotExposed(): void
+    {
+        $notAllowed = new MethodNotAllowedException('BEAR\Kata\Resource\App\Article::{(patch}()', 405);
+        $notFound = new ResourceNotFoundException('app://self/nope', 404);
+
+        $this->assertSame('Method Not Allowed', $this->mapper->message($notAllowed, 405));
+        $this->assertSame('Not Found', $this->mapper->message($notFound, 404));
+    }
+
+    public function testAppErrorKeepsItsMessage(): void
+    {
+        $this->assertSame('Not your article.', $this->mapper->message(new ForbiddenException('Not your article.'), 403));
+    }
+
+    public function testCsrfErrorKeepsItsMessage(): void
+    {
+        $e = new InvalidCsrfTokenForbiddenException();
+
+        $this->assertNotSame('Forbidden', $this->mapper->message($e, 403));
+        $this->assertSame($e->getMessage(), $this->mapper->message($e, 403));
+    }
+
+    public function testParameterErrorNamesTheParameter(): void
+    {
+        $this->assertSame('Missing or invalid parameter: id', $this->mapper->message(new ParameterException('id'), 400));
     }
 
     public function testErrorsForValidationException(): void

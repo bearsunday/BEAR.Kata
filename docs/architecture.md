@@ -11,7 +11,7 @@ ALPS (semantics)
    ↓ alps-skills:alps
 Fake data (50/entity, with referential integrity)
    ↓ be-framework-skills:semantic-ex
-JSON Schema (constraints derived from observation, not decided)
+JSON Schema (string lengths taken from the input schemas)
    ↓
 BDR code — readonly entities + #[DbQuery] interfaces
    ↓

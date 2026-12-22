@@ -26,7 +26,7 @@ class Tag extends ResourceObject
 
     #[Alps('goTag')]
     #[Link(rel: 'goTagList', href: 'app://self/tags')]
-    #[Link(rel: 'goArticleList', href: 'app://self/articles{?tagId}')]
+    #[Link(rel: 'goArticleList', href: 'app://self/articles?tagId={id}')]
     #[JsonSchema('tag.json')]
     public function onGet(int $id): static
     {

@@ -215,8 +215,8 @@ HAL embed の依存表現は Pattern B の `#[Embed]` + `#[Cacheable]` で示し
 
 ```php
 #[Link(rel: 'goArticleList', href: 'app://self/articles')]
-#[Link(rel: 'goAuthor', href: 'app://self/author{?id}')]
-#[Link(rel: 'goCategory', href: 'app://self/category{?id}')]
+#[Link(rel: 'goAuthor', href: 'app://self/author?id={authorId}')]
+#[Link(rel: 'goCategory', href: 'app://self/category?id={categoryId}')]
 ```
 
 `hal-api-app` の renderer はこれらをレスポンスの `_links` に展開します。

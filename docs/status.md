@@ -32,7 +32,7 @@ detailed source of truth.
 ## What is done
 
 - **Semantic and data pipeline:** ALPS profile, deterministic 50-row fake
-  data per entity, observed JSON Schema, generated API docs, and LLM docs.
+  data per entity, generated JSON Schema, generated API docs, and LLM docs.
 - **HAL App API:** Article CRUD, Article publish state transition,
   Article collection filtering/paging, Author, Category, Tag, Media,
   `#[InputFile]` media upload, Auth, cache showcase resources,
