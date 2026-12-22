@@ -6,7 +6,7 @@ Keep to-dos in separate lists, give each a due date and a priority, and mark the
 
 ## Setup
 
-Requires PHP 8.5 or later and Composer.
+Requires PHP 8.5 or later and Composer. `composer doc` (the API docs in `docs/`) also needs [asd](https://github.com/alps-asd/app-state-diagram) on `PATH`.
 
 ```bash
 cd examples/apps/todo
