@@ -22,7 +22,7 @@ ALPS profile (`alps.json`) を **唯一の意味論的ソース** に据え、�
 ```
 ALPS (Choreography 動詞 / Taxonomy 名詞)
   └→ Fake データ (var/fake/*.jsonl, *.json, mt_srand(42) で決定論的)
-       └→ JSON Schema (var/json_schema/*.json, 観測から生成)
+       └→ JSON Schema (var/json_schema/*.json, fake と入力 schema から生成)
             └→ #[DbQuery] / #[Embed] / #[Link] / #[JsonSchema] のコード
                  └→ DB マイグレーション + シード
                       └→ HAL+JSON / HTML / CLI の各表現
@@ -30,7 +30,7 @@ ALPS (Choreography 動詞 / Taxonomy 名詞)
 
 「コードから書き始めない」を README.md と AGENTS.md が読む順序として人間と
 AI の双方に明示している点が、他の BEAR.Sunday サンプルと一線を画す。
-JSON Schema は **規定** ではなく **観測** から生成されるため、実体と乖離しない。
+応答の JSON Schema の長さは入力 schema から取るので、書き込めた値は必ず読める。
 
 ### 2. FakeSqlQuery + 二層 smoke テストで stack 全体を覆う
 
@@ -128,7 +128,7 @@ AGENTS.md は明示的に「これ以上 variation を増やすな」と釘を�
 | `composer` タスク | 出力 | 決定性 |
 | --- | --- | --- |
 | `composer fake` | `var/fake/*.jsonl`（表）と `*.json`（応答の見本） (50 件 × 各エンティティ) | `mt_srand(42)` |
-| `composer schema` | `var/json_schema/*.json` | fake から観測 |
+| `composer schema` | `var/json_schema/*.json` | fake と入力 schema から生成 |
 | `composer semantic` | 上記両方 | 同上 |
 | `composer doc` | `docs/openapi.json`, `docs/alps.html`, `docs/alps.svg`, `docs/llms.txt`, `docs/terms.html`, `docs/terms.md`, `docs/audit.md` | 属性から派生 |
 | `composer cli` | `bin/cli/*` | `#[Cli]` から生成 |
@@ -312,7 +312,7 @@ schema / ALPS attribute の不足を作業リストとして可視化する。
 コード変更 → composer semantic → 差分が想定通りか目視 → composer tests
 ```
 
-`mt_srand(42)` で fake が決定論的 / JSON Schema が観測由来 / OpenAPI が属性派生。
+`mt_srand(42)` で fake が決定論的 / JSON Schema が生成物 / OpenAPI が属性派生。
 AI の出力を信頼するのではなく **生成物の差分** を信頼する設計。
 
 ### 推論コストを下げる命名

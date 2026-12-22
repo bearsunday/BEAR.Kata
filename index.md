@@ -176,7 +176,7 @@ BEAR.Kata の各エントリは「Kata（型）」です。武道の型と同じ
 | ALPS profileを意味のSSOTにする | [`alps-profile-ssot`](kata/alps-profile-ssot.md) | support |
 | `#[Alps]` の参照がprofileからずれていないか検査する | [`alps-reference-integrity`](kata/alps-reference-integrity.md) | support |
 | 決定的なfake dataを生成する | [`semantic-fake-data`](kata/semantic-fake-data.md) | support |
-| 観測からJSON Schemaを生成する | [`json-schema-generated`](kata/json-schema-generated.md) | support |
+| fake dataとinput schemaからJSON Schemaを生成する | [`json-schema-generated`](kata/json-schema-generated.md) | support |
 | API docsとllms.txtを生成する | [`apidoc-llms-generated`](kata/apidoc-llms-generated.md) | support |
 | アプリのREADMEを書く | [`app-readme`](kata/app-readme.md) | support |
 | ResourceをLLMのtool定義として公開する | [`tool-use-instrument`](kata/tool-use-instrument.md) | external |

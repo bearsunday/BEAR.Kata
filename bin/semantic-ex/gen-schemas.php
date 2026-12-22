@@ -3,31 +3,20 @@
 declare(strict_types=1);
 
 /**
- * Semantic-ex Phase 2 + 3 — observe fake data and emit JSON Schemas
- * with constraints derived from the data, not chosen up-front.
+ * Semantic-ex Phase 2 + 3 — observe fake data and emit JSON Schemas.
  *
- * maxLength = ceil(observed_max * 1.5) snapped to a 'nice' boundary;
- * minLength = observed minimum.
+ * String lengths come from the input schemas in var/json_validate, so every
+ * value a write accepts can be read back. A length no input limits is left out.
  *
  * PHP port of bin/semantic-ex/gen-schemas.py.
  */
 
 $fake = dirname(__DIR__, 2) . '/var/fake';
 $out = dirname(__DIR__, 2) . '/var/json_schema';
+$validate = dirname(__DIR__, 2) . '/var/json_validate';
 @mkdir($out, 0755, true);
 
 $baseId = 'https://example.com/bear-cms';
-
-function ceilToNice(int $n): int
-{
-    foreach ([50, 100, 200, 500, 1000, 2000, 5000, 10000] as $boundary) {
-        if ($n <= $boundary) {
-            return $boundary;
-        }
-    }
-
-    return (int) (ceil($n * 1.5 / 1000) * 1000);
-}
 
 /** @return array{nulls:int, min_len:int, max_len:int, typical_len:int} */
 function observeStr(array $values): array
@@ -61,18 +50,58 @@ function fields(array $records, string $key): array
     return array_map(static fn ($r) => $r[$key] ?? null, $records);
 }
 
-/** @return array<string, mixed> */
-function strFieldSchema(array $records, string $key, string $description, ?string $format = null, ?string $pattern = null, bool $nullable = false): array
+/**
+ * The `properties` of each input schema that writes the entity.
+ *
+ * @return list<array<string, array<string, mixed>>>
+ */
+function inputProperties(string $dir, string ...$names): array
 {
-    $obs = observeStr(fields($records, $key));
-    $minLen = ($obs['max_len'] === 0 && $obs['nulls'] > 0) ? 0 : $obs['min_len'];
-    $maxLen = ($obs['max_len'] === 0 && $obs['nulls'] > 0) ? 100 : ceilToNice($obs['max_len']);
+    return array_map(
+        static fn (string $name): array => json_decode((string) file_get_contents("{$dir}/{$name}.json"), true, 512, JSON_THROW_ON_ERROR)['properties'],
+        array_values($names),
+    );
+}
+
+/**
+ * The loosest length limits among the inputs that carry the field.
+ *
+ * @param list<array<string, array<string, mixed>>> $inputs
+ *
+ * @return array{minLength?: int, maxLength?: int}
+ */
+function lengthLimits(array $inputs, string $key): array
+{
+    $fields = array_column($inputs, $key);
+    if ($fields === []) {
+        throw new RuntimeException("No input schema carries '{$key}'");
+    }
+
+    $limits = [];
+    $mins = array_column($fields, 'minLength');
+    if (count($mins) === count($fields)) {
+        $limits['minLength'] = min($mins);
+    }
+
+    $maxes = array_column($fields, 'maxLength');
+    if (count($maxes) === count($fields)) {
+        $limits['maxLength'] = max($maxes);
+    }
+
+    return $limits;
+}
+
+/**
+ * @param list<array<string, array<string, mixed>>> $inputs
+ *
+ * @return array<string, mixed>
+ */
+function strFieldSchema(array $inputs, string $key, string $description, ?string $format = null, ?string $pattern = null, bool $nullable = false): array
+{
     $schema = [
         'type' => $nullable ? ['string', 'null'] : 'string',
         'description' => $description,
-        'minLength' => $minLen,
-        'maxLength' => $maxLen,
-    ];
+    ] + lengthLimits($inputs, $key);
     if ($format !== null) {
         $schema['format'] = $format;
     }
@@ -107,6 +136,12 @@ $tags = array_map(static fn (string $line) => json_decode($line, true, 512, JSON
 $authors = array_map(static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($fake . '/author.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 $media = array_map(static fn (string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($fake . '/media.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 
+$articleInputs = inputProperties($validate, 'article_create', 'article_update');
+$categoryInputs = inputProperties($validate, 'category_create', 'category_update');
+$tagInputs = inputProperties($validate, 'tag_create', 'tag_update');
+$authorInputs = inputProperties($validate, 'author_create', 'author_update');
+$mediaInputs = inputProperties($validate, 'media_create', 'media_upload');
+
 $articleSchema = [
     '$schema' => 'https://json-schema.org/draft/2020-12/schema',
     '$id' => $baseId . '/article',
@@ -116,10 +151,10 @@ $articleSchema = [
     'required' => ['id', 'slug', 'title', 'body', 'status', 'authorId', 'categoryId'],
     'properties' => [
         'id' => intFieldSchema($articles, 'id', 'Primary key', false, 1),
-        'slug' => strFieldSchema($articles, 'slug', 'URL-safe unique slug', null, '^[a-z0-9][a-z0-9-]*$'),
-        'title' => strFieldSchema($articles, 'title', 'Article headline'),
-        'body' => strFieldSchema($articles, 'body', 'Full article body'),
-        'excerpt' => strFieldSchema($articles, 'excerpt', 'Short summary used in list views', null, null, true),
+        'slug' => strFieldSchema($articleInputs, 'slug', 'URL-safe unique slug', null, '^[a-z0-9][a-z0-9-]*$'),
+        'title' => strFieldSchema($articleInputs, 'title', 'Article headline'),
+        'body' => strFieldSchema($articleInputs, 'body', 'Full article body'),
+        'excerpt' => strFieldSchema($articleInputs, 'excerpt', 'Short summary used in list views', null, null, true),
         'status' => ['type' => 'string', 'description' => 'Lifecycle status', 'enum' => ['draft', 'published']],
         'publishedAt' => ['type' => ['string', 'null'], 'description' => 'Publication timestamp; null for drafts', 'format' => 'date-time'],
         'authorId' => intFieldSchema($articles, 'authorId', 'Foreign key to Author', false, 1),
@@ -167,9 +202,9 @@ $categorySchema = [
     'required' => ['id', 'slug', 'name'],
     'properties' => [
         'id' => intFieldSchema($categories, 'id', 'Primary key', false, 1),
-        'slug' => strFieldSchema($categories, 'slug', 'URL-safe unique slug', null, '^[a-z0-9][a-z0-9-]*$'),
-        'name' => strFieldSchema($categories, 'name', 'Display name'),
-        'description' => strFieldSchema($categories, 'description', 'Optional description', null, null, true),
+        'slug' => strFieldSchema($categoryInputs, 'slug', 'URL-safe unique slug', null, '^[a-z0-9][a-z0-9-]*$'),
+        'name' => strFieldSchema($categoryInputs, 'name', 'Display name'),
+        'description' => strFieldSchema($categoryInputs, 'description', 'Optional description', null, null, true),
         'parentId' => intFieldSchema($categories, 'parentId', 'Parent category id; null for top-level', true, 1),
     ],
 ];
@@ -194,8 +229,8 @@ $tagSchema = [
     'required' => ['id', 'slug', 'name'],
     'properties' => [
         'id' => intFieldSchema($tags, 'id', 'Primary key', false, 1),
-        'slug' => strFieldSchema($tags, 'slug', 'URL-safe unique slug', null, '^[a-z0-9][a-z0-9-]*$'),
-        'name' => strFieldSchema($tags, 'name', 'Display name'),
+        'slug' => strFieldSchema($tagInputs, 'slug', 'URL-safe unique slug', null, '^[a-z0-9][a-z0-9-]*$'),
+        'name' => strFieldSchema($tagInputs, 'name', 'Display name'),
     ],
 ];
 
@@ -219,9 +254,9 @@ $authorSchema = [
     'required' => ['id', 'name', 'email'],
     'properties' => [
         'id' => intFieldSchema($authors, 'id', 'Primary key', false, 1),
-        'name' => strFieldSchema($authors, 'name', 'Full name'),
-        'email' => strFieldSchema($authors, 'email', 'Email address', 'email'),
-        'bio' => strFieldSchema($authors, 'bio', 'Optional biography', null, null, true),
+        'name' => strFieldSchema($authorInputs, 'name', 'Full name'),
+        'email' => strFieldSchema($authorInputs, 'email', 'Email address', 'email'),
+        'bio' => strFieldSchema($authorInputs, 'bio', 'Optional biography', null, null, true),
     ],
 ];
 
@@ -245,10 +280,10 @@ $mediaSchema = [
     'required' => ['id', 'filename', 'mimeType', 'url'],
     'properties' => [
         'id' => intFieldSchema($media, 'id', 'Primary key', false, 1),
-        'filename' => strFieldSchema($media, 'filename', 'Original filename'),
-        'mimeType' => strFieldSchema($media, 'mimeType', 'MIME type'),
-        'url' => strFieldSchema($media, 'url', 'Public URL path', 'uri-reference'),
-        'alt' => strFieldSchema($media, 'alt', 'Accessibility alt text', null, null, true),
+        'filename' => strFieldSchema($mediaInputs, 'filename', 'Original filename'),
+        'mimeType' => strFieldSchema($mediaInputs, 'mimeType', 'MIME type'),
+        'url' => strFieldSchema($mediaInputs, 'url', 'Public URL path', 'uri-reference'),
+        'alt' => strFieldSchema($mediaInputs, 'alt', 'Accessibility alt text', null, null, true),
         'width' => intFieldSchema($media, 'width', 'Pixel width; 0 for SVG', false, 0),
         'height' => intFieldSchema($media, 'height', 'Pixel height; 0 for SVG', false, 0),
     ],
