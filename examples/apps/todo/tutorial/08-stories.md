@@ -253,7 +253,7 @@ OK (17 tests, 105 assertions)
 OK (17 tests, 105 assertions)
 ```
 
-ここに示す数は、完成後（17 row）のものである。フロー 1 だけの段階では row は 2 つ（成功と 409）で、tests の数も 2 になる。見るのは、2 回とも同じ結果になることである。golden に日時や乱数が入っていると、2 回目に落ちる。`durationMs` は `[volatile]` に置き換わる。Fake の `FakeClock` と `FakeIdGenerator` が固定値を返すので、時刻と採番の値は変わらない。
+ここに示す数は、完成後（17 row）のものである。フロー 1 だけの段階では row は 2 つ（成功と 409）で、tests の数も 2 になる。見るのは、2 回とも同じ結果になることである。golden に日時や乱数が入っていると、2 回目に落ちる。`durationMs` は `[volatile]` に置き換わる。現在時刻を固定し、`FakeIdGenerator` が連番を返すので、時刻と採番の値は変わらない。
 
 ## 3. 他のフローで見える red
 
