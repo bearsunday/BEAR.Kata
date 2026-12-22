@@ -291,7 +291,8 @@ App resource と Page resource は意図的に違う扱いにします:
   `status=published` は明示的な API filter です。
 - Public `page://self/articlelist` は reader-facing HTML です。常に
   `status=published` で query し、caller が `status=draft` を送っても draft row を
-  露出させてはいけません。
+  露出させてはいけません。詳細の `page://self/article` も同じ規則で、draft は
+  404 です。
 - `page://self/admin/articlelist` は editor-facing HTML です。認証済み author の
   ownership boundary 内に限って、all / draft / published を表示できます。
 
