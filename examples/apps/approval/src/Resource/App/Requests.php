@@ -10,13 +10,13 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use DateTimeInterface;
 use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Query\RequestCommandInterface;
 use MyVendor\Approval\Query\RequestQueryInterface;
 use MyVendor\Approval\Service\AppResponseInterface;
 use MyVendor\Approval\Service\Auth\MemberGuard;
-use MyVendor\Approval\Service\ClockInterface;
 use MyVendor\Approval\Service\IdGeneratorInterface;
 use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\Timestamp;
@@ -40,7 +40,7 @@ class Requests extends ResourceObject
         private readonly RequestQueryInterface $requests,
         private readonly RequestCommandInterface $requestCmd,
         private readonly IdGeneratorInterface $idGenerator,
-        private readonly ClockInterface $clock,
+        private readonly DateTimeInterface $now,
         private readonly AppResponseInterface $response,
     ) {
     }
@@ -81,7 +81,7 @@ class Requests extends ResourceObject
     public function onPost(string $title, string $body, int $amount): static
     {
         $requestId = $this->idGenerator->next();
-        $this->requestCmd->add($requestId, $this->guard->member()->userId, $title, $body, $amount, new Timestamp($this->clock->now()));
+        $this->requestCmd->add($requestId, $this->guard->member()->userId, $title, $body, $amount, new Timestamp($this->now));
         $this->code = Code::CREATED;
         $this->headers[ResponseHeader::LOCATION] = $this->response->requestLocation($requestId);
         $this->body = ['requestId' => $requestId];

@@ -68,7 +68,7 @@ Switching contexts loads/removes modules by keyword prefix; see
 - Writes return `void` from Command methods. To get the new id back, use
   the entity's natural unique key (slug/email/filename) via a
   `by<NaturalKey>` query (`bySlug` / `byEmail` / `byFilename`) — see
-  `Article::onPost`. Query method naming is codified in
+  `Tag::onPost`. Query method naming is codified in
   `docs/conventions.md` §3 (`item` for PK, `by<Key>` for natural key,
   `list` for collections).
 

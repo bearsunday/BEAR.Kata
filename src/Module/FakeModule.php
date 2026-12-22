@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Module;
 
+use Aura\Sql\ExtendedPdoInterface;
 use BEAR\Csrf\CsrfTokenInterface;
 use BEAR\Csrf\Http\AllowedOrigin;
 use BEAR\Csrf\Http\RequestOriginInterface;
@@ -11,6 +12,7 @@ use BEAR\Csrf\Http\RequestTokenInterface;
 use BEAR\Kata\Fake\FakeAdminAuthSessionProvider;
 use BEAR\Kata\Fake\FakeAuthProvider;
 use BEAR\Kata\Fake\FakeCsrfToken;
+use BEAR\Kata\Fake\FakeExtendedPdoProvider;
 use BEAR\Kata\Fake\FakeRequestOrigin;
 use BEAR\Kata\Fake\FakeRequestToken;
 use BEAR\Kata\Fake\FakeSqlQuery;
@@ -34,6 +36,8 @@ final class FakeModule extends AbstractModule
     protected function configure(): void
     {
         $this->bind(SqlQueryInterface::class)->to(FakeSqlQuery::class)->in(Scope::SINGLETON);
+        // #[Transactional] begins and commits on this connection; FakeSqlQuery holds the rows.
+        $this->bind(ExtendedPdoInterface::class)->toProvider(FakeExtendedPdoProvider::class)->in(Scope::SINGLETON);
         $this->bind(AuthInterface::class)->to(FakeAuthProvider::class)->in(Scope::SINGLETON);
         $this->bind(AuthSessionInterface::class)->toProvider(FakeAdminAuthSessionProvider::class)->in(Scope::SINGLETON);
 

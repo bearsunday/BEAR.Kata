@@ -29,7 +29,7 @@
 | What | Convention |
 |------|-----------|
 | Namespace root | `BEAR\Kata` |
-| `src/` の直下 | 閉じた一覧です。`Bootstrap.php`、`Injector.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置きます。振る舞いを持つものは `Service/` に、BEAR の拡張点の実装は `Provide/<役割>`（`Error`、`Representation`、`Router`、`Transfer`、`DataLoader`）に置きます。どこに入るかを決める問いは [`src-layout`](../../kata/src-layout.md) にあります |
+| `src/` の直下 | 閉じた一覧です。`Bootstrap.php`、`Injector.php`、`Types.php`（Psalm の型の別名）と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置きます。振る舞いを持つものは `Service/` に、BEAR の拡張点の実装は `Provide/<役割>`（`Error`、`Representation`、`Router`、`Transfer`、`DataLoader`）に置きます。どこに入るかを決める問いは [`src-layout`](../../kata/src-layout.md) にあります |
 | アプリ直下と `var/` | [手順書](story-driven.md)の手順 1〜4 で作るファイル（`stories.md`、`tags.html`、`alps.json`、`kata.md`、`mock/`）はアプリの直下に置きます。手順 5 から作る材料（`var/fake/`、`var/json_schema/`、`var/json_validate/`、`var/db/sql/`、`var/db/migrations/`）は `var/` に置きます |
 | Fake の配置 | `tests/Fake/` — `composer.json` は `BEAR\Kata\` を `src/` と `tests/` の両方にマッピング (autoload + autoload-dev) しているので、`fake-hal-api-app` (dev) と `test-hal-api-app` (test) のどちらでも `BEAR\Kata\Fake\*` を解決できます。Production (`composer install --no-dev`) では `tests/` をロードしないので、prod 成果物に fake binding が混入しません |
 | Module 構成 | `FakeModule` が binding を提供し、`TestModule` が `FakeModule` を *install* します。prod / cli / fake / test の各 context が異なる構成を取れるよう二段階にしています。`examples/apps/` のアプリはテストだけの束縛が要らないので、`FakeModule` だけを持ちます。Fake で流すテスト（row・ルール）は `fake-hal-api-app` で動かし、実 DB のテストは使いません |
@@ -241,7 +241,7 @@ if (! isset($article) || $article === null) {
 | POST (アクション / 非作成) | 200 + body | n/a | `ValidationException` を throw | 422 + form 再描画 |
 | PUT | 200 | 404 | `ValidationException` を throw | 422 + form 再描画 |
 | DELETE | 204 | 404 | n/a | n/a |
-| 重複 `slug` (または他の unique key) | — | — | — | 409 (DB の `UniqueConstraintViolation` 経由、手動 catch なし) |
+| unique key・外部キーの違反 (例: 重複 `slug`) | — | — | `PDOException` を throw（`#[Transactional]` の中では `RollbackException`）。HTTP では 409 (`ExceptionStatusMapper`) | 409 (記事フォームは再描画) |
 | POST (状態遷移、すでに目的状態) | — | — | 409 + `{message, id, status}` (例: `ArticlePublish` を public 済み article に対して) | — |
 
 App リソースは検証失敗を `ValidationException` (`field => list<string>`
@@ -291,7 +291,8 @@ App resource と Page resource は意図的に違う扱いにします:
   `status=published` は明示的な API filter です。
 - Public `page://self/articlelist` は reader-facing HTML です。常に
   `status=published` で query し、caller が `status=draft` を送っても draft row を
-  露出させてはいけません。
+  露出させてはいけません。詳細の `page://self/article` も同じ規則で、draft は
+  404 です。
 - `page://self/admin/articlelist` は editor-facing HTML です。認証済み author の
   ownership boundary 内に限って、all / draft / published を表示できます。
 
@@ -382,10 +383,10 @@ Ray.MediaQuery は `#[DbQuery]` interface で Input DTO を native にサポー�
 https://bearsunday.github.io/manuals/1.0/ja/database_media.html#rayinputqueryとの連携)。
 ここではあえて使いません。
 
-理由 — ここの Resource 層は passthrough ではないからです。`Article::onPost` /
-`onPut` は Command 境界で DTO を named scalar 引数に unpack します。Resource は
+理由 — Command を呼ぶ層は passthrough ではないからです。`ArticleWriter::create()` /
+`update()` は Command 境界で DTO を scalar 引数に unpack します。`ArticleWriter` は
 `syncTags()` も実行し、`bySlug` の round-trip もし、write/read の順序を入れ替える
-こともあるためです。その作業を 1 回の DTO pass に隠すと、Resource が何をして
+こともあるためです。その作業を 1 回の DTO pass に隠すと、`ArticleWriter` が何をして
 いるかを誤って表現してしまいます。unpack ステップ (~8 行) は、どのフィールドが
 SQL に届き、どのフィールドが別の orchestration を駆動するか
 (例: `tagIds` → `syncTags`、決して `article_update.sql` には bind しない)

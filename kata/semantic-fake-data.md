@@ -67,7 +67,7 @@ $articles = array_values(array_filter(
 
 ### Observations（Phase 2）
 
-`observations.md` は `gen-fake.php` ではなく `gen-schemas.php`（`composer schema`）が生成する。制約を事前に決めるのではなく、データを観察して導くための記録:
+`observations.md` は `gen-fake.php` ではなく `gen-schemas.php`（`composer schema`）が生成する。fake dataの長さとnullの分布の記録で、schemaの長さは入力schemaから取る:
 
 ```markdown
 # Fake data observations (semantic-ex Phase 2)

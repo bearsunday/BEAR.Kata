@@ -25,7 +25,8 @@ use function trim;
  *
  * The self embed (rel: '_self') runs eagerly before onGet: the App body
  * is flattened into this Page's body and the App status code propagates,
- * so App's 404 is this Page's 404. onGet then materialises the child
+ * so App's 404 is this Page's 404. A draft is a 404 here too: the
+ * public site shows published articles only. onGet then materialises the child
  * Requests into plain arrays for the Qiq template and adds the pure
  * presentation derivatives the Page is allowed to own: bodyHtml,
  * publishedAtLabel, summary (mirrors of Entity\Article projections,
@@ -43,7 +44,9 @@ class Article extends ResourceObject
     #[Embed(rel: '_self', src: 'app://self/article{?id}')]
     public function onGet(int $id): static
     {
-        if ($this->code === Code::NOT_FOUND) {
+        $status = $this->body['status'] ?? null;
+        if ($status !== 'published') {
+            $this->code = Code::NOT_FOUND;
             $this->body = ['message' => 'Article not found'];
 
             return $this;
@@ -59,9 +62,7 @@ class Article extends ResourceObject
         $excerpt = $this->body['excerpt'];
         $publishedAt = $this->body['publishedAt'];
         $plain = trim(strip_tags($body));
-        $publishedAtLabel = $this->body['status'] === 'published' && $publishedAt !== null
-            ? substr((string) $publishedAt, 0, 10)
-            : null;
+        $publishedAtLabel = $publishedAt !== null ? substr((string) $publishedAt, 0, 10) : null;
         $summary = $excerpt !== null && $excerpt !== ''
             ? (string) $excerpt
             : ($plain === '' ? null : mb_substr($plain, 0, 120) . '…');

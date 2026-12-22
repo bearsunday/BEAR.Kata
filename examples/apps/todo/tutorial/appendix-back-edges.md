@@ -21,7 +21,7 @@
 | B3 応答の `minLength` | 8 章 | 6 章 | [6 章 3 節](06-json-schema.md#3-minlength-は入力と揃える) |
 | B4 期日を外す扱い | 8 章 | 1 章（`stories.md` の決まり）と 3 章 | [4 章 4 節](04-wireframe.md#alps-に戻したもの)、[6 章 5 節](06-json-schema.md#5-空文字の扱い) |
 | B5 `lastPage` | 4 章（ワイヤーフレーム） | 3 章・6 章・8 章 | [4 章 1 節](04-wireframe.md#1-なぜ-alps-の直後に作るか) |
-| B6 日時の渡し方 | 9 章 | 7 章 | [7 章 5 節](07-skeleton.md#5-時計と-id-を-interface-にする)、[9 章 1 節](09-sql.md#1-日時は-datetimeinterface-で渡す) |
+| B6 日時の渡し方 | 9 章 | 7 章 | [7 章 5 節](07-skeleton.md#5-現在時刻と-id-を固定できるようにする)、[9 章 1 節](09-sql.md#1-日時は-datetimeinterface-で渡す) |
 | B7 書き込みの応答 | 10 章 | 8 章 | [3 章 6.3](03-alps.md#63-書き込みは-303--location-で行き先を示す) |
 | B8 リスト名の変更のパス | 10 章 | 8 章 | [3 章 6.4](03-alps.md#64-ページが-post-する遷移は専用のパスを持つ) |
 | B9 ページが出さないリンクの row | 10 章 | 8 章 | [3 章 6.5](03-alps.md#65-リンクを出すか出さないかはテンプレートが決める)、[8 章 7 節](08-stories.md#7-どのリンクを出すか) |
@@ -74,11 +74,11 @@ ALPS にもストーリーにも、リスト名が一意とは書いていなか
 
 ## B6 日時の渡し方
 
-見つけた場所: 9 章の実 DB。8 章までは、`ClockInterface::now()` が RFC 3339 の文字列を返し、それをそのまま SQL に渡していた。実 DB では、seed が書く `Y-m-d H:i:s` と、アプリが書く `...T...Z` が 1 つの列に混ざった。MySQL の `DATETIME` なら、後者は入らない。
+見つけた場所: 9 章の実 DB。8 章までは、当時の `ClockInterface::now()` が RFC 3339 の文字列を返し、それをそのまま SQL に渡していた。実 DB では、seed が書く `Y-m-d H:i:s` と、アプリが書く `...T...Z` が 1 つの列に混ざった。MySQL の `DATETIME` なら、後者は入らない。
 
-変えたもの（コミット `eabb205`）: [`ClockInterface`](../src/Service/ClockInterface.php) の `now()` を `DateTimeImmutable` を返す形に、[`TodoCommandInterface::complete()`](../src/Query/TodoCommandInterface.php) の引数を `DateTimeInterface` にした。`SystemClock`、`FakeClock`、`FakeSqlQuery` も合わせた。読むときは `TodoFactory` が RFC 3339 に戻す。
+変えたもの（コミット `eabb205`）: `ClockInterface` の `now()` を `DateTimeImmutable` を返す形に、[`TodoCommandInterface::complete()`](../src/Query/TodoCommandInterface.php) の引数を `DateTimeInterface` にした。`SystemClock`、`FakeClock`、`FakeSqlQuery` も合わせた。読むときは `TodoFactory` が RFC 3339 に戻す。今のアプリに `ClockInterface` は無く、`DateTimeInterface` を直接注入する。
 
-防ぐ規則: 骨組みの時点で、日時は `DateTimeInterface` で渡すと決める。文字列にするのは保存する側。[7 章 5 節](07-skeleton.md#5-時計と-id-を-interface-にする)、[9 章 1 節](09-sql.md#1-日時は-datetimeinterface-で渡す)。Fake が受け取る値の違いは [9 章 9 節](09-sql.md#9-fake-は-datetime-のオブジェクトを受け取る)。
+防ぐ規則: 骨組みの時点で、日時は `DateTimeInterface` で渡すと決める。文字列にするのは保存する側。[7 章 5 節](07-skeleton.md#5-現在時刻と-id-を固定できるようにする)、[9 章 1 節](09-sql.md#1-日時は-datetimeinterface-で渡す)。Fake が受け取る値の違いは [9 章 9 節](09-sql.md#9-fake-は-datetime-のオブジェクトを受け取る)。
 
 ## B7 書き込みの応答を 303 + Location にする
 

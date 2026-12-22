@@ -52,7 +52,7 @@ final readonly class ArticleUpdateInput
 
 ### Resource
 
-`null` のときだけ tag 同期をスキップ（維持）。`[]` は `syncTags` に渡り clear だけで終わる（全削除）、非空 list は置換:
+リソースは404を判定し、書き込みを `ArticleWriter` に任せる:
 
 ```php
 #[JsonSchema(schema: 'write_response.json', params: 'article_update.json')]
@@ -65,18 +65,7 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
         return $this;
     }
 
-    $this->articleCmd->update(
-        $input->id,
-        $input->title,
-        $input->body,
-        $input->excerpt,
-        $input->status,
-        $this->sqlDateTime->fromRfc3339($input->publishedAt),
-    );
-
-    if ($input->tagIds !== null) {
-        $this->syncTags($input->id, $input->tagIds);
-    }
+    $this->writer->update($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
     $this->code = Code::OK;
     $this->body = ['id' => $input->id];
@@ -85,7 +74,30 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
 }
 ```
 
+### Service
+
+`null` のときだけ tag 同期をスキップ（維持）。`[]` は `syncTags` に渡り clear だけで終わる（全削除）、非空 list は置換:
+
 ```php
+#[Transactional]
+public function update(ArticleUpdateInput $input, DateTimeInterface|null $publishedAt): void
+{
+    $this->articleCmd->update(
+        $input->id,
+        $input->title,
+        $input->body,
+        $input->excerpt,
+        $input->status,
+        $publishedAt,
+    );
+
+    if ($input->tagIds === null) {
+        return;
+    }
+
+    $this->syncTags($input->id, $input->tagIds);
+}
+
 private function syncTags(int $articleId, array $tagIds): void
 {
     $this->articleTagCmd->clear($articleId);

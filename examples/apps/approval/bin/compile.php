@@ -20,6 +20,8 @@ if (! is_file(dirname(__DIR__) . '/var/db/wasm.sqlite3')) {
 // AppModule reads these while compiling: the database the browser keeps, and the sign-in that needs no identity provider.
 putenv('APPROVAL_DB_DSN=sqlite:/persist/approval.sqlite3');
 putenv('APPROVAL_DEV_SIGN_IN=1');
+// php-cgi-wasm passes no Origin to PHP, so an origin left in the shell would refuse every POST.
+putenv('APPROVAL_ALLOWED_ORIGIN=');
 
 $compiler = new Compiler('MyVendor\Approval', 'prod-html-app', dirname(__DIR__));
 $code = $compiler();

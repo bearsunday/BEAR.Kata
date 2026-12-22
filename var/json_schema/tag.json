@@ -17,15 +17,15 @@
         "slug": {
             "type": "string",
             "description": "URL-safe unique slug",
-            "minLength": 2,
-            "maxLength": 50,
+            "minLength": 1,
+            "maxLength": 100,
             "pattern": "^[a-z0-9][a-z0-9-]*$"
         },
         "name": {
             "type": "string",
             "description": "Display name",
-            "minLength": 3,
-            "maxLength": 50
+            "minLength": 1,
+            "maxLength": 100
         }
     }
 }

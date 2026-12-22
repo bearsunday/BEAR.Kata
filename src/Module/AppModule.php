@@ -14,6 +14,7 @@ use BEAR\Kata\Provider\Auth0Provider;
 use BEAR\Kata\Provider\CommonMarkConverterProvider;
 use BEAR\Kata\Provider\CurrentUserProvider;
 use BEAR\Kata\Provider\GoogleProvider;
+use BEAR\Kata\Service\ArticleWriter;
 use BEAR\Kata\Service\Auth\AdminGuard;
 use BEAR\Kata\Service\Auth\AdminUserInterface;
 use BEAR\Kata\Service\Auth\Auth0AuthProvider;
@@ -26,11 +27,12 @@ use BEAR\Kata\Service\Auth\RequestScheme;
 use BEAR\Kata\Service\Auth\UserInterface;
 use BEAR\Kata\Service\CommonMarkRenderer;
 use BEAR\Kata\Service\MarkdownRendererInterface;
-use BEAR\Kata\Service\SqlDateTime;
+use BEAR\Kata\Service\UtcDateTime;
 use BEAR\Package\AbstractAppModule;
 use BEAR\Package\PackageModule;
 use BEAR\Resource\JsonSchemaRequestExceptionHandlerInterface;
 use BEAR\Resource\Module\JsonSchemaModule;
+use DateTimeZone;
 use Koriym\EnvJson\EnvJson;
 use League\CommonMark\CommonMarkConverter;
 use League\OAuth2\Client\Provider\Google;
@@ -60,8 +62,9 @@ final class AppModule extends AbstractAppModule
     {
         (new EnvJson())->load(dirname(__DIR__, 2));
 
-        $this->install(new PackageModule());
+        // The first binding wins, and PackageModule also binds ThrowableHandlerInterface.
         $this->install(new AppErrorModule());
+        $this->install(new PackageModule());
 
         $dsn = (string) (getenv('DB_DSN') ?: 'mysql:host=127.0.0.1;dbname=bear_cms;charset=utf8mb4');
         $user = (string) (getenv('DB_USER') ?: 'root');
@@ -94,7 +97,10 @@ final class AppModule extends AbstractAppModule
         // Explicit untargeted binding so Ray.Compiler (prod-app) can resolve the
         // factory referenced by #[DbQuery(factory: ArticleFactory::class)].
         $this->bind(ArticleFactory::class)->in(Scope::SINGLETON);
-        $this->bind(SqlDateTime::class)->in(Scope::SINGLETON);
+        // The current time (DateTimeInterface) that Ray.MediaQuery binds is created in this timezone.
+        $this->bind(DateTimeZone::class)->toInstance(new DateTimeZone('UTC'));
+        $this->bind(UtcDateTime::class)->in(Scope::SINGLETON);
+        $this->bind(ArticleWriter::class)->in(Scope::SINGLETON);
 
         // Authentication: Google OAuth by default; Auth0/OIDC is selected with CMS_AUTH_PROVIDER=auth0.
         $this->bind(Google::class)->toProvider(GoogleProvider::class)->in(Scope::SINGLETON);

@@ -7,17 +7,17 @@ namespace MyVendor\Todo\Resource\App;
 use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use DateTimeInterface;
 use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Todo\Query\TodoCommandInterface;
 use MyVendor\Todo\Query\TodoQueryInterface;
-use MyVendor\Todo\Service\ClockInterface;
 
 class TodoComplete extends ResourceObject
 {
     public function __construct(
         private readonly TodoQueryInterface $todo,
         private readonly TodoCommandInterface $todoCmd,
-        private readonly ClockInterface $clock,
+        private readonly DateTimeInterface $now,
     ) {
     }
 
@@ -32,7 +32,7 @@ class TodoComplete extends ResourceObject
             return $this;
         }
 
-        $this->todoCmd->complete($todoId, $this->clock->now());
+        $this->todoCmd->complete($todoId, $this->now);
         $this->code = Code::SEE_OTHER;
         $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
         $this->body = [];

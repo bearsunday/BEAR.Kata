@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Module;
 
-use MyVendor\Todo\Fake\FakeClock;
+use DateTimeImmutable;
+use DateTimeInterface;
 use MyVendor\Todo\Fake\FakeIdGenerator;
 use MyVendor\Todo\Fake\FakeSqlQuery;
-use MyVendor\Todo\Service\ClockInterface;
 use MyVendor\Todo\Service\IdGeneratorInterface;
 use Override;
 use Ray\Di\AbstractModule;
@@ -21,7 +21,7 @@ final class FakeModule extends AbstractModule
     protected function configure(): void
     {
         $this->bind(SqlQueryInterface::class)->to(FakeSqlQuery::class)->in(Scope::SINGLETON);
-        $this->bind(ClockInterface::class)->to(FakeClock::class);
+        $this->bind(DateTimeInterface::class)->toInstance(new DateTimeImmutable('2026-01-15T09:00:00Z'));
         $this->bind(IdGeneratorInterface::class)->to(FakeIdGenerator::class)->in(Scope::SINGLETON);
     }
 }

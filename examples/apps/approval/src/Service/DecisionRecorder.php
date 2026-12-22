@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Service;
 
+use DateTimeInterface;
 use MyVendor\Approval\Query\DecisionCommandInterface;
 use MyVendor\Approval\Query\RequestCommandInterface;
 use Override;
@@ -15,7 +16,7 @@ class DecisionRecorder implements DecisionRecorderInterface
         private readonly RequestCommandInterface $requestCmd,
         private readonly DecisionCommandInterface $decisionCmd,
         private readonly IdGeneratorInterface $idGenerator,
-        private readonly ClockInterface $clock,
+        private readonly DateTimeInterface $now,
     ) {
     }
 
@@ -27,7 +28,7 @@ class DecisionRecorder implements DecisionRecorderInterface
             return false;
         }
 
-        $this->decisionCmd->add($this->idGenerator->next(), $requestId, $approverId, $decision, $comment, new Timestamp($this->clock->now()));
+        $this->decisionCmd->add($this->idGenerator->next(), $requestId, $approverId, $decision, $comment, new Timestamp($this->now));
 
         return true;
     }

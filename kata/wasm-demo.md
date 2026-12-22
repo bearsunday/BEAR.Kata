@@ -13,6 +13,7 @@
 - [ ] 無い拡張を呼ぶ依存がないか — fileinfo は無い。`mime_content_type()` を呼ぶ依存があれば、`bin/wasm.php` で同じ名前の関数を定義する（approval）。
 - [ ] 残すものの置き場所を決めたか — ブラウザが残すのは `/persist`（IndexedDB）だけ。PHP はエラーで終わったときと service worker が止まったときに作り直され、`/tmp` を含むほかのファイルは消える。DB は `/persist/<アプリ名>.sqlite3`、セッションは `/persist/sessions` に置く。`/persist` は同じ origin のデモで共有なので、ファイル名にアプリの名前を入れる。
 - [ ] ログインや外のサービスを、デモで何に代えるか決めたか — compile のときの環境変数で決める（approval の `APPROVAL_DEV_SIGN_IN=1`）。
+- [ ] ページの POST を CSRF で守るアプリは、same-origin の確かめを外して compile するか — php-cgi-wasm は `Origin`・`Referer`・`Sec-Fetch-Site` を PHP に渡さないので、[`csrf-same-origin-protection`](./csrf-same-origin-protection.md) の same-origin の確かめは、どの POST も 403 にする。`bin/compile.php` で許す origin の環境変数を空にし、`withoutSameOriginCheck()`（トークンだけ）にする（approval の `putenv('APPROVAL_ALLOWED_ORIGIN=')`。設定しないだけでは、ビルドするシェルに残った値が効く）。`ProdModule` が origin の欠けで boot を止めるアプリは、欠けたときではなく、`bin/compile.php` が環境変数で明示して外したときだけ止めないようにする。
 
 ## 例
 
@@ -146,7 +147,7 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
 ## Tests
 
 - [`examples/apps/todo/wasm/smoke.mjs`](../examples/apps/todo/wasm/smoke.mjs)（`npm run smoke`）
-- [`examples/apps/approval/wasm/smoke.mjs`](../examples/apps/approval/wasm/smoke.mjs) — ページの POST を Same-Origin で守るアプリは、要求に `origin` と `sec-fetch-site` を付ける
+- [`examples/apps/approval/wasm/smoke.mjs`](../examples/apps/approval/wasm/smoke.mjs) — ページの POST を CSRF のトークンで守るアプリは、フォームからトークンを取って送る
 
 ## Key points
 
@@ -156,6 +157,7 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
 
 - `/persist` を丸ごと消さない — 同じ origin のほかのデモのデータも消える。
 - リセットを Bootstrap のあとに置かない。リセットの画面やボタンをアプリの中に作らない — `/?reset` を開けば済む。
+- `#[Cacheable]` のリソースを持つアプリで、リセットを DB とセッションだけにしない — php-cgi-wasm が PHP を動かし続けるあいだ、リソースのキャッシュは要求をまたいで残り、リセットの前のデータを返す。リセットで `ResourceObjectPool` のプールも `clear()` する。
 - 見た目ごとにビルドしない — 同じ `app.phar` で `/?level=N` が CSS を選ぶ。
 - 残すデータを `/persist` の外に置かない — PHP が作り直されると消える。
 - 開発の依存を phar に入れない — `composer install --no-dev` のあとに compile する。
@@ -164,6 +166,7 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
 ## マスター確認（After）
 
 - [ ] `npm run smoke` が `smoke test passed` で終わる。smoke は、書き込み、エラーの画面のあともデータが残ること、`/?reset` で初めのデータに戻ること、空の DB ファイルから `/?reset` で戻ること、`/?level=N` で選んだ CSS がエラーの画面のあとも続くことを確かめている。
+- [ ] `#[Cacheable]` のリソースを持つアプリの smoke は、一覧を読んでキャッシュさせてから `/?reset` を開き、書いたものが消えたことを、エラーの画面を開く前に確かめている。失敗した要求のあと PHP が作り直されるとキャッシュも消えるので、エラーの画面のあとでは、プールを消さないリセットでも通ってしまう。
 - [ ] `bin/wasm.php` で `/?reset` を受ける行が `Bootstrap` より前にある。
 - [ ] `dist/` をパスの下に置いてブラウザで開き、最初の画面が出る、書き込める、再読み込みしてもデータが残る、`?reset` で戻る、を確かめた。
 

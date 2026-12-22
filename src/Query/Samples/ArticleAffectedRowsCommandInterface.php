@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Query\Samples;
 
+use DateTimeInterface;
 use Ray\MediaQuery\Annotation\DbQuery;
 use Ray\MediaQuery\Result\AffectedRows;
 
@@ -16,7 +17,7 @@ interface ArticleAffectedRowsCommandInterface
         string $body,
         string|null $excerpt,
         string $status,
-        string|null $publishedAt,
+        DateTimeInterface|null $publishedAt,
     ): AffectedRows;
 
     #[DbQuery('article_delete')]

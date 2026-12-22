@@ -119,7 +119,7 @@ Note: `Page/Admin/*` is now behind an `AdminGuard` check backed by `UserInterfac
 | `tests/Resource/App` | App API | `FakeSqlQuery` (no DB) |
 | `tests/Resource/Page` | Page HTML | `FakeSqlQuery` via `html-test-hal-api-app` |
 | `tests/Hypermedia` | HAL link/embed contract | Fake |
-| `tests/Smoke` | Lifecycle, SQL, MediaQuery, and Resource GET/schema smoke | Fake |
+| `tests/Smoke` | Lifecycle, SQL, MediaQuery, Resource GET/schema, and write consistency smoke | Fake, or temporary SQLite |
 | `tests/Entity` | Entity invariants | n/a |
 | `tests/Integration/<Entity>MySQLTest.php` | 5 entities (Article, Author, Category, Tag, Media) | Real MySQL (auto-skips when unreachable) |
 | `tests/params` | SQL, query, resource, and JSON-Schema params validation | n/a |

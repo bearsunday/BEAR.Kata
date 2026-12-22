@@ -111,8 +111,9 @@ $nameFor = static function (array $entities, int $id): string {
     <?php if ($isEdit): ?>
       <?php if ($article->isDraft()): ?>
         <li><a href="/admin/articleconfirm?id={{h $article->id }}" class="doPublishArticle">Publish article…</a></li>
+      <?php else: ?>
+        <li><a href="/article?id={{h $article->id }}" class="goArticle">View public article</a></li>
       <?php endif ?>
-      <li><a href="/article?id={{h $article->id }}" class="goArticle">View public article</a></li>
       <li><a href="/admin/articledelete?id={{h $article->id }}" class="doDeleteArticle">Delete article</a></li>
     <?php endif ?>
   </ul>

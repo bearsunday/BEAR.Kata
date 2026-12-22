@@ -33,6 +33,7 @@ final class SrcLayoutTest extends TestCase
     private const array TOP_LEVEL = [
         'Bootstrap.php',
         'Injector.php',
+        'Types.php',
         'Resource',
         'Entity',
         'Result',

@@ -15,6 +15,9 @@
     <testsuite name="alps">
       <directory>tests/Alps</directory>
     </testsuite>
+    <testsuite name="module">
+      <directory>tests/Module</directory>
+    </testsuite>
     <testsuite name="schema">
       <directory>tests/Schema</directory>
     </testsuite>
