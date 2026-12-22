@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Integration;
+namespace BEAR\Kata\Smoke;
 
 use BEAR\Csrf\CsrfTokenInterface;
 use BEAR\Csrf\Http\RequestTokenInterface;

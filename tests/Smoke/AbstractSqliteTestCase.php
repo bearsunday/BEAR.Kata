@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BEAR\Kata\Integration;
+namespace BEAR\Kata\Smoke;
 
 use Aura\Sql\ExtendedPdo;
 use Aura\Sql\ExtendedPdoInterface;

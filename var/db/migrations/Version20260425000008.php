@@ -17,7 +17,7 @@ final class Version20260425000008 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $duplicate = $this->connection->fetchOne('SELECT filename FROM media GROUP BY filename HAVING COUNT(*) > 1');
-        $this->abortIf($duplicate !== false, 'media.filename has duplicates. Rename or delete them, then migrate again.');
+        $this->abortIf($duplicate !== false, 'media.filename has duplicates. Give each row its own filename (and its own copy of the stored file), then migrate again.');
 
         $schema->getTable('media')->addUniqueIndex(['filename'], 'uq_media_filename');
     }

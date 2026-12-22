@@ -85,7 +85,7 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
 
 ## Tests
 
-- [`tests/Integration/WriteConsistencySqliteTest.php`](../tests/Integration/WriteConsistencySqliteTest.php)
+- [`tests/Smoke/WriteConsistencySqliteTest.php`](../tests/Smoke/WriteConsistencySqliteTest.php)
 
 ## Key points
 

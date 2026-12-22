@@ -196,7 +196,7 @@ public function handleRequestException(
 ## Tests
 
 - [`tests/Provide/Error/ExceptionStatusMapperTest.php`](../tests/Provide/Error/ExceptionStatusMapperTest.php)
-- [`tests/Integration/WriteConsistencySqliteTest.php`](../tests/Integration/WriteConsistencySqliteTest.php)
+- [`tests/Smoke/WriteConsistencySqliteTest.php`](../tests/Smoke/WriteConsistencySqliteTest.php)
 - [`tests/Provide/Error/ThrowableHandlerTest.php`](../tests/Provide/Error/ThrowableHandlerTest.php)
 - [`tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php)
 

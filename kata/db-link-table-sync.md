@@ -127,7 +127,7 @@ link tableのCommandは親子ペアで命名する:
 ## Tests
 
 - [`tests/Resource/App/ArticleTest.php`](../tests/Resource/App/ArticleTest.php)
-- [`tests/Integration/WriteConsistencySqliteTest.php`](../tests/Integration/WriteConsistencySqliteTest.php)
+- [`tests/Smoke/WriteConsistencySqliteTest.php`](../tests/Smoke/WriteConsistencySqliteTest.php)
 - [`tests/Integration/ArticleMySQLTest.php`](../tests/Integration/ArticleMySQLTest.php)
 
 ## Key points
