@@ -550,7 +550,7 @@ composer test
 ```
 
 ```text
-OK (78 tests, 310 assertions)
+OK (79 tests, 311 assertions)
 ```
 
 Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5 である。同じ row が、4 つの土台（Fake・実 SQLite・HTTP の API・HTML）で成り立つ。
