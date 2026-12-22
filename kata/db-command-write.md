@@ -75,27 +75,17 @@ public function publish(int $id, string $status, string $publishedAt): AffectedR
 POST は add → 自然キーで id 回収 → 201 + `Location`:
 
 ```php
-public function onPost(#[Input] ArticleCreateInput $input): static
+public function onPost(string $slug, string $name): static
 {
-    $this->articleCmd->add(
-        $input->slug,
-        $input->title,
-        $input->body,
-        $input->excerpt,
-        $input->status,
-        $this->sqlDateTime->fromRfc3339($input->publishedAt),
-        $input->authorId,
-        $input->categoryId,
-    );
-
-    $created = $this->article->bySlug($input->slug);
+    $this->tagCmd->add($slug, $name);
+    $created = $this->tag->bySlug($slug);
     assert($created !== null);
 
     $this->code = Code::CREATED;
-    $this->headers['Location'] = '/article?id=' . $created->id;
+    $this->headers['Location'] = '/tag?id=' . $created->id;
     $this->body = [
         'id' => $created->id,
-        'slug' => $input->slug,
+        'slug' => $slug,
     ];
 
     return $this;
@@ -168,7 +158,8 @@ Resource の依存プロパティ名は read と write で非対称にする:
 
 ## Source
 
-- [`src/Resource/App/Article.php::onPost()`](../src/Resource/App/Article.php)
+- [`src/Resource/App/Tag.php::onPost()`](../src/Resource/App/Tag.php)
+- [`src/Service/ArticleWriter.php`](../src/Service/ArticleWriter.php)
 - [`src/Resource/App/Article.php::onPut()`](../src/Resource/App/Article.php)
 - [`src/Resource/App/Article.php::onDelete()`](../src/Resource/App/Article.php)
 - [`src/Query/ArticleCommandInterface.php`](../src/Query/ArticleCommandInterface.php)

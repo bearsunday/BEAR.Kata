@@ -293,7 +293,7 @@ DTO ベースの `requestBody` schema を出す。
 - **Mock オブジェクト** — `tests/Fake/` の Fake class で代替。Mockery /
   Prophecy / PHPUnit Mock は使わない。
 - **`Ray.MediaQuery` の `#[DbQuery]` への DTO bind** — 機能としては
-  存在する (`ParamConverter::expandInputObjects`) が、Resource → Command
+  存在する (`ParamConverter::expandInputObjects`) が、`ArticleWriter` → Command
   境界で scalar に unpack することで `syncTags()` のような追加処理が
   hide されないことを優先。
 - **規約としての "引数 N 個以上で named arguments"** — RFC の論拠

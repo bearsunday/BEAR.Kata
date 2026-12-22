@@ -27,9 +27,9 @@ interface ArticleTagCommandInterface
 }
 ```
 
-### Resource
+### Service
 
-置換は「全削除→再リンク」— `clear()` の後に `link()` をループする:
+置換は「全削除→再リンク」— `clear()` の後に `link()` をループする。途中で失敗すると元のリンクが消えるので、`#[Transactional]` を付けたメソッドから呼ぶ（[`db-transactional`](./db-transactional.md)）:
 
 ```php
 /**
@@ -46,10 +46,25 @@ private function syncTags(int $articleId, array $tagIds): void
 }
 ```
 
-呼び出し側は tri-state 入力と連動する — `onPut()` では `null` なら触らない:
+呼び出し側は tri-state 入力と連動する — `null` なら触らない:
 
 ```php
-if ($input->tagIds !== null) {
+#[Transactional]
+public function update(ArticleUpdateInput $input, string|null $publishedAt): void
+{
+    $this->articleCmd->update(
+        $input->id,
+        $input->title,
+        $input->body,
+        $input->excerpt,
+        $input->status,
+        $publishedAt,
+    );
+
+    if ($input->tagIds === null) {
+        return;
+    }
+
     $this->syncTags($input->id, $input->tagIds);
 }
 ```
@@ -89,7 +104,7 @@ link tableのCommandは親子ペアで命名する:
 | Interface | `<Parent><Child>CommandInterface` | `ArticleTagCommandInterface` |
 | Method（write動詞） | `clear` / `link` | `clear(int $articleId)` / `link(int $articleId, int $tagId)` |
 | SQL ファイル | `<link>_clear.sql` / `<link>_link.sql` | `article_tag_clear.sql` / `article_tag_link.sql` |
-| Resource property | `$<entity><Role>` | `private ArticleTagCommandInterface $articleTagCmd` |
+| 注入する property | `$<entity><Role>` | `private ArticleTagCommandInterface $articleTagCmd` |
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
 
@@ -97,12 +112,13 @@ link tableのCommandは親子ペアで命名する:
 
 - [ ] 多対多の更新を「全削除→再リンク」の置換戦略で行うと決めたか。
 - [ ] link用Commandに `clear($parentId)` と `link($parentId, $childId)` を用意すると決めたか。
+- [ ] 親の書き込み・`clear()`・`link()` を1つのトランザクションに入れると決めたか。
 - [ ] link tableのSQLをResourceに書かず `<rel>_clear.sql` / `<rel>_link.sql` に置くと決めたか。
 - [ ] 新しいwrite SQL id（`<rel>_clear` / `<rel>_link`）を `tests/Fake/FakeSqlQuery.php` の `WRITE_SQL_IDS` allowlistへ登録すると理解したか（`DbQueryInterceptor` はwriteもgetRow/getRowList経由で呼ぶ）。
 
 ## Source
 
-- [`src/Resource/App/Article.php::syncTags()`](../src/Resource/App/Article.php)
+- [`src/Service/ArticleWriter.php`](../src/Service/ArticleWriter.php)
 - [`src/Query/ArticleTagCommandInterface.php`](../src/Query/ArticleTagCommandInterface.php)
 - [`var/db/sql/article_tag_clear.sql`](../var/db/sql/article_tag_clear.sql)
 - [`var/db/sql/article_tag_link.sql`](../var/db/sql/article_tag_link.sql)
@@ -111,6 +127,7 @@ link tableのCommandは親子ペアで命名する:
 ## Tests
 
 - [`tests/Resource/App/ArticleTest.php`](../tests/Resource/App/ArticleTest.php)
+- [`tests/Integration/WriteConsistencySqliteTest.php`](../tests/Integration/WriteConsistencySqliteTest.php)
 - [`tests/Integration/ArticleMySQLTest.php`](../tests/Integration/ArticleMySQLTest.php)
 
 ## Key points
@@ -121,6 +138,7 @@ relation更新は `clear($articleId)` 後に `link($articleId, $tagId)` を繰�
 
 - [ ] Resource に link table の `INSERT`/`DELETE` 文字列が無い。
 - [ ] 更新フローが `clear()` → `link()` ループになっている。
+- [ ] `link()` が失敗したとき、親の行と元のリンクが残ることを `WriteConsistencySqliteTest.php` 相当で green。
 - [ ] tagIds を別リストに変更した時に関連が置換されることを `ArticleTest.php`（tagIds `[1,2,3]`→`[4,5]` の置換ケース）相当で green。
 
 ## See also

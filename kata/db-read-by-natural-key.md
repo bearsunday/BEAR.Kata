@@ -36,27 +36,17 @@ public function bySlug(string $slug): Article|null;
 Commandの書き込みは `void` — 新規IDは `lastInsertId()` ではなく、clientが渡した自然キーで再SELECTして回収する:
 
 ```php
-public function onPost(#[Input] ArticleCreateInput $input): static
+public function onPost(string $slug, string $name): static
 {
-    $this->articleCmd->add(
-        $input->slug,
-        $input->title,
-        $input->body,
-        $input->excerpt,
-        $input->status,
-        $this->sqlDateTime->fromRfc3339($input->publishedAt),
-        $input->authorId,
-        $input->categoryId,
-    );
-
-    $created = $this->article->bySlug($input->slug);
+    $this->tagCmd->add($slug, $name);
+    $created = $this->tag->bySlug($slug);
     assert($created !== null);
 
     $this->code = Code::CREATED;
-    $this->headers['Location'] = '/article?id=' . $created->id;
+    $this->headers['Location'] = '/tag?id=' . $created->id;
     $this->body = [
         'id' => $created->id,
-        'slug' => $input->slug,
+        'slug' => $slug,
     ];
 
     return $this;
@@ -104,12 +94,13 @@ method名とSQLファイル名が同じ語彙で対応する:
 - [ ] 対象Entityに slug / email / filename のような自然キー（一意制約）があるか確認したか。
 - [ ] 取得methodを `by<NaturalKey>()`（`bySlug`/`byEmail`/`byFilename`）と命名すると決めたか。
 - [ ] INSERT後の新規ID回収を `lastInsertId()` ではなく自然キー再SELECTで行う方針を理解したか。
-- [ ] INSERT直後の `by<NaturalKey>()` がnullを返す異常系は `assert` で表面化させる方針か確認したか（`Article::onPost()` の `assert($created !== null)` 参照）。
+- [ ] INSERT直後の `by<NaturalKey>()` がnullを返す異常系は `assert` で表面化させる方針か確認したか（`Tag::onPost()` の `assert($created !== null)` 参照）。
 
 ## Source
 
 - [`src/Query/ArticleQueryInterface.php::bySlug()`](../src/Query/ArticleQueryInterface.php)
-- [`src/Resource/App/Article.php::onPost()`](../src/Resource/App/Article.php)
+- [`src/Resource/App/Tag.php::onPost()`](../src/Resource/App/Tag.php)
+- [`src/Service/ArticleWriter.php`](../src/Service/ArticleWriter.php)
 - [`var/db/sql/article_by_slug.sql`](../var/db/sql/article_by_slug.sql)
 - [`src/Query/AuthorQueryInterface.php::byEmail()`](../src/Query/AuthorQueryInterface.php)
 - [`var/db/sql/author_by_email.sql`](../var/db/sql/author_by_email.sql)
