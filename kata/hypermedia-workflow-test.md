@@ -26,7 +26,7 @@ protected function follow(ResourceObject $ro, string $rel, array $vars = []): Re
 
 ### Story（`#[Depends]` 連鎖）
 
-1クラス = 1ユーザーストーリー。class名がstoryのタイトル、method名がstep。testdox出力が上から下へ物語として読める。cross-entityのid（`authorId` → author の `id`）はstepで明示的に渡す:
+1クラス = 1ユーザーストーリー。class名がstoryのタイトル、method名がstep。testdox出力が上から下へ物語として読める。別のentityのidは `#[Link]` のtemplateが外部キーから埋めるので、stepでは渡さない:
 
 ```php
 /** A reader picks a tag, opens one of its articles, and looks up the author. */
