@@ -14,12 +14,12 @@ use BEAR\Package\AbstractAppModule;
 use BEAR\Package\PackageModule;
 use BEAR\Resource\Module\JsonSchemaModule;
 use BEAR\Resource\SchemeCollectionInterface;
+use DateTimeZone;
 use MyVendor\SalesImport\Factory\ImportFactory;
 use MyVendor\SalesImport\Factory\ImportFileFactory;
 use MyVendor\SalesImport\Factory\ImportLineFactory;
 use MyVendor\SalesImport\Factory\ProductSalesFactory;
 use MyVendor\SalesImport\Provider\MailerProvider;
-use MyVendor\SalesImport\Service\ClockInterface;
 use MyVendor\SalesImport\Service\IdGeneratorInterface;
 use MyVendor\SalesImport\Service\Import\RowChecker;
 use MyVendor\SalesImport\Service\Import\SalesFile;
@@ -29,7 +29,6 @@ use MyVendor\SalesImport\Service\Notice\LogNoticeMailer;
 use MyVendor\SalesImport\Service\Notice\NoticeMailerInterface;
 use MyVendor\SalesImport\Service\Notice\NoticeWriter;
 use MyVendor\SalesImport\Service\Notice\SymfonyNoticeMailer;
-use MyVendor\SalesImport\Service\SystemClock;
 use MyVendor\SalesImport\Service\UuidGenerator;
 use Override;
 use Ray\AuraSqlModule\AuraSqlModule;
@@ -63,7 +62,8 @@ final class AppModule extends AbstractAppModule
         $this->bind(RowChecker::class)->in(Scope::SINGLETON);
         $this->bind(SalesFileInterface::class)->to(SalesFile::class)->in(Scope::SINGLETON);
         $this->bind(SalesImporter::class);
-        $this->bind(ClockInterface::class)->to(SystemClock::class);
+        // The current time (DateTimeInterface) that Ray.MediaQuery binds is created in this timezone.
+        $this->bind(DateTimeZone::class)->toInstance(new DateTimeZone('UTC'));
         $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
     }
 

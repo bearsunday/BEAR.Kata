@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyVendor\Approval\Service;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
 use Override;
 use Ray\MediaQuery\ToScalarInterface;
@@ -15,13 +16,13 @@ final readonly class Timestamp implements ToScalarInterface
     private const string FORMAT = 'Y-m-d\TH:i:s.u\Z';
 
     public function __construct(
-        private DateTimeImmutable $at,
+        private DateTimeInterface $at,
     ) {
     }
 
     #[Override]
     public function toScalar(): string
     {
-        return $this->at->setTimezone(new DateTimeZone('UTC'))->format(self::FORMAT);
+        return DateTimeImmutable::createFromInterface($this->at)->setTimezone(new DateTimeZone('UTC'))->format(self::FORMAT);
     }
 }

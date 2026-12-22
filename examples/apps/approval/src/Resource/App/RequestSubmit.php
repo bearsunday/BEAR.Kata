@@ -6,12 +6,12 @@ namespace MyVendor\Approval\Resource\App;
 
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
+use DateTimeInterface;
 use MyVendor\Approval\Attribute\RequiredPermission;
 use MyVendor\Approval\Entity\RequestStatus;
 use MyVendor\Approval\Query\RequestCommandInterface;
 use MyVendor\Approval\Service\AppResponseInterface;
 use MyVendor\Approval\Service\Auth\MemberGuard;
-use MyVendor\Approval\Service\ClockInterface;
 use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
 use MyVendor\Approval\Service\Timestamp;
@@ -23,7 +23,7 @@ class RequestSubmit extends ResourceObject
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
         private readonly RequestCommandInterface $requestCmd,
-        private readonly ClockInterface $clock,
+        private readonly DateTimeInterface $now,
         private readonly AppResponseInterface $response,
     ) {
     }
@@ -36,7 +36,7 @@ class RequestSubmit extends ResourceObject
             return $this->response->notFound($this);
         }
 
-        if ($this->requestCmd->submit($requestId, new Timestamp($this->clock->now()))->count === 0) {
+        if ($this->requestCmd->submit($requestId, new Timestamp($this->now))->count === 0) {
             return $this->afterNoChange($requestId);
         }
 

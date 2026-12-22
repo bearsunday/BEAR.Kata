@@ -9,6 +9,7 @@ use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use DateTimeInterface;
 use Koriym\FileUpload\ErrorFileUpload;
 use Koriym\FileUpload\FileUpload;
 use Koriym\HttpConstants\ResponseHeader;
@@ -17,7 +18,6 @@ use MyVendor\SalesImport\Factory\ImportFactory;
 use MyVendor\SalesImport\Query\ImportCommandInterface;
 use MyVendor\SalesImport\Query\ImportFileCommandInterface;
 use MyVendor\SalesImport\Query\ImportQueryInterface;
-use MyVendor\SalesImport\Service\ClockInterface;
 use MyVendor\SalesImport\Service\IdGeneratorInterface;
 use MyVendor\SalesImport\Service\Import\SalesFile;
 use MyVendor\SalesImport\Service\Import\SalesFileInterface;
@@ -51,7 +51,7 @@ class Imports extends ResourceObject
         private readonly ImportFactory $importFactory,
         private readonly IdGeneratorInterface $idGenerator,
         private readonly SalesFileInterface $salesFile,
-        private readonly ClockInterface $clock,
+        private readonly DateTimeInterface $now,
     ) {
     }
 
@@ -106,7 +106,7 @@ class Imports extends ResourceObject
         }
 
         $importId = $this->idGenerator->next();
-        $this->importCmd->add($importId, $salesFile->name, $this->clock->now());
+        $this->importCmd->add($importId, $salesFile->name, $this->now);
         $this->importFileCmd->add($importId, $text);
         $this->code = Code::CREATED;
         $this->headers[ResponseHeader::LOCATION] = '/import?importId=' . $importId;
