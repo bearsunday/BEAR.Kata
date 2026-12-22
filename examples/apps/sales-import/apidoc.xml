@@ -6,6 +6,7 @@
     <scheme>app</scheme>
     <docDir>docs</docDir>
     <format>html,openapi,llms,bindings</format>
+    <alps>alps.json</alps>
     <title>MyVendor.SalesImport API</title>
     <description>API Document</description>
 </apidoc>
