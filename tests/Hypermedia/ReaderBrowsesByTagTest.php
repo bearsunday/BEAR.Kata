@@ -27,7 +27,7 @@ final class ReaderBrowsesByTagTest extends AbstractWorkflowTestCase
     #[Depends('testPicksATag')]
     public function testViewsArticlesUnderThatTag(ResourceObject $tag): ResourceObject
     {
-        return $this->follow($tag, 'goArticleList', ['tagId' => $tag->body['id']]);
+        return $this->follow($tag, 'goArticleList');
     }
 
     #[Depends('testViewsArticlesUnderThatTag')]
@@ -39,7 +39,7 @@ final class ReaderBrowsesByTagTest extends AbstractWorkflowTestCase
     #[Depends('testOpensAnArticle')]
     public function testLooksUpTheAuthor(ResourceObject $article): void
     {
-        $author = $this->follow($article, 'goAuthor', ['id' => $article->body['authorId']]);
+        $author = $this->follow($article, 'goAuthor');
 
         $this->assertSame($article->body['authorId'], $author->body['id']);
     }

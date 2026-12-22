@@ -51,7 +51,7 @@ final class ReaderBrowsesByTagTest extends AbstractWorkflowTestCase
     #[Depends('testOpensAnArticle')]
     public function testLooksUpTheAuthor(ResourceObject $article): void
     {
-        $author = $this->follow($article, 'goAuthor', ['id' => $article->body['authorId']]);
+        $author = $this->follow($article, 'goAuthor');
 
         $this->assertSame($article->body['authorId'], $author->body['id']);
     }
@@ -126,7 +126,7 @@ Story class と step method の命名:
 
 ## Do not
 
-- vars を省略して body-merge に頼らない — `Anchor::href()` は source body を URI template に merge するので `follow($article, 'goAuthor')` は動く*ように見える*が、article 自身の `id` が author の `id` slot に流れ込み、別の author が 200 で返る。cross-entity の id は `['id' => $article->body['authorId']]` と明示的に渡す。
+- 別のentityへの遷移で id を vars で渡さない — vars で渡すと、clientが見る `_links` の href が誤っていてもテストが通る。`#[Link]` のtemplateに `app://self/author?id={authorId}` と外部キーの項目名を書き、`follow($article, 'goAuthor')` で辿る。vars を渡すのは、collectionから選んだitemのidだけ。
 
 ## マスター確認（After）
 

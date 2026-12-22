@@ -27,7 +27,7 @@ class Category extends ResourceObject
 
     #[Alps('goCategory')]
     #[Link(rel: 'goCategoryList', href: 'app://self/categories')]
-    #[Link(rel: 'goArticleList', href: 'app://self/articles{?categoryId}')]
+    #[Link(rel: 'goArticleList', href: 'app://self/articles?categoryId={id}')]
     #[JsonSchema('category.json')]
     public function onGet(int $id): static
     {

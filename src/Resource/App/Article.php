@@ -37,8 +37,8 @@ class Article extends ResourceObject
 
     #[Alps('goArticle')]
     #[Link(rel: 'goArticleList', href: 'app://self/articles')]
-    #[Link(rel: 'goAuthor', href: 'app://self/author{?id}')]
-    #[Link(rel: 'goCategory', href: 'app://self/category{?id}')]
+    #[Link(rel: 'goAuthor', href: 'app://self/author?id={authorId}')]
+    #[Link(rel: 'goCategory', href: 'app://self/category?id={categoryId}')]
     #[Embed(rel: 'author', src: 'app://self/author')]
     #[Embed(rel: 'category', src: 'app://self/category')]
     #[Embed(rel: 'tagList', src: 'app://self/tags')]

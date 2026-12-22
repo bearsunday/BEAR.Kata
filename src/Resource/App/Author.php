@@ -25,7 +25,7 @@ class Author extends ResourceObject
     }
 
     #[Alps('goAuthor')]
-    #[Link(rel: 'goArticleList', href: 'app://self/articles')]
+    #[Link(rel: 'goArticleList', href: 'app://self/articles?authorId={id}')]
     #[JsonSchema('author.json')]
     public function onGet(int $id): static
     {
