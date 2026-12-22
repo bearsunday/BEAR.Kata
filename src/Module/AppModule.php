@@ -14,6 +14,7 @@ use BEAR\Kata\Provider\Auth0Provider;
 use BEAR\Kata\Provider\CommonMarkConverterProvider;
 use BEAR\Kata\Provider\CurrentUserProvider;
 use BEAR\Kata\Provider\GoogleProvider;
+use BEAR\Kata\Service\ArticleWriter;
 use BEAR\Kata\Service\Auth\AdminGuard;
 use BEAR\Kata\Service\Auth\AdminUserInterface;
 use BEAR\Kata\Service\Auth\Auth0AuthProvider;
@@ -96,6 +97,7 @@ final class AppModule extends AbstractAppModule
         // factory referenced by #[DbQuery(factory: ArticleFactory::class)].
         $this->bind(ArticleFactory::class)->in(Scope::SINGLETON);
         $this->bind(SqlDateTime::class)->in(Scope::SINGLETON);
+        $this->bind(ArticleWriter::class)->in(Scope::SINGLETON);
 
         // Authentication: Google OAuth by default; Auth0/OIDC is selected with CMS_AUTH_PROVIDER=auth0.
         $this->bind(Google::class)->toProvider(GoogleProvider::class)->in(Scope::SINGLETON);

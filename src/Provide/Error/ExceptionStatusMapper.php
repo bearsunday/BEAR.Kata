@@ -16,8 +16,12 @@ use BEAR\Resource\Code;
 use BEAR\Resource\Exception\BadRequestException;
 use BEAR\Resource\Exception\JsonSchemaRequestException;
 use BEAR\Resource\Exception\ParameterException;
+use Koriym\HttpConstants\StatusCode;
+use PDOException;
+use Ray\AuraSqlModule\Exception\RollbackException;
 use Throwable;
 
+use function preg_match;
 use function preg_replace;
 
 /**
@@ -29,6 +33,12 @@ use function preg_replace;
  */
 final class ExceptionStatusMapper
 {
+    /** MySQL 1062, SQLite 19 */
+    private const string DUPLICATE_KEY = '/\ASQLSTATE\[23000\]: Integrity constraint violation: (?:1062|19 UNIQUE) /';
+
+    /** MySQL 1451 (still referenced) and 1452 (missing parent), SQLite 19 */
+    private const string FOREIGN_KEY = '/\ASQLSTATE\[23000\]: Integrity constraint violation: (?:1451|1452|19 FOREIGN KEY) /';
+
     /** Mapped HTTP status for a throwable, or null when it is unexpected (→ 500). */
     public function status(Throwable $e): int|null
     {
@@ -59,7 +69,7 @@ final class ExceptionStatusMapper
             return $code >= 400 && $code < 600 ? $code : Code::BAD_REQUEST;
         }
 
-        return null;
+        return $this->conflictMessage($e) === null ? null : StatusCode::CONFLICT;
     }
 
     /** User-facing message for a throwable already mapped to $status. */
@@ -77,6 +87,12 @@ final class ExceptionStatusMapper
 
         if ($e instanceof ParameterException) {
             return 'Missing or invalid parameter: ' . $e->getMessage();
+        }
+
+        // The driver message contains SQL ids, column names and the submitted values.
+        $conflict = $this->conflictMessage($e);
+        if ($conflict !== null) {
+            return $conflict;
         }
 
         // Other BEAR.Resource messages contain class names or resource URIs.
@@ -100,6 +116,21 @@ final class ExceptionStatusMapper
     public function errors(Throwable $e): array
     {
         return $e instanceof ValidationException ? $e->errors : [];
+    }
+
+    private function conflictMessage(Throwable $e): string|null
+    {
+        // #[Transactional] wraps the driver exception in RollbackException.
+        $cause = $e instanceof RollbackException ? $e->getPrevious() : $e;
+        if (! $cause instanceof PDOException) {
+            return null;
+        }
+
+        return match (1) {
+            preg_match(self::DUPLICATE_KEY, $cause->getMessage()) => 'A record with the same unique value already exists.',
+            preg_match(self::FOREIGN_KEY, $cause->getMessage()) => 'A related record does not exist, or this record is still in use.',
+            default => null,
+        };
     }
 
     /** Reason phrase for an HTTP status (e.g. 404 → "Not Found"). */
