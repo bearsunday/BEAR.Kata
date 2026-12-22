@@ -20,6 +20,7 @@ describe gaps that later closed.
 | [upstream-issue-cache-dependency.md](upstream-issue-cache-dependency.md) | Archived diagnosis / resolved upstream — HAL parent auto-merge miss, fixed in `bear/query-repository` 1.16.0 (`bearsunday/BEAR.QueryRepository#174`). Kept as a record of the diagnosis and the three candidate fixes considered. |
 | [skill-proposals.md](skill-proposals.md) | Working on `bearsunday/BEAR.Skills`; 12 candidate skills with rationale |
 | [review-skill.md](review-skill.md) | About to write a critique / review / evaluation of any framework or codebase. Apply Step 6 self-check before publishing |
+| [kata-apps-plan.md](kata-apps-plan.md) | Planning the sample apps beyond todo, approval and event: the 7 apps, their order, the Kata each adds, and how they were chosen (Japanese) |
 
 `review-skill.md` and `skill-proposals.md` are not BEAR.Cms-specific
 content; they originated here but belong eventually in

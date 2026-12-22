@@ -195,7 +195,7 @@ PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `L
 [`TodoComplete::onPut()`](../src/Resource/App/TodoComplete.php) の成功側を示す。
 
 ```php
-$this->todoCmd->complete($todoId, $this->clock->now());
+$this->todoCmd->complete($todoId, $this->now);
 $this->code = Code::SEE_OTHER;
 $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
 $this->body = [];

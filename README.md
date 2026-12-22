@@ -36,7 +36,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 | 作成・更新・削除をCommandに分ける | [`db-command-write`](kata/db-command-write.md) | canonical |
 | 多対多のlink tableを同期する | [`db-link-table-sync`](kata/db-link-table-sync.md) | canonical |
 | SELECT結果を型付きコレクションで返す | [`db-result-projection`](kata/db-result-projection.md) | showcase |
-| 複数書き込みをトランザクションで原子化する | [`db-transactional`](kata/db-transactional.md) | manual-only |
+| 複数書き込みをトランザクションで原子化する | [`db-transactional`](kata/db-transactional.md) | canonical |
 | Entityを使わないarray実装と比較する | [`db-array-row-comparison`](kata/db-array-row-comparison.md) | comparison-only |
 | 複数SQLを`SqlQueryInterface`で調停する | [`db-sqlquery-orchestration`](kata/db-sqlquery-orchestration.md) | comparison-only |
 | Raw PDOとの責務差を見る | [`db-raw-pdo-comparison`](kata/db-raw-pdo-comparison.md) | comparison-only |
@@ -66,7 +66,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 |---|---|---|
 | 遷移先を `_links` で宣言する（`#[Link]`） | [`hal-link`](kata/hal-link.md) | canonical |
 | 関連Resourceを `_embedded` に埋め込む（`#[Embed]`） | [`hal-embed`](kata/hal-embed.md) | canonical |
-| リソースグラフのN+1をDataLoaderで解消する | [`crawl-data-loader`](kata/crawl-data-loader.md) | showcase |
+| 一覧の行ごとに関連を子リソースで読み、N+1をDataLoaderで1回にまとめる | [`crawl-data-loader`](kata/crawl-data-loader.md) | showcase |
 
 ### HTMLページを作る（Page Resource + Qiq）
 
@@ -144,7 +144,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 | ALPS profileを意味のSSOTにする | [`alps-profile-ssot`](kata/alps-profile-ssot.md) | support |
 | `#[Alps]` の参照がprofileからずれていないか検査する | [`alps-reference-integrity`](kata/alps-reference-integrity.md) | support |
 | 決定的なfake dataを生成する | [`semantic-fake-data`](kata/semantic-fake-data.md) | support |
-| 観測からJSON Schemaを生成する | [`json-schema-generated`](kata/json-schema-generated.md) | support |
+| fake dataとinput schemaからJSON Schemaを生成する | [`json-schema-generated`](kata/json-schema-generated.md) | support |
 | API docsとllms.txtを生成する | [`apidoc-llms-generated`](kata/apidoc-llms-generated.md) | support |
 | アプリのREADMEを書く | [`app-readme`](kata/app-readme.md) | support |
 | ResourceをLLMのtool定義として公開する | [`tool-use-instrument`](kata/tool-use-instrument.md) | external |

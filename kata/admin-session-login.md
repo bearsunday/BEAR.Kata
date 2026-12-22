@@ -219,6 +219,7 @@ Loginは `issueState()` → 302（authorization URL）。Callbackはstate検証�
 ## Do not
 
 - emailを恒久的なアカウントキーにしない — 恒久キーは `(provider, subject)`。emailはprovider側で変更・再割当されうるため、初回ログインでauthorを引き当てるfallbackにだけ使う。
+- 開発やデモのためのログイン（決まった人を選ぶだけで通るもの）を環境変数で切り替えない — 環境変数はどのコンテキストでも効くので、本番で立てると誰でもログインできる。`fake-` か `dev-` のコンテキストのモジュールで束縛する（このリポジトリは `src/Module/FakeModule.php` で、決まった管理者のセッションを束縛する）。
 
 ## マスター確認（After）
 

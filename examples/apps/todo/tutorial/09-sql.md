@@ -18,7 +18,7 @@ cd examples/apps/todo
 | [`var/db/migrations/Version20260115000001.php`](../var/db/migrations/Version20260115000001.php) | `lists` と `todos` のテーブル |
 | [`bin/seed.php`](../bin/seed.php) | `var/fake/*.jsonl` をテーブルへ入れる（seed、初期データ） |
 | [`var/db/sql/*.sql`](../var/db/sql/) | Query インターフェイスが呼ぶ SQL（14 本） |
-| [`tests/Story/PersistedModule.php`](../tests/Story/PersistedModule.php) | Fake の SQL を外し、時計と ID は固定したままにする束縛 |
+| [`tests/Story/PersistedModule.php`](../tests/Story/PersistedModule.php) | Fake の SQL を外し、現在時刻と ID は固定したままにする束縛 |
 | [`tests/Story/PersistedStoryTest.php`](../tests/Story/PersistedStoryTest.php) | 同じ row を実 SQLite で流すテスト |
 | [`tests/Http/index.php`](../tests/Http/index.php) | API の row が叩くサーバーの入口 |
 | [`tests/Story/HttpStoryTest.php`](../tests/Story/HttpStoryTest.php) | 同じ row を HTTP の API で流すテスト |
@@ -29,19 +29,7 @@ cd examples/apps/todo
 
 ## 1. 日時は `DateTimeInterface` で渡す
 
-SQL を書く前に、時刻の型を決める。`ClockInterface::now()` は `DateTimeImmutable` を返す。
-
-```php
-interface ClockInterface
-{
-    /** @return DateTimeImmutable The current time in UTC */
-    public function now(): DateTimeImmutable;
-}
-```
-
-[`src/Service/ClockInterface.php`](../src/Service/ClockInterface.php)
-
-Command も `DateTimeInterface` を受ける。
+SQL を書く前に、時刻の型を決める。現在時刻は `DateTimeInterface` で注入する。Command も同じ型で受ける。
 
 ```php
 /** Affects no row when the todo is already completed. */
@@ -51,9 +39,9 @@ public function complete(string $todoId, DateTimeInterface $completedAt): void;
 
 [`src/Query/TodoCommandInterface.php`](../src/Query/TodoCommandInterface.php)
 
-`now()` の RFC 3339 の文字列（`2026-01-15T09:00:00Z`）をそのまま SQL に渡すと、seed の `Y-m-d H:i:s` と 1 つの列に 2 つの形が混ざる。SQLite は日時を文字列として比べるので、同じ日なら `T` を含む形がいつも後ろに並ぶ。MySQL 8 の `DATETIME` は、strict モードでは `…Z` の形をエラーで断る。
+RFC 3339 の文字列（`2026-01-15T09:00:00Z`）をそのまま SQL に渡すと、seed の `Y-m-d H:i:s` と 1 つの列に 2 つの形が混ざる。SQLite は日時を文字列として比べるので、同じ日なら `T` を含む形がいつも後ろに並ぶ。MySQL 8 の `DATETIME` は、strict モードでは `…Z` の形をエラーで断る。
 
-`DateTimeInterface` で渡すと、Ray.MediaQuery の `ParamConverter` が本物の `SqlQuery` の中で `Y-m-d H:i:s` にする。読み出すときは [`TodoFactory`](../src/Factory/TodoFactory.php) が RFC 3339 に戻す。文字列にするのは保存する側だけである。骨組み（[7 章 5 節](07-skeleton.md#5-時計と-id-を-interface-にする)）の時点でこう決めておけば、あとで直す必要はない。
+`DateTimeInterface` で渡すと、Ray.MediaQuery の `ParamConverter` が本物の `SqlQuery` の中で `Y-m-d H:i:s` にする。読み出すときは [`TodoFactory`](../src/Factory/TodoFactory.php) が RFC 3339 に戻す。文字列にするのは保存する側だけである。骨組み（[7 章 5 節](07-skeleton.md#5-現在時刻と-id-を固定できるようにする)）の時点でこう決めておけば、あとで直す必要はない。
 
 ## 2. migration
 
@@ -239,7 +227,7 @@ Fake の土台で流した row は、実 DB の誤りを見つけられない。
 
 ### 8-1. Fake だけを外す束縛
 
-`fake` コンテキストは、Fake の SQL と、固定した時計・ID を一緒に束縛する（[`FakeModule`](../src/Module/FakeModule.php)）。`fake` を外すと全部外れるので、実 DB のために時計と ID だけを束縛し直す。
+`fake` コンテキストは、Fake の SQL と、固定した現在時刻・ID を一緒に束縛する（[`FakeModule`](../src/Module/FakeModule.php)）。`fake` を外すと全部外れるので、実 DB のために現在時刻と ID だけを束縛し直す。
 
 ```php
 /** The SQL of var/db/sql on the connection the test rolls back, with the clock and ids of the `fake` context. */
@@ -255,7 +243,7 @@ final class PersistedModule extends AbstractModule
     protected function configure(): void
     {
         $this->bind(ExtendedPdoInterface::class)->toInstance($this->pdo);
-        $this->bind(ClockInterface::class)->to(FakeClock::class);
+        $this->bind(DateTimeInterface::class)->toInstance(new DateTimeImmutable('2026-01-15T09:00:00Z'));
         $this->bind(IdGeneratorInterface::class)->to(FakeIdGenerator::class)->in(Scope::SINGLETON);
     }
 }
@@ -263,7 +251,7 @@ final class PersistedModule extends AbstractModule
 
 [`tests/Story/PersistedModule.php`](../tests/Story/PersistedModule.php)
 
-時計と ID を固定したままなので、row の期待値（`completedAt` が `2026-01-15T09:00:00Z`、新しい ToDo の ID）は、Fake と実 DB で同じである。時計や ID の束縛を変えるときは、`FakeModule` と `PersistedModule` の両方を直す。
+現在時刻と ID を固定したままなので、row の期待値（`completedAt` が `2026-01-15T09:00:00Z`、新しい ToDo の ID）は、Fake と実 DB で同じである。現在時刻や ID の束縛を変えるときは、`FakeModule` と `PersistedModule` の両方を直す。
 
 ### 8-2. `$overrideModule`
 
@@ -319,7 +307,7 @@ INSERT INTO lists → rollBack → INSERT INTO lists   の ID は 9, 9（seed �
 
 ### 8-4. `assertEnd` を使う
 
-Fake の土台の row は [`ResourceStoryTest`](../tests/Story/ResourceStoryTest.php) が流す。コンテキストは `fake-hal-api-app` で、Fake の SQL と固定した時計・ID が束縛される。`PersistedStoryTest` は同じ row を `hal-api-app` と実 SQLite で流す。
+Fake の土台の row は [`ResourceStoryTest`](../tests/Story/ResourceStoryTest.php) が流す。コンテキストは `fake-hal-api-app` で、Fake の SQL と固定した現在時刻・ID が束縛される。`PersistedStoryTest` は同じ row を `hal-api-app` と実 SQLite で流す。
 
 ```php
 /** @param array<string, mixed> $body */
@@ -388,7 +376,7 @@ Skeleton のものと違うのは、次の 3 点である。
 
 - 入口のコンテキストは `hal-api-app` にする。row の `uri` は `app://self/...` である。`hal-app` の入口は `/todos` を `page://self/todos` に回すので、ページの応答にない `doDeleteList` などを探して `LinkRelException` で落ちた。
 - 入口が使う DB は、row ごとに `var/db/test.sqlite3` をコピーした `var/db/http.sqlite3` である。要求ごとにサーバーのプロセスが変わるので、メモリの Fake では、書き込みが次の要求に残らない。
-- body は比べず、コードとパスだけを見る。サーバーは実の時計と UUID で動く。body を比べると、完了日時を見る「User marks a finished todo as done」が、Fake の時計の値と合わずに落ちた。body は Fake の土台と実 DB の row が見る。
+- body は比べず、コードとパスだけを見る。サーバーは実際の時刻と UUID で動く。body を比べると、完了日時を見る「User marks a finished todo as done」が、Fake の固定した時刻と合わずに落ちた。body は Fake の土台と実 DB の row が見る。
 
 ## 確かめる
 
@@ -400,13 +388,13 @@ composer test
 Seeded 8 lists and 50 todos.
 PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
 
-................................................................. 65 / 78 ( 83%)
-.............                                                     78 / 78 (100%)
+................................................................. 65 / 79 ( 82%)
+..............                                                    79 / 79 (100%)
 
-OK (78 tests, 310 assertions)
+OK (79 tests, 311 assertions)
 ```
 
-78 件の内訳は、Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5 である。HTML の row 16 件と断られた画面の 5 件は、[10 章](10-pages.md)で足すテストである。
+79 件の内訳は、Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5、現在時刻が UTC であることの検査 1（[`tests/Module/CurrentTimeTest.php`](../tests/Module/CurrentTimeTest.php)）である。HTML の row 16 件と断られた画面の 5 件は、[10 章](10-pages.md)で足すテストである。
 
 開発用の DB も作れる。
 
@@ -441,7 +429,7 @@ SQL を壊して、Fake と実 DB の差を見る。`todo_list.sql` の `ORDER B
 
 - 実 DB で通る SQL と、seed を入れた `var/db/test.sqlite3`（`composer sqlite:test`）
 - API の HTTP ログ（`tests/Http/log/http/`）。Story Docs が読む
-- 時計と ID を固定した `PersistedModule`。HTML の row は時計と ID を固定せず、`SystemClock` と UUID のまま流す（10 章）
+- 現在時刻と ID を固定した `PersistedModule`。HTML の row は現在時刻と ID を固定せず、実際の時刻と UUID のまま流す（10 章）
 - `followable()` と `apiOnly()` の 2 つのプロバイダ。HTML の row は `followable()` だけを読む
 
 次の章 [10. ページ](10-pages.md) で、ここまでの app リソースに HTML のページを被せる。

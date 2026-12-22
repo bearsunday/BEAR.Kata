@@ -23,29 +23,26 @@
             "type": "string",
             "description": "URL-safe unique slug",
             "minLength": 3,
-            "maxLength": 50,
+            "maxLength": 100,
             "pattern": "^[a-z0-9][a-z0-9-]*$"
         },
         "title": {
             "type": "string",
             "description": "Article headline",
-            "minLength": 10,
-            "maxLength": 50
+            "minLength": 1,
+            "maxLength": 255
         },
         "body": {
             "type": "string",
             "description": "Full article body",
-            "minLength": 5,
-            "maxLength": 500
+            "minLength": 1
         },
         "excerpt": {
             "type": [
                 "string",
                 "null"
             ],
-            "description": "Short summary used in list views",
-            "minLength": 5,
-            "maxLength": 200
+            "description": "Short summary used in list views"
         },
         "status": {
             "type": "string",

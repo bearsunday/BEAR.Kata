@@ -48,28 +48,13 @@ final readonly class ArticleCreateInput
 
 ### Resource
 
-method parameterは `#[Input] <Dto>` の1つだけ。成功時は 201 + `Location`、新idは `bySlug` で回収する:
+method parameterは `#[Input] <Dto>` の1つだけ。成功時は 201 + `Location`、記事とタグの書き込みと、`bySlug` での新idの回収は `ArticleWriter::create()` が1つのトランザクションで行う（[`db-transactional`](./db-transactional.md)）:
 
 ```php
 #[JsonSchema(schema: 'write_response.json', params: 'article_create.json')]
 public function onPost(#[Input] ArticleCreateInput $input): static
 {
-    $this->articleCmd->add(
-        $input->slug,
-        $input->title,
-        $input->body,
-        $input->excerpt,
-        $input->status,
-        $this->sqlDateTime->fromRfc3339($input->publishedAt),
-        $input->authorId,
-        $input->categoryId,
-    );
-
-    $created = $this->article->bySlug($input->slug);
-    assert($created !== null);
-    if ($input->tagIds !== []) {
-        $this->syncTags($created->id, $input->tagIds);
-    }
+    $created = $this->writer->create($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
     $this->code = Code::CREATED;
     $this->headers['Location'] = '/article?id=' . $created->id;

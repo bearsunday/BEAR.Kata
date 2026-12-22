@@ -130,7 +130,8 @@ token が共有され防御が成立しないため、`CoroutineUnsafeStoreExcep
 
 same-origin 門は `Sec-Fetch-Site` / `Origin` / `Referer` のどれも無い request を 403 にする
 (fail-closed)。現行 browser は POST に必ず `Origin` を付けるので、落ちるのは browser 以外の
-client と、ヘッダを剥がす proxy の背後だけ。その経路を正当に通すなら
+client と、ヘッダを剥がす proxy の背後、ヘッダを PHP に渡さない host（php-cgi-wasm。
+[`wasm-demo`](./wasm-demo.md)）だけ。その経路を正当に通すなら
 `withoutSameOriginCheck()` で門ごと外すのであって、interceptor に例外を足すのではない。
 
 ## Naming

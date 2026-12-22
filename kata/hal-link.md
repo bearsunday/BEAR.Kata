@@ -12,12 +12,12 @@
 
 ### Resource（item側）
 
-`Article::onGet()` — 一覧・関連Resourceへの遷移を `#[Link]` で宣言する。`{?id}` のURI templateは `$this->body` の値で展開される:
+`Article::onGet()` — 一覧・関連Resourceへの遷移を `#[Link]` で宣言する。URI templateは `$this->body` の値で展開される。別のentityへのlinkは、外部キーの項目名を `{authorId}` のように書く:
 
 ```php
 #[Link(rel: 'goArticleList', href: 'app://self/articles')]
-#[Link(rel: 'goAuthor', href: 'app://self/author{?id}')]
-#[Link(rel: 'goCategory', href: 'app://self/category{?id}')]
+#[Link(rel: 'goAuthor', href: 'app://self/author?id={authorId}')]
+#[Link(rel: 'goCategory', href: 'app://self/category?id={categoryId}')]
 public function onGet(int $id): static
 {
     $article = $this->article->item($id);
@@ -96,6 +96,7 @@ link relはALPS Choreography名。例: `goArticleList`, `goAuthor`, `goCategory`
 
 ## Do not
 
+- 別のentityへのlinkに `{?id}` を使わない — bodyの `id` は自分自身のidなので、記事のidと同じ番号の別の著者を指すlinkになる。`app://self/author?id={authorId}` と書く。
 - embed用のTaxonomy名（`author` 等の名詞）とlink用のChoreography名（`goAuthor` 等の遷移名）を混ぜない — `#[Embed(rel: 'goAuthor', ...)]` は誤り。`go*` はclientが辿る遷移であり、embedはserverが埋め込むTaxonomy実体。
 
 ## マスター確認（After）

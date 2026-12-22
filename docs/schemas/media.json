@@ -18,20 +18,19 @@
         "filename": {
             "type": "string",
             "description": "Original filename",
-            "minLength": 13,
-            "maxLength": 50
+            "minLength": 1,
+            "maxLength": 191
         },
         "mimeType": {
             "type": "string",
             "description": "MIME type",
-            "minLength": 9,
-            "maxLength": 50
+            "minLength": 3,
+            "maxLength": 64
         },
         "url": {
             "type": "string",
             "description": "Public URL path",
-            "minLength": 20,
-            "maxLength": 50,
+            "maxLength": 255,
             "format": "uri-reference"
         },
         "alt": {
@@ -40,8 +39,7 @@
                 "null"
             ],
             "description": "Accessibility alt text",
-            "minLength": 0,
-            "maxLength": 100
+            "maxLength": 255
         },
         "width": {
             "type": "integer",

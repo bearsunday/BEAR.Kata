@@ -90,11 +90,18 @@ public function testOnGetReturnsHtml(): void
 
 ### XSS回帰
 
-escapingはfake dataの `xss-regression` fixture（id=51）で回帰テストする:
+escapingはfake dataの `xss-regression` fixture（id=51）で回帰テストする。draftは公開ページで404になるので、先に公開する:
 
 ```php
 public function testArticleFieldsAreEscaped(): void
 {
+    $this->resource->put('app://self/article', [
+        'id' => 51,
+        'title' => '<script>alert("xss")</script>Bad',
+        'body' => 'Escaping sample body.',
+        'excerpt' => 'Excerpt with <em>html</em> and & ampersand.',
+        'status' => 'published',
+    ]);
     $ro = $this->resource->get('page://self/article', ['id' => 51]);
     $html = $ro->toString();
 

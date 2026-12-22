@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Query;
 
+use DateTimeInterface;
 use Ray\MediaQuery\Annotation\DbQuery;
 use Ray\MediaQuery\Result\AffectedRows;
 
@@ -16,7 +17,7 @@ interface ArticleCommandInterface
         string $body,
         string|null $excerpt,
         string $status,
-        string|null $publishedAt,
+        DateTimeInterface|null $publishedAt,
         int $authorId,
         int $categoryId,
     ): void;
@@ -28,7 +29,7 @@ interface ArticleCommandInterface
         string $body,
         string|null $excerpt,
         string $status,
-        string|null $publishedAt,
+        DateTimeInterface|null $publishedAt,
     ): void;
 
     /**
@@ -41,7 +42,7 @@ interface ArticleCommandInterface
      * distinguish success from a concurrent publish/delete.
      */
     #[DbQuery('article_publish')]
-    public function publish(int $id, string $status, string $publishedAt): AffectedRows;
+    public function publish(int $id, string $status, DateTimeInterface $publishedAt): AffectedRows;
 
     #[DbQuery('article_delete')]
     public function delete(int $id): void;

@@ -38,11 +38,38 @@ public function status(Throwable $e): int|null
         return Code::NOT_FOUND;
     }
 
-    return null;
+    if ($e instanceof BadRequestException) {
+        $code = $e->getCode();
+
+        return $code >= 400 && $code < 600 ? $code : Code::BAD_REQUEST;
+    }
+
+    return $this->conflictMessage($e) === null ? null : StatusCode::CONFLICT;
 }
 ```
 
-`message()` / `errors()` も同じmapperが持つ — JSONとHTMLの両handlerがステータスと文言で一致するのはこの共有のおかげ。
+一意制約と外部キーの違反は409にする。`#[Transactional]` のメソッドから出た例外は `RollbackException` に包まれているので、中の `PDOException` を見る。`PdoPerformException` のmessageには送られた値も入るので、先頭に固定したpatternで判定し、固定の文を返す:
+
+```php
+private const string DUPLICATE_KEY = '/\ASQLSTATE\[23000\]: Integrity constraint violation: (?:1062|19 UNIQUE) /';
+private const string FOREIGN_KEY = '/\ASQLSTATE\[23000\]: Integrity constraint violation: (?:1451|1452|19 FOREIGN KEY) /';
+
+private function conflictMessage(Throwable $e): string|null
+{
+    $cause = $e instanceof RollbackException ? $e->getPrevious() : $e;
+    if (! $cause instanceof PDOException) {
+        return null;
+    }
+
+    return match (1) {
+        preg_match(self::DUPLICATE_KEY, $cause->getMessage()) => 'A record with the same unique value already exists.',
+        preg_match(self::FOREIGN_KEY, $cause->getMessage()) => 'A related record does not exist, or this record is still in use.',
+        default => null,
+    };
+}
+```
+
+`message()` / `errors()` も同じmapperが持つ — JSONとHTMLの両handlerがステータスと文言で一致するのはこの共有のおかげ。frameworkの404・405などはmessageにクラス名やURIを含むので、`message()` はstatusの標準の文言だけを返す。引数の誤り（`ParameterException`）は引数名を、CSRFの拒否はその理由を返す。
 
 ### AppThrowableHandler
 
@@ -169,6 +196,7 @@ public function handleRequestException(
 ## Tests
 
 - [`tests/Provide/Error/ExceptionStatusMapperTest.php`](../tests/Provide/Error/ExceptionStatusMapperTest.php)
+- [`tests/Smoke/WriteConsistencySqliteTest.php`](../tests/Smoke/WriteConsistencySqliteTest.php)
 - [`tests/Provide/Error/ThrowableHandlerTest.php`](../tests/Provide/Error/ThrowableHandlerTest.php)
 - [`tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php`](../tests/Provide/Error/JsonSchemaRequestExceptionHandlerTest.php)
 
@@ -178,6 +206,7 @@ public function handleRequestException(
 
 ## Do not
 
+- `PDOException` のmessageを応答に出さない — SQLのid・列名・送られた値が入る。NOT NULL違反など、ほかのDBエラーは `null` のまま500系にする。
 - `JsonSchemaRequestException` と `JsonSchemaResponseException` をまとめて400にマッピングしない — request側はclientの入力ミスだが、response側はserver bugであり、unmappedのまま500でframeworkにdelegateするのが正しい。
 
 ## マスター確認（After）

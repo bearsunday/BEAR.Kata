@@ -11,8 +11,8 @@ use BEAR\Kata\Input\ArticleCreateInput;
 use BEAR\Kata\Input\ArticleUpdateInput;
 use BEAR\Kata\Query\ArticleCommandInterface;
 use BEAR\Kata\Query\ArticleQueryInterface;
-use BEAR\Kata\Query\ArticleTagCommandInterface;
-use BEAR\Kata\Service\SqlDateTime;
+use BEAR\Kata\Service\ArticleWriter;
+use BEAR\Kata\Service\UtcDateTime;
 use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Annotation\Embed;
 use BEAR\Resource\Annotation\JsonSchema;
@@ -22,23 +22,21 @@ use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;
 use Ray\InputQuery\Attribute\Input;
 
-use function assert;
-
 #[Alps('Article')]
 class Article extends ResourceObject
 {
     public function __construct(
         private readonly ArticleQueryInterface $article,
         private readonly ArticleCommandInterface $articleCmd,
-        private readonly ArticleTagCommandInterface $articleTagCmd,
-        private readonly SqlDateTime $sqlDateTime,
+        private readonly ArticleWriter $writer,
+        private readonly UtcDateTime $utcDateTime,
     ) {
     }
 
     #[Alps('goArticle')]
     #[Link(rel: 'goArticleList', href: 'app://self/articles')]
-    #[Link(rel: 'goAuthor', href: 'app://self/author{?id}')]
-    #[Link(rel: 'goCategory', href: 'app://self/category{?id}')]
+    #[Link(rel: 'goAuthor', href: 'app://self/author?id={authorId}')]
+    #[Link(rel: 'goCategory', href: 'app://self/category?id={categoryId}')]
     #[Embed(rel: 'author', src: 'app://self/author')]
     #[Embed(rel: 'category', src: 'app://self/category')]
     #[Embed(rel: 'tagList', src: 'app://self/tags')]
@@ -78,26 +76,7 @@ class Article extends ResourceObject
     #[Purge(uri: 'app://self/articles')]
     public function onPost(#[Input] ArticleCreateInput $input): static
     {
-        $this->articleCmd->add(
-            $input->slug,
-            $input->title,
-            $input->body,
-            $input->excerpt,
-            $input->status,
-            $this->sqlDateTime->fromRfc3339($input->publishedAt),
-            $input->authorId,
-            $input->categoryId,
-        );
-
-        // Per docs/conventions.md §4 "After-INSERT id": bySlug after add is the
-        // canonical id-recovery path and is treated as invariant. Failure here
-        // means a unique-key constraint or replica-lag anomaly — let it surface
-        // as a 5xx rather than silently dropping tagIds.
-        $created = $this->article->bySlug($input->slug);
-        assert($created !== null);
-        if ($input->tagIds !== []) {
-            $this->syncTags($created->id, $input->tagIds);
-        }
+        $created = $this->writer->create($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
         $this->code = Code::CREATED;
         $this->headers[ResponseHeader::LOCATION] = '/article?id=' . $created->id;
@@ -121,18 +100,7 @@ class Article extends ResourceObject
             return $this;
         }
 
-        $this->articleCmd->update(
-            $input->id,
-            $input->title,
-            $input->body,
-            $input->excerpt,
-            $input->status,
-            $this->sqlDateTime->fromRfc3339($input->publishedAt),
-        );
-
-        if ($input->tagIds !== null) {
-            $this->syncTags($input->id, $input->tagIds);
-        }
+        $this->writer->update($input, $this->utcDateTime->fromRfc3339($input->publishedAt));
 
         $this->code = Code::OK;
         $this->body = ['id' => $input->id];
@@ -156,18 +124,5 @@ class Article extends ResourceObject
         $this->body = [];
 
         return $this;
-    }
-
-    /**
-     * Replace the article's tag links with the given tag id list.
-     *
-     * @param list<int> $tagIds
-     */
-    private function syncTags(int $articleId, array $tagIds): void
-    {
-        $this->articleTagCmd->clear($articleId);
-        foreach ($tagIds as $tagId) {
-            $this->articleTagCmd->link($articleId, $tagId);
-        }
     }
 }

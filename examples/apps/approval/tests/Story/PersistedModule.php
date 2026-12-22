@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace MyVendor\Approval\Story;
 
 use Aura\Sql\ExtendedPdoInterface;
-use MyVendor\Approval\Fake\FakeClock;
+use DateTimeImmutable;
+use DateTimeInterface;
 use MyVendor\Approval\Fake\FakeIdGenerator;
-use MyVendor\Approval\Service\ClockInterface;
 use MyVendor\Approval\Service\IdGeneratorInterface;
 use Override;
 use Ray\Di\AbstractModule;
@@ -26,7 +26,7 @@ final class PersistedModule extends AbstractModule
     protected function configure(): void
     {
         $this->bind(ExtendedPdoInterface::class)->toInstance($this->pdo);
-        $this->bind(ClockInterface::class)->to(FakeClock::class);
+        $this->bind(DateTimeInterface::class)->toInstance(new DateTimeImmutable('2026-01-15T09:00:00.000000Z'));
         $this->bind(IdGeneratorInterface::class)->to(FakeIdGenerator::class)->in(Scope::SINGLETON);
     }
 }

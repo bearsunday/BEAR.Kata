@@ -52,7 +52,11 @@ $qs = static function (array $params): string {
       <article class="Article">
         <input type="hidden" class="id" value="{{a $article->id }}">
         <h2 class="title">
-          <a class="goArticle" {{a ['href' => $viewUrl] }}>{{h $article->title }}</a>
+          <?php if ($article->isDraft()): ?>
+            {{h $article->title }}
+          <?php else: ?>
+            <a class="goArticle" {{a ['href' => $viewUrl] }}>{{h $article->title }}</a>
+          <?php endif ?>
         </h2>
         <span class="slug">{{h $article->slug }}</span>
         <span class="status" data-status="{{h $article->status->value }}">{{h $article->status->value }}</span>

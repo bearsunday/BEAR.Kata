@@ -29,7 +29,7 @@ then the code/docs follow.
 | What | Convention |
 |------|-----------|
 | Namespace root | `BEAR\Kata` |
-| Top of `src/` | A closed list: `Bootstrap.php`, `Injector.php`, and the directories `Resource`, `Entity`, `Result`, `Input`, `Query`, `Service`, `Module`, `Provider`, `Factory`, `Attribute`, `Interceptor`, `Provide`, `Exception`. Anything with behaviour goes in `Service/`; implementations of BEAR's extension points go in `Provide/<role>` (`Error`, `Representation`, `Router`, `Transfer`, `DataLoader`). The question that decides each is in [`src-layout`](../kata/src-layout.md) (Japanese) |
+| Top of `src/` | A closed list: `Bootstrap.php`, `Injector.php`, `Types.php` (Psalm type aliases), and the directories `Resource`, `Entity`, `Result`, `Input`, `Query`, `Service`, `Module`, `Provider`, `Factory`, `Attribute`, `Interceptor`, `Provide`, `Exception`. Anything with behaviour goes in `Service/`; implementations of BEAR's extension points go in `Provide/<role>` (`Error`, `Representation`, `Router`, `Transfer`, `DataLoader`). The question that decides each is in [`src-layout`](../kata/src-layout.md) (Japanese) |
 | App root and `var/` | The files made in steps 1–4 of the [guide](ja/story-driven.md) (`stories.md`, `tags.html`, `alps.json`, `kata.md`, `mock/`) sit at the app root. The material made from step 5 on (`var/fake/`, `var/json_schema/`, `var/json_validate/`, `var/db/sql/`, `var/db/migrations/`) sits in `var/` |
 | Fake placement | `tests/Fake/` — `composer.json` maps `BEAR\Kata\` to both `src/` and `tests/` (autoload + autoload-dev), so `fake-hal-api-app` (dev) and `test-hal-api-app` (test) both resolve `BEAR\Kata\Fake\*`. Production (`composer install --no-dev`) does not load `tests/`, keeping the prod artefact free of fake bindings |
 | Module composition | `FakeModule` provides the binding; `TestModule` *installs* `FakeModule`. Two-stage so prod/cli/fake/test contexts can compose differently. The apps in `examples/apps/` need no test-only bindings, so they have `FakeModule` only. Their Fake-backed tests (rows, rules) run in `fake-hal-api-app`; the real-DB tests do not |
@@ -264,7 +264,7 @@ Every Page test for such a resource includes
 | POST (action / non-creating) | 200 + body | n/a | `ValidationException` thrown | 422 + form re-render |
 | PUT | 200 | 404 | `ValidationException` thrown | 422 + form re-render |
 | DELETE | 204 | 404 | n/a | n/a |
-| Duplicate `slug` (or other unique key) | — | — | — | 409 (via DB `UniqueConstraintViolation`, no manual catch) |
+| Unique key or foreign key violation (e.g. duplicate `slug`) | — | — | `PDOException` thrown (inside `#[Transactional]`: `RollbackException`); 409 over HTTP (`ExceptionStatusMapper`) | 409 (article form: re-render) |
 | POST (state transition, already in target state) | — | — | 409 + `{message, id, status}` (e.g. `ArticlePublish` on an already-published article) | — |
 
 App resources surface validation failure as a thrown
@@ -315,7 +315,8 @@ Keep the App resource and Page resources deliberately different:
   `status=published` are explicit API filters.
 - Public `page://self/articlelist` is reader-facing HTML. It always queries
   with `status=published`; caller-supplied `status=draft` must not expose draft
-  rows.
+  rows. The detail page `page://self/article` follows the same rule: a draft
+  is a 404.
 - `page://self/admin/articlelist` is editor-facing HTML. It may expose all,
   draft, or published rows, but only within the authenticated author's ownership
   boundary.
@@ -431,12 +432,11 @@ documented in the official manual:
 https://bearsunday.github.io/manuals/1.0/ja/database_media.html#rayinputqueryとの連携).
 We deliberately do **not** use it.
 
-Reason — the Resource layer here is not a passthrough.
-`Article::onPost` / `onPut` unpacks the DTO into named scalar args at
-the Command boundary because the Resource also runs `syncTags()`,
-performs a `bySlug` round-trip, and may rearrange write/read
-sequencing. Hiding that work behind a single DTO pass would
-misrepresent what the Resource does. The unpack step (~8 lines) reads
+Reason — the layer that calls the Command is not a passthrough.
+`ArticleWriter::create()` / `update()` unpacks the DTO into scalar args
+at the Command boundary because it also runs `syncTags()`, performs a
+`bySlug` round-trip, and may rearrange write/read sequencing. Hiding
+that work behind a single DTO pass would misrepresent what it does. The unpack step (~8 lines) reads
 as documentation of which fields hit SQL versus which fields drive
 separate orchestration (e.g. `tagIds` → `syncTags`, never bound into
 `article_update.sql`).
@@ -932,19 +932,17 @@ Rules:
    `#[Depends('previousStep')]` and receives that object as its
    first parameter. Method names are third-person narrative present
    so the testdox report reads like the user story.
-4. **Pass the specific id, do not rely on body-merge expansion.**
-   `Anchor::href()` automatically merges the source body into the
-   URI Template's variables, so `follow($ro, 'goAuthor')` would
-   *appear* to work. It does not, because every resource exposes its
-   own primary key as `id` (a deliberate, project-wide convention),
-   and Link templates also use `{?id}`. Body-merge silently feeds
-   the source's `id` into a foreign-key slot — for example, an
-   article's id ends up requesting an author with the same numeric
-   value, which usually returns a 200 for the wrong author. Always
-   pass the specific id explicitly:
-   `follow($article, 'goAuthor', ['id' => $article->body['authorId']])`.
-   This keeps the cross-entity flow (article's `authorId` → author's
-   `id`) visible at the call site instead of buried in a template.
+4. **Name the body field in the Link template; follow without vars.**
+   The template is expanded from the source body, both for the
+   `_links` a client sees and for `follow($ro, 'goAuthor')`. Every
+   resource exposes its own primary key as `id`, so `{?id}` always
+   means the source's own id. A link to another entity names the
+   foreign key: `app://self/author?id={authorId}`. With
+   `app://self/author{?id}` an article's id would request the author
+   with the same number, usually a 200 for the wrong author. Pass
+   vars only for a link followed from a collection, where the id
+   comes from the chosen item:
+   `follow($articles, 'goArticle', ['id' => $articles->body['items'][0]['id']])`.
 5. **Per-step shape validation belongs to `#[JsonSchema]`, not
    workflow tests.** Workflow tests assert status codes, rel
    chains, and business invariants (e.g. an edit must be visible to

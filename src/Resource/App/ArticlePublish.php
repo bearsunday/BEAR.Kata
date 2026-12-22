@@ -8,13 +8,13 @@ use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Kata\Entity\ArticleStatus;
 use BEAR\Kata\Query\ArticleCommandInterface;
 use BEAR\Kata\Query\ArticleQueryInterface;
-use BEAR\Kata\Service\SqlDateTime;
+use BEAR\Kata\Service\UtcDateTime;
+use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
+use DateTimeInterface;
 use Koriym\HttpConstants\StatusCode;
-
-use function gmdate;
 
 /**
  * State-transition resource: `draft → published` for a single article.
@@ -40,12 +40,14 @@ class ArticlePublish extends ResourceObject
     public function __construct(
         private readonly ArticleQueryInterface $article,
         private readonly ArticleCommandInterface $articleCmd,
-        private readonly SqlDateTime $sqlDateTime,
+        private readonly UtcDateTime $utcDateTime,
+        private readonly DateTimeInterface $now,
     ) {
     }
 
     #[Alps('doPublishArticle')]
     #[JsonSchema(schema: 'write_response.json', params: 'article_publish.json')]
+    #[Purge(uri: 'app://self/articles')]
     public function onPost(int $id, string|null $publishedAt = null): static
     {
         $article = $this->article->item($id);
@@ -69,13 +71,11 @@ class ArticlePublish extends ResourceObject
             return $this;
         }
 
-        $effectiveAt = $publishedAt ?? gmdate('Y-m-d\\TH:i:s\\Z');
-        $publishedAtSql = (string) $this->sqlDateTime->fromRfc3339($effectiveAt);
-        $publishedAtUtc = (string) $this->sqlDateTime->toRfc3339Utc($effectiveAt);
+        $effectiveAt = $this->utcDateTime->fromRfc3339($publishedAt) ?? $this->now;
         $affectedRows = $this->articleCmd->publish(
             $id,
             ArticleStatus::Published->value,
-            $publishedAtSql,
+            $effectiveAt,
         );
         if (! $affectedRows->isAffected()) {
             return $this->publishConflict($id);
@@ -86,7 +86,7 @@ class ArticlePublish extends ResourceObject
             'id' => $id,
             'slug' => $article->slug,
             'status' => ArticleStatus::Published->value,
-            'publishedAt' => $publishedAtUtc,
+            'publishedAt' => $effectiveAt->format('Y-m-d\TH:i:s\Z'),
         ];
 
         return $this;

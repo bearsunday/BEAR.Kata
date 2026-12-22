@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace MyVendor\SalesImport\Service\Import;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
 use MyVendor\SalesImport\Exception\ImportFileNotFoundException;
 use MyVendor\SalesImport\Query\ImportCommandInterface;
 use MyVendor\SalesImport\Query\ImportFileQueryInterface;
 use MyVendor\SalesImport\Query\ImportLineCommandInterface;
 use MyVendor\SalesImport\Query\SaleCommandInterface;
-use MyVendor\SalesImport\Service\ClockInterface;
 
 use function is_string;
 
@@ -26,7 +27,7 @@ final readonly class SalesImporter
         private SaleCommandInterface $saleCmd,
         private RowChecker $rowChecker,
         private SalesFileInterface $salesFile,
-        private ClockInterface $clock,
+        private DateTimeInterface $now,
     ) {
     }
 
@@ -38,7 +39,7 @@ final readonly class SalesImporter
             throw new ImportFileNotFoundException($importId);
         }
 
-        $today = $this->clock->now()->setTimezone(new DateTimeZone(self::JAPAN))->format('Y-m-d');
+        $today = DateTimeImmutable::createFromInterface($this->now)->setTimezone(new DateTimeZone(self::JAPAN))->format('Y-m-d');
         $seen = [];
         foreach ($this->salesFile->rows($file->salesFile) as $rowNumber => $text) {
             $row = $this->rowChecker->check($text, $today);

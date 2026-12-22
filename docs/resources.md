@@ -246,8 +246,8 @@ Example from `Article::onGet`:
 
 ```php
 #[Link(rel: 'goArticleList', href: 'app://self/articles')]
-#[Link(rel: 'goAuthor', href: 'app://self/author{?id}')]
-#[Link(rel: 'goCategory', href: 'app://self/category{?id}')]
+#[Link(rel: 'goAuthor', href: 'app://self/author?id={authorId}')]
+#[Link(rel: 'goCategory', href: 'app://self/category?id={categoryId}')]
 ```
 
 Renderers for `hal-api-app` expand these into `_links` on the response.

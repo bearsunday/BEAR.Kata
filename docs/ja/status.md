@@ -27,7 +27,7 @@
 ## 成し遂げたこと
 
 - **Semantic/data pipeline:** ALPS profile、entity ごとの決定論的 fake data
-  50 件、観測から作る JSON Schema、生成 API docs、LLM 向け docs。
+  50 件、生成した JSON Schema、生成 API docs、LLM 向け docs。
 - **HAL App API:** Article CRUD、Article publish state transition、Article
   collection filtering/paging、Author、Category、Tag、Media、`#[InputFile]`
   media upload、Auth、cache showcase、`linkCrawl`/DataLoader companion、

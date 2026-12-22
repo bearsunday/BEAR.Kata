@@ -27,7 +27,7 @@ final class ReaderBrowsesByCategoryTest extends AbstractWorkflowTestCase
     #[Depends('testPicksACategory')]
     public function testListsArticlesUnderThatCategory(ResourceObject $category): void
     {
-        $articles = $this->follow($category, 'goArticleList', ['categoryId' => $category->body['id']]);
+        $articles = $this->follow($category, 'goArticleList');
 
         $this->assertSame(200, $articles->code);
     }
