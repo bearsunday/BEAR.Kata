@@ -28,8 +28,9 @@ use const JSON_THROW_ON_ERROR;
  * Donut cache pipeline showcase for list resources.
  *
  * Articles/Categories are annotated with #[CacheableResponse] (class level).
- * Article and Category writes carry #[Purge(uri: 'app://self/{collection}')]
- * so the matching list cache is invalidated after create/update/delete. This
+ * Article, ArticlePublish, Author and Category writes carry
+ * #[Purge(uri: 'app://self/{collection}')] so the matching list cache is
+ * invalidated after the write. This
  * test asserts those operations show up in the cache log (the `#[CacheLog]`
  * SemanticLogger), which is the educational signal that the wiring is in place.
  *
@@ -125,6 +126,31 @@ final class CacheTest extends TestCase
         $this->assertSame(204, $delete->code);
 
         $this->assertPurgedArticlesList();
+    }
+
+    public function testArticlePublishPurgesArticlesList(): void
+    {
+        $id = $this->createArticle();
+        $this->logger->flush();
+
+        $publish = $this->resource->post('app://self/articlepublish', ['id' => $id]);
+        $this->assertSame(200, $publish->code);
+
+        $this->assertPurgedArticlesList();
+    }
+
+    public function testAuthorWritesPurgeAuthorsList(): void
+    {
+        $email = 'cache-purge-' . uniqid() . '@example.com';
+
+        $this->logger->flush();
+        $post = $this->resource->post('app://self/author', ['name' => 'Cache purge', 'email' => $email]);
+        $this->assertSame(201, $post->code);
+        $this->assertContains('app://self/authors', $this->cacheEvents()['purge'] ?? []);
+
+        $put = $this->resource->put('app://self/author', ['id' => $post->body['id'], 'name' => 'Renamed', 'email' => $email]);
+        $this->assertSame(200, $put->code);
+        $this->assertContains('app://self/authors', $this->cacheEvents()['purge'] ?? []);
     }
 
     public function testCategoriesGetTriggersDonutPipeline(): void

@@ -9,6 +9,7 @@ use BEAR\Kata\Entity\ArticleStatus;
 use BEAR\Kata\Query\ArticleCommandInterface;
 use BEAR\Kata\Query\ArticleQueryInterface;
 use BEAR\Kata\Service\SqlDateTime;
+use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
@@ -46,6 +47,7 @@ class ArticlePublish extends ResourceObject
 
     #[Alps('doPublishArticle')]
     #[JsonSchema(schema: 'write_response.json', params: 'article_publish.json')]
+    #[Purge(uri: 'app://self/articles')]
     public function onPost(int $id, string|null $publishedAt = null): static
     {
         $article = $this->article->item($id);
