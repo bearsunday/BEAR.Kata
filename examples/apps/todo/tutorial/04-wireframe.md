@@ -78,14 +78,15 @@ Todo                      21       15        0        6        0
 total                     56       41        0       15        0
 
 hidden: listId todoId
-shown on another page of the same state:
-  todolist-empty.html has no todoId done goTodo doCompleteTodo doReopenTodo
-  todo-open.html has no completedAt doReopenTodo
-  todo.html has no doCompleteTodo
+not the same on every page of a state:
+  mock/html/todolist-empty.html has no todoId done goTodo doCompleteTodo doReopenTodo
+  mock/html/todolist-empty.html has only a field for title dueDate priority
+  mock/html/todo-open.html has no completedAt doReopenTodo
+  mock/html/todo.html has no doCompleteTodo
 OK, if the lists above are intended
 ```
 
-`OK` の上の一覧は、意図どおりかを自分で読む。隠したのは番号だけで、画面によって無い項目は、空のリストと、終わった・終わっていないの違いである。`todo-open.html` を作る前は、`doCompleteTodo` が `MISSING` になった。`todo.html` は終わった ToDo を描いていて、「Complete」のボタンがどの画面にも無かった。
+`OK` の上の一覧は、意図どおりかを自分で読む。隠したのは番号だけで、画面によって違う項目は、空のリストと、終わった・終わっていないの違いである。空のリストに題名の値は無く、ToDo を足すフォームの入力欄だけがある。`todo-open.html` を作る前は、`doCompleteTodo` が `MISSING` になった。`todo.html` は終わった ToDo を描いていて、「Complete」のボタンがどの画面にも無かった。
 
 `todolist.html` の一覧部分はこうなる（[`mock/html/todolist.html`](../mock/html/todolist.html)）。
 

@@ -6,10 +6,13 @@
 
 alps=$1
 shift
-if [[ ! -f "$alps" || ! -f "$1" ]]; then
+if [[ ! -f "$alps" || $# == 0 ]]; then
   echo "Usage: mock-check <alps.json> <page.html>..."
   exit 2
 fi
+for f in "$@"; do
+  [[ -f "$f" ]] || { echo "No such page: $f"; exit 2; }
+done
 
 chrome=${CHROME_PATH:-}
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" google-chrome google-chrome-stable chromium chromium-browser; do
@@ -23,8 +26,8 @@ fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-pages=$(for f in "$@"; do printf '%s\n' "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")"; done \
-  | jq -R '{name: (split("/") | last), url: ("file://" + (split("/") | map(@uri) | join("/")))}' | jq -sc .)
+pages=$(for f in "$@"; do printf '%s\t%s\n' "$f" "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")"; done \
+  | jq -R 'split("\t") | {name: .[0], url: ("file://" + (.[1] | split("/") | map(@uri) | join("/")))}' | jq -sc .)
 input=$(jq -c --argjson pages "$pages" '{alps, pages: $pages}' "$alps" | base64 | tr -d '\n')
 
 { printf '<!DOCTYPE html><meta charset="UTF-8"><body><script>const input = "%s";\n' "$input"; cat <<'HTML'; } > "$tmp/check.html"
@@ -45,16 +48,19 @@ const local = ref => ref?.includes('#') ? ref.slice(ref.indexOf('#') + 1) : unde
 for (const id of external) if (!by.has(id)) by.set(id, { id });
 const children = id => [...new Set(list(by.get(id)?.descriptor).map(d => d.id ?? local(d.href)).filter(Boolean))];
 const type = id => by.get(id)?.type ?? 'semantic';
-const isState = id => type(id) === 'semantic' && (targets.has(id) || children(id).some(c => type(c) !== 'semantic') || (children(id).length > 0 && !refs.has(id)));
+const isState = id => type(id) === 'semantic' && (targets.has(id) || (children(id).length > 0 && !refs.has(id)));
+const isGroup = id => type(id) === 'semantic' && !isState(id) && children(id).length > 0;
 const states = [...by.keys()].filter(isState);
+const fields = (id, seen = [id]) => children(id).filter(c => !seen.includes(c)).flatMap(c => isGroup(c) ? fields(c, [...seen, c]) : [c]);
 const wants = (id, seen = [id]) => children(id).filter(c => !seen.includes(c)).flatMap(c => [
   { name: c, id: c },
-  ...(['unsafe', 'idempotent'].includes(type(c)) ? children(c).map(f => ({ name: `${c}.${f}`, id: f, form: c })) : []),
-  ...(type(c) === 'semantic' && !isState(c) ? wants(c, [...seen, c]) : []),
+  ...(['unsafe', 'idempotent'].includes(type(c)) ? fields(c).map(f => ({ name: `${c}.${f}`, id: f, form: c })) : []),
+  ...(isGroup(c) ? wants(c, [...seen, c]) : []),
 ]);
 
 // The pages
 const widths = [1280, 390];
+const media = 'img, video, audio, canvas, svg, iframe, object, embed';
 const ids = el => [...el.classList].filter(c => by.has(c));
 const ancestors = el => { const found = []; for (let p = el.parentElement; p; p = p.parentElement) found.push(p); return found; };
 const inView = (win, el) => {
@@ -62,21 +68,29 @@ const inView = (win, el) => {
   if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
     return win.getComputedStyle(el).display === 'contents' && [...el.children].some(c => inView(win, c));
   }
-  let { left, top, right, bottom } = el.getBoundingClientRect();
-  if (right - left <= 1 || bottom - top <= 1) return false;
+  const { left, top, right, bottom } = el.getBoundingClientRect(), at = { x: [left, right], y: [top, bottom] };
+  const overlap = (axis, from, to) => Math.min(at[axis][1], to) - Math.max(at[axis][0], from) > 1;
+  if (!overlap('x', left, right) || !overlap('y', top, bottom)) return false;
   for (const p of ancestors(el)) {
     const style = win.getComputedStyle(p), box = p.getBoundingClientRect();
-    if (/auto|scroll/.test(style.overflowX)) [left, right] = [box.left, box.right];
-    if (/auto|scroll/.test(style.overflowY)) [top, bottom] = [box.top, box.bottom];
-    if (/hidden|clip/.test(style.overflowX)) [left, right] = [Math.max(left, box.left), Math.min(right, box.right)];
-    if (/hidden|clip/.test(style.overflowY)) [top, bottom] = [Math.max(top, box.top), Math.min(bottom, box.bottom)];
-    if (right - left <= 1 || bottom - top <= 1) return false;
+    for (const [axis, overflow, from, to, start, size] of [
+      ['x', style.overflowX, box.left, box.right, box.left - p.scrollLeft, p.scrollWidth],
+      ['y', style.overflowY, box.top, box.bottom, box.top - p.scrollTop, p.scrollHeight],
+    ]) {
+      if (/auto|scroll/.test(overflow)) {
+        if (!overlap(axis, start, start + size)) return false;
+        at[axis] = [from, to];
+      } else if (/hidden|clip/.test(overflow)) {
+        if (!overlap(axis, from, to)) return false;
+        at[axis] = [Math.max(at[axis][0], from), Math.min(at[axis][1], to)];
+      }
+    }
   }
-  return Math.min(right, root.scrollWidth) - Math.max(left, 0) > 1 && Math.min(bottom, root.scrollHeight) - Math.max(top, 0) > 1;
+  return overlap('x', 0, root.scrollWidth) && overlap('y', 0, root.scrollHeight);
 };
 const labelled = (win, el, id) => ['::before', '::after'].some(pseudo => {
   const s = win.getComputedStyle(el, pseudo);
-  return s.content === `"${id}"` && s.display !== 'none' && s.visibility === 'visible' && s.opacity !== '0' && parseFloat(s.fontSize) > 0;
+  return s.content.replaceAll('"', '').split(' ').includes(id) && s.display !== 'none' && s.visibility === 'visible' && s.opacity !== '0' && parseFloat(s.fontSize) > 0;
 });
 const loads = href => new Promise(done => {
   const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, media: 'print' });
@@ -89,35 +103,44 @@ const read = async (page, width) => {
   await new Promise(done => { frame.onload = done; frame.src = page.url; document.body.append(frame); });
   const win = frame.contentWindow, doc = frame.contentDocument;
   doc.querySelectorAll('details').forEach(d => { d.open = true; });
-  const css = [...doc.querySelectorAll('link[rel~="stylesheet"]')].map(l => l.href);
-  const wire = css.some(href => href.endsWith('/level2.css'));
-  const items = [...doc.querySelectorAll('[class]')].flatMap(el => {
-    const names = ids(el), field = el.matches('input, select, textarea'), form = el.closest('form');
-    const hidden = el.type === 'hidden' || el.closest('[hidden]') !== null;
-    const empty = !field && !el.children.length && !el.textContent.trim() && !el.matches('img, video, canvas, svg');
-    return names.map(id => ({
-      id, field,
-      is: hidden ? 'hidden'
-        : wire ? inView(win, el) && (field ? [...el.labels] : [el]).some(host => labelled(win, host, id) && !host.matches('img, input, select, textarea')) ? 'shown' : 'unseen'
-        : inView(win, el) ? 'shown' : empty ? 'absent' : 'unseen',
+  const wide = doc.documentElement.scrollWidth > width;
+  doc.querySelectorAll('dialog').forEach(d => { d.open = true; });
+  doc.querySelectorAll('[popover]').forEach(p => p.removeAttribute('popover'));
+  const opened = [...doc.querySelectorAll('[aria-controls]')].flatMap(b => b.getAttribute('aria-controls').split(/\s+/));
+  const css = [...doc.querySelectorAll('link[rel~="stylesheet"][href]:not([rel~="alternate"])')].map(l => l.href);
+  const wire = css.some(href => /\/level2\.css([?#]|$)/.test(href));
+  const look = el => {
+    const field = el.matches('input, select, textarea'), labels = [...el.labels ?? []];
+    if (el.type === 'hidden' || el.closest('[hidden]')) return () => 'hidden';
+    const visible = inView(win, el);
+    if (wire) return id => visible && !el.matches(media) && (field ? labels : [el]).some(host => labelled(win, host, id)) ? 'shown' : 'unseen';
+    const generated = ['::before', '::after'].some(pseudo => !['none', 'normal', '""'].includes(win.getComputedStyle(el, pseudo).content));
+    const empty = !field && !generated && !el.children.length && !el.textContent.trim() && !el.ariaLabel && !el.matches(`${media}, meter, progress`);
+    if (empty) return () => 'missing';
+    if (visible || labels.some(label => inView(win, label))) return () => 'shown';
+    return () => [el, ...ancestors(el)].some(p => opened.includes(p.id)) ? 'hidden' : 'unseen';
+  };
+  const items = [...doc.querySelectorAll('[class]')].filter(el => ids(el).length).flatMap(el => {
+    const is = look(el), form = el.closest('form');
+    return ids(el).map(id => ({
+      id, field: el.matches('input, select, textarea'), is: is(id),
       forms: form ? [form, ...form.querySelectorAll('button')].flatMap(ids) : [],
       states: [el, ...ancestors(el)].flatMap(ids).filter(isState),
       outermost: isState(id) && !ancestors(el).flatMap(ids).some(isState),
     }));
-  }).filter(item => item.is !== 'absent');
+  });
   const menu = [...doc.querySelectorAll('header a[class], nav a[class]')].flatMap(a => ids(a).map(id => ({ id, text: a.textContent.trim() })));
-  const result = { page: page.name, width, css, items, menu, wide: doc.documentElement.scrollWidth > width };
   frame.remove();
-  return result;
+  return { page: page.name, width, css, wire, items, menu, wide, states: items.filter(i => i.outermost).map(i => i.id) };
 };
+const best = results => ['shown', 'field', 'hidden', 'unseen'].find(is => results.includes(is)) ?? 'missing';
 const status = (want, state, page) => {
-  let found = page.items.filter(i => i.id === want.id && (!i.states.length || i.states.includes(state)) && (!want.form || ((i.field || i.is === 'hidden') && i.forms.includes(want.form))));
-  if (!want.form && found.some(i => !i.field && i.is !== 'hidden')) found = found.filter(i => !i.field);
-  const shown = found.find(i => i.is === 'shown');
-  if (shown) return want.form || !shown.field ? 'shown' : 'field';
-  return found.find(i => i.is === 'unseen')?.is ?? found[0]?.is ?? 'missing';
+  const found = page.items.filter(i => i.id === want.id && i.is !== 'missing' && (!i.states.length || i.states.includes(state)));
+  if (want.form) return best(found.filter(i => (i.field || i.is === 'hidden') && i.forms.includes(want.form)).map(i => i.is));
+  const displays = found.filter(i => !i.field && i.is !== 'hidden');
+  return best(displays.length ? displays.map(i => i.is) : found.map(i => i.is === 'shown' ? 'field' : i.is));
 };
-const places = results => [...Map.groupBy(results, r => r.page)].map(([page, at]) => at.length === widths.length ? page : `${page} at ${at[0].width}px`).join(', ');
+const places = results => [...Map.groupBy(results, r => r.page)].map(([page, at]) => page + (at.length === widths.length ? '' : ` at ${at[0].width}px`));
 
 const main = async () => {
   if (!states.length) return ['The profile has no states'];
@@ -125,40 +148,47 @@ const main = async () => {
   for (const width of widths) for (const page of pages) seen.push(await read(page, width));
   const failures = [], notes = [], table = [], total = { want: 0, shown: 0, field: 0, hidden: 0, missing: 0 };
   const row = (name, n) => name.padEnd(22) + String(n.want).padStart(6) + ['shown', 'field', 'hidden', 'missing'].map(k => String(n[k]).padStart(9)).join('');
-  const hidden = new Set(), fieldOnly = [], absent = new Map();
+  const hidden = new Set(), fieldOnly = [], unsent = [], differ = new Map();
+  const verbs = { field: 'has only a field for', hidden: 'hides', unseen: 'does not show', missing: 'has no' };
   for (const state of states) {
-    const mine = seen.filter(p => p.items.some(i => i.id === state && i.outermost));
+    const mine = seen.filter(p => p.states.includes(state));
     const n = { want: 0, shown: 0, field: 0, hidden: 0, missing: 0 };
     if (!mine.length) failures.push(`NO PAGE     ${state}`);
-    for (const want of wants(state)) {
-      const results = mine.map(p => ({ page: p.page, width: p.width, is: status(want, state, p) }));
-      const all = new Set(results.map(r => r.is)), name = `${state}: ${want.name}`;
-      const is = ['shown', 'field', 'hidden'].find(s => all.has(s)) ?? 'missing';
-      const unseen = results.filter(r => r.is === 'unseen');
-      if (unseen.length) failures.push(`NOT SHOWN   ${name}  on ${places(unseen)}`);
-      else if (is === 'missing' && mine.length) failures.push(`MISSING     ${name}`);
-      else for (const p of mine) {
-        const formless = want.form && status({ id: want.form }, state, p) === 'missing';
-        if (!formless && status(want, state, p) === 'missing') absent.set(p.page, new Set([...absent.get(p.page) ?? [], want.name]));
+    for (const want of new Map(wants(state).map(w => [w.name, w])).values()) {
+      const results = mine.map(p => ({ page: p.page, width: p.width, wire: p.wire, is: status(want, state, p), form: want.form && status({ id: want.form }, state, p) }));
+      const is = best(results.map(r => r.is)), name = `${state}: ${want.name}`;
+      const unseen = results.filter(r => r.is === 'unseen' && (r.wire || is === 'unseen'));
+      if (unseen.length) failures.push(`NOT SHOWN   ${name}  on ${places(unseen).join(', ')}`);
+      if (is === 'missing' && mine.length) {
+        if (want.form && /identifier/.test(by.get(want.id)?.def)) unsent.push(name);
+        else failures.push(`MISSING     ${name}`);
       }
-      if (is === 'hidden') hidden.add(want.id);
+      if (is === 'hidden') hidden.add(want.name);
       if (is === 'field') fieldOnly.push(name);
-      n.want++; n[unseen.length ? 'missing' : is]++;
+      const worse = results.filter(r => r.is !== is && r.form !== 'missing' && !unseen.includes(r));
+      for (const [verb, at] of Map.groupBy(worse, r => verbs[r.is])) for (const place of places(at)) {
+        const line = `${place} ${verb}`;
+        differ.set(line, new Set([...differ.get(line) ?? [], want.name]));
+      }
+      n.want++; n[is === 'unseen' || unseen.length ? 'missing' : is]++;
     }
     for (const key in total) total[key] += n[key];
     table.push(row(state, n));
   }
   for (const p of seen) {
+    if (!p.states.length) failures.push(`NO STATE    ${p.page}`);
     if (p.wide) failures.push(`TOO WIDE    ${p.page} at ${p.width}px`);
     for (const { id, text } of p.menu) {
-      const to = by.get(local(by.get(id).rt))?.title;
-      if (to && to !== text && text === by.get(id).title) failures.push(`MENU        ${p.page}: "${text}" → "${to}"`);
+      const rt = local(by.get(id).rt), to = by.get(rt)?.title;
+      if (to && to !== text && text === by.get(id).title && !p.states.includes(rt)) failures.push(`MENU        ${p.page}: "${text}" → "${to}"`);
     }
   }
   for (const href of new Set(seen.flatMap(p => p.css))) if (!await loads(href)) failures.push(`NO CSS      ${href}`);
-  if (hidden.size) notes.push(`hidden: ${[...hidden].join(' ')}`);
+  const own = [...hidden].filter(name => !name.includes('.') || !hidden.has(name.slice(name.indexOf('.') + 1)));
+  if (own.length) notes.push(`hidden: ${own.join(' ')}`);
   if (fieldOnly.length) notes.push(`only in a form field: ${fieldOnly.join(', ')}`);
-  if (absent.size) notes.push('shown on another page of the same state:', ...[...absent].map(([page, names]) => `  ${page} has no ${[...names].join(' ')}`));
+  if (unsent.length) notes.push(`not in the form: ${unsent.join(', ')}`);
+  if (differ.size) notes.push('not the same on every page of a state:', ...[...differ].map(([line, names]) => `  ${line} ${[...names].join(' ')}`));
   return ['state'.padEnd(22) + '  ALPS' + ['shown', 'field', 'hidden', 'missing'].map(s => s.padStart(9)).join(''),
     ...table, row('total', total), '', ...notes, ...new Set(failures), failures.length ? 'FAILED' : notes.length ? 'OK, if the lists above are intended' : 'OK'];
 };

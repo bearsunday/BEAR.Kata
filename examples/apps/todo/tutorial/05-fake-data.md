@@ -193,7 +193,7 @@ private function toList(array $list): TodoList
 | [`listindex.html`](../mock/html/listindex.html) | `listIndex.json` | 8 件すべて。「Work」18、「Personal」7、全部完了の「Moving」0 など |
 | [`todolist.html`](../mock/html/todolist.html) | `todoList.json` | 「Work」の 1 ページ目の 20 件（終わっていないもの 18、終わったもの 2）。題名・期日・優先度は見本の行の値 |
 | [`todolist-empty.html`](../mock/html/todolist-empty.html) | `list.jsonl` の「Someday」 | ToDo の無いリスト。一覧は空で、ページは 1 / 1 |
-| [`todo-open.html`](../mock/html/todo-open.html)、[`todo.html`](../mock/html/todo.html) | `todoList.json` の「Work」の行 | 終わっていない「Send the estimate」と、終わった「Book a meeting room (2)」 |
+| [`todo-open.html`](../mock/html/todo-open.html)、[`todo.html`](../mock/html/todo.html) | `todo.jsonl` の、同じ `todoId` の行 | 終わっていない「Send the estimate」と、終わった「Book a meeting room (2)」。メモと完了日時は、一覧の見本には無い |
 
 見本に無い値を画面に書かない。画面に入れたい値が見本に無いなら、`bin/gen-fake.php` に行を足す。
 
