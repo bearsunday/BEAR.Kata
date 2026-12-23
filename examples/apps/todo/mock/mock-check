@@ -32,20 +32,20 @@ const { alps, pages } = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob
 
 // The profile
 const list = value => value === undefined || value === null ? [] : [value].flat();
-const by = new Map(), targets = new Set(), external = new Set();
+const by = new Map(), targets = new Set(), refs = new Set(), external = new Set();
 const local = ref => ref?.includes('#') ? ref.slice(ref.indexOf('#') + 1) : undefined;
 (function walk(descriptors) {
   for (const d of list(descriptors)) {
     if (d.id) by.set(d.id, d);
     if (d.rt) targets.add(local(d.rt));
-    if (d.href && !d.href.startsWith('#') && local(d.href)) external.add(local(d.href));
+    if (local(d.href)) (d.href.startsWith('#') ? refs : external).add(local(d.href));
     walk(d.descriptor);
   }
 })(alps?.descriptor);
 for (const id of external) if (!by.has(id)) by.set(id, { id });
 const children = id => [...new Set(list(by.get(id)?.descriptor).map(d => d.id ?? local(d.href)).filter(Boolean))];
 const type = id => by.get(id)?.type ?? 'semantic';
-const isState = id => type(id) === 'semantic' && (targets.has(id) || children(id).some(c => type(c) !== 'semantic'));
+const isState = id => type(id) === 'semantic' && (targets.has(id) || children(id).some(c => type(c) !== 'semantic') || (children(id).length > 0 && !refs.has(id)));
 const states = [...by.keys()].filter(isState);
 const wants = (id, seen = [id]) => children(id).filter(c => !seen.includes(c)).flatMap(c => [
   { name: c, id: c },
@@ -70,6 +70,7 @@ const inView = (win, el) => {
     if (/auto|scroll/.test(style.overflowY)) [top, bottom] = [box.top, box.bottom];
     if (/hidden|clip/.test(style.overflowX)) [left, right] = [Math.max(left, box.left), Math.min(right, box.right)];
     if (/hidden|clip/.test(style.overflowY)) [top, bottom] = [Math.max(top, box.top), Math.min(bottom, box.bottom)];
+    if (right - left <= 1 || bottom - top <= 1) return false;
   }
   return Math.min(right, root.scrollWidth) - Math.max(left, 0) > 1 && Math.min(bottom, root.scrollHeight) - Math.max(top, 0) > 1;
 };
@@ -136,7 +137,10 @@ const main = async () => {
       const unseen = results.filter(r => r.is === 'unseen');
       if (unseen.length) failures.push(`NOT SHOWN   ${name}  on ${places(unseen)}`);
       else if (is === 'missing' && mine.length) failures.push(`MISSING     ${name}`);
-      else if (!want.form) for (const r of results) if (r.is === 'missing') absent.set(r.page, new Set([...absent.get(r.page) ?? [], want.id]));
+      else for (const p of mine) {
+        const formless = want.form && status({ id: want.form }, state, p) === 'missing';
+        if (!formless && status(want, state, p) === 'missing') absent.set(p.page, new Set([...absent.get(p.page) ?? [], want.name]));
+      }
       if (is === 'hidden') hidden.add(want.id);
       if (is === 'field') fieldOnly.push(name);
       n.want++; n[unseen.length ? 'missing' : is]++;
