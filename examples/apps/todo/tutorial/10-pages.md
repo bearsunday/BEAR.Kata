@@ -229,7 +229,7 @@ mock と実物の違いは、次の表のとおりである。ほかは mock の
 |---|---|---|
 | フォームは `method="get"`、action は次の画面の `.html` | `method="post"`、action は遷移ごとのパス | 書き込みを GET にできない。HTML は PUT・DELETE を送れない |
 | 送信先が遷移先の画面 | 送信先は書き込みのパス、画面は 303 の `Location` | PRG。遷移先（ALPS の `rt`）は app リソースが `Location` として持つ |
-| complete と reopen はサンプルに合わせて片方だけ | `$done` で出し分ける | 次の節 |
+| complete と reopen はサンプルに合わせて、`todo-open.html` と `todo.html` に片方ずつ | `$done` で出し分ける | 次の節 |
 | pager は Next だけ、絞り込みを持ち越さない | Prev と Next、`done` を持ち越す | `doneFilter`（上） |
 | `note`・`dueDate`・`completedAt` は常に出る | `null` のときは行ごと出さない | mock は値のある 1 件だけを描いていた |
 | 4xx の画面は無い | `partial/Message.php` | ALPS にエラーの状態が無い |

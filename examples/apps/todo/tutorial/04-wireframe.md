@@ -9,12 +9,13 @@ ALPS から HTML の mock を作り、画面に要る情報が ALPS に揃って
 | ファイル | 内容 |
 |---|---|
 | [`mock/html/listindex.html`](../mock/html/listindex.html) | 状態 `ListIndex` のページ |
-| [`mock/html/todolist.html`](../mock/html/todolist.html) | 状態 `TodoList` のページ |
-| [`mock/html/todo.html`](../mock/html/todo.html) | 状態 `Todo` のページ |
+| [`mock/html/todolist.html`](../mock/html/todolist.html), [`todolist-empty.html`](../mock/html/todolist-empty.html) | 状態 `TodoList` のページ。ToDo があるときと、空のとき |
+| [`mock/html/todo.html`](../mock/html/todo.html), [`todo-open.html`](../mock/html/todo-open.html) | 状態 `Todo` のページ。終わったものと、終わっていないもの |
 | [`mock/css/level1.css`](../mock/css/level1.css), [`level2.css`](../mock/css/level2.css), [`level3.css`](../mock/css/level3.css) | 忠実度の 3 段階 |
 | [`mock/api/*.json`](../mock/api/todolist.json) | 状態ごとの HAL+JSON の見本 |
 | [`mock/i18n/labels.json`](../mock/i18n/labels.json) | ALPS の id と `title` の対応 |
 | [`mock/mock-switch`](../mock/mock-switch) | CSS の段階を切り替えるスクリプト |
+| [`mock/mock-check`](../mock/mock-check) | ALPS にあるものが、全部画面に出ているかを数えるスクリプト |
 
 `mock/` は、本文の手順でスキルが生成する。生成できないときは、完成版の `mock/` をコピーする。`lastPage` の descriptor と `doUpdateTodo` の `doc` の変更は、完成版の `alps.json` に入っている。
 
@@ -28,7 +29,7 @@ row は、画面に何が要るか（ページ送りの「次へ」を出して�
 
 ## 2. mock を作る
 
-mock は、Claude Code のスキル（`alps-to-mock`）で `alps.json` から生成する。生成の規則は app-state-diagram の `docs/skills/mock/SKILL.md` にある。公開済みの alps-skills プラグインの `alps-to-mock` スキルも、同じ規則を持つ。
+mock は、Claude Code のスキル（`alps-to-mock`）で `alps.json` から生成する。生成の規則は、alps-skills プラグインの `skills/alps-to-mock/SKILL.md` にある。
 
 Claude Code にプラグインを入れて、スキルに依頼する。
 
@@ -36,13 +37,15 @@ Claude Code にプラグインを入れて、スキルに依頼する。
 alps.json から mock/ にモックを生成して
 ```
 
-出力は `html/`、`css/`、`api/`、`i18n/labels.json`、`mock-switch`。この章の「作るもの」の表は、この出力にあたる。`mock-switch` と `labels.json` もスキルが作る。このアプリの mock も、この規則で作った。
+出力は `html/`、`css/`、`api/`、`i18n/labels.json`、`mock-switch`、`mock-check`。この章の「作るもの」の表は、この出力にあたる。このアプリの mock も、この規則で作った。
 
 規則の中心は 1 つ。HTML の `class` は、すべて ALPS の descriptor id にする。見た目のための class は書かない。
 
 - 状態 1 つにつき HTML を 1 枚作る（`ListIndex`、`TodoList`、`Todo`）。
 - 安全な遷移は `<a>`、安全でない遷移と冪等な遷移は `<form>` にする。
-- `title` 属性には ALPS の `title` を入れる。
+- `title` 属性には ALPS の `title` を入れる。メニューの文字は、行き先の状態の `title` にする（`goListIndex` なら "My Lists"）。
+- 大事なものから順に書く。ALPS は順番を決めないので、ここで決める。
+- 仮の文字は使わず、実際の言葉で書く。項目には、ありそうな値を 1 つずつ入れる。
 - 見た目は CSS だけで変える。
 
 `class` がすべて ALPS の id であることは、機械的に確かめられる。mock から class を集め、`alps.json` の id と突き合わせる。
@@ -61,6 +64,30 @@ classes | wc -l
 ```
 
 27 個の class のうち、ALPS に無いものは 0 個。
+
+逆の向き、ALPS にあるものが全部画面に出ているかは、`mock-check` で数える。Chrome で全部の画面を開き、状態ごとに ALPS と突き合わせる。
+
+```bash
+mock/mock-check alps.json mock/html/*.html
+```
+
+```text
+state                   ALPS    shown    field   hidden  missing
+ListIndex                  6        5        0        1        0
+TodoList                  29       21        0        8        0
+Todo                      21       15        0        6        0
+total                     56       41        0       15        0
+
+hidden: listId todoId
+not the same on every page of a state:
+  mock/html/todolist-empty.html has no todoId done goTodo doCompleteTodo doReopenTodo
+  mock/html/todolist-empty.html has only a field for title dueDate priority
+  mock/html/todo-open.html has no completedAt doReopenTodo
+  mock/html/todo.html has no doCompleteTodo
+OK, if the lists above are intended
+```
+
+`OK` の上の一覧は、意図どおりかを自分で読む。隠したのは番号だけで、画面によって違う項目は、空のリストと、終わった・終わっていないの違いである。空のリストに題名の値は無く、ToDo を足すフォームの入力欄だけがある。`todo-open.html` を作る前は、`doCompleteTodo` が `MISSING` になった。`todo.html` は終わった ToDo を描いていて、「Complete」のボタンがどの画面にも無かった。
 
 `todolist.html` の一覧部分はこうなる（[`mock/html/todolist.html`](../mock/html/todolist.html)）。
 
@@ -93,7 +120,7 @@ mock のフォームは全部 `method="get"` で、`action` は遷移先の `.ht
 | 段階 | 用途 |
 |---|---|
 | `level1.css` | 読めるだけの最小限 |
-| `level2.css` | 構造を見る。ALPS の id を画面に出す |
+| `level2.css` | ワイヤーフレーム。画面にあるものを全部、大事な順に、ALPS の id 付きで出す |
 | `level3.css` | 本番の見た目 |
 
 切り替えは `mock-switch` が、各 HTML の `<link>` の `levelN.css` を書き換えて行う。
@@ -105,62 +132,21 @@ cd examples/apps/todo
 ```
 
 ```text
-Switched 3 files to level1.css
-Switched 3 files to level2.css
+Switched 5 files to level1.css
+Switched 5 files to level2.css
 ```
 
-**レビューは level2 で行う。** level3 は、利用者が level2 の画面を承認してから作る。このアプリの [`level3.css`](../mock/css/level3.css) も、選択子は要素と ALPS の id だけで、HTML には手を入れていない。
+**情報は level2 で、見た目は level3 で確かめる。** level3 は、利用者が level2 の画面を承認してから、データの入った画面を見て作る（[5 章](05-fake-data.md)）。このアプリの [`level3.css`](../mock/css/level3.css) も、選択子は要素と ALPS の id だけで、HTML には手を入れていない。
 
-### 利用者に見せるのは 5 章
+### level2 は配置を決めない
 
-この章の画面は、まだ利用者に見せない。[5 章](05-fake-data.md)で Fake データの値を入れてから、画面とデータを一緒に見せる。
+[`level2.css`](../mock/css/level2.css) は、どのアプリでも同じものを使う。全部を 1 列に並べ、文字の大きさもそろえるので、大事さを示すのは上からの順番だけになる。空の要素（`<span class="title"></span>`）は、id を書いた灰色の棒で描く。中身がまだ決まっていない印である。
 
-### level2 の 2 つの流儀
-
-level2 の `class` の見せ方は 2 通りある。
-
-- mock スキルのもの: 要素に hover すると、`::after` で ALPS の id をツールチップに出す。
-- BEAR.Kata の [`public/css/level2.css`](../../../../public/css/level2.css): `::before` で常に id を出す。
-
-このアプリは後者を使う（[`mock/css/level2.css`](../mock/css/level2.css) は同じ内容）。
-
-```css
-[class]::before {
-  content: "." attr(class);
-  display: block;
-  font-size: 0.625rem;
-  font-family: monospace !important;
-  color: #999;
-  letter-spacing: 0;
-  margin-bottom: 0.125rem;
-}
-```
-
-常時表示なので、ページを 1 枚開けば全部の id が見える。スクリーンショットにも残る。
-
-代わりに 2 つの癖がある。headless Chrome で `todolist.html` を撮って確かめた。
-
-```bash
-mkdir -p var/tmp
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-  --screenshot=var/tmp/level2.png --window-size=1000,1400 \
-  file://$PWD/mock/html/todolist.html
-```
-
-```text
-63049 bytes written to file var/tmp/level2.png
-```
-
-バイト数は環境で変わる。macOS では、このほかに `CVDisplayLinkCreateWithCGDisplay failed` の ERROR 行が出ることがある。`var/tmp/level2.png` ができていれば撮れている。
-
-- `display: block` なので、`<a>` や `<span>` のようなインライン要素が 1 つずつ別の行に割れる。一覧の 1 件が、`.done` `.title` `.dueDate` `.priority` の縦並びになる。構造を見るには足りるが、実際のレイアウトとは別物。
-- `<input>` `<textarea>` `<select>` には `::before` が付かない。入力欄の class（`title` `note` `priority`）は画面に出ない。撮ったスクリーンショットでは、date の入力欄だけに `.dueDate` が出た（理由は確かめていない）。入力欄の id は、HTML の `class` 属性を読んで確かめる。
-
-どちらも崩れではなく、level2 の性質。画面の見た目を判断する段階ではない。
+入力欄には CSS で文字を添えられないので、id は `<label>` に出す。そのための規則を、ファイルの末尾に `alps.json` から作って足してある。`alps.json` の項目を変えたら作り直す。
 
 ## 4. level2 で何を見るか
 
-ワイヤーフレームで見るのは、見た目ではなく、ALPS の欠けと曖昧さ。このアプリで見つかったものを、直す先で分ける。
+ワイヤーフレームで見るのは、見た目ではなく、要るものが全部あるか、大事な順に並んでいるか、そして ALPS の欠けと曖昧さ。このアプリで見つかったものを、直す先で分ける。
 
 ### ALPS に戻したもの
 
@@ -244,21 +230,23 @@ ls mock/html
 
 ```text
 listindex.html
+todo-open.html
 todo.html
+todolist-empty.html
 todolist.html
-Switched 3 files to level2.css
+Switched 5 files to level2.css
 ```
 
 ブラウザで `mock/html/listindex.html` を開く。次を見る。
 
-- 画面に出る `.xxx` が、すべて `alps.json` の id である。
+- 画面に出る id が、すべて `alps.json` にある。
 - 状態の遷移（`goTodoList` `goTodo` など）を、リンクで辿れる。
 - 画面に要る値で、ALPS に無いものが無い。
 
 ## つまずきやすい所
 
 - **class に見た目の名前を足したくなる。** 足さない。level3 の CSS は、`.TodoList .title` のように ALPS の id を選択子にする。
-- **`level2.css` の癖を崩れと思う。** インライン要素が 1 行ずつ割れるのは、`::before` が `display: block` だから。入力欄に id が出ないのも同じ仕様。
+- **ワイヤーフレームで配置を直したくなる。** `level2.css` は変えない。並びが違うなら HTML の順を直し、配置は level3 で決める。
 - **フォームを押しても何も起きない。** `method="get"` で遷移先を開くだけ。実物は 10 章で POST にする。
 - **ワイヤーフレームで row の欠けまで見つかると期待する。** ワイヤーフレームは画面に要る情報の欠けを見つけ、row は読み戻しと失敗時の応答の欠けを見つける。両方要る。
 

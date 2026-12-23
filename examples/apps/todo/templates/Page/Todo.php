@@ -16,7 +16,7 @@
 <?php if (isset($message)): ?>
   {{= render('partial/Message') }}
 <?php elseif (isset($todoId, $title)): ?>
-{{ setBlock('nav') ~}}<a href="/todos?listId={{h $listId }}" class="goTodoList" title="Open a list">Open a list</a>{{ endBlock() }}
+{{ setBlock('nav') ~}}<a href="/todos?listId={{h $listId }}" class="goTodoList" title="Open a list">Todo List</a>{{ endBlock() }}
 <article class="Todo">
   <span class="listId" hidden>{{h $listId }}</span>
   <span class="todoId" hidden>{{h $todoId }}</span>
