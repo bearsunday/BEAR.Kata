@@ -71,6 +71,7 @@
         "story:accept": "./vendor/bin/story-accept",
         "story:docs": [
             "Composer\\Config::disableProcessTimeout",
+            "rm -rf tests/Http/log/screen",
             "./vendor/bin/story-screens",
             "./vendor/bin/story-docs --alps=."
         ],
