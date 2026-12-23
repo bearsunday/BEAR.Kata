@@ -258,6 +258,12 @@ grep -c '^  - Rule:' stories.md      # 20
 2. 目的は「終わった状態」を 1 文で書く。根拠は、画面や応答で観察できる事実を書く。目的の言い換えにしない。
 3. 根拠に、利用者の決まり（手順 1 の「決まり」）のうち、画面や応答で確かめられるものを入れる。
 4. `data-actor` と `data-spans`（機能領域）を付ける。読まれるのは `<dt>` の `id` だけである。アクターが 2 つ以上なら、ログインがなくても全員分のアクターを置く。遷移の `tag` には主に使う側を付け、どちらも使う遷移は両方を付ける。
+5. `id` はブラウザに表示されないので、アクターと機能領域も含めて、すべての `<dt id="...">` のすぐ前に、タグ名を書いた `<dt>` を置く。タグ名は、そのタグだけの図へのリンクにする。手順 3 で `asd` が `alps.html` を作ると開ける。
+
+```html
+<dt><a href="alps.html?tag=flow-user-split-lists&amp;tagOnly=1&amp;label=title"><code>flow-user-split-lists</code></a></dt>
+<dt id="flow-user-split-lists" data-actor="user" data-spans="feature-list">Split todos into lists</dt>
+```
 
 **完了条件**:
 
