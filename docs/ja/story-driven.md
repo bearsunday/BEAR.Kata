@@ -745,12 +745,12 @@ comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 
 ```bash
 rm -rf var/tmp/app && mkdir -p var/tmp/app
-save() {   # 開けない画面があれば、curl の失敗が出て保存しない
+save() {
   local body; body=$(curl -fsS "$2") && printf '<!DOCTYPE html><base href="%s">%s' "$2" "$body" > "var/tmp/app/$1.html"
 }
-save listindex http://127.0.0.1:8082/lists
-save todolist 'http://127.0.0.1:8082/todos?listId=1'   # 全部の画面について
-mock/mock-check alps.json var/tmp/app/*.html   # OK
+save listindex http://127.0.0.1:8082/lists &&
+save todolist 'http://127.0.0.1:8082/todos?listId=1' &&   # 全部の画面について
+mock/mock-check alps.json var/tmp/app/*.html   # OK。開けない画面があれば、数えずに止まる
 ```
 
 どこに何が出ているかを見たいときは、できた画面の `<link>` の CSS を `level2.css` に替えて開くと、ALPS の id が出る。
