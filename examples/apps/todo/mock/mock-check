@@ -1,0 +1,178 @@
+#!/bin/bash
+# mock-check — Count whether the pages show everything the ALPS profile has
+# Usage: mock-check <alps.json> <page.html>...
+# Works for the wireframe, the finished look, and saved pages of the app.
+# Needs jq and Chrome (set CHROME_PATH to use another binary)
+
+alps=$1
+shift
+if [[ ! -f "$alps" || ! -f "$1" ]]; then
+  echo "Usage: mock-check <alps.json> <page.html>..."
+  exit 2
+fi
+
+chrome=${CHROME_PATH:-}
+for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" google-chrome google-chrome-stable chromium chromium-browser; do
+  [[ -n "$chrome" ]] && break
+  command -v "$c" >/dev/null && chrome=$c
+done
+if [[ -z "$chrome" ]] || ! command -v jq >/dev/null; then
+  echo "mock-check needs jq and Chrome"
+  exit 2
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+pages=$(for f in "$@"; do printf '%s\n' "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")"; done \
+  | jq -R '{name: (split("/") | last), url: ("file://" + (split("/") | map(@uri) | join("/")))}' | jq -sc .)
+input=$(jq -c --argjson pages "$pages" '{alps, pages: $pages}' "$alps" | base64 | tr -d '\n')
+
+{ printf '<!DOCTYPE html><meta charset="UTF-8"><body><script>const input = "%s";\n' "$input"; cat <<'HTML'; } > "$tmp/check.html"
+const { alps, pages } = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(input), c => c.charCodeAt(0))));
+
+// The profile
+const list = value => value === undefined || value === null ? [] : [value].flat();
+const by = new Map(), targets = new Set(), external = new Set();
+const local = ref => ref?.includes('#') ? ref.slice(ref.indexOf('#') + 1) : undefined;
+(function walk(descriptors) {
+  for (const d of list(descriptors)) {
+    if (d.id) by.set(d.id, d);
+    if (d.rt) targets.add(local(d.rt));
+    if (d.href && !d.href.startsWith('#') && local(d.href)) external.add(local(d.href));
+    walk(d.descriptor);
+  }
+})(alps?.descriptor);
+for (const id of external) if (!by.has(id)) by.set(id, { id });
+const children = id => [...new Set(list(by.get(id)?.descriptor).map(d => d.id ?? local(d.href)).filter(Boolean))];
+const type = id => by.get(id)?.type ?? 'semantic';
+const isState = id => type(id) === 'semantic' && (targets.has(id) || children(id).some(c => type(c) !== 'semantic'));
+const states = [...by.keys()].filter(isState);
+const wants = (id, seen = [id]) => children(id).filter(c => !seen.includes(c)).flatMap(c => [
+  { name: c, id: c },
+  ...(['unsafe', 'idempotent'].includes(type(c)) ? children(c).map(f => ({ name: `${c}.${f}`, id: f, form: c })) : []),
+  ...(type(c) === 'semantic' && !isState(c) ? wants(c, [...seen, c]) : []),
+]);
+
+// The pages
+const widths = [1280, 390];
+const ids = el => [...el.classList].filter(c => by.has(c));
+const ancestors = el => { const found = []; for (let p = el.parentElement; p; p = p.parentElement) found.push(p); return found; };
+const inView = (win, el) => {
+  const root = win.document.scrollingElement;
+  if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+    return win.getComputedStyle(el).display === 'contents' && [...el.children].some(c => inView(win, c));
+  }
+  let { left, top, right, bottom } = el.getBoundingClientRect();
+  if (right - left <= 1 || bottom - top <= 1) return false;
+  for (const p of ancestors(el)) {
+    const style = win.getComputedStyle(p), box = p.getBoundingClientRect();
+    if (/auto|scroll/.test(style.overflowX)) [left, right] = [box.left, box.right];
+    if (/auto|scroll/.test(style.overflowY)) [top, bottom] = [box.top, box.bottom];
+    if (/hidden|clip/.test(style.overflowX)) [left, right] = [Math.max(left, box.left), Math.min(right, box.right)];
+    if (/hidden|clip/.test(style.overflowY)) [top, bottom] = [Math.max(top, box.top), Math.min(bottom, box.bottom)];
+  }
+  return Math.min(right, root.scrollWidth) - Math.max(left, 0) > 1 && Math.min(bottom, root.scrollHeight) - Math.max(top, 0) > 1;
+};
+const labelled = (win, el, id) => ['::before', '::after'].some(pseudo => {
+  const s = win.getComputedStyle(el, pseudo);
+  return s.content === `"${id}"` && s.display !== 'none' && s.visibility === 'visible' && s.opacity !== '0' && parseFloat(s.fontSize) > 0;
+});
+const loads = href => new Promise(done => {
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, media: 'print' });
+  link.onload = () => done(true); link.onerror = () => done(false);
+  document.head.append(link);
+});
+const read = async (page, width) => {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = `width:${width}px;height:900px;border:0`;
+  await new Promise(done => { frame.onload = done; frame.src = page.url; document.body.append(frame); });
+  const win = frame.contentWindow, doc = frame.contentDocument;
+  doc.querySelectorAll('details').forEach(d => { d.open = true; });
+  const css = [...doc.querySelectorAll('link[rel~="stylesheet"]')].map(l => l.href);
+  const wire = css.some(href => href.endsWith('/level2.css'));
+  const items = [...doc.querySelectorAll('[class]')].flatMap(el => {
+    const names = ids(el), field = el.matches('input, select, textarea'), form = el.closest('form');
+    const hidden = el.type === 'hidden' || el.closest('[hidden]') !== null;
+    const empty = !field && !el.children.length && !el.textContent.trim() && !el.matches('img, video, canvas, svg');
+    return names.map(id => ({
+      id, field,
+      is: hidden ? 'hidden'
+        : wire ? inView(win, el) && (field ? [...el.labels] : [el]).some(host => labelled(win, host, id) && !host.matches('img, input, select, textarea')) ? 'shown' : 'unseen'
+        : inView(win, el) ? 'shown' : empty ? 'absent' : 'unseen',
+      forms: form ? [form, ...form.querySelectorAll('button')].flatMap(ids) : [],
+      states: [el, ...ancestors(el)].flatMap(ids).filter(isState),
+      outermost: isState(id) && !ancestors(el).flatMap(ids).some(isState),
+    }));
+  }).filter(item => item.is !== 'absent');
+  const menu = [...doc.querySelectorAll('header a[class], nav a[class]')].flatMap(a => ids(a).map(id => ({ id, text: a.textContent.trim() })));
+  const result = { page: page.name, width, css, items, menu, wide: doc.documentElement.scrollWidth > width };
+  frame.remove();
+  return result;
+};
+const status = (want, state, page) => {
+  let found = page.items.filter(i => i.id === want.id && (!i.states.length || i.states.includes(state)) && (!want.form || ((i.field || i.is === 'hidden') && i.forms.includes(want.form))));
+  if (!want.form && found.some(i => !i.field && i.is !== 'hidden')) found = found.filter(i => !i.field);
+  const shown = found.find(i => i.is === 'shown');
+  if (shown) return want.form || !shown.field ? 'shown' : 'field';
+  return found.find(i => i.is === 'unseen')?.is ?? found[0]?.is ?? 'missing';
+};
+const places = results => [...Map.groupBy(results, r => r.page)].map(([page, at]) => at.length === widths.length ? page : `${page} at ${at[0].width}px`).join(', ');
+
+const main = async () => {
+  if (!states.length) return ['The profile has no states'];
+  const seen = [];
+  for (const width of widths) for (const page of pages) seen.push(await read(page, width));
+  const failures = [], notes = [], table = [], total = { want: 0, shown: 0, field: 0, hidden: 0, missing: 0 };
+  const row = (name, n) => name.padEnd(22) + String(n.want).padStart(6) + ['shown', 'field', 'hidden', 'missing'].map(k => String(n[k]).padStart(9)).join('');
+  const hidden = new Set(), fieldOnly = [], absent = new Map();
+  for (const state of states) {
+    const mine = seen.filter(p => p.items.some(i => i.id === state && i.outermost));
+    const n = { want: 0, shown: 0, field: 0, hidden: 0, missing: 0 };
+    if (!mine.length) failures.push(`NO PAGE     ${state}`);
+    for (const want of wants(state)) {
+      const results = mine.map(p => ({ page: p.page, width: p.width, is: status(want, state, p) }));
+      const all = new Set(results.map(r => r.is)), name = `${state}: ${want.name}`;
+      const is = ['shown', 'field', 'hidden'].find(s => all.has(s)) ?? 'missing';
+      const unseen = results.filter(r => r.is === 'unseen');
+      if (unseen.length) failures.push(`NOT SHOWN   ${name}  on ${places(unseen)}`);
+      else if (is === 'missing' && mine.length) failures.push(`MISSING     ${name}`);
+      else if (!want.form) for (const r of results) if (r.is === 'missing') absent.set(r.page, new Set([...absent.get(r.page) ?? [], want.id]));
+      if (is === 'hidden') hidden.add(want.id);
+      if (is === 'field') fieldOnly.push(name);
+      n.want++; n[unseen.length ? 'missing' : is]++;
+    }
+    for (const key in total) total[key] += n[key];
+    table.push(row(state, n));
+  }
+  for (const p of seen) {
+    if (p.wide) failures.push(`TOO WIDE    ${p.page} at ${p.width}px`);
+    for (const { id, text } of p.menu) {
+      const to = by.get(local(by.get(id).rt))?.title;
+      if (to && to !== text && text === by.get(id).title) failures.push(`MENU        ${p.page}: "${text}" → "${to}"`);
+    }
+  }
+  for (const href of new Set(seen.flatMap(p => p.css))) if (!await loads(href)) failures.push(`NO CSS      ${href}`);
+  if (hidden.size) notes.push(`hidden: ${[...hidden].join(' ')}`);
+  if (fieldOnly.length) notes.push(`only in a form field: ${fieldOnly.join(', ')}`);
+  if (absent.size) notes.push('shown on another page of the same state:', ...[...absent].map(([page, names]) => `  ${page} has no ${[...names].join(' ')}`));
+  return ['state'.padEnd(22) + '  ALPS' + ['shown', 'field', 'hidden', 'missing'].map(s => s.padStart(9)).join(''),
+    ...table, row('total', total), '', ...notes, ...new Set(failures), failures.length ? 'FAILED' : notes.length ? 'OK, if the lists above are intended' : 'OK'];
+};
+main().catch(e => [`mock-check stopped: ${e.message}`]).then(lines => {
+  const pre = document.createElement('pre');
+  pre.textContent = 'REPORT:' + btoa(String.fromCharCode(...new TextEncoder().encode(lines.join('\n'))));
+  document.body.replaceChildren(pre);
+});
+</script>
+HTML
+
+"$chrome" --headless --disable-gpu --allow-file-access-from-files --user-data-dir="$tmp/profile" \
+  --virtual-time-budget=60000 --dump-dom "file://$tmp/check.html" 2>/dev/null \
+  | sed -n 's/.*>REPORT:\([A-Za-z0-9+/=]*\)<.*/\1/p' | base64 --decode > "$tmp/report"
+if [[ ! -s "$tmp/report" ]]; then
+  echo "Chrome could not read the pages"
+  exit 2
+fi
+cat "$tmp/report"
+echo
+case $(tail -1 "$tmp/report") in OK*) exit 0 ;; FAILED) exit 1 ;; *) exit 2 ;; esac

@@ -1,54 +1,69 @@
-/* level2.css — Wireframe */
-
-/* Base layout: grayscale, no decoration */
-* { font-family: system-ui, sans-serif !important; }
-body { max-width: 72rem; margin: 0 auto; padding: 2rem; color: #333; line-height: 1.5; }
-
-/* Show ALPS ID label on each element */
-[class]::before {
-  content: "." attr(class);
-  display: block;
-  font-size: 0.625rem;
-  font-family: monospace !important;
-  color: #999;
-  letter-spacing: 0;
-  margin-bottom: 0.125rem;
+/* level2.css — Wireframe. Everything the page has, most important first, with its ALPS id.
+   One column and one text size: the order is the only emphasis. Copy as is. */
+:root {
+  --id: 400 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  --bar: #dcdcdc;
+  --line: #8a8a8a;
 }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { max-width: 40rem; margin: 0 auto; padding: 1.5rem; background: #fff; color: #333; font: 15px/1.6 system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; font-size: inherit; }
+ul, ol { list-style: none; }
+header { margin-bottom: 1rem; }
+footer { margin-top: 1.5rem; color: #777; font-size: 12px; }
 
-/* Images: X-box + gray background */
-img {
-  background: #eee;
-  background-image:
-    linear-gradient(to top right, transparent calc(50% - 1px), #ccc, transparent calc(50% + 1px)),
-    linear-gradient(to top left, transparent calc(50% - 1px), #ccc, transparent calc(50% + 1px));
-  min-height: 120px;
-  min-width: 120px;
-}
+/* One column. A table is a list of rows */
+:is(header, main, section, article, nav, ul, ol, li, dl, form, fieldset, table, tbody, tr) { display: flex; flex-direction: column; gap: 8px; }
+dl > div, thead tr { display: flex; flex-flow: row wrap; gap: 0 10px; }
+th, td { display: block; padding: 0; text-align: left; }
+td:empty:not([class]) { display: none; }
+li, tbody tr { padding: 12px 0 4px; border-top: 1px solid var(--line); }
 
-/* Links and buttons: border only */
-a { color: #555; }
-button, [type="submit"] {
-  border: 1px solid #999;
-  background: white;
-  padding: 0.5rem 1.5rem;
-  color: #333;
-  cursor: pointer;
-}
+/* Content that is not known yet: a gray bar with the id */
+:where([class]:empty)::before { content: attr(class); display: inline-block; min-width: 7rem; padding: 3px 8px; background: var(--bar); color: #444; font: var(--id); }
 
-/* Form elements */
-input, textarea, select {
-  border: 1px solid #ccc;
-  padding: 0.375rem 0.5rem;
-  background: white;
-}
+/* Words that are already decided, and sample data: the id after the text */
+:where([class]:not(:empty))::after { content: attr(class); margin-left: 6px; color: #777; font: var(--id); }
 
-/* Visualize block structure with borders */
-section, article, aside, form {
-  border: 1px dashed #ddd;
-  padding: 1rem;
-  margin: 0.75rem 0;
-}
+/* States: a dashed box with the id on top */
+:is(section, article)[class] { padding: 12px; border: 1px dashed var(--line); }
+:is(section, article)[class]::after { order: -1; margin: 0; }
 
-/* Tables */
-table { border-collapse: collapse; width: 100%; }
-th, td { padding: 0.5rem; border: 1px solid #ccc; text-align: left; }
+/* Links and forms: what the user can do is outlined */
+a { width: fit-content; color: inherit; }
+main a[class] { display: block; }
+main a[class], button { padding: 5px 14px; border: 1px solid #333; border-radius: 4px; background: #fff; color: inherit; font: inherit; text-decoration: none; }
+form > * { align-self: flex-start; }
+form:has(label) { padding: 12px; border: 1px solid var(--line); }
+form:not(:has(label)) { flex-direction: row; align-items: center; gap: 0; }
+form:has(label)::after { margin: 0; }
+
+/* Fields: the id under the field */
+label, label ~ ul, form > ul { align-self: stretch; }
+input, select, textarea { display: block; width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 0; background: #fff; color: inherit; font: inherit; }
+input:is([type="checkbox"], [type="radio"]) { display: inline-block; width: auto; }
+input::before { display: none !important; }
+label::after { color: #777; font: var(--id); }
+
+/* Pictures: an X-box */
+img { display: block; width: 160px; height: 120px; border: 1px solid var(--line); object-position: -999px; background:
+  linear-gradient(to top right, transparent calc(50% - .6px), #aaa 50%, transparent calc(50% + .6px)),
+  linear-gradient(to bottom right, transparent calc(50% - .6px), #aaa 50%, transparent calc(50% + .6px)); }
+
+/* The ids of the fields, made from the profile */
+label:has(> [class="ListIndex"])::after { content: "ListIndex"; }
+label:has(> [class="Todo"])::after { content: "Todo"; }
+label:has(> [class="TodoList"])::after { content: "TodoList"; }
+label:has(> [class="completedAt"])::after { content: "completedAt"; }
+label:has(> [class="done"])::after { content: "done"; }
+label:has(> [class="dueDate"])::after { content: "dueDate"; }
+label:has(> [class="lastPage"])::after { content: "lastPage"; }
+label:has(> [class="listId"])::after { content: "listId"; }
+label:has(> [class="listName"])::after { content: "listName"; }
+label:has(> [class="note"])::after { content: "note"; }
+label:has(> [class="openCount"])::after { content: "openCount"; }
+label:has(> [class="page"])::after { content: "page"; }
+label:has(> [class="priority"])::after { content: "priority"; }
+label:has(> [class="title"])::after { content: "title"; }
+label:has(> [class="todoId"])::after { content: "todoId"; }
