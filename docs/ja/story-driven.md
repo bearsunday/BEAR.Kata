@@ -682,7 +682,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 **入力**: App リソース、`mock/` の markup。
 
-**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php`）、`public/index.php`、`composer.json` の `serve:fake`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
+**出力**: `src/Resource/Page/`、`templates/`（`layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php`）、`public/index.php`、`composer.json` の `serve:fake` と `story:docs`、`tests/Http/html-index.php`、`tests/Story/HtmlStoryTest.php`、`README.md`。Story Docs（`docs/stories/`、生成。コミットしない）。
 
 **やること**:
 
@@ -698,15 +698,16 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 10. 画面を DB なしで開けるようにする。`public/index.php` は、コンテキストを環境変数 `BEAR_CONTEXT` から読み、無ければ `html-app` にする。`composer.json` に、`BEAR_CONTEXT` を `fake-html-app` にして `php -S` を動かす `serve:fake` を、`serve` とも、ほかのサーバーとも重ならないポートで置く（todo の `composer.json`）。両方を動かしたまま、同じ画面を並べて開ける。row と同じ `FakeModule` が束縛され、承認した画面と同じ Fake データ（手順 5）が出る。書き込みは 303 まで進むが、残らない（要求ごとに `var/fake/` を読み直す）。
 11. row で書けない決まり（4xx の画面の文言、パスが出ないこと）は、PHPUnit の通常のテストで HTML の応答を確かめる（todo の `tests/Http/ErrorPageTest.php`）。断られた画面（400・404・409）ごとに、`stories.md` の決まりの文が出ていて、`.php`・`/vendor/`・`vnd.error` を含まないことを見る。決まりごとに、どの row かテストで確かめたかを、最終報告に書く。自分で `HttpResource::create` を使うテストは、ログのディレクトリを先に作る。無いと `file_put_contents` の警告が出る。
 12. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
+13. `composer.json` の `story:docs` を、`story-screens` で画面を撮ってから `story-docs --alps=.` を流す形にする（todo の `composer.json`）。`story-docs` は前に撮った画像をそのまま使うので、別々に流すと、文は新しいのに画面が古い Story Docs になる。画面が多いと 5 分を超えることがあるので、composer の時間の上限（300 秒）を外す。Chrome が無ければ、何も撮らずに先へ進む。
 
-**画面のないアプリ**では、ページ、テンプレート、`HtmlModule`、`tests/Http/html-index.php`、`HtmlStoryTest` を作らない。README（12）は作る。row は、入口から応答が返すリンクだけをたどるものを `followable()` に、使う側のシステムが自分で組み立てる要求（知らない番号、形の違う値）を `apiOnly()` に置く。入口の `/` は 303 で移さず、入口の状態（できることへのリンクの一覧）を返す。完了条件のうち、4xx の画面の `probe` と `mock/approved/` との見比べは流さない。`mock/api/` の見本と、できた応答を比べる手順は、まだ無い（[確かめていないこと](#not-covered)）。
+**画面のないアプリ**では、ページ、テンプレート、`HtmlModule`、`tests/Http/html-index.php`、`HtmlStoryTest` を作らない。README（12）は作る。`story:docs` は `story-docs --alps=.` だけにする（HTML のログが無いと `story-screens` は失敗する）。row は、入口から応答が返すリンクだけをたどるものを `followable()` に、使う側のシステムが自分で組み立てる要求（知らない番号、形の違う値）を `apiOnly()` に置く。入口の `/` は 303 で移さず、入口の状態（できることへのリンクの一覧）を返す。完了条件のうち、4xx の画面の `probe` と `mock/approved/` との見比べは流さない。`mock/api/` の見本と、できた応答を比べる手順は、まだ無い（[確かめていないこと](#not-covered)）。
 
 **完了条件**:
 
 ```bash
 cd examples/apps/todo
 composer test                          # OK (61 tests, 276 assertions)
-./vendor/bin/story-docs --alps=.       # Generated 18 files in .../docs/stories
+composer story:docs                    # Generated 18 files in .../docs/stories
 ```
 
 `docs/stories/index.md` の末尾が `## Unfollowed Transitions (0)`（どの遷移も、400 未満で終わる row にたどられている）で、`grep -c Untagged docs/stories/index.md` が 0（`flow` の無い row が無い）であること。
@@ -863,7 +864,7 @@ ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下�
 | `var/db/sql/*.sql`、マイグレーション | 手書き | なし。seed は `bin/seed.php`（`composer sqlite:up` が流す） |
 | `src/Resource/`、`templates/` | 手書き | なし |
 | `README.md` | 手書き | なし |
-| `docs/stories/`、`story-screens` のスクリーンショット | 生成（コミットしない） | `./vendor/bin/story-screens`、`./vendor/bin/story-docs --alps=.` |
+| `docs/stories/` とそのスクリーンショット | 生成（コミットしない） | `composer test` のあとに `composer story:docs` |
 
 ### 変更の種類 × 影響する成果物
 
@@ -898,7 +899,7 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 8. **row**: `Stories.php` を直す。`phpunit`（red を確かめる）。並び順の変更は、同順位を作る row を足す。古い並びの鍵で同順位になり、新しい鍵で違いが出る ToDo を作って一覧を取り、その位置を確かめる。`ResourceStoryTest`（Fake）と `PersistedStoryTest`（実 SQLite）の両方で red になること。ID は、Fake は先頭に並ぶ値、実 DB は乱数なので、新しい ToDo が古い並びで最後になる例（優先度の低いもの）を選ぶか、2 回流す。古い SQL に戻して red を確かめてから受け入れる。
 9. **リソース・SQL・テンプレート**: 実装して green にする。`composer test`。列を足すときは新しいマイグレーションを足し、既存のマイグレーションは書き換えない。項目を足すと、一覧の `body` を配列で比べている row も落ちる。落ちた row の期待値に項目を足す。SQLite の真偽値は int で届く。Fake と実 SQL で型が合うよう、受ける側で bool に直す。
 10. **golden**: `var/tmp/story-received` を消してから `phpunit` を流し、作られた木を**読んで**から `composer story:accept`（引数なしは、前の試行で残った木も全部承認する。`composer story:accept -- <slug>` で絞るか、`ls tests/Story/golden | wc -l` が row と同数かを見る）。row を消したら、その golden も消す。golden は ToDo の並びを映さないので、並びを確かめるのは row の本体だけである。
-11. **Story Docs**: `./vendor/bin/story-docs --alps=.`。変えた画面は、手順 10 の 4xx の確かめと `mock/approved/` との見比べも流し直す。変える画面だけを `mock/approved/` に置いたときは、上の `comm -23` で確かめる。
+11. **Story Docs**: `composer story:docs`（画面も撮り直す）。変えた画面は、手順 10 の 4xx の確かめと `mock/approved/` との見比べも流し直す。変える画面だけを `mock/approved/` に置いたときは、上の `comm -23` で確かめる。
 
 ### 変更の影響が大きいもの
 
@@ -916,7 +917,7 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 | `asd --validate alps.json` | ALPS の形（`tag` が配列でないか、descriptor の参照など）。`✓ ALPS document is valid` | タグの綴り。`tags.html` の語彙との一致 |
 | `composer test`（`ResourceStoryTest`・`PersistedStoryTest`・`HttpStoryTest`・`HtmlStoryTest`） | row の `uri`・`code`・`path`・`body` が、Fake・実 SQLite・HTTP の API・HTML の 4 つで成り立つか。golden が出力と一致するか | row が決まりを網羅しているか。HTTP の API と HTML の row は code と path しか見ない |
 | `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
-| `./vendor/bin/story-docs --alps=.` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
+| `composer story:docs` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
 | 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | `mock-check`（手順 4・5・10） | ALPS にある項目、遷移、入力欄が、すべて画面に出ているか。横にはみ出していないか | 並びと配置の良しあし。隠した項目や、画面によって違う項目が意図どおりか（一覧を読んで決める） |

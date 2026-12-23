@@ -21,6 +21,7 @@ cd examples/apps/todo
 | [`templates/`](../templates/) | `layout/Default.php`、`partial/Message.php`、`Error.php`、`Page/*.php` |
 | [`public/index.php`](../public/index.php)・[`public/css/`](../public/css/) | 入口と CSS |
 | [`composer.json`](../composer.json) の `serve:fake` | DB なしで、Fake データのまま画面を開く |
+| [`composer.json`](../composer.json) の `story:docs` | 画面を撮り、Story Docs を作る |
 | [`tests/Http/html-index.php`](../tests/Http/html-index.php) | HTML の row が叩くサーバーの入口 |
 | [`tests/Story/HtmlStoryTest.php`](../tests/Story/HtmlStoryTest.php) | 同じ row を HTML で流すテスト |
 | [`tests/Http/ErrorPageTest.php`](../tests/Http/ErrorPageTest.php) | 断られた画面に、決まりの文と一覧へのリンクが出ることを確かめるテスト |
@@ -498,9 +499,10 @@ row が通るのは、次の並びに頼っているためである。
 
 ```bash
 composer test
-./vendor/bin/story-screens
-./vendor/bin/story-docs --alps=.
+composer story:docs
 ```
+
+[`composer.json`](../composer.json) の `story:docs` は、`story-screens` で画面を撮ってから、`story-docs --alps=.` で文書を作る。`story-docs` は前に撮った画像をそのまま使うので、別々に流すと、撮り忘れたときに古い画面が残る。
 
 `story-screens` はヘッドレス Chrome で HTML ログの各画面を撮る。Chrome は `CHROME_PATH` を見て、無ければ通常のインストール先を探す。どちらにも無いときは何も撮らない。
 
