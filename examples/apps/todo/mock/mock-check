@@ -106,7 +106,7 @@ const read = async (page, width) => {
   const wide = doc.documentElement.scrollWidth > width;
   doc.querySelectorAll('dialog').forEach(d => { d.open = true; });
   doc.querySelectorAll('[popover]').forEach(p => p.removeAttribute('popover'));
-  const opened = [...doc.querySelectorAll('[aria-controls]')].flatMap(b => b.getAttribute('aria-controls').split(/\s+/));
+  const opened = [...doc.querySelectorAll('[aria-controls]')].flatMap(b => b.getAttribute('aria-controls').split(/\s+/)).filter(Boolean);
   const css = [...doc.querySelectorAll('link[rel~="stylesheet"][href]:not([rel~="alternate"])')].map(l => l.href);
   const wire = css.some(href => /\/level2\.css([?#]|$)/.test(href));
   const look = el => {
@@ -117,7 +117,8 @@ const read = async (page, width) => {
     const generated = ['::before', '::after'].some(pseudo => !['none', 'normal', '""'].includes(win.getComputedStyle(el, pseudo).content));
     const empty = !field && !generated && !el.children.length && !el.textContent.trim() && !el.ariaLabel && !el.matches(`${media}, meter, progress`);
     if (empty) return () => 'missing';
-    if (visible || labels.some(label => inView(win, label))) return () => 'shown';
+    const replaceable = el.matches('[type="checkbox"], [type="radio"], [type="file"]');
+    if (visible || (replaceable && labels.some(label => inView(win, label)))) return () => 'shown';
     return () => [el, ...ancestors(el)].some(p => opened.includes(p.id)) ? 'hidden' : 'unseen';
   };
   const items = [...doc.querySelectorAll('[class]')].filter(el => ids(el).length).flatMap(el => {
