@@ -63,7 +63,7 @@ final readonly class OAuthSocialClient implements SocialClientInterface
         try {
             $token = $this->oauth->getAccessToken('authorization_code', ['code' => $code, 'code_verifier' => $codeVerifier]);
             if (! $token instanceof AccessToken) {
-                throw new UnexpectedValueException('Unexpected access token type');
+                throw new SocialLoginFailedException($this->provider->value . ': unexpected access token type');
             }
 
             return $this->oauth->getResourceOwner($token)->toArray();
