@@ -668,7 +668,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 
 ```bash
 cd examples/apps/todo
-composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (85 tests, 323 assertions)）
+composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (87 tests, 327 assertions)）
 ```
 
 `composer test` はテスト用 DB を作り直してから PHPUnit を実行する。`phpunit` だけを直接呼ぶと `var/db/test.sqlite3` が無くて落ちる。
@@ -712,7 +712,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 ```bash
 cd examples/apps/todo
-composer test                          # OK (85 tests, 323 assertions)
+composer test                          # OK (87 tests, 327 assertions)
 composer story:docs                    # Generated 18 files in .../docs/stories
 ```
 
@@ -795,7 +795,7 @@ GitHub Pages などに公開するときは、次の 4 つの場所を持つサ�
 |---|---|---|
 | `/` | 何のアプリかの 1 段落と、ほかの 3 つ・ALPS の図・リポジトリへのリンク | `docs/index.md`（手書き、英語）を Jekyll で `index.html` にする |
 | `/play/` | ブラウザで動くデモ。隣に `/play/?reset` のリンクを置く | [`wasm-demo`](../../kata/wasm-demo.md) の `wasm/dist/` を写す |
-| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require-dev に入れ、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
+| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require に入れ（`src/` が `#[Alps]` を使うため）、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
 | `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg alps.json` で作る |
 
 ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下に置く。Story Docs のページは、図を `../alps.html` で指す。

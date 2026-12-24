@@ -141,6 +141,12 @@ public function testEveryTransitionIsOnExactlyOneAppMethod(): void
 }
 ```
 
+id が 1 か所にあっても、別のメソッドに付いていれば索引は誤る。同じテストは、置き場所も確かめる:
+
+- 遷移の `type` とメソッドが合う（`safe` は `onGet`、`unsafe` は `onPost`、`idempotent` は `onPut` か `onDelete`）。
+- `onGet` に付いた遷移の `rt` が、そのクラスの状態である。
+- `#[Link]` の `href` と `method` が、rel の id を付けたメソッドを指す。
+
 同じテストは、`#[Link]` の rel とテンプレートの `class` も profile の id と照らす。`src/Resource/Command` のように、利用者がリンクでたどらないリソースには `#[Alps]` を付けない。
 
 ### 空虚防止 — profileやsrc走査が壊れていないか
@@ -206,6 +212,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 - [ ] `src/` の `#[Alps]` 参照がすべてprofileに存在するか、allowlistで1件ずつ説明できる。
 - [ ] `tests/Alps/AlpsReferenceIntegrityTest.php` 相当が green。
 - [ ] 遷移はどれもちょうど 1 つのメソッドに、状態はどれもちょうど 1 つのクラスにあり、`onGet` を持つ App のリソースはどれも状態の id を 1 つ持つ（`AlpsReferenceTest.php` 相当が green）。
+- [ ] 遷移は `type` に合うメソッドにあり、`#[Link]` の `href` と `method` は rel の id を付けたメソッドを指す。
 
 ## See also
 
