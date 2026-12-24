@@ -232,14 +232,14 @@ lists=8 todos=50
 
 値を入れた `mock/html/*.html` の、全部の画面のスクリーンショットを撮って、利用者に見せる。利用者がデータを最初に目にする時である。配置、大きさ、色も、ここで確かめてもらう。一覧が空の画面も見せる。「こんな画面ではない」と言われたら、1 章に戻る。
 
-`mock/html/` はワイヤーフレームの `level2.css` を読み、各要素に ALPS の名前を出す（4 章）。そのまま撮ると名前が写るので、ラベルの無い `level3.css` に差し替えた一時コピーを `mock/html/` の中に作って撮り（相対パスの CSS が変わらない）、撮ったら消す。途中で止まって一時コピーが残っても、次に流したときに最初の行で消える。
+`mock/html/` はワイヤーフレームの `level2.css` を読み、各要素に ALPS の名前を出す（4 章）。そのまま撮ると名前が写るので、ラベルの無い `level3.css` に差し替えた一時コピーを `mock/html/` の中に作って撮り（相対パスの CSS が変わらない）、撮ったら消す。mock にだけある `<footer>` の行も、一時コピーから消す。途中で止まって一時コピーが残っても、次に流したときに最初の行で消える。
 
 ```bash
 CHROME=${CHROME_PATH:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 rm -rf mock/preview mock/html/_level3-*.html && mkdir -p mock/preview
 for f in mock/html/*.html; do
   n=$(basename "$f" .html)
-  sed 's#\.\./css/level2\.css#../css/level3.css#' "$f" > "mock/html/_level3-$n.html"
+  sed -e 's#\.\./css/level2\.css#../css/level3.css#' -e '/<footer>/d' "$f" > "mock/html/_level3-$n.html"
   "$CHROME" --headless=new --screenshot="mock/preview/$n.png" --window-size=1000,2400 \
     "file://$PWD/mock/html/_level3-$n.html"
 done
