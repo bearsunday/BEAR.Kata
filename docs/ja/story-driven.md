@@ -755,11 +755,18 @@ post same-origin   # 303
 
 `cross-site` が 303 なら、許す origin が束縛されていない（[`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) の「どちらの門を arm するか」）。
 
-`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`。todo は `composer clean:screens` にしている）、できた画面を `composer serve:fake` で開き、`mock/approved/` と同じファイル名でそこに撮る。承認したときと同じ Fake データが出るので、DB は用意しない。一覧が空の画面は、Fake に空の一覧（手順 5 の境目）があれば、それを開いて撮る。Fake のデータのままでは出ない画面（書き込んだあとの状態や、1 つしかない一覧が空の状態）は、下のように `var/fake/*.jsonl` の行を一時的にその状態に書き換え、`composer serve:fake` で開いて撮る。要求ごとに読み直すので、サーバーは動かしたままでよい。あとの `mock-check` に渡す HTML も、このときに保存する。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`。todo は `composer clean:screens` にしている）、できた画面を `composer serve:fake` で開き、`mock/approved/` と同じファイル名でそこに撮る。承認したときと同じ Fake データが出るので、DB は用意しない。一覧が空の画面は、Fake に空の一覧（手順 5 の境目）があれば、それを開いて撮る。Fake のデータのままでは出ない画面（書き込んだあとの状態や、1 つしかない一覧が空の状態）は、下のように `var/fake/*.jsonl` の行を一時的にその状態に書き換え、`composer serve:fake` で開いて撮る。要求ごとに読み直すので、サーバーは動かしたままでよい。あとの `mock-check` に渡す HTML も、このときに `save` で保存する。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+
+```bash
+rm -rf var/tmp/app && mkdir -p var/tmp/app   # HTML の置き場。最初に 1 度だけ空にする
+save() {
+  local body; body=$(curl -fsS "$2") && printf '<!DOCTYPE html><base href="%s">%s' "$2" "$body" > "var/tmp/app/$1.html"
+}
+```
 
 ```bash
 rm -rf var/tmp/fake && mkdir -p var/tmp && cp -R var/fake var/tmp/fake   # 書き換える前に写しを取る
-# var/fake/*.jsonl を書き換え、画面を撮り、HTML を保存する
+# var/fake/*.jsonl を書き換え、画面を撮り、save <画面の名前> <URL> で HTML を保存する
 composer fake && diff -r var/tmp/fake var/fake                           # 元に戻ったことを確かめる。diff の出力なし
 ```
 
@@ -767,15 +774,11 @@ composer fake && diff -r var/tmp/fake var/fake                           # 元�
 comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
 ```
 
-できた画面も、ALPS と数える（画面のないアプリでは流さない）。開いた画面の HTML を、CSS が読めるように `<base>` を付けて 1 枚ずつ保存し、手順 4 と同じ `mock-check` に渡す。`class` が ALPS の id なので、見た目の CSS が何であっても数えられる。
+できた画面も、ALPS と数える（画面のないアプリでは流さない）。ほかの画面の HTML も `save` で 1 枚ずつ保存し（CSS が読めるように `<base>` が付く。別のシェルで流すときは `save` を定義し直す）、書き換えて撮った画面の HTML と一緒に、手順 4 と同じ `mock-check` に渡す。`class` が ALPS の id なので、見た目の CSS が何であっても数えられる。
 
 ```bash
-rm -rf var/tmp/app && mkdir -p var/tmp/app
-save() {
-  local body; body=$(curl -fsS "$2") && printf '<!DOCTYPE html><base href="%s">%s' "$2" "$body" > "var/tmp/app/$1.html"
-}
 save listindex http://127.0.0.1:8082/lists &&
-save todolist 'http://127.0.0.1:8082/todos?listId=1' &&   # 全部の画面について
+save todolist 'http://127.0.0.1:8082/todos?listId=1' &&   # 書き換えずに出る全部の画面について
 mock/mock-check alps.json var/tmp/app/*.html   # OK。開けない画面があれば、数えずに止まる
 ```
 
