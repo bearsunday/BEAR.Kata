@@ -37,7 +37,6 @@ final class FakeMemberSession implements MemberSessionInterface
     public function login(string $memberId): void
     {
         $this->memberId = $memberId;
-        $this->attempt = null;
     }
 
     public function logout(): void
