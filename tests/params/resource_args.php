@@ -13,6 +13,7 @@ declare(strict_types=1);
  * @return array<string, array{get: array<string, mixed>}>
  */
 return [
+    'app://self/account' => ['get' => []],
     'app://self/article' => ['get' => ['id' => 1]],
     'app://self/articles' => ['get' => []],
     'app://self/auth' => ['get' => []],

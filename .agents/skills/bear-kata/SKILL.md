@@ -12,7 +12,7 @@ user-invocable: true
 
 ## いつ使うか
 
-- 「BEAR.Sundayで○○を実装したい」（一覧/ページング、HAL link/embed、POST/PUT/DELETE、ストリーム応答、キャッシュ、PRGフォーム、CLI、OAuth認証、CSRF保護、ファイルアップロード、イベントソーシング、defer実行、エラーハンドリング、状態遷移 等）。
+- 「BEAR.Sundayで○○を実装したい」（一覧/ページング、HAL link/embed、POST/PUT/DELETE、ストリーム応答、キャッシュ、PRGフォーム、CLI、OAuth認証、ソーシャルログイン、CSRF保護、ファイルアップロード、イベントソーシング、defer実行、エラーハンドリング、状態遷移 等）。
 - 「どのソースを真似すればいい？」「このパターンの正規形は？」。
 - 既存実装が型に従っているかレビューしたい。
 
@@ -59,7 +59,7 @@ user-invocable: true
 - Resource: GET/POST/PUT/DELETE, not-found, JSON Schema, HAL link/embed, crawl/DataLoader, state transition, error mapping
 - DB: BDR read/write, entity factory（`#[DbQuery(factory:)]`）, pager, natural key, link table, transaction, result projection
 - Cache: `#[Cacheable]`, `#[DonutCache]`, `#[CacheableResponse]`, `#[Purge]`, embed dependency, `fromAssoc`, 条件付きリクエスト/304
-- HTML: Page/Qiq detail/list, Markdown, PRG, 確認画面, session OAuth login, admin auth boundary
+- HTML: Page/Qiq detail/list, Markdown, PRG, 確認画面, session OAuth login, social login（会員登録・複数provider）, admin auth boundary
 - Runtime: stream, async/parallel, CLI, batch（Command Resource）, CSRF/Same-Origin, session cookie hardening, import-app, wasm demo（`?reset`）
 - Event Sourcing: extraction, filter/replay, store, observation bridge
 - Deferred: `#[Defer]`, conditional defer

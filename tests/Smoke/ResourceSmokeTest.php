@@ -7,6 +7,7 @@ namespace BEAR\Kata\Smoke;
 use BEAR\Kata\AbstractAppTestCase;
 use BEAR\Kata\Injector;
 use BEAR\Kata\Module\CacheShowcaseModule;
+use BEAR\Kata\Service\SocialLogin\MemberSessionInterface;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\ResourceInterface;
 use JsonSchema\Validator;
@@ -60,6 +61,7 @@ final class ResourceSmokeTest extends AbstractAppTestCase
     private const string SCHEMA_DIR = __DIR__ . '/../../var/json_schema';
 
     private ResourceInterface $cacheResource;
+    private MemberSessionInterface $memberSession;
 
     protected function setUp(): void
     {
@@ -67,6 +69,13 @@ final class ResourceSmokeTest extends AbstractAppTestCase
 
         $injector = Injector::getOverrideInstance('test-hal-api-app', new CacheShowcaseModule());
         $this->cacheResource = $injector->getInstance(ResourceInterface::class);
+        $this->memberSession = Injector::getInstance('test-hal-api-app')->getInstance(MemberSessionInterface::class);
+        $this->memberSession->login('member-1');
+    }
+
+    protected function tearDown(): void
+    {
+        $this->memberSession->logout();
     }
 
     public function testEveryGetResourceHasArgs(): void

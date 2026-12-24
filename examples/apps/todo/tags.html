@@ -8,6 +8,7 @@
   <section data-facet="actor">
     <h2>Actors (<code>actor-*</code>)</h2>
     <dl>
+      <dt><a href="alps.html?tag=actor-user&amp;tagOnly=1&amp;label=title"><code>actor-user</code></a></dt>
       <dt id="actor-user">User</dt><dd>Works with their own lists and todos.</dd>
     </dl>
   </section>
@@ -16,46 +17,55 @@
     <h2>User stories (<code>flow-*</code>)</h2>
     <p>A group of transitions a user follows to reach one goal, including where it fails along the way. A transition that is not on the way to the goal is left out of the story, even if it changes state.</p>
     <dl>
+      <dt><a href="alps.html?tag=flow-user-split-lists&amp;tagOnly=1&amp;label=title"><code>flow-user-split-lists</code></a></dt>
       <dt id="flow-user-split-lists" data-actor="user" data-spans="feature-list">Split todos into lists</dt>
       <dd>The user creates a list for each purpose, such as work and personal.
         <p data-role="goal">There is a list for each purpose.</p>
         <p data-role="evidence">The new list appears in the list of lists with 0 open todos.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-write-todo&amp;tagOnly=1&amp;label=title"><code>flow-user-write-todo</code></a></dt>
       <dt id="flow-user-write-todo" data-actor="user" data-spans="feature-todo">Write down with a due date and a priority</dt>
       <dd>The user adds a todo to a list and gives it a due date and a priority.
         <p data-role="goal">The todo is recorded as an open todo with a due date and a priority.</p>
         <p data-role="evidence">The new todo shows the due date and the priority, and is not marked as done.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-pick-next&amp;tagOnly=1&amp;label=title"><code>flow-user-pick-next</code></a></dt>
       <dt id="flow-user-pick-next" data-actor="user" data-spans="feature-list feature-todo">Pick what to do next</dt>
       <dd>The user opens a list with open todos, then picks the next todo from those not done yet and opens it.
         <p data-role="goal">The user sees the open todos, nearest due date first.</p>
         <p data-role="evidence">In the todo list of a list, open todos come before done todos, nearest due date first.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-edit-todo&amp;tagOnly=1&amp;label=title"><code>flow-user-edit-todo</code></a></dt>
       <dt id="flow-user-edit-todo" data-actor="user" data-spans="feature-todo">Edit a todo</dt>
       <dd>The user changes the title, note, due date or priority of a todo. A field that is not sent stays as it was, and the due date can be removed.
         <p data-role="goal">The todo matches the new plan.</p>
         <p data-role="evidence">The todo shows the new content, and fields that were not sent keep their previous values.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-mark-done&amp;tagOnly=1&amp;label=title"><code>flow-user-mark-done</code></a></dt>
       <dt id="flow-user-mark-done" data-actor="user" data-spans="feature-todo feature-done">Mark as done</dt>
       <dd>The user marks a finished todo as done. Marking a todo that is already marked changes nothing.
         <p data-role="goal">The finished todo is marked as done.</p>
         <p data-role="evidence">A todo marked as done shows the completion time. Marking it again keeps the first completion time.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-unmark-done&amp;tagOnly=1&amp;label=title"><code>flow-user-unmark-done</code></a></dt>
       <dt id="flow-user-unmark-done" data-actor="user" data-spans="feature-todo feature-done">Unmark a mistake</dt>
       <dd>The user unmarks a todo marked as done by mistake.
         <p data-role="goal">The done marks match the progress.</p>
         <p data-role="evidence">The mark and the completion time are gone from the unmarked todo.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-clean-up&amp;tagOnly=1&amp;label=title"><code>flow-user-clean-up</code></a></dt>
       <dt id="flow-user-clean-up" data-actor="user" data-spans="feature-todo feature-done">Clear out the list</dt>
       <dd>The user deletes a todo no longer needed, and deletes the done todos in bulk.
         <p data-role="goal">Unneeded todos and done todos are gone from the list.</p>
         <p data-role="evidence">Deleted todos do not appear in the todo list of the list.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-rename-list&amp;tagOnly=1&amp;label=title"><code>flow-user-rename-list</code></a></dt>
       <dt id="flow-user-rename-list" data-actor="user" data-spans="feature-list">Rename a list</dt>
       <dd>The user renames a list. It cannot be renamed to the name of another list.
         <p data-role="goal">The list name fits how things are split now.</p>
         <p data-role="evidence">The list shows the new name. A name already in use is refused.</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-user-delete-list&amp;tagOnly=1&amp;label=title"><code>flow-user-delete-list</code></a></dt>
       <dt id="flow-user-delete-list" data-actor="user" data-spans="feature-list">Delete a list no longer needed</dt>
       <dd>The user deletes a list no longer needed. The todos in it are deleted too.
         <p data-role="goal">The list of lists holds only the lists still needed.</p>
@@ -68,8 +78,11 @@
     <h2>Features (<code>feature-*</code>)</h2>
     <p>Groups of functions for narrowing the diagram. A transition that changes state belongs to exactly one feature.</p>
     <dl>
+      <dt><a href="alps.html?tag=feature-list&amp;tagOnly=1&amp;label=title"><code>feature-list</code></a></dt>
       <dt id="feature-list">Lists</dt><dd>The list of lists, and creating, renaming and deleting a list.</dd>
+      <dt><a href="alps.html?tag=feature-todo&amp;tagOnly=1&amp;label=title"><code>feature-todo</code></a></dt>
       <dt id="feature-todo">ToDo</dt><dd>The list and the detail of todos, and adding and editing a todo.</dd>
+      <dt><a href="alps.html?tag=feature-done&amp;tagOnly=1&amp;label=title"><code>feature-done</code></a></dt>
       <dt id="feature-done">Done and clean-up</dt><dd>Marking and unmarking as done, and deleting a todo.</dd>
     </dl>
   </section>

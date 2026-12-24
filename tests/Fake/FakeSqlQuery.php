@@ -11,6 +11,8 @@ use BEAR\Kata\Entity\AuthIdentity;
 use BEAR\Kata\Entity\Author;
 use BEAR\Kata\Entity\Category;
 use BEAR\Kata\Entity\Media;
+use BEAR\Kata\Entity\Member;
+use BEAR\Kata\Entity\MemberIdentity;
 use BEAR\Kata\Entity\Tag;
 use Ray\InputQuery\ToArray;
 use Ray\MediaQuery\Exception\LogicException;
@@ -83,6 +85,8 @@ final class FakeSqlQuery implements SqlQueryInterface
         'author_add',
         'author_update',
         'auth_identity_add',
+        'member_add',
+        'member_identity_add',
         'media_add',
         'media_delete',
         'article_tag_clear',
@@ -111,6 +115,8 @@ final class FakeSqlQuery implements SqlQueryInterface
             'tag' => $this->load($fakeDir . '/tag.jsonl'),
             'author' => $this->load($fakeDir . '/author.jsonl'),
             'authIdentity' => $this->load($fakeDir . '/authIdentity.jsonl'),
+            'member' => $this->load($fakeDir . '/member.jsonl'),
+            'memberIdentity' => $this->load($fakeDir . '/memberIdentity.jsonl'),
             'media' => $this->load($fakeDir . '/media.jsonl'),
             'articleTag' => $this->load($fakeDir . '/articleTag.jsonl'),
         ];
@@ -196,6 +202,8 @@ final class FakeSqlQuery implements SqlQueryInterface
                 (string) $values['provider'],
                 (string) $values['subject'],
             ),
+            'member_item' => $this->findMember((string) $values['id']),
+            'member_by_identity' => $this->findMemberByIdentity((string) $values['provider'], (string) $values['subject']),
             'media_item' => $this->findMediaById((int) $values['id']),
             'media_by_filename' => $this->findMediaByFilename((string) $values['filename']),
             default => throw new LogicException("FakeSqlQuery: unknown row sqlId '{$sqlId}'"),
@@ -228,6 +236,7 @@ final class FakeSqlQuery implements SqlQueryInterface
             'tag_list_by_article' => $this->listTagsByArticle((int) $values['articleId']),
             'tag_list_by_articles' => $this->listTagRowsByArticles($values['articleIds']),
             'author_list' => array_map(fn ($r) => $this->toAuthor($r), $this->tables['author']),
+            'member_identity_list_by_member' => $this->listMemberIdentities((string) $values['memberId']),
             default => throw new LogicException("FakeSqlQuery: unknown row_list sqlId '{$sqlId}'"),
         };
     }
@@ -549,6 +558,20 @@ final class FakeSqlQuery implements SqlQueryInterface
                 $this->execLog[$logIdx]['insertedId'] = $id;
 
                 return ['affectedRows' => 1, 'insertedId' => $id];
+
+            case 'member_add':
+                $this->tables['member'][] = ['id' => $values['id'], 'name' => $values['name']];
+
+                return ['affectedRows' => 1];
+
+            case 'member_identity_add':
+                $this->tables['memberIdentity'][] = [
+                    'provider' => $values['provider'],
+                    'subject' => $values['subject'],
+                    'memberId' => $values['memberId'],
+                ];
+
+                return ['affectedRows' => 1];
 
             case 'media_add':
                 $id = $this->nextId['media']++;
@@ -1141,6 +1164,47 @@ final class FakeSqlQuery implements SqlQueryInterface
             email: (string) $r['email'],
             name: (string) $r['name'],
         );
+    }
+
+    private function findMember(string $id): Member|null
+    {
+        foreach ($this->tables['member'] as $r) {
+            if ((string) $r['id'] === $id) {
+                return new Member(id: $id, name: (string) $r['name']);
+            }
+        }
+
+        return null;
+    }
+
+    private function findMemberByIdentity(string $provider, string $subject): Member|null
+    {
+        foreach ($this->tables['memberIdentity'] as $r) {
+            if ($r['provider'] === $provider && $r['subject'] === $subject) {
+                return $this->findMember((string) $r['memberId']);
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<MemberIdentity> */
+    private function listMemberIdentities(string $memberId): array
+    {
+        $identities = [];
+        foreach ($this->tables['memberIdentity'] as $r) {
+            if ((string) $r['memberId'] !== $memberId) {
+                continue;
+            }
+
+            $identities[] = new MemberIdentity(
+                provider: (string) $r['provider'],
+                subject: (string) $r['subject'],
+                memberId: $memberId,
+            );
+        }
+
+        return $identities;
     }
 
     /** @param array<string, mixed> $r */

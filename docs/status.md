@@ -46,7 +46,8 @@ detailed source of truth.
   mapping, session-backed current user, admin author ownership,
   `AdminGuard`, `#[SameOrigin]`, and synchronizer-token CSRF checks on
   unsafe admin form posts. Google is documented as the practical admin-login
-  path with an env-gated authorization URL smoke test.
+  path with an env-gated authorization URL smoke test. Visitors register and
+  log in as members with a Google or Facebook account.
 - **Persistence:** Doctrine migrations, seed script, MySQL and SQLite
   setup paths, Ray.MediaQuery SQL files, natural-key post-insert lookup,
   and Fake/real response-shape parity.
@@ -94,5 +95,6 @@ These are not backlog.
   fixed teaching set.
 - No `app://self/` App entry point: `Page/Index` is the public HTML entry,
   and HAL discoverability is demonstrated from concrete top-level resources.
-- No broad OAuth provider zoo: Google and Auth0/OIDC are enough to show
-  social-login and generic identity-provider patterns.
+- No broad OAuth provider zoo: Google and Auth0/OIDC cover the admin login,
+  and Google and Facebook cover the member login. The `social-login` Kata
+  lists how LINE, GitHub, X, and Apple differ.

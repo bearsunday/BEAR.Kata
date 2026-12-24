@@ -84,8 +84,8 @@ field 名を template に直書きしないのは、wire 名を変えたとき�
 ここで守るのは一点だけ — session が入れ替わるたびに token も捨てる:
 
 ```php
-// NativeAuthSession::rotate() — login() はこれを済ませてから user を書く。
-// logout() は token を clear() してから session ごと destroy() する。
+// PhpSession::rotate() — login() はこれを済ませてから user を書く。
+// logout() が呼ぶ PhpSession::destroy() も、token を clear() してから session を破棄する。
 if (! session_regenerate_id(true)) {
     throw new SessionRotationException();   // 旧 id のまま先へ進まない
 }
@@ -165,7 +165,7 @@ application が所有する部分のみ。library は [`bear/csrf`](https://gith
 - [`src/Exception/MissingAllowedOriginException.php`](../src/Exception/MissingAllowedOriginException.php)
 - [`src/Provide/Representation/CmsHelpers.php`](../src/Provide/Representation/CmsHelpers.php) / [`src/Module/HtmlModule.php`](../src/Module/HtmlModule.php) — `csrfField()` helper と、QiqModule の `Helpers` をそれに置き換える binding
 - [`src/Resource/Page/Admin/Article.php`](../src/Resource/Page/Admin/Article.php) — attribute の置き場
-- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php) — 回転と破棄に同期した token の `clear()`
+- [`src/Service/Auth/PhpSession.php`](../src/Service/Auth/PhpSession.php) — 回転と破棄に同期した token の `clear()`
 
 ## Tests
 

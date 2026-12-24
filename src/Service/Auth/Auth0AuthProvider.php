@@ -56,6 +56,7 @@ final class Auth0AuthProvider implements AuthInterface
             name: $name,
             provider: 'auth0',
             subject: $subject,
+            emailTrusted: ($user['email_verified'] ?? null) === true,
         );
     }
 

@@ -85,12 +85,13 @@ session や漏れた token が、そのまま admin 権限を得る経路にな�
 // NativeAuthSession
 public function login(AuthenticatedUser $user, int $authorId): void
 {
-    $this->start();
-    $this->rotate();                 // 先に回す
+    $this->session->start();
+    $this->session->rotate();        // 先に回す
     $_SESSION[self::USER] = [/* ... */];
 }
 
-private function rotate(): void
+// PhpSession — session を使うログインが共有する
+public function rotate(): void
 {
     if (! session_regenerate_id(true)) {
         throw new SessionRotationException();
@@ -108,16 +109,18 @@ logout は回転ではなく破棄。空の新 session へ回すと browser に�
 訪問者に対して崩れる。user を外し、token を捨て、cookie を失効させ、session を破棄する:
 
 ```php
+// NativeAuthSession
 public function logout(): void
 {
-    $this->start();
+    $this->session->start();
     unset($_SESSION[self::USER], $_SESSION[self::STATE]);   // 先に外す
-    $this->csrf->clear();
-    $this->destroy();
+    $this->session->destroy();
 }
 
-private function destroy(): void
+// PhpSession
+public function destroy(): void
 {
+    $this->csrf->clear();
     $name = session_name();
     $id = session_id();
     $params = session_get_cookie_params();
@@ -193,15 +196,16 @@ cache 不能になる — ただしこれは設定で変わり、`Set-Cookie` �
 ```php
 public function currentUser(): UserInterface
 {
-    if (! $this->hasSession()) {
+    if (! $this->session->exists()) {
         return new Visitor();
     }
 
-    $this->start();
+    $this->session->start();
     // ...
 }
 
-private function hasSession(): bool
+// PhpSession
+public function exists(): bool
 {
     return session_status() === PHP_SESSION_ACTIVE || isset($_COOKIE[session_name()]);
 }
@@ -223,8 +227,8 @@ session を開始しないのはその前提を整える側で、どちらの ca
 |---|---|---|
 | cookie 方針 | `SessionCookie::configure()` | `Bootstrap` が最初の start より前に呼ぶ |
 | scheme 判定 | `RequestScheme::isHttps()` | session cookie と外部 SDK の cookie が共有 |
-| 回転 | session adapter の private `rotate()` | `login()` から。回してから user を書く |
-| 破棄 | session adapter の private `destroy()` | `logout()` から。cookie 失効 → 空 session を保存 → 開き直して `session_destroy()` |
+| 回転 | `PhpSession::rotate()` | `login()` から。回してから user を書く |
+| 破棄 | `PhpSession::destroy()` | `logout()` から。cookie 失効 → 空 session を保存 → 開き直して `session_destroy()` |
 | fail-closed 例外 | `Session<Failure>Exception` | `SessionAlreadyActiveException`, `SessionRotationException`, `SessionDestroyException` |
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
@@ -243,7 +247,8 @@ session を開始しないのはその前提を整える側で、どちらの ca
 - [`src/Bootstrap.php`](../src/Bootstrap.php) — 呼び出し位置（Injector より前）
 - [`src/Service/Auth/SessionCookie.php`](../src/Service/Auth/SessionCookie.php) — 属性と fail-closed
 - [`src/Service/Auth/RequestScheme.php`](../src/Service/Auth/RequestScheme.php) — `Secure` の判定
-- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php) — `rotate()` / `destroy()` / `hasSession()`
+- [`src/Service/Auth/PhpSession.php`](../src/Service/Auth/PhpSession.php) — `rotate()` / `destroy()` / `exists()`
+- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php) — `login()` / `logout()` / `currentUser()` の順序
 - [`src/Provider/Auth0Provider.php`](../src/Provider/Auth0Provider.php) — 外部 SDK の cookie に同じ判定を渡す
 - [`src/Exception/SessionAlreadyActiveException.php`](../src/Exception/SessionAlreadyActiveException.php) / [`src/Exception/SessionRotationException.php`](../src/Exception/SessionRotationException.php) / [`src/Exception/SessionDestroyException.php`](../src/Exception/SessionDestroyException.php)
 
@@ -284,6 +289,7 @@ cookie を持たない request には session を開始しない。
 
 ## See also
 
+- [`social-login`](./social-login.md) — 同じ `PhpSession` を使う会員ログイン。どちらかの logout で session ごと終わる
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — この session に住む CSRF token。回転と破棄のたびに `clear()` される側
 - [`admin-session-login`](./admin-session-login.md) — `login()` / `logout()` を呼ぶ login → callback → logout の flow
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — `currentUser()` が返す `Visitor` / `AdminUser` を型で検査する側

@@ -7,6 +7,7 @@ namespace BEAR\Kata\Resource\Page\Admin;
 use BEAR\Kata\AbstractAdminPageTestCase;
 use BEAR\Kata\Service\Auth\AdminGuard;
 use BEAR\Kata\Service\Auth\AdminUserInterface;
+use BEAR\Kata\Service\SocialLogin\MemberGuard;
 use BEAR\RepositoryModule\Annotation\Cacheable;
 use BEAR\RepositoryModule\Annotation\CacheableResponse;
 use BEAR\RepositoryModule\Annotation\DonutCache;
@@ -35,7 +36,7 @@ final class GuardedResourceCacheTest extends AbstractAdminPageTestCase
     private const string RESOURCE_NAMESPACE = 'BEAR\Kata\Resource';
 
     /** A resource that injects one of these answers for one logged-in user */
-    private const array GUARD_TYPES = [AdminGuard::class, AdminUserInterface::class];
+    private const array GUARD_TYPES = [AdminGuard::class, AdminUserInterface::class, MemberGuard::class];
 
     /** Declarations that let a cache hand one user's response to the next request */
     private const array SHARED_CACHE_ATTRIBUTES = [
