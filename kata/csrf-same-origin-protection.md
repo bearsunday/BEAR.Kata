@@ -51,7 +51,7 @@ if ($allowedOrigin === null) {
 ```php
 // HtmlModule — 1 つの module に両方を書くとき
 $this->install(CsrfModule::withoutSameOriginCheck());
-$this->override(new SameOriginEnvModule('APP_ORIGIN'));
+$this->override(new SameOriginEnvModule('CMS_ALLOWED_ORIGIN'));
 ```
 
 どの置き方でも、正しい token を付けた cross-site の POST が 403 になることをテストで確かめる。

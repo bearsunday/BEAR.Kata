@@ -742,12 +742,12 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8080/
 
 ページの POST を CSRF で守っているアプリ（手順 3）では、トークンの検査が、JSON Schema の検査より先に働く。必須の引数が 1 つも無い POST は、引数の解決で先に 400 になるので、そのまま通る。引数がそろっていてトークンだけ無い POST は 403 になり、`templates/Error.php` の「その他」の文が出る。空の項目の 400 を確かめるときは、フォームからトークンを取り（`curl -c`・`-b`）、`Sec-Fetch-Site: same-origin` を付けて送る。
 
-よその origin からの POST が断られることも、同じトークンと Cookie で確かめる。トークンが正しくないと、origin の検査が働いていなくても 403 になり、見分けられない。`same-origin` で 303 になる POST を、`cross-site` に変えて送る。
+よその origin からの POST が断られることも、同じトークンと Cookie で確かめる。トークンが正しくないと、origin の検査が働いていなくても 403 になり、見分けられない。`same-origin` で 303 になる POST を、`cross-site` に変えて送る。検査が働いていなければ書き込みが実行されるので、DB に触らない `composer serve:fake` で流す。許す origin の環境変数は、`serve:fake` のポートに合わせる。
 
 ```bash
 post() {  # post <Sec-Fetch-Site の値>
   curl -sS -o /dev/null -w '%{http_code}\n' -b <cookie のファイル> -H "Sec-Fetch-Site: $1" \
-    --data-urlencode '_csrf_token=<フォームから取ったトークン>' -d '<正しい入力>' http://127.0.0.1:8080/<フォームの送り先>
+    --data-urlencode '_csrf_token=<フォームから取ったトークン>' -d '<正しい入力>' http://127.0.0.1:8082/<フォームの送り先>
 }
 post cross-site    # 403
 post same-origin   # 303
