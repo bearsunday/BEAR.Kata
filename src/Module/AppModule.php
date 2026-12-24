@@ -23,6 +23,7 @@ use BEAR\Kata\Service\Auth\AuthorIdentityResolver;
 use BEAR\Kata\Service\Auth\AuthSessionInterface;
 use BEAR\Kata\Service\Auth\GoogleAuthProvider;
 use BEAR\Kata\Service\Auth\NativeAuthSession;
+use BEAR\Kata\Service\Auth\PhpSession;
 use BEAR\Kata\Service\Auth\RequestScheme;
 use BEAR\Kata\Service\Auth\UserInterface;
 use BEAR\Kata\Service\CommonMarkRenderer;
@@ -115,6 +116,7 @@ final class AppModule extends AbstractAppModule
         $this->bind(AuthInterface::class)->to(
             $authProvider === 'auth0' ? Auth0AuthProvider::class : GoogleAuthProvider::class,
         )->in(Scope::SINGLETON);
+        $this->bind(PhpSession::class)->in(Scope::SINGLETON);
         $this->bind(AuthSessionInterface::class)->to(NativeAuthSession::class)->in(Scope::SINGLETON);
         $this->bind(AuthorIdentityResolver::class);
         $this->bind(UserInterface::class)->toProvider(CurrentUserProvider::class);

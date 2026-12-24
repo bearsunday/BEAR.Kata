@@ -99,7 +99,7 @@ public function onPost(): static
 ```php
 public function issueState(): string
 {
-    $this->start();
+    $this->session->start();
     $state = bin2hex(random_bytes(16));
     $_SESSION[self::STATE] = $state;
 
@@ -108,7 +108,7 @@ public function issueState(): string
 
 public function consumeState(string $state): bool
 {
-    $this->start();
+    $this->session->start();
     $expected = $_SESSION[self::STATE] ?? null;
     unset($_SESSION[self::STATE]);
 
@@ -123,8 +123,8 @@ public function consumeState(string $state): bool
 ```php
 public function login(AuthenticatedUser $user, int $authorId): void
 {
-    $this->start();
-    $this->rotate();
+    $this->session->start();
+    $this->session->rotate();
     $_SESSION[self::USER] = [
         'id' => $user->id,
         'email' => $user->email,
@@ -135,10 +135,9 @@ public function login(AuthenticatedUser $user, int $authorId): void
 
 public function logout(): void
 {
-    $this->start();
+    $this->session->start();
     unset($_SESSION[self::USER], $_SESSION[self::STATE]);
-    $this->csrf->clear();
-    $this->destroy();   // cookie 失効 → session_destroy()
+    $this->session->destroy();   // token の clear() → cookie 失効 → session_destroy()
 }
 ```
 
@@ -203,7 +202,7 @@ login / callback / logout は別Page Resourceに分け、URLと1対1にする（
 - [`src/Resource/Page/Admin/Login.php`](../src/Resource/Page/Admin/Login.php)
 - [`src/Resource/Page/Admin/Callback.php`](../src/Resource/Page/Admin/Callback.php)
 - [`src/Resource/Page/Admin/Logout.php`](../src/Resource/Page/Admin/Logout.php)
-- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php)
+- [`src/Service/Auth/NativeAuthSession.php`](../src/Service/Auth/NativeAuthSession.php) / [`PhpSession.php`](../src/Service/Auth/PhpSession.php)
 - [`src/Service/Auth/AuthorIdentityResolver.php`](../src/Service/Auth/AuthorIdentityResolver.php)
 
 ## Tests
