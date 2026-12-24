@@ -39,6 +39,24 @@ if ($allowedOrigin === null) {
 }
 ```
 
+`bear/csrf` 0.3 以降の `SameOriginEnvModule('<環境変数名>')` は、許す origin を実行時に環境変数から読む。
+`withoutSameOriginCheck()` も `AllowedOrigin` を「検査しない」に束縛するので、置き場所で結果が変わる:
+
+| 置き方 | same-origin 門 |
+|---|---|
+| 同じ module で `withoutSameOriginCheck()` のあとに `install` | **開いたまま**（先の束縛が残る。エラーは出ない） |
+| 同じ module で `override` | 働く |
+| 共有の module に `withoutSameOriginCheck()`、それを包むコンテキストの module で `install` | 働く |
+
+```php
+// HtmlModule — 1 つの module に両方を書くとき
+$this->install(CsrfModule::withoutSameOriginCheck());
+$this->override(new SameOriginEnvModule('CMS_ALLOWED_ORIGIN'));
+```
+
+どの置き方でも、正しい token を付けた cross-site の POST が 403 になることをテストで確かめる。
+token が無い POST は token 門が 403 にするので、same-origin 門が開いていても気づけない。
+
 ### どこに attribute を付けるか
 
 **Page/Admin に付け、App resource には付けない。** App resource は CLI・seed・他 resource
@@ -193,6 +211,7 @@ reflection で検出する — library には見えない穴で、ここが appl
 - CSRF の仕組みを自前で書かない — token 生成も `hash_equals` も origin 解析も `bear/csrf` にある。security code の複製は、複製された分だけ review を受けない実装が増えるということ。
 - App resource に門を付けない — CLI・seed・内部requestから到達するので、攻撃ではなく正当な呼び出しを塞ぐ。browser 境界は Page。
 - 設定値の欠落で防御が静かに外れる形にしない — 「検証しない」は `withoutSameOriginCheck()` という**書かなければ起きない**選択として表す。ただし module API がそう書けても composition root が env から導出するなら欠落は防げない。落とすのは `ProdModule` の役割。
+- attribute があることを、門が働いている証拠にしない — `AllowedOrigin` が「検査しない」のままなら、`#[SameOrigin]` は何も断らず、coverage test も通る。
 - attribute の付け忘れを library に期待しない — 付いていない method は interceptor の視界に入らない。網羅は application の test で保証する。
 - 個人向けに描画した HTML を cache に載せない — token は `csrfField()` が form の中で呼ばれたときだけ `issue()` されるが、layout は admin に logout form を公開 Page でも描くので、この layout を使う Page の描画はすべて user に依存する。`#[CacheableResponse]` は URI を key に描画済み view を保存する application cache で、HTTP の `private` / `no-store` や proxy の bypass では止まらない — 付ければ admin の token 入り HTML が次の訪問者に、匿名の view が admin に配られる。user 依存の描画を持つ Page には付けない。付けるなら session を持つ request を cache の読み書きから外す。shared HTTP cache はそれとは別の層で、session cookie 付き request の bypass と `private` / `no-store` で守る。
 - 認証状態が変わった session に古い token を残さない — 回転と破棄は [`session-cookie-hardening`](./session-cookie-hardening.md) の責任だが、`clear()` を同じ場所で呼ぶのはこの kata の責任。
@@ -203,6 +222,7 @@ reflection で検出する — library には見えない穴で、ここが appl
 - [ ] 全 Page write method に attribute が付いていることを coverage test で green。属性を1つ外すと落ちることを確認した。
 - [ ] login の回転と logout の破棄で `clear()` が呼ばれることを `NativeAuthSessionTest` で green。
 - [ ] wiring test が injector 経由で interception の成立を示している。
+- [ ] 動かしたアプリに、正しい token を付けた `Sec-Fetch-Site: cross-site` の POST を送ると 403、`same-origin` なら通る。
 - [ ] prod context で `CMS_ALLOWED_ORIGIN` 未設定なら boot に失敗する。
 - [ ] POST form はすべて `csrfField()` helper 経由で描画される（`CmsHelpersTest`）。
 
