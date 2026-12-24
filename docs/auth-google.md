@@ -16,8 +16,8 @@ The Page admin uses a browser OAuth flow:
    user.
 4. `AuthorIdentityResolver` first checks `auth_identities` by
    `(provider, subject)`.
-5. If no identity exists yet, it falls back to `authors.email` and creates the
-   identity mapping.
+5. If no identity exists yet and Google vouches for the email, it falls back to
+   `authors.email` and creates the identity mapping.
 6. The session stores the authenticated user and the resolved author id.
 7. `AdminGuard` lets the user manage only articles whose `authorId` matches
    that author id.
@@ -70,6 +70,10 @@ Open:
 http://127.0.0.1:8081/admin/login
 ```
 
+Google vouches for an address that ends in `@gmail.com`, or a verified address in
+a Google Workspace domain. For any other address, create the `auth_identities`
+row beforehand; matching the email alone does not log the user in.
+
 On first successful login, the resolver creates an `auth_identities` row:
 
 ```text
@@ -113,7 +117,8 @@ redirect URI, state, and scopes.
 |---|---|---|
 | Google shows `redirect_uri_mismatch` | The callback URL in Google Cloud does not exactly match `.env` | Add the exact `GOOGLE_REDIRECT_URI` to the OAuth client |
 | `/admin/callback` returns 401 | Missing code, stale session, bad state, or failed token exchange | Start again from `/admin/login`; confirm cookies and callback URI |
-| `/admin/callback` returns 403 | Google email does not match any `authors.email` row and no identity mapping exists | Add or seed an Author row for that email, or pre-create `auth_identities` |
+| `/admin/callback` returns 403 on a first login | The Google email does not match any `authors.email` row | Add or seed an Author row for that email |
+| `/admin/callback` returns 403 on a first login although the Author row exists | Google does not vouch for that email | Create the `auth_identities` row beforehand |
 | Admin page returns 401 | No active admin session | Log in again |
 | Admin edit/delete returns 403 | Authenticated author does not own the article | Use an article whose `authorId` matches the logged-in author |
 | Logout via GET does nothing | Logout is POST-only | Submit the logout form or POST to `/admin/logout` |

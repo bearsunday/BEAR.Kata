@@ -42,7 +42,7 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 
 ## 3. 語彙ファイルを書く
 
-`tags.html` は 1 つの HTML 文書である。各タグは `<dt>` の `id` で、`<dt>` の本文がタイトル、後ろの `<dd>` が説明になる。ファセット（`actor`、`flow`、`feature`）ごとに `<section data-facet="...">` で包む。
+`tags.html` は 1 つの HTML 文書である。各タグは `<dt>` の `id` で、`<dt>` の本文がタイトル、後ろの `<dd>` が説明になる。`id` はブラウザに表示されないので、すぐ前の `<dt>` にタグ名を書き、そのタグだけの図へのリンクにする。リンク先の `alps.html` は、[3 章](03-alps.md)のあとに `asd` で作る。ファセット（`actor`、`flow`、`feature`）ごとに `<section data-facet="...">` で包む。
 
 アクターは短い。
 
@@ -50,6 +50,7 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 <section data-facet="actor">
   <h2>Actors (<code>actor-*</code>)</h2>
   <dl>
+    <dt><a href="alps.html?tag=actor-user&amp;tagOnly=1&amp;label=title"><code>actor-user</code></a></dt>
     <dt id="actor-user">User</dt><dd>Works with their own lists and todos.</dd>
   </dl>
 </section>
@@ -58,6 +59,7 @@ asd のタグ語彙は、`actor-`（誰が行うか）、`flow-`（ビジネス�
 フローは 3 つを持つ。担当のアクター（`data-actor`）、またがる機能領域（`data-spans`）、そして `<dd>` の中の目的と根拠である。
 
 ```html
+<dt><a href="alps.html?tag=flow-user-write-todo&amp;tagOnly=1&amp;label=title"><code>flow-user-write-todo</code></a></dt>
 <dt id="flow-user-write-todo" data-actor="user" data-spans="feature-todo">Write down with a due date and a priority</dt>
 <dd>The user adds a todo to a list and gives it a due date and a priority.
   <p data-role="goal">The todo is recorded as an open todo with a due date and a priority.</p>

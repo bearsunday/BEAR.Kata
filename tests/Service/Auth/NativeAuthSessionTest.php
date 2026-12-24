@@ -62,7 +62,7 @@ final class NativeAuthSessionTest extends TestCase
                 $this->clears++;
             }
         };
-        $this->session = new NativeAuthSession($this->csrf);
+        $this->session = new NativeAuthSession(new PhpSession($this->csrf));
     }
 
     /** @SuppressWarnings("PHPMD.Superglobals") The cookie is the input under test. */
@@ -93,7 +93,7 @@ final class NativeAuthSessionTest extends TestCase
         $_COOKIE[session_name()] = $id;
         session_id($id);
 
-        $user = (new NativeAuthSession($this->csrf))->currentUser();
+        $user = (new NativeAuthSession(new PhpSession($this->csrf)))->currentUser();
 
         $this->assertSame(PHP_SESSION_ACTIVE, session_status());
         $this->assertSame($id, session_id());
@@ -205,7 +205,7 @@ final class NativeAuthSessionTest extends TestCase
         set_error_handler(static fn (): bool => true); // PHP warns before returning false
 
         try {
-            (new NativeAuthSession($this->csrf))->logout();
+            (new NativeAuthSession(new PhpSession($this->csrf)))->logout();
             $this->fail('logout() must report a failed destroy');
         } catch (SessionDestroyException) {
             $this->assertSame('', $handler->stored[$id]);
@@ -277,7 +277,7 @@ final class NativeAuthSessionTest extends TestCase
         $_COOKIE[session_name()] = $id;
 
         try {
-            (new NativeAuthSession($this->csrf))->logout();
+            (new NativeAuthSession(new PhpSession($this->csrf)))->logout();
             $this->fail('logout() must report a failed write');
         } catch (SessionDestroyException) {
             $this->assertSame(PHP_SESSION_NONE, session_status());

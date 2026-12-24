@@ -28,7 +28,7 @@ final readonly class AuthorIdentityResolver
             return $identity->authorId;
         }
 
-        $author = $this->author->byEmail($user->email);
+        $author = $user->emailTrusted ? $this->author->byEmail($user->email) : null;
         if ($author === null) {
             return null;
         }

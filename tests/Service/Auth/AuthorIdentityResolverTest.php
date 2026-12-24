@@ -111,6 +111,7 @@ final class AuthorIdentityResolverTest extends TestCase
             name: 'Editor',
             provider: 'google',
             subject: 'google-subject',
+            emailTrusted: true,
         );
     }
 }

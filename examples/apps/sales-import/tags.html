@@ -8,6 +8,7 @@
   <section data-facet="actor">
     <h2>アクター（<code>actor-*</code>）</h2>
     <dl>
+      <dt><a href="alps.html?tag=actor-manager&amp;tagOnly=1&amp;label=title"><code>actor-manager</code></a></dt>
       <dt id="actor-manager">店長</dt><dd>レジから出した売上の CSV を上げ、取り込みの結果と月ごとの売上を見て、間違えて上げた取り込みを取り消す。使うのは 1 人で、ログインはない。</dd>
     </dl>
   </section>
@@ -16,26 +17,31 @@
     <h2>ユーザーストーリー（<code>flow-*</code>）</h2>
     <p>利用者が 1 つの目的を果たそうとして辿る遷移のまとまりで、途中で失敗して終わる所も含む。目的への道筋にない遷移は、状態を変えるものでもストーリーに入れない。</p>
     <dl>
+      <dt><a href="alps.html?tag=flow-manager-import-daily-sales&amp;tagOnly=1&amp;label=title"><code>flow-manager-import-daily-sales</code></a></dt>
       <dt id="flow-manager-import-daily-sales" data-actor="manager" data-spans="feature-import">売上を手で打たずに入れる</dt>
       <dd>店長が、取り込みの一覧で、レジから出した売上の CSV を上げる。
         <p data-role="goal">その日の売上が、手で打ち込まずにアプリに入っている。</p>
         <p data-role="evidence">上げるとすぐに、取り込みの結果の画面に「受け付けました」と待っている状態が出て、取り込みの一覧の先頭にファイル名と上げた日時が出る。取り込みが終わると状態が「終わった」になり、取り込んだ行の数が出る。同じファイルをもう一度上げると、取り込んだ行は 0 で、全部が取り込み済みだった行に数えられ、「このファイルの行は、すべて取り込み済みでした」と出る。前の 0 が消えた番号の行も、取り込み済みに数えられる。CSV でないファイル、空のファイル、見出しが違うファイル、1 万行か 2MB を超えるファイルは、理由とともに断られ、一覧に増えない。</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-manager-plan-purchases&amp;tagOnly=1&amp;label=title"><code>flow-manager-plan-purchases</code></a></dt>
       <dt id="flow-manager-plan-purchases" data-actor="manager" data-spans="feature-sales">月ごとの売上を見て仕入れを決める</dt>
       <dd>店長が、月の一覧から月を開いて、商品ごとの売上を見る。
         <p data-role="goal">どの月に何がいくつ売れたかが分かり、仕入れを決められる。</p>
         <p data-role="evidence">月の一覧に、売上のある月が新しい順に、月ごとの合計とともに出る。月を開くと、商品ごとの数量と金額が金額の多い順に全部出て、その月の合計が出る。返品のマイナスの明細は合計から引かれている。売上の無い月を開くと、見つからないと出る。</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-manager-fix-failed-rows&amp;tagOnly=1&amp;label=title"><code>flow-manager-fix-failed-rows</code></a></dt>
       <dt id="flow-manager-fix-failed-rows" data-actor="manager" data-spans="feature-import">取り込めなかった行を直して上げ直す</dt>
       <dd>店長が、取り込みの結果の画面で取り込めなかった行を確かめ、直したファイルを上げ直す。
         <p data-role="goal">取り込めなかった行が直り、売上に入っている。</p>
         <p data-role="evidence">結果の画面に、取り込んだ行・取り込み済みだった行・取り込めなかった行の数と、取り込めなかった行の何行目・中身・理由が、行の順に全部出る。取り込めなかった行があっても、ほかの行は取り込まれている。直したファイルをまるごと上げ直すと、直した行だけが取り込まれ、ほかの行は取り込み済みだった行に数えられる。</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-manager-know-import-done&amp;tagOnly=1&amp;label=title"><code>flow-manager-know-import-done</code></a></dt>
       <dt id="flow-manager-know-import-done" data-actor="manager" data-spans="feature-import">取り込みが終わったことを知る</dt>
       <dd>店長が、取り込みが終わったお知らせのメールを受け取り、リンクから結果の画面を開く。
         <p data-role="goal">画面の前で待たずに、取り込みが終わったことと、その結果が分かる。</p>
         <p data-role="evidence">取り込みが終わるたびに、メールが 1 通届き、ファイル名と 3 つの数と、結果の画面へのリンクが書いてある。取り込めなかった行があるときだけ、件名に「取り込めなかった行があります」と付き、最初の 10 行と理由が書いてある。リンクを開くと、その取り込みの結果の画面が出る。</p>
       </dd>
+      <dt><a href="alps.html?tag=flow-manager-undo-wrong-import&amp;tagOnly=1&amp;label=title"><code>flow-manager-undo-wrong-import</code></a></dt>
       <dt id="flow-manager-undo-wrong-import" data-actor="manager" data-spans="feature-import feature-sales">間違えて上げた取り込みを取り消す</dt>
       <dd>店長が、取り込みの結果の画面から、間違えて上げた取り込みを取り消す。
         <p data-role="goal">間違った売上が、月の売上に入っていない。</p>
@@ -48,7 +54,9 @@
     <h2>機能領域（<code>feature-*</code>）</h2>
     <p>図を絞り込むための機能のまとまり。状態を変える遷移は、どれか 1 つの機能領域に入る。</p>
     <dl>
+      <dt><a href="alps.html?tag=feature-import&amp;tagOnly=1&amp;label=title"><code>feature-import</code></a></dt>
       <dt id="feature-import">取り込み</dt><dd>取り込みの一覧、ファイルを上げる、取り込みの結果、取り消す。</dd>
+      <dt><a href="alps.html?tag=feature-sales&amp;tagOnly=1&amp;label=title"><code>feature-sales</code></a></dt>
       <dt id="feature-sales">月の売上</dt><dd>月の一覧と、月ごとの商品の売上。</dd>
     </dl>
   </section>

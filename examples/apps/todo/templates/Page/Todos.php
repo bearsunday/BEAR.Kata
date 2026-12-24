@@ -11,7 +11,7 @@
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('title') ~}}Todo List - Todo{{ endBlock() }}
-{{ setBlock('nav') ~}}<a href="/lists" class="goListIndex" title="See my lists">See my lists</a>{{ endBlock() }}
+{{ setBlock('nav') ~}}<a href="/lists" class="goListIndex" title="See my lists">My Lists</a>{{ endBlock() }}
 <?php if (isset($message)): ?>
   {{= render('partial/Message') }}
 <?php elseif (isset($todos)): ?>

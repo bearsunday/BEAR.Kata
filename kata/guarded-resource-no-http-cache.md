@@ -44,7 +44,7 @@ class Index extends ResourceObject
 
 ```php
 /** A resource that injects one of these answers for one logged-in user */
-private const array GUARD_TYPES = [AdminGuard::class, AdminUserInterface::class];
+private const array GUARD_TYPES = [AdminGuard::class, AdminUserInterface::class, MemberGuard::class];
 
 /** Declarations that let a cache hand one user's response to the next request */
 private const array SHARED_CACHE_ATTRIBUTES = [
@@ -87,7 +87,7 @@ testの `isGuarded()` は「コンストラクタ引数の型」の代わりに�
 | 役割 | 命名 | 例 |
 |---|---|---|
 | 個人向け応答の宣言 | `#[NoHttpCache]`（`TARGET_CLASS`） | `Page/Admin/*` の5クラス |
-| guardとみなす型 | test の `GUARD_TYPES` | `AdminGuard`, `AdminUserInterface` |
+| guardとみなす型 | test の `GUARD_TYPES` | `AdminGuard`, `AdminUserInterface`, `MemberGuard` |
 | 並べてはならない宣言 | test の `SHARED_CACHE_ATTRIBUTES` | `Cacheable`, `CacheableResponse`, `DonutCache`, `HttpCache` |
 | 網羅のtest | `Guarded<Concern>Test` | `GuardedResourceCacheTest` |
 

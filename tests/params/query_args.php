@@ -59,6 +59,13 @@ return [
     'AuthIdentityCommandInterface::add' => ['google', 'smoke-subject', 1, 'evelyn.moore1@example.com', 'Evelyn Moore'],
     'AuthIdentityQueryInterface::byProviderSubject' => ['google', 'fake-user-1'],
 
+    // members ----------------------------------------------------------
+    'MemberCommandInterface::add' => ['smoke-member', 'Smoke'],
+    'MemberIdentityCommandInterface::add' => ['facebook', 'smoke-subject', 'member-1'],
+    'MemberIdentityQueryInterface::listByMember' => ['member-1'],
+    'MemberQueryInterface::byIdentity' => ['google', 'returning-reader'],
+    'MemberQueryInterface::item' => ['member-1'],
+
     // categories -------------------------------------------------------
     'CategoryCommandInterface::add' => ['smoke-media-query', 'Smoke', null, null],
     'CategoryCommandInterface::delete' => [999],

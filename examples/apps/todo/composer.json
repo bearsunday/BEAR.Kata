@@ -74,6 +74,12 @@
         ],
         "clean:screens": "rm -rf var/tmp/screens && mkdir -p var/tmp/screens",
         "story:accept": "./vendor/bin/story-accept",
+        "story:docs": [
+            "Composer\\Config::disableProcessTimeout",
+            "rm -rf tests/Http/log/screen",
+            "./vendor/bin/story-screens",
+            "./vendor/bin/story-docs --alps=."
+        ],
         "cs": "./vendor/bin/phpcs",
         "cs-fix": "./vendor/bin/phpcbf"
     },
@@ -91,6 +97,7 @@
         "serve:fake": "Start the built-in server at http://127.0.0.1:8082 on the data in var/fake, with no database; changes are not kept",
         "clean:screens": "Empty var/tmp/screens before taking the screenshots of the built app",
         "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
+        "story:docs": "Take the screenshots of the HTML pages, then generate Story Docs in docs/stories; run composer test first",
         "cs": "Check the coding standard",
         "cs-fix": "Fix the coding standard"
     },
