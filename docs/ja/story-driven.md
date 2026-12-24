@@ -330,15 +330,18 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    Editing alps.json at http://127.0.0.1:<ポート>/?token=<token>
    ```
    - 渡すのは、表示された URL の末尾に `&label=title` を足した URL（図と表に `title` を出す）。`token` の無い URL は 403（`Open the editor from the URL that asd --edit printed.`）になる。一度開いたブラウザは、cookie で通る。
+   - 渡す前に、渡す URL を自分で開いて確かめる。`curl -s -o /dev/null -w '%{http_code}\n' '<渡す URL>'` が `200` なら開ける。`token` が無いと `403`、エディタが止まっていると `000` になる。`--listen` を付けたときは、利用者に渡す VPN のアドレスの URL で確かめる。
    - 既定では、同じ機械からしか開けない。利用者がほかの端末から開くときは、`--listen <VPN のアドレス>:<ポート>` を付ける。条件は[開発機のアプリを、利用者の端末から開いてもらう](#remote)と同じで、`0.0.0.0` で待たない。
    - 利用者には「Preview で開きます。変えたいところがあれば、F8 で編集に切り替えて直し、Save を押してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。
    - 保存されると、`var/tmp/asd-edit.log` に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
-   - 終わったら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。止めると URL は開けなくなる。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
+   - 利用者の返事（承認か直し）が来るまで止めない。止めると URL は開けなくなる。返事が来たら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
+   - 開けないと言われたら、確かめた URL と同じかを聞き、それでも開けなければ、`kill "$(cat var/tmp/asd-edit.pid)"` でエディタを止めてから、下の Share URL の形に切り替える。止める前に保存された直しは、`alps.json` に残っている。
 
-   開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。返ってきた URL は、`#profile=` のあとを戻して `alps.json` との差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
+   開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。渡す版の写しを `var/tmp/alps.shared.json` に取り、URL はその写しから作る。返ってきた URL は、`#profile=` のあとを戻して、写しとの差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
    ```bash
-   php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("alps.json"), 9)), "+/", "-_"), "="), "\n";'
-   php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff alps.json -
+   mkdir -p var/tmp && cp alps.json var/tmp/alps.shared.json &&
+   php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("var/tmp/alps.shared.json"), 9)), "+/", "-_"), "="), "\n";'
+   php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff var/tmp/alps.shared.json -
    ```
 
    ALPS が分からない利用者には、エディタを渡さない。直したいことを言葉で聞き、エージェントが `alps.json` を直して、上と同じく `kata.md` も直す。
@@ -706,7 +709,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 12. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
 13. `composer.json` の `story:docs` を、`story-screens` で画面を撮ってから `story-docs --alps=.` を流す形にする（todo の `composer.json`）。`story-docs` は前に撮った画像をそのまま使うので、別々に流すと、文は新しいのに画面が古い Story Docs になる。画面が多いと 5 分を超えることがあるので、composer の時間の上限（300 秒）を外す。Chrome が無ければ、何も撮らずに先へ進む。
 
-**画面のないアプリ**では、ページ、テンプレート、`HtmlModule`、`tests/Http/html-index.php`、`HtmlStoryTest` を作らない。README（12）は作る。`story:docs` は `story-docs --alps=.` だけにする（HTML のログが無いと `story-screens` は失敗する）。row は、入口から応答が返すリンクだけをたどるものを `followable()` に、使う側のシステムが自分で組み立てる要求（知らない番号、形の違う値）を `apiOnly()` に置く。入口の `/` は 303 で移さず、入口の状態（できることへのリンクの一覧）を返す。完了条件のうち、4xx の画面の `probe` と `mock/approved/` との見比べは流さない。`mock/api/` の見本と、できた応答を比べる手順は、まだ無い（[確かめていないこと](#not-covered)）。
+**画面のないアプリ**では、ページ、テンプレート、`HtmlModule`、`tests/Http/html-index.php`、`HtmlStoryTest` を作らない。README（12）は作る。`story:docs` は `story-docs --alps=.` だけにする（HTML のログが無いと `story-screens` は失敗する）。row は、入口から応答が返すリンクだけをたどるものを `followable()` に、使う側のシステムが自分で組み立てる要求（知らない番号、形の違う値）を `apiOnly()` に置く。入口の `/` は 303 で移さず、入口の状態（できることへのリンクの一覧）を返す。完了条件のうち、4xx の画面の `probe`、テンプレートの `class` の検査、`mock/approved/` との見比べは流さない。`mock/api/` の見本と、できた応答を比べる手順は、まだ無い（[確かめていないこと](#not-covered)）。
 
 **完了条件**:
 
@@ -717,6 +720,32 @@ composer story:docs                    # Generated 18 files in .../docs/stories
 ```
 
 `docs/stories/index.md` の末尾が `## Unfollowed Transitions (0)`（どの遷移も、400 未満で終わる row にたどられている）で、`grep -c Untagged docs/stories/index.md` が 0（`flow` の無い row が無い）であること。
+
+テンプレートの `class` が、ALPS の id だけであることを確かめる。手順 4 の `comm` は `mock/` しか見ないので、テンプレートを書くときに足した名前は、ここで初めて見つかる。
+
+```bash
+php <<'PHP'
+<?php
+$names = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator('templates', FilesystemIterator::SKIP_DOTS)) as $file) {
+    $template = file_get_contents($file->getPathname());
+    if ($template === false) {
+        exit(1);
+    }
+
+    preg_match_all('/(?<!\S)class\s*=\s*(?|"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))/i', $template, $matches);
+    array_push($names, ...preg_split('/\s+/', implode(' ', $matches[1]), -1, PREG_SPLIT_NO_EMPTY));
+}
+$ids = array_column(json_decode(file_get_contents('alps.json'), true, flags: JSON_THROW_ON_ERROR)['alps']['descriptor'], 'id');
+foreach (array_diff(array_unique($names), $ids) as $name) {
+    echo $name, "\n";
+}
+PHP
+```
+
+allowlist に置いた名前のほかは、何も出ず、終了コードが 0 であること。この検査が読むのは、テンプレートに直に書いた `class="…"` だけである。`{{ }}` などで組み立てる `class` は、出うる名前を自分で ALPS と比べる。
+
+出た名前が画面に出る意味（項目、空の一覧の文、入力の誤りの文）なら、ALPS に足し、`mock/` の `class` にも足して（→ 手順 3、手順 4）、最終報告に書く。ストーリーの外の画面（試用のサインインなど）の名前は ALPS に入れず、[`alps-reference-integrity`](../../kata/alps-reference-integrity.md) のテストに、テンプレートの `class` の allowlist（名前と、それを使うテンプレート）を設けて、理由と一緒に置く。`#[Alps]` の allowlist とは分ける。各行について、その名前が ALPS にまだ無く、書いたテンプレートでだけ使われていることも、テストで確かめる（使われなくなった行や、ほかのテンプレートに広がった名前で落ちる）。出てよいのは、この allowlist の名前だけである。
 
 アプリの外から入る遷移（手順 3 の、どの状態にも入っていない遷移の `comm` が出すもの）は、row の `uri` がその行き先から始まっても、たどった遷移に数えられない。どの状態からもリンクが無いからである。そうした遷移が残るときは、`## Unfollowed Transitions` に残るのが手順 3 の `comm` の出す遷移だけで、どれにも行き先から始まる row があることを確かめる。外から入る遷移が書き込み（POST など）のときは、行き先から始まる row は GET しか確かめない。row は入口の GET と `#link=` の鎖なので、どの状態もリンクを出さない書き込みは送れない。その書き込みを送って結果を見る PHPUnit のテストを別に置く。番号を入れて読む遷移が残っていたら、手順 3 に戻り、それを出す状態に入れる（画面のないアプリの試行では、受付番号で記録を読む遷移を入口の状態に入れて 0 にした）。
 
@@ -793,6 +822,7 @@ mock/mock-check alps.json var/tmp/app/*.html   # OK。開けない画面があ�
 | 兆候 | 戻り先 |
 |---|---|
 | 303・201 の応答の body に PHP の警告が出ている | 手順 10 のテンプレート（下の B10）。**警告があっても、ステータスの row は通る**ので、エラーハンドラで例外にしておく |
+| テンプレートの `class` に、ALPS に無い名前がある | 手順 3 で ALPS に足し、手順 4 の `mock/` にも足す |
 | HTML で `LinkRelException`（ページが出さないリンク） | その row を `apiOnly()` に移す（手順 8） |
 | 書き込みの応答の形・パスが、API と HTML で食い違う | 手順 3（303 + Location、専用のパス）。row は手順 8 で直す |
 | 画面にストーリーに無い操作がほしくなる | → 手順 1、利用者に提案 |
@@ -800,13 +830,20 @@ mock/mock-check alps.json var/tmp/app/*.html   # OK。開けない画面があ�
 **実例**: `src/Resource/Page/`、`templates/`、`tests/Http/html-index.php`、[10 章](../../examples/apps/todo/tutorial/10-pages.md)。
 
 <a id="demo"></a>
-## 完成後: ブラウザで試せるようにする（任意）
+## 完成後: 試してもらい、終わり方を選んでもらう
 
-利用者が「自分の端末で触りたい」と言ったときだけ作る。手順 1〜10 には入らない。アプリを 1 つの phar にまとめ、PHP WebAssembly で利用者のブラウザの中で動かす。データはそのブラウザに残り、`play/?reset` を開くと初めのデータに戻る。作り方と確かめ方は [`wasm-demo`](../../kata/wasm-demo.md) にある。
+最終報告のあと、できたアプリを利用者に触ってもらう。原則 4 の 5 回の確認には数えない。
 
-- 使えるのは SQLite と一部の拡張だけである。外のサービスとつなぐアプリは、デモで何に代えるかを既定で決め、最終報告に書く。
+1. 利用者の端末から開発機に届くなら（VPN など）、開発機で動かしたアプリを開いてもらう（[開発機のアプリを、利用者の端末から開いてもらう](#remote)）。届かなければ、この 1 は飛ばす。
+2. 次のどちらにするかを、利用者に選んでもらう。ボタンを出せるクライアントでは、ボタンにする。
+   - **終了**: 開発機のサーバーを止める。
+   - **ブラウザで動く形にして公開する**: 下のデモを作り、[公開するサイトの形](#site)で公開する。
+
+ブラウザで動く形は、アプリを 1 つの phar にまとめ、PHP WebAssembly で利用者のブラウザの中で動かす。手順 1〜10 には入らない。データはそのブラウザに残り、`play/?reset` を開くと初めのデータに戻る。作り方と確かめ方は [`wasm-demo`](../../kata/wasm-demo.md) にある。
+
+- 使えるのは SQLite と一部の拡張だけである。外のサービスと、ブラウザの中に無いもの（cron、メール）は、デモで何に代えるかを既定で決め、最終報告に書く。
 - 報告には、デモとリセットの 2 つの URL を並べて書く。
-- どこかに公開する（GitHub Pages などに置く）のは、利用者に頼まれたときだけにする。公開するときは、[公開するサイトの形](#site)にする。
+- 公開する（GitHub Pages などに置く）のは、利用者が選んだときだけにする。
 
 <a id="site"></a>
 ### 公開するサイトの形
@@ -817,7 +854,7 @@ GitHub Pages などに公開するときは、次の 4 つの場所を持つサ�
 |---|---|---|
 | `/` | 何のアプリかの 1 段落と、ほかの 3 つ・ALPS の図・リポジトリへのリンク | `docs/index.md`（手書き、英語）を Jekyll で `index.html` にする |
 | `/play/` | ブラウザで動くデモ。隣に `/play/?reset` のリンクを置く | [`wasm-demo`](../../kata/wasm-demo.md) の `wasm/dist/` を写す |
-| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require-dev に入れ、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
+| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require に入れ（`src/` の `#[Alps]` がこのパッケージの属性なので、require-dev では、dev の依存を外した phar で要求が失敗する）、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
 | `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg alps.json` で作る |
 
 ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下に置く。Story Docs のページは、図を `../alps.html` で指す。
@@ -950,6 +987,7 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 | 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | `mock-check`（手順 4・5・10） | ALPS にある項目、遷移、入力欄が、すべて画面に出ているか。横にはみ出していないか | 並びと配置の良しあし。隠した項目や、画面によって違う項目が意図どおりか（一覧を読んで決める） |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
+| 手順 10 のテンプレートの `class` の検査 | テンプレートの `class` がすべて ALPS の id か、allowlist の名前か | 式で組み立てる `class` |
 | 手順 3 の、どの状態にも入っていない遷移の `comm` | アプリの外から入る遷移と、状態に入れ忘れた遷移の一覧 | どちらなのか（自分で見て決める） |
 | 手順 4 の `mock/api/` のキーの `comm`（画面のないアプリ） | 応答の見本のキーが、ALPS の id か決めた例外か | 一覧の配列の名前の綴り（例外として通す） |
 | 手順 5・6 の `php bin/gen-fake.php`・`php bin/gen-schemas.php` と `diff -r` | 生成物が再生成で変わらないか | |

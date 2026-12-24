@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3264a7448f3e56fa3ac8e384500a782a",
+    "content-hash": "60c179fd8211ffa289b7f9c89dadd1ad",
     "packages": [
         {
             "name": "aura/cli",
@@ -284,6 +284,78 @@
             "time": "2026-04-01T10:26:14+00:00"
         },
         {
+            "name": "bear/api-doc",
+            "version": "1.11.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bearsunday/BEAR.ApiDoc.git",
+                "reference": "f8d737aa40181b1b9f0644720239b7b8c66fd75f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.ApiDoc/zipball/f8d737aa40181b1b9f0644720239b7b8c66fd75f",
+                "reference": "f8d737aa40181b1b9f0644720239b7b8c66fd75f",
+                "shasum": ""
+            },
+            "require": {
+                "bear/app-meta": "^1.7",
+                "bear/package": "^1.9",
+                "bear/resource": "^1.16.2",
+                "bear/sunday": "^1.4",
+                "ext-dom": "*",
+                "ext-filter": "*",
+                "ext-json": "*",
+                "ext-libxml": "*",
+                "ext-simplexml": "*",
+                "koriym/app-state-diagram": "^0.11 ",
+                "koriym/psr4list": "^1.0.1",
+                "michelf/php-markdown": "^1.9.1 || ^2.0",
+                "php": "^8.2",
+                "phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
+                "ray/aop": "^2.10",
+                "ray/di": "^2.16",
+                "ray/input-query": "^1.0",
+                "rize/uri-template": "^0.3.3 || ^0.4"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.8.2",
+                "bear/aura-router-module": "^2.0.3",
+                "justinrainbow/json-schema": "^5.3 || ^6.0",
+                "koriym/attributes": "^1.0.5",
+                "phpunit/phpunit": "^11.0"
+            },
+            "bin": [
+                "bin/apidoc"
+            ],
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "BEAR\\ApiDoc\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Akihito Koriyama",
+                    "email": "akihito.koriyama@gmail.com"
+                }
+            ],
+            "support": {
+                "issues": "https://github.com/bearsunday/BEAR.ApiDoc/issues",
+                "source": "https://github.com/bearsunday/BEAR.ApiDoc/tree/1.11.0"
+            },
+            "time": "2026-06-03T02:59:18+00:00"
+        },
+        {
             "name": "bear/app-meta",
             "version": "1.14.0",
             "source": {
@@ -403,6 +475,62 @@
                 "source": "https://github.com/bearsunday/BEAR.Async/tree/0.3.0"
             },
             "time": "2026-05-13T13:10:05+00:00"
+        },
+        {
+            "name": "bear/cli",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bearsunday/BEAR.Cli.git",
+                "reference": "5bcac8b1f9f77c658ef6fc8a5a2109d2b0fab4f6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.Cli/zipball/5bcac8b1f9f77c658ef6fc8a5a2109d2b0fab4f6",
+                "reference": "5bcac8b1f9f77c658ef6fc8a5a2109d2b0fab4f6",
+                "shasum": ""
+            },
+            "require": {
+                "bear/app-meta": "^1.8",
+                "bear/package": "^1.10",
+                "bear/resource": "^1.23",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.8",
+                "phpunit/phpunit": "^9.6.21"
+            },
+            "bin": [
+                "bin/bear-cli-gen"
+            ],
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "BEAR\\Cli\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Akihito Koriyama",
+                    "email": "akihito.koriyama@gmail.com"
+                }
+            ],
+            "description": "Transform BEAR.Sunday resources into native CLI commands",
+            "support": {
+                "issues": "https://github.com/bearsunday/BEAR.Cli/issues",
+                "source": "https://github.com/bearsunday/BEAR.Cli/tree/1.0.0"
+            },
+            "time": "2025-11-28T15:32:37+00:00"
         },
         {
             "name": "bear/csrf",
@@ -1553,6 +1681,72 @@
             "published-time": "2026-11-27T15:41:12+00:00"
         },
         {
+            "name": "koriym/app-state-diagram",
+            "version": "0.11.12",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/alps-asd/app-state-diagram.git",
+                "reference": "5d1bb2a27dc17ff7774745031a17cea752a72fd3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/alps-asd/app-state-diagram/zipball/5d1bb2a27dc17ff7774745031a17cea752a72fd3",
+                "reference": "5d1bb2a27dc17ff7774745031a17cea752a72fd3",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-filter": "*",
+                "ext-json": "*",
+                "ext-libxml": "*",
+                "ext-simplexml": "*",
+                "koriym/data-file": "^1.0",
+                "michelf/php-markdown": "^1.9",
+                "php": "^8.1",
+                "seld/jsonlint": "^1.8"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.4",
+                "phpunit/phpunit": "^9.6.10",
+                "rector/rector": "^1.1"
+            },
+            "bin": [
+                "bin/asd"
+            ],
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "files": [
+                    "vendor-xml2json/xml2json.php"
+                ],
+                "psr-4": {
+                    "Koriym\\XmlLoader\\": "src-xml",
+                    "Koriym\\AppStateDiagram\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Akihito Koriyama",
+                    "email": "akihito.koriyama@gmail.com"
+                }
+            ],
+            "description": "An Application Diagram Generator",
+            "support": {
+                "issues": "https://github.com/alps-asd/app-state-diagram/issues",
+                "source": "https://github.com/alps-asd/app-state-diagram/tree/0.11.12"
+            },
+            "time": "2024-12-23T12:27:10+00:00"
+        },
+        {
             "name": "koriym/csv-entities",
             "version": "1.0.2",
             "source": {
@@ -1595,6 +1789,59 @@
                 "source": "https://github.com/koriym/Koriym.CsvEntities/tree/1.0.2"
             },
             "time": "2024-06-07T00:57:28+00:00"
+        },
+        {
+            "name": "koriym/data-file",
+            "version": "1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/koriym/Koriym.DataFile.git",
+                "reference": "917b7db5e4aacd2909c7579f396d4d77959129ad"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/koriym/Koriym.DataFile/zipball/917b7db5e4aacd2909c7579f396d4d77959129ad",
+                "reference": "917b7db5e4aacd2909c7579f396d4d77959129ad",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-libxml": "*",
+                "ext-simplexml": "*",
+                "php": "^7.2 || ^8.0"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.4",
+                "phpunit/phpunit": "^9.5"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": false
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Koriym\\DataFile\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Akihito Koriyama",
+                    "email": "akihito.koriyama@gmail.com"
+                }
+            ],
+            "description": "Load XML file with XSD validation",
+            "support": {
+                "issues": "https://github.com/koriym/Koriym.DataFile/issues",
+                "source": "https://github.com/koriym/Koriym.DataFile/tree/1.0.1"
+            },
+            "time": "2024-06-09T05:14:00+00:00"
         },
         {
             "name": "koriym/env-json",
@@ -2394,6 +2641,59 @@
             },
             "time": "2025-09-14T11:18:39+00:00",
             "published-time": "2025-09-14T11:32:17+00:00"
+        },
+        {
+            "name": "michelf/php-markdown",
+            "version": "1.9.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/michelf/php-markdown.git",
+                "reference": "5024d623c1a057dcd2d076d25b7d270a1d0d55f3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/michelf/php-markdown/zipball/5024d623c1a057dcd2d076d25b7d270a1d0d55f3",
+                "reference": "5024d623c1a057dcd2d076d25b7d270a1d0d55f3",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=5.3.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": ">=4.3 <5.8"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Michelf\\": "Michelf/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Michel Fortin",
+                    "email": "michel.fortin@michelf.ca",
+                    "homepage": "https://michelf.ca/",
+                    "role": "Developer"
+                },
+                {
+                    "name": "John Gruber",
+                    "homepage": "https://daringfireball.net/"
+                }
+            ],
+            "description": "PHP Markdown",
+            "homepage": "https://michelf.ca/projects/php-markdown/",
+            "keywords": [
+                "markdown"
+            ],
+            "support": {
+                "issues": "https://github.com/michelf/php-markdown/issues",
+                "source": "https://github.com/michelf/php-markdown/tree/1.9.1"
+            },
+            "time": "2021-11-24T02:52:38+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -4879,6 +5179,70 @@
             "published-time": "2026-05-23T06:13:49+00:00"
         },
         {
+            "name": "seld/jsonlint",
+            "version": "1.11.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Seldaek/jsonlint.git",
+                "reference": "1748aaf847fc731cfad7725aec413ee46f0cc3a2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Seldaek/jsonlint/zipball/1748aaf847fc731cfad7725aec413ee46f0cc3a2",
+                "reference": "1748aaf847fc731cfad7725aec413ee46f0cc3a2",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^5.3 || ^7.0 || ^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^1.11",
+                "phpunit/phpunit": "^4.8.35 || ^5.7 || ^6.0 || ^8.5.13"
+            },
+            "bin": [
+                "bin/jsonlint"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Seld\\JsonLint\\": "src/Seld/JsonLint/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jordi Boggiano",
+                    "email": "j.boggiano@seld.be",
+                    "homepage": "https://seld.be"
+                }
+            ],
+            "description": "JSON Linter",
+            "keywords": [
+                "json",
+                "linter",
+                "parser",
+                "validator"
+            ],
+            "support": {
+                "issues": "https://github.com/Seldaek/jsonlint/issues",
+                "source": "https://github.com/Seldaek/jsonlint/tree/1.11.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/Seldaek",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/seld/jsonlint",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2024-07-11T14:55:45+00:00"
+        },
+        {
             "name": "symfony/cache",
             "version": "v8.1.13",
             "source": {
@@ -5684,134 +6048,6 @@
             "time": "2026-02-04T10:18:12+00:00"
         },
         {
-            "name": "bear/api-doc",
-            "version": "1.11.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/bearsunday/BEAR.ApiDoc.git",
-                "reference": "f8d737aa40181b1b9f0644720239b7b8c66fd75f"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.ApiDoc/zipball/f8d737aa40181b1b9f0644720239b7b8c66fd75f",
-                "reference": "f8d737aa40181b1b9f0644720239b7b8c66fd75f",
-                "shasum": ""
-            },
-            "require": {
-                "bear/app-meta": "^1.7",
-                "bear/package": "^1.9",
-                "bear/resource": "^1.16.2",
-                "bear/sunday": "^1.4",
-                "ext-dom": "*",
-                "ext-filter": "*",
-                "ext-json": "*",
-                "ext-libxml": "*",
-                "ext-simplexml": "*",
-                "koriym/app-state-diagram": "^0.11 ",
-                "koriym/psr4list": "^1.0.1",
-                "michelf/php-markdown": "^1.9.1 || ^2.0",
-                "php": "^8.2",
-                "phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
-                "ray/aop": "^2.10",
-                "ray/di": "^2.16",
-                "ray/input-query": "^1.0",
-                "rize/uri-template": "^0.3.3 || ^0.4"
-            },
-            "require-dev": {
-                "bamarni/composer-bin-plugin": "^1.8.2",
-                "bear/aura-router-module": "^2.0.3",
-                "justinrainbow/json-schema": "^5.3 || ^6.0",
-                "koriym/attributes": "^1.0.5",
-                "phpunit/phpunit": "^11.0"
-            },
-            "bin": [
-                "bin/apidoc"
-            ],
-            "type": "library",
-            "extra": {
-                "bamarni-bin": {
-                    "bin-links": true,
-                    "forward-command": true
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "BEAR\\ApiDoc\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Akihito Koriyama",
-                    "email": "akihito.koriyama@gmail.com"
-                }
-            ],
-            "support": {
-                "issues": "https://github.com/bearsunday/BEAR.ApiDoc/issues",
-                "source": "https://github.com/bearsunday/BEAR.ApiDoc/tree/1.11.0"
-            },
-            "time": "2026-06-03T02:59:18+00:00"
-        },
-        {
-            "name": "bear/cli",
-            "version": "1.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/bearsunday/BEAR.Cli.git",
-                "reference": "5bcac8b1f9f77c658ef6fc8a5a2109d2b0fab4f6"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.Cli/zipball/5bcac8b1f9f77c658ef6fc8a5a2109d2b0fab4f6",
-                "reference": "5bcac8b1f9f77c658ef6fc8a5a2109d2b0fab4f6",
-                "shasum": ""
-            },
-            "require": {
-                "bear/app-meta": "^1.8",
-                "bear/package": "^1.10",
-                "bear/resource": "^1.23",
-                "php": "^8.2"
-            },
-            "require-dev": {
-                "bamarni/composer-bin-plugin": "^1.8",
-                "phpunit/phpunit": "^9.6.21"
-            },
-            "bin": [
-                "bin/bear-cli-gen"
-            ],
-            "type": "library",
-            "extra": {
-                "bamarni-bin": {
-                    "bin-links": true,
-                    "forward-command": true
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "BEAR\\Cli\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Akihito Koriyama",
-                    "email": "akihito.koriyama@gmail.com"
-                }
-            ],
-            "description": "Transform BEAR.Sunday resources into native CLI commands",
-            "support": {
-                "issues": "https://github.com/bearsunday/BEAR.Cli/issues",
-                "source": "https://github.com/bearsunday/BEAR.Cli/tree/1.0.0"
-            },
-            "time": "2025-11-28T15:32:37+00:00"
-        },
-        {
             "name": "bear/defer",
             "version": "0.1.0",
             "source": {
@@ -6387,125 +6623,6 @@
             "time": "2026-04-23T19:33:20+00:00"
         },
         {
-            "name": "koriym/app-state-diagram",
-            "version": "0.11.12",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/alps-asd/app-state-diagram.git",
-                "reference": "5d1bb2a27dc17ff7774745031a17cea752a72fd3"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/alps-asd/app-state-diagram/zipball/5d1bb2a27dc17ff7774745031a17cea752a72fd3",
-                "reference": "5d1bb2a27dc17ff7774745031a17cea752a72fd3",
-                "shasum": ""
-            },
-            "require": {
-                "ext-dom": "*",
-                "ext-filter": "*",
-                "ext-json": "*",
-                "ext-libxml": "*",
-                "ext-simplexml": "*",
-                "koriym/data-file": "^1.0",
-                "michelf/php-markdown": "^1.9",
-                "php": "^8.1",
-                "seld/jsonlint": "^1.8"
-            },
-            "require-dev": {
-                "bamarni/composer-bin-plugin": "^1.4",
-                "phpunit/phpunit": "^9.6.10",
-                "rector/rector": "^1.1"
-            },
-            "bin": [
-                "bin/asd"
-            ],
-            "type": "library",
-            "extra": {
-                "bamarni-bin": {
-                    "bin-links": true,
-                    "forward-command": true
-                }
-            },
-            "autoload": {
-                "files": [
-                    "vendor-xml2json/xml2json.php"
-                ],
-                "psr-4": {
-                    "Koriym\\XmlLoader\\": "src-xml",
-                    "Koriym\\AppStateDiagram\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Akihito Koriyama",
-                    "email": "akihito.koriyama@gmail.com"
-                }
-            ],
-            "description": "An Application Diagram Generator",
-            "support": {
-                "issues": "https://github.com/alps-asd/app-state-diagram/issues",
-                "source": "https://github.com/alps-asd/app-state-diagram/tree/0.11.12"
-            },
-            "time": "2024-12-23T12:27:10+00:00"
-        },
-        {
-            "name": "koriym/data-file",
-            "version": "1.0.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/koriym/Koriym.DataFile.git",
-                "reference": "917b7db5e4aacd2909c7579f396d4d77959129ad"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/koriym/Koriym.DataFile/zipball/917b7db5e4aacd2909c7579f396d4d77959129ad",
-                "reference": "917b7db5e4aacd2909c7579f396d4d77959129ad",
-                "shasum": ""
-            },
-            "require": {
-                "ext-dom": "*",
-                "ext-libxml": "*",
-                "ext-simplexml": "*",
-                "php": "^7.2 || ^8.0"
-            },
-            "require-dev": {
-                "bamarni/composer-bin-plugin": "^1.4",
-                "phpunit/phpunit": "^9.5"
-            },
-            "type": "library",
-            "extra": {
-                "bamarni-bin": {
-                    "bin-links": true,
-                    "forward-command": false
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Koriym\\DataFile\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Akihito Koriyama",
-                    "email": "akihito.koriyama@gmail.com"
-                }
-            ],
-            "description": "Load XML file with XSD validation",
-            "support": {
-                "issues": "https://github.com/koriym/Koriym.DataFile/issues",
-                "source": "https://github.com/koriym/Koriym.DataFile/tree/1.0.1"
-            },
-            "time": "2024-06-09T05:14:00+00:00"
-        },
-        {
             "name": "koriym/php-server",
             "version": "1.2.0",
             "source": {
@@ -6549,59 +6666,6 @@
             },
             "time": "2026-10-19T16:00:29+00:00",
             "published-time": "2026-10-19T16:02:50+00:00"
-        },
-        {
-            "name": "michelf/php-markdown",
-            "version": "1.9.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/michelf/php-markdown.git",
-                "reference": "5024d623c1a057dcd2d076d25b7d270a1d0d55f3"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/michelf/php-markdown/zipball/5024d623c1a057dcd2d076d25b7d270a1d0d55f3",
-                "reference": "5024d623c1a057dcd2d076d25b7d270a1d0d55f3",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=5.3.0"
-            },
-            "require-dev": {
-                "phpunit/phpunit": ">=4.3 <5.8"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Michelf\\": "Michelf/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "authors": [
-                {
-                    "name": "Michel Fortin",
-                    "email": "michel.fortin@michelf.ca",
-                    "homepage": "https://michelf.ca/",
-                    "role": "Developer"
-                },
-                {
-                    "name": "John Gruber",
-                    "homepage": "https://daringfireball.net/"
-                }
-            ],
-            "description": "PHP Markdown",
-            "homepage": "https://michelf.ca/projects/php-markdown/",
-            "keywords": [
-                "markdown"
-            ],
-            "support": {
-                "issues": "https://github.com/michelf/php-markdown/issues",
-                "source": "https://github.com/michelf/php-markdown/tree/1.9.1"
-            },
-            "time": "2021-11-24T02:52:38+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -9278,70 +9342,6 @@
                 }
             ],
             "time": "2023-02-07T11:34:05+00:00"
-        },
-        {
-            "name": "seld/jsonlint",
-            "version": "1.11.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Seldaek/jsonlint.git",
-                "reference": "1748aaf847fc731cfad7725aec413ee46f0cc3a2"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Seldaek/jsonlint/zipball/1748aaf847fc731cfad7725aec413ee46f0cc3a2",
-                "reference": "1748aaf847fc731cfad7725aec413ee46f0cc3a2",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^5.3 || ^7.0 || ^8.0"
-            },
-            "require-dev": {
-                "phpstan/phpstan": "^1.11",
-                "phpunit/phpunit": "^4.8.35 || ^5.7 || ^6.0 || ^8.5.13"
-            },
-            "bin": [
-                "bin/jsonlint"
-            ],
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Seld\\JsonLint\\": "src/Seld/JsonLint/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Jordi Boggiano",
-                    "email": "j.boggiano@seld.be",
-                    "homepage": "https://seld.be"
-                }
-            ],
-            "description": "JSON Linter",
-            "keywords": [
-                "json",
-                "linter",
-                "parser",
-                "validator"
-            ],
-            "support": {
-                "issues": "https://github.com/Seldaek/jsonlint/issues",
-                "source": "https://github.com/Seldaek/jsonlint/tree/1.11.0"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/Seldaek",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/seld/jsonlint",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2024-07-11T14:55:45+00:00"
         },
         {
             "name": "symfony/console",

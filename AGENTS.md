@@ -73,4 +73,5 @@
 
 - Use English commit messages.
 - Keep commits scoped to one logical phase.
+- Add a sample app under `examples/apps/` in at least two PRs: first the app and its CI workflow, then Pages and the Kata docs (`docs/`, `kata/`, the apps tables). CodeRabbit on GitHub reviews at most 100 files per PR; if the app's PR still has more reviewable files, split the app further. The paths listed under `path_filters` in `.coderabbit.yaml` are outside its reviews; generated files under `docs/`, such as `docs/openapi.json`, count toward the limit.
 - Do not add `codex`, `[codex]`, or other Codex branding to PR, issue, or commit titles.
