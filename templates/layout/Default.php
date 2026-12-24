@@ -22,6 +22,7 @@
       <li><a class="goAuthorList" href="/authorlist">Authors</a></li>
       <li><a class="goCategoryList" href="/categorylist">Categories</a></li>
       <li><a class="goTagList" href="/taglist">Tags</a></li>
+      <li><a class="goLogin" href="/login">Your account</a></li>
     </ul>
     <?php if ($user instanceof \BEAR\Kata\Service\Auth\AdminUserInterface): ?>
       <a class="goAdminIndex" href="/admin/index">Admin</a>

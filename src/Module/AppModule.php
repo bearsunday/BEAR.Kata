@@ -14,6 +14,8 @@ use BEAR\Kata\Provider\Auth0Provider;
 use BEAR\Kata\Provider\CommonMarkConverterProvider;
 use BEAR\Kata\Provider\CurrentUserProvider;
 use BEAR\Kata\Provider\GoogleProvider;
+use BEAR\Kata\Provider\HttpClientProvider;
+use BEAR\Kata\Provider\SocialClientsProvider;
 use BEAR\Kata\Service\ArticleWriter;
 use BEAR\Kata\Service\Auth\AdminGuard;
 use BEAR\Kata\Service\Auth\AdminUserInterface;
@@ -23,16 +25,23 @@ use BEAR\Kata\Service\Auth\AuthorIdentityResolver;
 use BEAR\Kata\Service\Auth\AuthSessionInterface;
 use BEAR\Kata\Service\Auth\GoogleAuthProvider;
 use BEAR\Kata\Service\Auth\NativeAuthSession;
+use BEAR\Kata\Service\Auth\PhpSession;
 use BEAR\Kata\Service\Auth\RequestScheme;
 use BEAR\Kata\Service\Auth\UserInterface;
 use BEAR\Kata\Service\CommonMarkRenderer;
 use BEAR\Kata\Service\MarkdownRendererInterface;
+use BEAR\Kata\Service\SocialLogin\MemberGuard;
+use BEAR\Kata\Service\SocialLogin\MemberRegistrar;
+use BEAR\Kata\Service\SocialLogin\MemberSessionInterface;
+use BEAR\Kata\Service\SocialLogin\NativeMemberSession;
+use BEAR\Kata\Service\SocialLogin\SocialClients;
 use BEAR\Kata\Service\UtcDateTime;
 use BEAR\Package\AbstractAppModule;
 use BEAR\Package\PackageModule;
 use BEAR\Resource\JsonSchemaRequestExceptionHandlerInterface;
 use BEAR\Resource\Module\JsonSchemaModule;
 use DateTimeZone;
+use GuzzleHttp\ClientInterface;
 use Koriym\EnvJson\EnvJson;
 use League\CommonMark\CommonMarkConverter;
 use League\OAuth2\Client\Provider\Google;
@@ -115,11 +124,18 @@ final class AppModule extends AbstractAppModule
         $this->bind(AuthInterface::class)->to(
             $authProvider === 'auth0' ? Auth0AuthProvider::class : GoogleAuthProvider::class,
         )->in(Scope::SINGLETON);
+        $this->bind(PhpSession::class)->in(Scope::SINGLETON);
         $this->bind(AuthSessionInterface::class)->to(NativeAuthSession::class)->in(Scope::SINGLETON);
         $this->bind(AuthorIdentityResolver::class);
         $this->bind(UserInterface::class)->toProvider(CurrentUserProvider::class);
         $this->bind(AdminUserInterface::class)->toProvider(AdminUserProvider::class);
         $this->bind(AdminGuard::class);
+
+        $this->bind(ClientInterface::class)->toProvider(HttpClientProvider::class)->in(Scope::SINGLETON);
+        $this->bind(SocialClients::class)->toProvider(SocialClientsProvider::class)->in(Scope::SINGLETON);
+        $this->bind(MemberSessionInterface::class)->to(NativeMemberSession::class)->in(Scope::SINGLETON);
+        $this->bind(MemberRegistrar::class)->in(Scope::SINGLETON);
+        $this->bind(MemberGuard::class);
 
         // Cross-origin defence for unsafe Page/Admin verbs: the synchroniser-token gate
         // (#[CsrfToken]) is always on; the same-origin gate (#[SameOrigin]) needs an origin to

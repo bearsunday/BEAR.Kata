@@ -48,6 +48,7 @@ final class GoogleAuthProvider implements AuthInterface
             name: (string) $user->getName(),
             provider: 'google',
             subject: (string) $user->getId(),
+            emailTrusted: $user->isEmailTrustworthy(),
         );
     }
 }

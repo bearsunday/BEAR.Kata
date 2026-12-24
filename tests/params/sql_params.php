@@ -75,6 +75,13 @@ return [
     ],
     'auth_identity_by_provider_subject.sql' => ['provider' => 'google', 'subject' => 'fake-user-1'],
 
+    // members ----------------------------------------------------------
+    'member_add.sql' => ['id' => 'smoke-member', 'name' => 'Smoke'],
+    'member_by_identity.sql' => ['provider' => 'google', 'subject' => 'returning-reader'],
+    'member_identity_add.sql' => ['provider' => 'facebook', 'subject' => 'smoke-subject', 'memberId' => 'member-1'],
+    'member_identity_list_by_member.sql' => ['memberId' => 'member-1'],
+    'member_item.sql' => ['id' => 'member-1'],
+
     // categories -------------------------------------------------------
     'category_add.sql' => ['slug' => 'smoke', 'name' => 'Smoke', 'description' => null, 'parentId' => null],
     'category_by_slug.sql' => ['slug' => 'technology'],

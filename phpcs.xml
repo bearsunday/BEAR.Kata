@@ -82,6 +82,8 @@
                 <element value="Visitor"/>
                 <element value="AdminUser"/>
                 <element value="AuthenticatedUser"/>
+                <element value="SocialIdentity"/>
+                <element value="LoginAttempt"/>
             </property>
         </properties>
     </rule>

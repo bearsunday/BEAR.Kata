@@ -36,6 +36,7 @@ final class FakeAuthProvider implements AuthInterface
             name: $this->name,
             provider: $this->provider,
             subject: $this->userId,
+            emailTrusted: true,
         );
     }
 }
