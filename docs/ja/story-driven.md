@@ -728,7 +728,12 @@ php <<'PHP'
 <?php
 $names = [];
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator('templates', FilesystemIterator::SKIP_DOTS)) as $file) {
-    preg_match_all('/(?<!\S)class\s*=\s*(?|"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))/i', file_get_contents($file->getPathname()), $matches);
+    $template = file_get_contents($file->getPathname());
+    if ($template === false) {
+        exit(1);
+    }
+
+    preg_match_all('/(?<!\S)class\s*=\s*(?|"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))/i', $template, $matches);
     array_push($names, ...preg_split('/\s+/', implode(' ', $matches[1]), -1, PREG_SPLIT_NO_EMPTY));
 }
 $ids = array_column(json_decode(file_get_contents('alps.json'), true, flags: JSON_THROW_ON_ERROR)['alps']['descriptor'], 'id');
