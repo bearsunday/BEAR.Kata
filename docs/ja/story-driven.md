@@ -339,7 +339,7 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 
    開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。渡す版の写しを `var/tmp/alps.shared.json` に取り、URL はその写しから作る。返ってきた URL は、`#profile=` のあとを戻して、写しとの差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
    ```bash
-   mkdir -p var/tmp && cp alps.json var/tmp/alps.shared.json
+   mkdir -p var/tmp && cp alps.json var/tmp/alps.shared.json &&
    php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("var/tmp/alps.shared.json"), 9)), "+/", "-_"), "="), "\n";'
    php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff var/tmp/alps.shared.json -
    ```
@@ -724,9 +724,21 @@ composer story:docs                    # Generated 18 files in .../docs/stories
 テンプレートの `class` が、ALPS の id だけであることを確かめる。手順 4 の `comm` は `mock/` しか見ないので、テンプレートを書くときに足した名前は、ここで初めて見つかる。
 
 ```bash
-tclasses() { find templates -type f -exec perl -0777 -ne 'while (/(?:^|\s)class\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27)/g) { print "$_\n" for grep { length } split /\s+/, $1 // $2 }' {} + | sort -u; }
-comm -23 <(tclasses) <(jq -r '.alps.descriptor[].id' alps.json | sort -u)   # allowlist に置いた名前のほかは出力なし
+php <<'PHP'
+<?php
+$names = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator('templates', FilesystemIterator::SKIP_DOTS)) as $file) {
+    preg_match_all('/(?<!\S)class\s*=\s*(?|"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))/i', file_get_contents($file->getPathname()), $matches);
+    array_push($names, ...preg_split('/\s+/', implode(' ', $matches[1]), -1, PREG_SPLIT_NO_EMPTY));
+}
+$ids = array_column(json_decode(file_get_contents('alps.json'), true, flags: JSON_THROW_ON_ERROR)['alps']['descriptor'], 'id');
+foreach (array_diff(array_unique($names), $ids) as $name) {
+    echo $name, "\n";
+}
+PHP
 ```
+
+allowlist に置いた名前のほかは、何も出ず、終了コードが 0 であること。
 
 出た名前が画面に出る意味（項目、空の一覧の文、入力の誤りの文）なら、ALPS に足し、`mock/` の `class` にも足して（→ 手順 3、手順 4）、最終報告に書く。ストーリーの外の画面（試用のサインインなど）の名前は ALPS に入れず、[`alps-reference-integrity`](../../kata/alps-reference-integrity.md) のテストに、テンプレートの `class` の allowlist（名前と、それを使うテンプレート）を設けて、理由と一緒に置く。`#[Alps]` の allowlist とは分ける。各行について、その名前が ALPS にまだ無く、書いたテンプレートでだけ使われていることも、テストで確かめる（使われなくなった行や、ほかのテンプレートに広がった名前で落ちる）。出てよいのは、この allowlist の名前だけである。
 
