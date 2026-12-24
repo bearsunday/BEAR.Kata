@@ -335,12 +335,13 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    - 利用者には「Preview で開きます。変えたいところがあれば、F8 で編集に切り替えて直し、Save を押してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。
    - 保存されると、`var/tmp/asd-edit.log` に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
    - 利用者の返事（承認か直し）が来るまで止めない。止めると URL は開けなくなる。返事が来たら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
-   - 開けないと言われたら、確かめた URL と同じかを聞き、それでも開けなければ、下の Share URL の形に切り替える。
+   - 開けないと言われたら、確かめた URL と同じかを聞き、それでも開けなければ、`kill "$(cat var/tmp/asd-edit.pid)"` でエディタを止めてから、下の Share URL の形に切り替える。止める前に保存された直しは、`alps.json` に残っている。
 
-   開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。返ってきた URL は、`#profile=` のあとを戻して `alps.json` との差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
+   開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。渡す版の写しを `var/tmp/alps.shared.json` に取り、URL はその写しから作る。返ってきた URL は、`#profile=` のあとを戻して、写しとの差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
    ```bash
-   php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("alps.json"), 9)), "+/", "-_"), "="), "\n";'
-   php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff alps.json -
+   mkdir -p var/tmp && cp alps.json var/tmp/alps.shared.json
+   php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("var/tmp/alps.shared.json"), 9)), "+/", "-_"), "="), "\n";'
+   php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff var/tmp/alps.shared.json -
    ```
 
    ALPS が分からない利用者には、エディタを渡さない。直したいことを言葉で聞き、エージェントが `alps.json` を直して、上と同じく `kata.md` も直す。
