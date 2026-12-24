@@ -124,7 +124,7 @@ final class SocialLoginSqliteTest extends AbstractSqliteTestCase
             {
                 $this->bind(CsrfTokenInterface::class)->to(FakeCsrfToken::class);
                 $this->bind(RequestTokenInterface::class)->to(FakeRequestToken::class);
-                $this->bind(SocialClients::class)->toProvider(FakeSocialClientsProvider::class);
+                $this->bind(SocialClients::class)->toProvider(FakeSocialClientsProvider::class)->in(Scope::SINGLETON);
                 $this->bind(MemberSessionInterface::class)->to(FakeMemberSession::class)->in(Scope::SINGLETON);
                 if ($this->members === null) {
                     return;

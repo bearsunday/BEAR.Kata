@@ -45,6 +45,7 @@ final readonly class NativeMemberSession implements MemberSessionInterface
             'state' => $state,
             'provider' => $attempt->provider->value,
             'linkTo' => $attempt->linkTo,
+            'codeVerifier' => $attempt->codeVerifier,
         ];
 
         return $state;
@@ -66,8 +67,12 @@ final readonly class NativeMemberSession implements MemberSessionInterface
 
         $provider = is_string($attempt['provider'] ?? null) ? SocialProvider::tryFrom($attempt['provider']) : null;
         $linkTo = $attempt['linkTo'] ?? null;
+        $codeVerifier = $attempt['codeVerifier'] ?? null;
+        if ($provider === null || ! is_string($codeVerifier)) {
+            return null;
+        }
 
-        return $provider === null ? null : new LoginAttempt($provider, is_string($linkTo) ? $linkTo : null);
+        return new LoginAttempt($provider, is_string($linkTo) ? $linkTo : null, $codeVerifier);
     }
 
     #[Override]
@@ -75,7 +80,6 @@ final readonly class NativeMemberSession implements MemberSessionInterface
     {
         $this->session->start();
         $this->session->rotate();
-        unset($_SESSION[self::ATTEMPT]);
         $_SESSION[self::MEMBER_ID] = $memberId;
     }
 

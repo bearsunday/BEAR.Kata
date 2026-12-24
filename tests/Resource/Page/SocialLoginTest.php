@@ -9,7 +9,10 @@ use BEAR\Kata\Fake\FakeMemberSession;
 use BEAR\Kata\Fake\FakeSocialClient;
 use BEAR\Kata\Fake\FakeSqlQuery;
 use BEAR\Kata\Injector;
+use BEAR\Kata\Service\SocialLogin\LoginAttempt;
+use BEAR\Kata\Service\SocialLogin\MemberSessionInterface;
 use BEAR\Kata\Service\SocialLogin\SocialClients;
+use BEAR\Kata\Service\SocialLogin\SocialProvider;
 use BEAR\Resource\Exception\ParameterException;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
@@ -24,6 +27,7 @@ final class SocialLoginTest extends TestCase
 {
     private ResourceInterface $resource;
     private FakeSqlQuery $sql;
+    private MemberSessionInterface $session;
 
     protected function setUp(): void
     {
@@ -170,6 +174,28 @@ final class SocialLoginTest extends TestCase
         $this->assertSame($newMember, $this->memberId());
     }
 
+    /** @return array<string, array{string|null}> */
+    public static function sessionsOfOthers(): array
+    {
+        return ['nobody' => [null], 'another member' => ['member-2']];
+    }
+
+    #[DataProvider('sessionsOfOthers')]
+    public function testLinkStartedByAnotherMemberIsRefused(string|null $current): void
+    {
+        if ($current !== null) {
+            $this->session->login($current);
+        }
+
+        $this->session->issueState(LoginAttempt::start(SocialProvider::Facebook, 'member-1'));
+
+        $callback = $this->returnFromProvider('new-person');
+
+        $this->assertSame(401, $callback->code);
+        $this->assertStringContainsString('Log in again', $callback->toString());
+        $this->assertSame([], $this->writes());
+    }
+
     public function testProviderAlreadyAddedIsNotAddedAgain(): void
     {
         $this->login('google', 'returning-reader');
@@ -193,6 +219,7 @@ final class SocialLoginTest extends TestCase
         $sql = $injector->getInstance(SqlQueryInterface::class);
         $this->assertInstanceOf(FakeSqlQuery::class, $sql);
         $this->sql = $sql;
+        $this->session = $injector->getInstance(MemberSessionInterface::class);
     }
 
     private function login(string $provider, string $person): void

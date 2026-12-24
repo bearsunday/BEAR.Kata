@@ -26,7 +26,7 @@
 | 2 | `POST /login` | stateを発行し、選ばれたサービスへ303 |
 | 3 | `GET /login-callback` | stateを確かめ、codeを本人の情報に換え、会員としてログインさせて `/account` へ303 |
 | 4 | `POST /account` | ログイン中の会員に、別のサービスを追加する。2と同じ手順で始まり、3に戻る |
-| 5 | `POST /logout` | sessionを破棄する |
+| 5 | `POST /logout` | sessionを破棄する。同じブラウザの管理画面のログインも終わる |
 
 ### 本人の情報にemailを入れない
 
@@ -49,7 +49,7 @@ emailが要るアプリ（通知を送るなど）は、会員のプロフィー
 
 ### 初回は会員を作り、2回目からは見つける
 
-会員とidentityは1つのトランザクションで書く。同じ人の初回ログインが同時に2つ来ても、`(provider, subject)` の主キーが片方を止める。止められた側は、先に登録された会員を読み直す:
+会員とidentityは1つのトランザクションで書く。`#[Transactional]` が効くように、`MemberRegistrar` は `final` にせず、`register()` は `public` にする。同じ人の初回ログインが同時に2つ来ても、`(provider, subject)` の主キーが片方を止める。止められた側は、先に登録された会員を読み直す:
 
 ```php
 public function signIn(SocialIdentity $identity): Member
@@ -74,7 +74,7 @@ public function signIn(SocialIdentity $identity): Member
 
 ### stateに「何のためのログインか」を結び付ける
 
-sessionには、stateと一緒に、選んだサービスと「誰に追加するか」を置く。callbackはURLのパラメータからではなく、このsessionからサービスを知る:
+sessionには、stateと一緒に、選んだサービス、「誰に追加するか」、PKCEのverifierを置く。callbackはURLのパラメータからではなく、このsessionからサービスを知る:
 
 ```php
 /** `$linkTo` is the member who adds the provider, or null for a login. */
@@ -83,18 +83,32 @@ final readonly class LoginAttempt
     public function __construct(
         public SocialProvider $provider,
         public string|null $linkTo,
+        public string $codeVerifier,
     ) {
+    }
+
+    public static function start(SocialProvider $provider, string|null $linkTo): self
+    {
+        return new self($provider, $linkTo, bin2hex(random_bytes(32)));
     }
 }
 ```
 
-`consumeState()` は1回しか使えず、`login()` と `logout()` は待っている `LoginAttempt` を捨てる。追加の途中でログアウトして別の人がログインしても、前の人の会員に結び付かない。
+`consumeState()` は1回しか使えない。
+
+サービスへ送るURLに載せるのはverifierのハッシュだけで、verifierそのものはcodeと一緒にサーバーから送る。サービスは、codeを求めたのと同じsessionから来たかを確かめられる。盗んだcodeを自分のsessionのcallbackに差し込んでも、その人としてログインできない（[RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1) は、秘密を持つサーバーにもPKCEを推奨している）。
 
 ### サービスの追加は本人だけができる
 
-ログイン中の会員が `POST /account` から始めたときだけ結び付ける。すでに別の会員のものなら409で、移さない:
+ログイン中の会員が `POST /account` から始めたときだけ結び付ける。callbackでは、始めた会員が今もログインしているかを確かめる。追加の途中でログアウトして別の人がログインしても、前の人の会員に結び付かない。すでに別の会員のものなら409で、移さない:
 
 ```php
+if ($attempt->linkTo !== null && $attempt->linkTo !== $this->session->memberId()) {
+    return $this->refuse(Code::UNAUTHORIZED, 'Log in again to add an account.');
+}
+
+// ... サービスに本人を確かめる
+
 if ($attempt->linkTo === null) {
     $this->session->login($this->registrar->signIn($identity)->id);
 } elseif (! $this->registrar->link($attempt->linkTo, $identity)) {
@@ -123,7 +137,11 @@ SocialProvider::Facebook => [
 ],
 ```
 
-`<PROVIDER>_CLIENT_ID` と `<PROVIDER>_CLIENT_SECRET` がそろったサービスだけがログイン画面に出る。
+戻り先のURLは全サービスで共通で、`SOCIAL_LOGIN_REDIRECT_URI` に置く。空ならどのサービスも出ない。そのうえで、`<PROVIDER>_CLIENT_ID` と `<PROVIDER>_CLIENT_SECRET` がそろったサービスだけがログイン画面に出る。`GOOGLE_CLIENT_ID` は管理画面のログインと共用なので、Googleの管理画面には両方のコールバックURLを登録する。
+
+FacebookのURLには版（`v27.0`）が入る。版には期限があるので、[変更履歴](https://developers.facebook.com/docs/graph-api/changelog)を見て上げる。
+
+PKCEはどちらのサービスにも送る。ただしFacebookの[公式の説明](https://developers.facebook.com/documentation/facebook-login/guides/advanced/oidc-token)は `openid` を使うログイン向けで、「テスト中」とある。`public_profile` だけのログインでverifierが検証されるかは確かめていない。
 
 ### ほかのサービスを足すとき
 
@@ -133,7 +151,7 @@ SocialProvider::Facebook => [
 |---|---|---|---|---|
 | LINE | `https://access.line.me/oauth2/v2.1/authorize` / `https://api.line.me/oauth2/v2.1/token` / `https://api.line.me/oauth2/v2.1/userinfo` | `openid profile` | `sub` | 設定だけ |
 | GitHub | `https://github.com/login/oauth/authorize` / `https://github.com/login/oauth/access_token` / `https://api.github.com/user` | 不要 | `id`（整数） | 設定だけ。`name` は空のことがあるので、`login` を代わりに使うなら `OAuthSocialClient` に手を入れる |
-| X | `https://x.com/i/oauth2/authorize` / `https://api.x.com/2/oauth2/token` / `https://api.x.com/2/users/me` | `tweet.read users.read` | `data` の中の `id` | PKCE（verifierをsessionに置く）、tokenの要求のBasic認証、入れ子の読み取り。APIの利用は従量課金 |
+| X | `https://x.com/i/oauth2/authorize` / `https://api.x.com/2/oauth2/token` / `https://api.x.com/2/users/me` | `tweet.read users.read` | `data` の中の `id` | tokenの要求のBasic認証、入れ子の読み取り。APIの利用は従量課金 |
 | Apple | `https://appleid.apple.com/auth/authorize` / `https://appleid.apple.com/auth/token` / なし | 付けない | ID tokenの `sub` | 専用の `SocialClientInterface` の実装 |
 
 設定だけで足りるサービスは、`SocialProvider` に1行、`SocialClientsProvider` の2つの `match` に1つずつ足す。`match` は足し忘れを静的解析が見つける。
@@ -141,7 +159,7 @@ SocialProvider::Facebook => [
 Appleが違う点:
 
 - `client_secret` は固定の文字列ではなく、Appleから受け取った秘密鍵で署名したJWT（ES256）。期限があるので作り直す。
-- 本人の情報を返すURLが無い。tokenの応答のID tokenを、Appleの公開鍵による署名、`iss`、`aud`、`exp` で検証して読む。
+- 本人の情報を返すURLが無い。tokenの応答のID tokenを、Appleの公開鍵による署名、`iss`、`aud`、`exp`、`nonce` で検証して読む。Appleの公開情報にPKCEの対応は無く、codeの差し込みは `nonce` で防ぐ。値は `codeVerifier` のハッシュから作れる。
 - 名前やemailのscopeを付けると、callbackがよそのサイトからのPOST（`form_post`）になる。`SameSite=Lax` のsession cookieが届かず、stateを確かめられない。scopeを付けなければGETで戻せるが、名前は届かないので、利用者に入力してもらう。
 - 戻り先のURLに `localhost` とIPアドレスを使えない。手元で試すにはHTTPSのドメインが要る。
 
@@ -163,7 +181,7 @@ Appleが違う点:
 - [ ] 使うのは誰でもか、登録済みの人だけか。後者なら [`admin-session-login`](./admin-session-login.md) を使うと決めたか。
 - [ ] 会員の鍵を `(provider, subject)` だけにし、emailの一致では結び付けないと決めたか。
 - [ ] 会員とidentityを1つのトランザクションで書き、同時の初回ログインは主キーで止めて読み直すと理解したか。
-- [ ] ログインと追加をどちらもPOSTで始め、stateにサービスと追加先の会員を結び付けると決めたか。
+- [ ] ログインと追加をどちらもPOSTで始め、stateにサービス、追加先の会員、PKCEのverifierを結び付けると決めたか。
 - [ ] サービスとの通信に時間の上限を付けたか（Guzzleの既定は無制限）。
 
 ## Source
@@ -190,7 +208,7 @@ Appleが違う点:
 
 ## Key points
 
-本人の情報の型にemailを入れず、会員の鍵を `(provider, subject)` だけにする。初回は会員とidentityを1つのトランザクションで作り、同時の登録は主キーで止めて読み直す。stateには、選んだサービスと追加先の会員を結び付け、1回だけ使う。サービスの違いは設定で表し、手順が違うものだけ `SocialClientInterface` を実装する。サービスの失敗は `SocialLoginFailedException` にまとめ、理由はログに、利用者には決まった文だけを返す。
+本人の情報の型にemailを入れず、会員の鍵を `(provider, subject)` だけにする。初回は会員とidentityを1つのトランザクションで作り、同時の登録は主キーで止めて読み直す。stateには、選んだサービス、追加先の会員、PKCEのverifierを結び付け、1回だけ使う。サービスの違いは設定で表し、手順が違うものだけ `SocialClientInterface` を実装する。サービスの失敗は `SocialLoginFailedException` にまとめ、理由はログに、利用者には決まった文だけを返す。
 
 ## Do not
 
@@ -205,7 +223,8 @@ Appleが違う点:
 - [ ] 初回のログインで会員とidentityが1つずつ増え、2回目は増えない — `SocialLoginTest` 相当で green。
 - [ ] 違うstate、使用済みのstate、codeなし、サービスに断られたcodeが401になり、誰もログインしない — 同テストで green。
 - [ ] ログイン中の会員がサービスを追加でき、どちらからでも同じ会員になる。他人のidentityは409で動かない — 同テストで green。
-- [ ] 追加の途中でログアウトか別のログインをすると、待っていた追加が無効になる — `NativeMemberSessionTest` 相当で green。
+- [ ] 追加を始めた会員がログインしていないcallbackは401になり、何も書かれない — `SocialLoginTest` 相当で green。
+- [ ] 認可URLに `code_challenge`、tokenの要求に `code_verifier` が載る — `SocialClientsProviderTest` 相当で green。
 - [ ] 同時の初回ログインで会員が1人だけできる — `SocialLoginSqliteTest` 相当で green。
 - [ ] `grep -rni email src/Service/SocialLogin` が0件。
 

@@ -44,7 +44,11 @@ class Account extends ResourceObject
         return $this;
     }
 
-    /** Adds one more way to log in to the member who is logged in now. */
+    /**
+     * Adds one more way to log in to the member who is logged in now.
+     *
+     * @SuppressWarnings("PHPMD.StaticAccess") named constructor
+     */
     #[SameOrigin]
     #[CsrfToken]
     public function onPost(SocialProvider $provider): static
@@ -59,9 +63,10 @@ class Account extends ResourceObject
             return $this;
         }
 
-        $state = $this->session->issueState(new LoginAttempt($provider, $member->id));
+        $attempt = LoginAttempt::start($provider, $member->id);
+        $state = $this->session->issueState($attempt);
         $this->code = StatusCode::SEE_OTHER;
-        $this->headers[ResponseHeader::LOCATION] = $client->authorizationUrl($state);
+        $this->headers[ResponseHeader::LOCATION] = $client->authorizationUrl($state, $attempt->codeVerifier);
         $this->body = [];
 
         return $this;

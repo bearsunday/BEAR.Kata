@@ -43,6 +43,7 @@ class Login extends ResourceObject
         return $this;
     }
 
+    /** @SuppressWarnings("PHPMD.StaticAccess") named constructor */
     #[SameOrigin]
     #[CsrfToken]
     public function onPost(SocialProvider $provider): static
@@ -55,9 +56,10 @@ class Login extends ResourceObject
             return $this;
         }
 
-        $state = $this->session->issueState(new LoginAttempt($provider, null));
+        $attempt = LoginAttempt::start($provider, null);
+        $state = $this->session->issueState($attempt);
         $this->code = StatusCode::SEE_OTHER;
-        $this->headers[ResponseHeader::LOCATION] = $client->authorizationUrl($state);
+        $this->headers[ResponseHeader::LOCATION] = $client->authorizationUrl($state, $attempt->codeVerifier);
         $this->body = [];
 
         return $this;

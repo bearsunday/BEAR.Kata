@@ -34,8 +34,12 @@ class LoginCallback extends ResourceObject
             return $this->refuse(Code::UNAUTHORIZED, 'The login was cancelled or has expired.');
         }
 
+        if ($attempt->linkTo !== null && $attempt->linkTo !== $this->session->memberId()) {
+            return $this->refuse(Code::UNAUTHORIZED, 'Log in again to add an account.');
+        }
+
         try {
-            $identity = $client->identity($code);
+            $identity = $client->identity($code, $attempt->codeVerifier);
         } catch (SocialLoginFailedException $e) {
             $this->logger->warning('Social login failed: ' . $e->getMessage());
 

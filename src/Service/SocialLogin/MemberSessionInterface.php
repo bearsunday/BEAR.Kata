@@ -10,7 +10,7 @@ interface MemberSessionInterface
 
     public function issueState(LoginAttempt $attempt): string;
 
-    /** The attempt `$state` was issued for. It works once, and not after another login or logout. */
+    /** The attempt `$state` was issued for. It works once. */
     public function consumeState(string $state): LoginAttempt|null;
 
     public function login(string $memberId): void;

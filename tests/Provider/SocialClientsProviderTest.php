@@ -32,6 +32,10 @@ final class SocialClientsProviderTest extends TestCase
 {
     private const string REDIRECT_URI = 'https://kata.example.com/login-callback';
 
+    /** The pair in RFC 7636, Appendix B. */
+    private const string CODE_VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+    private const string CODE_CHALLENGE = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
+
     private const array ENV = [
         'SOCIAL_LOGIN_REDIRECT_URI' => self::REDIRECT_URI,
         'GOOGLE_CLIENT_ID' => 'google-id',
@@ -99,13 +103,19 @@ final class SocialClientsProviderTest extends TestCase
     ): void {
         $client = $this->client($provider, $this->json(200, ['access_token' => 'token-1']), $this->json(200, $profile));
 
-        parse_str((string) parse_url($client->authorizationUrl('state-1'), PHP_URL_QUERY), $query);
+        parse_str((string) parse_url($client->authorizationUrl('state-1', self::CODE_VERIFIER), PHP_URL_QUERY), $query);
         $this->assertEquals(
-            $authorization + ['response_type' => 'code', 'state' => 'state-1', 'redirect_uri' => self::REDIRECT_URI],
+            $authorization + [
+                'response_type' => 'code',
+                'state' => 'state-1',
+                'redirect_uri' => self::REDIRECT_URI,
+                'code_challenge' => self::CODE_CHALLENGE,
+                'code_challenge_method' => 'S256',
+            ],
             $query,
         );
 
-        $identity = $client->identity('code-1');
+        $identity = $client->identity('code-1', self::CODE_VERIFIER);
 
         $this->assertSame($provider, $identity->provider);
         $this->assertSame($subject, $identity->subject);
@@ -113,6 +123,7 @@ final class SocialClientsProviderTest extends TestCase
         $this->assertSame($tokenUrl, (string) $this->history[0]['request']->getUri());
         parse_str((string) $this->history[0]['request']->getBody(), $exchange);
         $this->assertSame('code-1', $exchange['code']);
+        $this->assertSame(self::CODE_VERIFIER, $exchange['code_verifier']);
         $this->assertSame(self::REDIRECT_URI, $exchange['redirect_uri']);
         $this->assertSame($profileUrl, (string) $this->history[1]['request']->getUri());
         $this->assertSame('Bearer token-1', $this->history[1]['request']->getHeaderLine('Authorization'));
@@ -146,7 +157,7 @@ final class SocialClientsProviderTest extends TestCase
         $client = $this->client(SocialProvider::Facebook, ...$answers);
 
         $this->expectException(SocialLoginFailedException::class);
-        $client->identity('code-1');
+        $client->identity('code-1', self::CODE_VERIFIER);
     }
 
     public function testMissingNameIsAllowed(): void
@@ -157,7 +168,7 @@ final class SocialClientsProviderTest extends TestCase
             $this->json(200, ['id' => '2077']),
         );
 
-        $this->assertSame('', $client->identity('code-1')->name);
+        $this->assertSame('', $client->identity('code-1', self::CODE_VERIFIER)->name);
     }
 
     public function testProviderWithoutASecretIsNotOffered(): void
