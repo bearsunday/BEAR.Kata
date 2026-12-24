@@ -32,7 +32,7 @@ final class SocialLoginSqliteTest extends AbstractSqliteTestCase
         $this->login($resource, 'google', 'new-person');
 
         $this->assertSame(1, $this->countRows("SELECT COUNT(*) FROM members WHERE name = 'Name of new-person'"));
-        $this->assertSame('Name of new-person', $resource->get('page://self/account')->body['member']->name);
+        $this->assertSame('Name of new-person', $resource->get('page://self/account')->body['name']);
         $this->assertFalse($this->pdo->inTransaction());
     }
 
@@ -50,7 +50,7 @@ final class SocialLoginSqliteTest extends AbstractSqliteTestCase
 
         $this->login($resource, 'google', 'new-person');
 
-        $this->assertSame('winner', $resource->get('page://self/account')->body['member']->id);
+        $this->assertSame('winner', $resource->get('page://self/account')->body['id']);
         $this->assertSame(['member-1', 'winner'], $this->pdo->fetchCol('SELECT id FROM members ORDER BY id'));
         $this->assertFalse($this->pdo->inTransaction());
     }

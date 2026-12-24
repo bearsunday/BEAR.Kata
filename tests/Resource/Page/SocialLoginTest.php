@@ -235,7 +235,7 @@ final class SocialLoginTest extends TestCase
 
     private function memberId(): string
     {
-        return $this->resource->get('page://self/account')->body['member']->id;
+        return $this->resource->get('page://self/account')->body['id'];
     }
 
     /** @return list<string> */

@@ -26,6 +26,7 @@
 | 2 | `POST /login` | stateを発行し、選ばれたサービスへ303 |
 | 3 | `GET /login-callback` | stateを確かめ、codeを本人の情報に換え、会員としてログインさせて `/account` へ303 |
 | 4 | `POST /account` | ログイン中の会員に、別のサービスを追加する。2と同じ手順で始まり、3に戻る |
+| | `GET app://self/account` | ログイン中の会員の名前と、追加済みのサービス。`/account` はこれを読む |
 | 5 | `POST /logout` | sessionを破棄する。同じブラウザの管理画面のログインも終わる |
 
 ### 本人の情報にemailを入れない
@@ -118,6 +119,23 @@ if ($attempt->linkTo === null) {
 
 始める側は、GETのリンクではなく `#[SameOrigin]` + `#[CsrfToken]` を付けたPOSTにする。GETだと、よそのページがログイン中の会員に攻撃者のアカウントを追加させる足がかりになる。
 
+### 会員の情報はAppに置き、本人だけに返す
+
+`app://self/account` は会員のidを引数に取らず、sessionから決める。JSON APIから他人のidを渡されても、その人の情報は返らない。ページが自分で足すのは、フォームに出す「追加できるサービス」だけ（[Page reads App](../docs/conventions.md#reachability--page-reads-app)）:
+
+```php
+$account = $this->resource->get('app://self/account')->body;
+
+return $account + [
+    'linkable' => array_values(array_filter(
+        $this->clients->providers(),
+        static fn (SocialProvider $provider): bool => ! in_array($provider, $account['linked'], true),
+    )),
+];
+```
+
+`#[Embed]` で映さないのは、未ログインの例外が `EmbedException` に包まれ、401にならないため。
+
 ### サービスの違いは設定で表す
 
 GoogleとFacebookは同じクラス `OAuthSocialClient` で動く。違うのはURL、scope、本人を表す項目の名前だけ（[`SocialClientsProvider`](../src/Provider/SocialClientsProvider.php)）:
@@ -154,7 +172,7 @@ PKCEはどちらのサービスにも送る。ただしFacebookの[公式の説�
 | X | `https://x.com/i/oauth2/authorize` / `https://api.x.com/2/oauth2/token` / `https://api.x.com/2/users/me` | `tweet.read users.read` | `data` の中の `id` | tokenの要求のBasic認証、入れ子の読み取り。APIの利用は従量課金 |
 | Apple | `https://appleid.apple.com/auth/authorize` / `https://appleid.apple.com/auth/token` / なし | 付けない | ID tokenの `sub` | 専用の `SocialClientInterface` の実装 |
 
-設定だけで足りるサービスは、`SocialProvider` に1行、`SocialClientsProvider` の2つの `match` に1つずつ足す。`match` は足し忘れを静的解析が見つける。
+設定だけで足りるサービスは、`SocialProvider` に1行、`SocialClientsProvider` の2つの `match` に1つずつ、`account.json` の `linked` の `enum` に1つ足す。`match` は足し忘れを静的解析が見つける。
 
 Appleが違う点:
 
@@ -187,6 +205,7 @@ Appleが違う点:
 ## Source
 
 - [`src/Resource/Page/Login.php`](../src/Resource/Page/Login.php) / [`LoginCallback.php`](../src/Resource/Page/LoginCallback.php) / [`Account.php`](../src/Resource/Page/Account.php) / [`Logout.php`](../src/Resource/Page/Logout.php)
+- [`src/Resource/App/Account.php`](../src/Resource/App/Account.php) / [`var/json_schema/account.json`](../var/json_schema/account.json)
 - [`src/Service/SocialLogin/MemberRegistrar.php`](../src/Service/SocialLogin/MemberRegistrar.php)
 - [`src/Service/SocialLogin/OAuthSocialClient.php`](../src/Service/SocialLogin/OAuthSocialClient.php)
 - [`src/Service/SocialLogin/NativeMemberSession.php`](../src/Service/SocialLogin/NativeMemberSession.php)
@@ -198,6 +217,7 @@ Appleが違う点:
 ## Tests
 
 - [`tests/Resource/Page/SocialLoginTest.php`](../tests/Resource/Page/SocialLoginTest.php) — 登録、再ログイン、キャンセル、stateの使い回し、サービスの追加、他人のidentityの409
+- [`tests/Resource/App/AccountTest.php`](../tests/Resource/App/AccountTest.php) — 本人の情報だけが返り、未ログインなら会員のidを渡しても断る
 - [`tests/Provider/SocialClientsProviderTest.php`](../tests/Provider/SocialClientsProviderTest.php) — サービスごとのURLとパラメータ、応答の読み取り、失敗の応答（HTTPの応答だけを差し替える）
 - [`tests/Service/SocialLogin/NativeMemberSessionTest.php`](../tests/Service/SocialLogin/NativeMemberSessionTest.php) — 実際のPHP sessionでのstateと会員
 - [`tests/Smoke/SocialLoginSqliteTest.php`](../tests/Smoke/SocialLoginSqliteTest.php) — 実DBで、同時の初回ログインが会員を1人だけ作る
@@ -225,6 +245,7 @@ Appleが違う点:
 - [ ] ログイン中の会員がサービスを追加でき、どちらからでも同じ会員になる。他人のidentityは409で動かない — 同テストで green。
 - [ ] 追加を始めた会員がログインしていないcallbackは401になり、何も書かれない — `SocialLoginTest` 相当で green。
 - [ ] 認可URLに `code_challenge`、tokenの要求に `code_verifier` が載る — `SocialClientsProviderTest` 相当で green。
+- [ ] `app://self/account` は本人の情報だけを返し、保存できない応答になる — `AccountTest` 相当で green。
 - [ ] 同時の初回ログインで会員が1人だけできる — `SocialLoginSqliteTest` 相当で green。
 - [ ] `grep -rni email src/Service/SocialLogin` が0件。
 

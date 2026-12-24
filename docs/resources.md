@@ -121,6 +121,12 @@ author-owned articles.
 - POST — `name`, `email`, optional `bio`.
 - PUT `{id}`.
 
+## `app://self/account`
+
+- GET — the member who is logged in with a social account: `id`, `name`, and
+  `linked` (the services they can log in with). It takes no member id. Without
+  a member session it is a 401.
+
 ## `app://self/media`
 
 - GET `{id}`.

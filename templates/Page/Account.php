@@ -1,6 +1,6 @@
 <?php
 /**
- * @var \BEAR\Kata\Entity\Member $member
+ * @var string $name
  * @var list<\BEAR\Kata\Service\SocialLogin\SocialProvider> $linked
  * @var list<\BEAR\Kata\Service\SocialLogin\SocialProvider> $linkable
  */
@@ -11,7 +11,7 @@
 {{ setBlock('header') ~}}<h1 class="Account">Your account</h1>{{ endBlock() }}
 <main>
   <section class="Member">
-    <h2 class="name">{{h $member->name }}</h2>
+    <h2 class="name">{{h $name }}</h2>
     <p>You can log in with:</p>
     <ul class="linked">
       <?php foreach ($linked as $provider): ?>
