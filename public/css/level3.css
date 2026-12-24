@@ -309,6 +309,26 @@ body.public .role {
   color: var(--ink-muted);
 }
 
+body.public .SocialLogin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-5);
+}
+
+body.public .SocialLogin button {
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+body.public .SocialLogin button:hover { border-color: var(--accent); color: var(--accent); }
+
 /* 4. Public — index -------------------------------------------------- */
 /* The home page is just the article list. SiteNav above carries the
  * brand, so the page-level <header> collapses entirely and the list

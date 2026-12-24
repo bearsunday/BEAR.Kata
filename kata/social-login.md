@@ -1,0 +1,216 @@
+# `social-login`
+
+**GoogleやFacebookのアカウントで、誰でも会員登録とログインができる** · [← 索引に戻る](../index.md)
+
+- **Category:** HTML / Page
+- **Status:** `showcase`
+- **Aliases:** social login, social signup, Sign in with Google, Google login, Facebook login, LINE login, GitHub login, X login, Sign in with Apple, OpenID Connect, account linking, member registration, SocialProvider, SocialClientInterface, MemberRegistrar, ソーシャルログイン, 会員登録, 新規登録, アカウント連携, Googleでログイン
+- **Manual:** https://bearsunday.github.io/manuals/1.0/ja/security.html
+- **Use when:** 初めての人もソーシャルアカウントで登録して使い始められるようにしたい。ログイン画面に複数のサービスを並べたい。
+
+登録済みの人だけを通す管理画面のログインは [`admin-session-login`](./admin-session-login.md)。
+
+| | `admin-session-login` | `social-login` |
+|---|---|---|
+| 使う人 | 登録済みの著者 | 誰でも。初回に会員を作る |
+| サービス | 環境変数で1つ選ぶ | 並べて、利用者が選ぶ |
+| email | 初回だけ、既存の著者を探すのに使う | 受け取らない |
+
+## 例
+
+### 流れ
+
+| | Resource | すること |
+|---|---|---|
+| 1 | `GET /login` | 設定済みのサービスのボタンを並べる |
+| 2 | `POST /login` | stateを発行し、選ばれたサービスへ303 |
+| 3 | `GET /login-callback` | stateを確かめ、codeを本人の情報に換え、会員としてログインさせて `/account` へ303 |
+| 4 | `POST /account` | ログイン中の会員に、別のサービスを追加する。2と同じ手順で始まり、3に戻る |
+| 5 | `POST /logout` | sessionを破棄する |
+
+### 本人の情報にemailを入れない
+
+会員に結び付ける鍵は `(provider, subject)` だけ。型にemailが無いので、emailの一致で既存の会員に結び付けるコードは書けない:
+
+```php
+/** Who the provider says the person is. `$subject` never changes; `$name` may be empty. */
+final readonly class SocialIdentity
+{
+    public function __construct(
+        public SocialProvider $provider,
+        public string $subject,
+        public string $name,
+    ) {
+    }
+}
+```
+
+emailが要るアプリ（通知を送るなど）は、会員のプロフィールとして別に受け取り、確認する。ログインの鍵にはしない。
+
+### 初回は会員を作り、2回目からは見つける
+
+会員とidentityは1つのトランザクションで書く。同じ人の初回ログインが同時に2つ来ても、`(provider, subject)` の主キーが片方を止める。止められた側は、先に登録された会員を読み直す:
+
+```php
+public function signIn(SocialIdentity $identity): Member
+{
+    $member = $this->owner($identity);
+    if ($member !== null) {
+        return $member;
+    }
+
+    try {
+        return $this->register($identity);
+    } catch (RollbackException $e) {
+        // Two first logins at once: the primary key let only one through.
+        return $this->owner($identity) ?? throw $e;
+    }
+}
+```
+
+会員には自然キーが無いので、idはアプリが作る（`bin2hex(random_bytes(16))`）。書いたあとの読み直しにも同じidを使う。
+
+### stateに「何のためのログインか」を結び付ける
+
+sessionには、stateと一緒に、選んだサービスと「誰に追加するか」を置く。callbackはURLのパラメータからではなく、このsessionからサービスを知る:
+
+```php
+/** `$linkTo` is the member who adds the provider, or null for a login. */
+final readonly class LoginAttempt
+{
+    public function __construct(
+        public SocialProvider $provider,
+        public string|null $linkTo,
+    ) {
+    }
+}
+```
+
+`consumeState()` は1回しか使えず、`login()` と `logout()` は待っている `LoginAttempt` を捨てる。追加の途中でログアウトして別の人がログインしても、前の人の会員に結び付かない。
+
+### サービスの追加は本人だけができる
+
+ログイン中の会員が `POST /account` から始めたときだけ結び付ける。すでに別の会員のものなら409で、移さない:
+
+```php
+if ($attempt->linkTo === null) {
+    $this->session->login($this->registrar->signIn($identity)->id);
+} elseif (! $this->registrar->link($attempt->linkTo, $identity)) {
+    return $this->refuse(StatusCode::CONFLICT, 'That account already belongs to another member.');
+}
+```
+
+始める側は、GETのリンクではなく `#[SameOrigin]` + `#[CsrfToken]` を付けたPOSTにする。GETだと、よそのページがログイン中の会員に攻撃者のアカウントを追加させる足がかりになる。
+
+### サービスの違いは設定で表す
+
+GoogleとFacebookは同じクラス `OAuthSocialClient` で動く。違うのはURL、scope、本人を表す項目の名前だけ（[`SocialClientsProvider`](../src/Provider/SocialClientsProvider.php)）:
+
+```php
+SocialProvider::Google => [
+    'urlAuthorize' => 'https://accounts.google.com/o/oauth2/v2/auth',
+    'urlAccessToken' => 'https://oauth2.googleapis.com/token',
+    'urlResourceOwnerDetails' => 'https://openidconnect.googleapis.com/v1/userinfo',
+    'scopes' => 'openid profile',
+],
+SocialProvider::Facebook => [
+    'urlAuthorize' => 'https://www.facebook.com/v27.0/dialog/oauth',
+    'urlAccessToken' => 'https://graph.facebook.com/v27.0/oauth/access_token',
+    'urlResourceOwnerDetails' => 'https://graph.facebook.com/v27.0/me?fields=id,name',
+    'scopes' => 'public_profile',
+],
+```
+
+`<PROVIDER>_CLIENT_ID` と `<PROVIDER>_CLIENT_SECRET` がそろったサービスだけがログイン画面に出る。
+
+### ほかのサービスを足すとき
+
+ここから先はこのリポジトリに実装が無い。各サービスの公式資料で確かめた違いだけを書く。
+
+| サービス | URL（認可 / token / 本人の情報） | scope | 本人を表す項目 | 要る作業 |
+|---|---|---|---|---|
+| LINE | `https://access.line.me/oauth2/v2.1/authorize` / `https://api.line.me/oauth2/v2.1/token` / `https://api.line.me/oauth2/v2.1/userinfo` | `openid profile` | `sub` | 設定だけ |
+| GitHub | `https://github.com/login/oauth/authorize` / `https://github.com/login/oauth/access_token` / `https://api.github.com/user` | 不要 | `id`（整数） | 設定だけ。`name` は空のことがあるので、`login` を代わりに使うなら `OAuthSocialClient` に手を入れる |
+| X | `https://x.com/i/oauth2/authorize` / `https://api.x.com/2/oauth2/token` / `https://api.x.com/2/users/me` | `tweet.read users.read` | `data` の中の `id` | PKCE（verifierをsessionに置く）、tokenの要求のBasic認証、入れ子の読み取り。APIの利用は従量課金 |
+| Apple | `https://appleid.apple.com/auth/authorize` / `https://appleid.apple.com/auth/token` / なし | 付けない | ID tokenの `sub` | 専用の `SocialClientInterface` の実装 |
+
+設定だけで足りるサービスは、`SocialProvider` に1行、`SocialClientsProvider` の2つの `match` に1つずつ足す。`match` は足し忘れを静的解析が見つける。
+
+Appleが違う点:
+
+- `client_secret` は固定の文字列ではなく、Appleから受け取った秘密鍵で署名したJWT（ES256）。期限があるので作り直す。
+- 本人の情報を返すURLが無い。tokenの応答のID tokenを、Appleの公開鍵による署名、`iss`、`aud`、`exp` で検証して読む。
+- 名前やemailのscopeを付けると、callbackがよそのサイトからのPOST（`form_post`）になる。`SameSite=Lax` のsession cookieが届かず、stateを確かめられない。scopeを付けなければGETで戻せるが、名前は届かないので、利用者に入力してもらう。
+- 戻り先のURLに `localhost` とIPアドレスを使えない。手元で試すにはHTTPSのドメインが要る。
+
+## Naming
+
+| 役割 | 命名 | 例 |
+|---|---|---|
+| サービスの一覧 | enum `SocialProvider` | 値はDBに入る。会員ができたあとは変えない |
+| サービスとの通信 | `SocialClientInterface` | `authorizationUrl()` / `identity()` |
+| 設定済みのサービス | `SocialClients` | `get()` / `providers()` |
+| 会員の登録と追加 | `MemberRegistrar` | `signIn()` / `link()` |
+| session境界 | `MemberSessionInterface`（実装 `NativeMemberSession`） | `issueState()` / `consumeState()` / `login()` / `logout()` |
+| 会員だけのページの門 | `MemberGuard` | `member()` は未ログインなら401 |
+
+> 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
+
+## 着手前チェック（Before）
+
+- [ ] 使うのは誰でもか、登録済みの人だけか。後者なら [`admin-session-login`](./admin-session-login.md) を使うと決めたか。
+- [ ] 会員の鍵を `(provider, subject)` だけにし、emailの一致では結び付けないと決めたか。
+- [ ] 会員とidentityを1つのトランザクションで書き、同時の初回ログインは主キーで止めて読み直すと理解したか。
+- [ ] ログインと追加をどちらもPOSTで始め、stateにサービスと追加先の会員を結び付けると決めたか。
+- [ ] サービスとの通信に時間の上限を付けたか（Guzzleの既定は無制限）。
+
+## Source
+
+- [`src/Resource/Page/Login.php`](../src/Resource/Page/Login.php) / [`LoginCallback.php`](../src/Resource/Page/LoginCallback.php) / [`Account.php`](../src/Resource/Page/Account.php) / [`Logout.php`](../src/Resource/Page/Logout.php)
+- [`src/Service/SocialLogin/MemberRegistrar.php`](../src/Service/SocialLogin/MemberRegistrar.php)
+- [`src/Service/SocialLogin/OAuthSocialClient.php`](../src/Service/SocialLogin/OAuthSocialClient.php)
+- [`src/Service/SocialLogin/NativeMemberSession.php`](../src/Service/SocialLogin/NativeMemberSession.php)
+- [`src/Service/SocialLogin/MemberGuard.php`](../src/Service/SocialLogin/MemberGuard.php)
+- [`src/Provider/SocialClientsProvider.php`](../src/Provider/SocialClientsProvider.php) / [`HttpClientProvider.php`](../src/Provider/HttpClientProvider.php)
+- [`src/Query/MemberQueryInterface.php`](../src/Query/MemberQueryInterface.php) / [`MemberIdentityCommandInterface.php`](../src/Query/MemberIdentityCommandInterface.php)
+- [`var/db/migrations/Version20260425000009.php`](../var/db/migrations/Version20260425000009.php)
+
+## Tests
+
+- [`tests/Resource/Page/SocialLoginTest.php`](../tests/Resource/Page/SocialLoginTest.php) — 登録、再ログイン、キャンセル、stateの使い回し、サービスの追加、他人のidentityの409
+- [`tests/Provider/SocialClientsProviderTest.php`](../tests/Provider/SocialClientsProviderTest.php) — サービスごとのURLとパラメータ、応答の読み取り、失敗の応答（HTTPの応答だけを差し替える）
+- [`tests/Service/SocialLogin/NativeMemberSessionTest.php`](../tests/Service/SocialLogin/NativeMemberSessionTest.php) — 実際のPHP sessionでのstateと会員
+- [`tests/Smoke/SocialLoginSqliteTest.php`](../tests/Smoke/SocialLoginSqliteTest.php) — 実DBで、同時の初回ログインが会員を1人だけ作る
+- [`tests/Fake/FakeSocialClient.php`](../tests/Fake/FakeSocialClient.php) — codeがそのまま本人になるFake
+
+本物のGoogleとFacebookでのログインの成功は、認証情報が要るのでテストしていない。
+
+## Key points
+
+本人の情報の型にemailを入れず、会員の鍵を `(provider, subject)` だけにする。初回は会員とidentityを1つのトランザクションで作り、同時の登録は主キーで止めて読み直す。stateには、選んだサービスと追加先の会員を結び付け、1回だけ使う。サービスの違いは設定で表し、手順が違うものだけ `SocialClientInterface` を実装する。サービスの失敗は `SocialLoginFailedException` にまとめ、理由はログに、利用者には決まった文だけを返す。
+
+## Do not
+
+- emailが同じだけで、別のサービスの会員と結び付けない — サービスによっては、確認していないemailが返る。他人のemailを名乗るだけで、その人の会員に入れる。
+- `POST /login` をGETのリンクにしない — ログインや追加を、よそのページから始められる。
+- callbackのURLのパラメータでサービスを選ばない — stateを発行したときに選ばれたサービスを、sessionから取り出す。
+- access tokenを保存しない — ログインで使うのは本人の確認だけ。APIを呼ぶ用事ができてから、保存の仕方を決める。
+- サービスの失敗の理由を画面に出さない — 設定の誤りやサービス側の内部の情報が漏れる。
+
+## マスター確認（After）
+
+- [ ] 初回のログインで会員とidentityが1つずつ増え、2回目は増えない — `SocialLoginTest` 相当で green。
+- [ ] 違うstate、使用済みのstate、codeなし、サービスに断られたcodeが401になり、誰もログインしない — 同テストで green。
+- [ ] ログイン中の会員がサービスを追加でき、どちらからでも同じ会員になる。他人のidentityは409で動かない — 同テストで green。
+- [ ] 追加の途中でログアウトか別のログインをすると、待っていた追加が無効になる — `NativeMemberSessionTest` 相当で green。
+- [ ] 同時の初回ログインで会員が1人だけできる — `SocialLoginSqliteTest` 相当で green。
+- [ ] `grep -rni email src/Service/SocialLogin` が0件。
+
+## See also
+
+- [`admin-session-login`](./admin-session-login.md) — 登録済みの著者だけを通すログイン
+- [`session-cookie-hardening`](./session-cookie-hardening.md) — 2つのログインが共有する `PhpSession` の回転と破棄、`SameSite=Lax` の理由
+- [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — ログイン、追加、ログアウトのPOSTを守る
+- [`guarded-resource-no-http-cache`](./guarded-resource-no-http-cache.md) — `/account` の応答を保存させない
+- [`db-transactional`](./db-transactional.md) — 会員とidentityを1つにまとめるトランザクション
+- [`db-read-by-natural-key`](./db-read-by-natural-key.md) — `(provider, subject)` で会員を引く読み取り

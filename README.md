@@ -85,6 +85,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 |---|---|---|
 | OAuth認証フローをResourceで実装する | [`auth-oauth-flow`](kata/auth-oauth-flow.md) | showcase |
 | セッションログイン（login→callback→logout） | [`admin-session-login`](kata/admin-session-login.md) | showcase |
+| GoogleやFacebookのアカウントで、誰でも会員登録とログインができる | [`social-login`](kata/social-login.md) | showcase |
 | 認証境界（401）とauthor-scoped認可（403）を分ける | [`admin-auth-boundary`](kata/admin-auth-boundary.md) | showcase |
 | 認証で守ったResourceの応答をcacheに載せない（`#[NoHttpCache]`） | [`guarded-resource-no-http-cache`](kata/guarded-resource-no-http-cache.md) | canonical |
 | write操作をCSRF/Same-Originで保護する | [`csrf-same-origin-protection`](kata/csrf-same-origin-protection.md) | canonical |

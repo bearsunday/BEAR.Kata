@@ -289,6 +289,7 @@ cookie を持たない request には session を開始しない。
 
 ## See also
 
+- [`social-login`](./social-login.md) — 同じ `PhpSession` を使う会員ログイン。どちらかの logout で session ごと終わる
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — この session に住む CSRF token。回転と破棄のたびに `clear()` される側
 - [`admin-session-login`](./admin-session-login.md) — `login()` / `logout()` を呼ぶ login → callback → logout の flow
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — `currentUser()` が返す `Visitor` / `AdminUser` を型で検査する側

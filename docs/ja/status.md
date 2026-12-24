@@ -39,7 +39,7 @@
   session-backed current user、admin author ownership、`AdminGuard`、
   admin form post の `#[SameOrigin]` と synchronizer-token CSRF。Google は
   practical admin-login path として文書化し、env-gated authorization URL smoke
-  test を持ちます。
+  test を持ちます。訪問者は Google か Facebook のアカウントで会員登録とログインができます。
 - **Persistence:** Doctrine migration、seed、MySQL/SQLite setup、Ray.MediaQuery
   SQL、natural-key post-insert lookup、Fake/real の response shape parity。
 - **Reference patterns:** Read/Write query split、Input DTO と scalar params の
@@ -76,4 +76,4 @@ credential、CI runtime、upstream behavior、あるいは production slice の�
 - 広い CLI 生成面。`article-show` / `article-list` が `#[Cli]` を示し、DTO-backed write は scalar `#[Option]` と相性がよくありません。
 - 追加の Article variation。3 つの比較 resource が固定の教材セットです。
 - `app://self/` App entry point。public HTML entry は `Page/Index` で、HAL discoverability は具体的な top-level resource から示しています。
-- 広い OAuth provider zoo。Google と Auth0/OIDC で social login と汎用 identity provider の代表例は足ります。
+- 広い OAuth provider zoo。管理者ログインは Google と Auth0/OIDC、会員ログインは Google と Facebook で足ります。LINE・GitHub・X・Apple は、違いだけを Kata `social-login` に載せています。

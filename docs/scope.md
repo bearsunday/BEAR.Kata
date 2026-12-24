@@ -98,6 +98,7 @@ variation that demonstrates `BEAR.Streamer` without changing canonical
 | `Auth` resource | Auth flow shape with response schema |
 | `AuthSessionInterface` | Session-backed current-user, OAuth state, login, and logout boundary |
 | `AdminUserInterface` | Authenticated admin identity carrying author ownership; enforced in `Page/Admin/*` through `AdminGuard` |
+| Member login | `/login`, `/login-callback`, `/account`, `/logout`: anyone registers with a Google or Facebook account; `(provider, subject)` is the only key and no email is requested ([`social-login`](../kata/social-login.md)) |
 | Practical Google guide | `docs/auth-google.md` / `docs/ja/auth-google.md` show OAuth client setup, `.env`, callback, identity mapping, logout, and env-gated authorization URL smoke |
 
 Note: `Page/Admin/*` is now behind an `AdminGuard` check backed by `UserInterface` / `AdminUserInterface`, with CSRF protection on admin form posts via the `BEAR\Csrf` `#[SameOrigin]` + `#[CsrfToken]` interceptors.
@@ -221,7 +222,7 @@ These aren't bugs or backlog — they're deliberate choices that keep the refere
 | JS-enhanced admin (HTMX or similar) | Out of demonstration scope; the patterns to demonstrate are server-side. An optional add-on would not change App-layer code |
 | Applying `#[Cacheable]` to the main `Article` resource | `Article` composes three embeds (`author`, `category`, `tagList`) and `tagList` is itself a body-derived variable-length list. Mixing `#[Embed]`-driven composition and `fromAssoc()`-driven cross-resource invalidation on the same response is exercised by the `Cache\*` showcase as the canonical pattern; leaving the main `Article` untouched keeps the principal resource side-by-side comparable against the showcase rather than entangling the two demos |
 | PSR-7 request context demo | Deprioritized by design. A diagnostics resource would be easy but unused in this CMS; add one only when a concrete header/cookie/client-IP use emerges |
-| OAuth provider zoo | Google and Auth0/OIDC intentionally cover the two useful shapes: social login and generic tenant-backed identity provider. Adding more providers would mostly repeat configuration mechanics |
+| OAuth provider zoo | Google and Auth0/OIDC cover the admin login. The member login offers Google and Facebook because it shows several providers side by side; adding more would mostly repeat configuration mechanics, so [`social-login`](../kata/social-login.md) only lists how LINE, GitHub, X, and Apple differ |
 | Other-language connection | Keep out of the CMS mainline. This is better as a companion BEAR.Thrift or isolated `examples/` demo than as an artificial CMS feature |
 
 ## Deferred / not built

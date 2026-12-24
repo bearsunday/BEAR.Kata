@@ -58,6 +58,20 @@ Google が保証するメール（`@gmail.com` か、Google Workspace の確認�
 Auth0/OIDC は `CMS_AUTH_PROVIDER=auth0` で切り替え可能。
 詳細は [auth-google.md](auth-google.md) を参照。
 
+### 会員ログイン
+
+`http://127.0.0.1:8081/login` で、Google か Facebook のアカウントを使って誰でも会員登録できる。IDと秘密がそろったサービスだけが画面に出る。各サービスの管理画面にも同じコールバックURLを登録する。
+
+```dotenv
+SOCIAL_LOGIN_REDIRECT_URI=http://127.0.0.1:8081/login-callback
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+FACEBOOK_CLIENT_ID=...
+FACEBOOK_CLIENT_SECRET=...
+```
+
+型の説明とほかのサービスの足し方は [`social-login`](../kata/social-login.md) を参照。
+
 ## サーバー起動
 
 ```bash

@@ -202,6 +202,7 @@ $this->bind(AuthInterface::class)->to(FakeAuthProvider::class)->in(Scope::SINGLE
 
 ## See also
 
+- [`social-login`](./social-login.md) — 誰でも登録できる会員ログイン。複数のサービスを並べる
 - [`admin-session-login`](./admin-session-login.md) — code+state交換からsession確立まで含むPage側のログインフロー
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — 認証後のuserを型付き `UserInterface` / `AdminUserInterface` 境界で扱う
 - [`api-post-input-dto`](./api-post-input-dto.md) — POST入力を `#[Input]` DTOで受ける型

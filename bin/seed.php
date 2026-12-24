@@ -7,7 +7,8 @@ declare(strict_types=1);
  *
  * Usage: php bin/seed.php [--truncate]
  *
- * Tables filled: authors, categories, tags, articles, article_tags, auth_identities, media.
+ * Tables filled: authors, categories, tags, articles, article_tags, auth_identities, media,
+ * members, member_identities.
  * Referential integrity matches Phase 3 output, so seeded data is a superset
  * of what FakeSqlQuery returns in test/dev.
  */
@@ -28,7 +29,7 @@ $loadJson = static fn (string $name) => array_map(
 $truncate = in_array('--truncate', $argv, true);
 if ($truncate) {
     $conn->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-    foreach (['auth_identities', 'article_tags', 'articles', 'tags', 'categories', 'authors', 'media'] as $t) {
+    foreach (['member_identities', 'members', 'auth_identities', 'article_tags', 'articles', 'tags', 'categories', 'authors', 'media'] as $t) {
         $conn->executeStatement(sprintf('TRUNCATE TABLE `%s`', $t));
     }
 
@@ -119,6 +120,24 @@ foreach ($authIdentities as $row) {
 }
 
 fwrite(STDOUT, sprintf("Seeded %d auth_identities.\n", count($authIdentities)));
+
+$members = $loadJson('member.jsonl');
+foreach ($members as $row) {
+    $conn->insert('members', ['id' => $row['id'], 'name' => $row['name']]);
+}
+
+fwrite(STDOUT, sprintf("Seeded %d members.\n", count($members)));
+
+$memberIdentities = $loadJson('memberIdentity.jsonl');
+foreach ($memberIdentities as $row) {
+    $conn->insert('member_identities', [
+        'provider' => $row['provider'],
+        'subject' => $row['subject'],
+        'member_id' => $row['memberId'],
+    ]);
+}
+
+fwrite(STDOUT, sprintf("Seeded %d member_identities.\n", count($memberIdentities)));
 
 $media = $loadJson('media.jsonl');
 foreach ($media as $row) {

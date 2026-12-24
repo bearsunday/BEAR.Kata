@@ -230,6 +230,7 @@ Loginは `issueState()` → 302（authorization URL）。Callbackはstate検証�
 
 ## See also
 
+- [`social-login`](./social-login.md) — 誰でも登録できる会員ログイン
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — 確立したsessionを型付きユーザー境界で検査する側
 - [`auth-oauth-flow`](./auth-oauth-flow.md) — OAuth認証フローをResourceで示す（App側）
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — logout POSTを守る `#[SameOrigin]` + `#[CsrfToken]` のbind
