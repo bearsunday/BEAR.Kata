@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 use MyVendor\Approval\Attribute\RequiredPermission;
@@ -24,6 +25,7 @@ class RequestDiscard extends ResourceObject
     ) {
     }
 
+    #[Alps('doDeleteRequest')]
     #[RequiredPermission(Permission::Member)]
     public function onDelete(string $requestId): static
     {

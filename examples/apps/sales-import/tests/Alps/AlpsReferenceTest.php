@@ -11,6 +11,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionAttribute;
 use ReflectionClass;
+use ReflectionMethod;
 use SplFileInfo;
 
 use function array_count_values;
@@ -25,7 +26,6 @@ use function basename;
 use function class_exists;
 use function count;
 use function dirname;
-use function explode;
 use function file_get_contents;
 use function glob;
 use function implode;
@@ -35,14 +35,18 @@ use function json_decode;
 use function ltrim;
 use function method_exists;
 use function preg_match_all;
+use function preg_replace;
+use function preg_split;
 use function sort;
 use function sprintf;
 use function str_replace;
 use function strlen;
+use function strtolower;
 use function substr;
 
 use const GLOB_BRACE;
 use const JSON_THROW_ON_ERROR;
+use const PREG_SPLIT_NO_EMPTY;
 
 /**
  * The app names its resources, links and page elements with the ids of alps.json (alps-reference-integrity).
@@ -133,12 +137,68 @@ final class AlpsReferenceTest extends TestCase
         $this->assertSame([], array_values(array_diff(array_unique($rels), $this->transitions())), 'Link rels that are not transitions in alps.json');
     }
 
+    public function testEveryTransitionIsOnTheMethodOfItsTypeAndGetsTheStateOfItsClass(): void
+    {
+        $places = $this->transitionPlaces();
+        $methods = ['safe' => ['onGet'], 'unsafe' => ['onPost'], 'idempotent' => ['onPut', 'onDelete']];
+        $wrong = [];
+        foreach ($this->descriptors as $descriptor) {
+            if (! isset($descriptor['type'], $descriptor['rt'], $places[$descriptor['id']])) {
+                continue;
+            }
+
+            [$class, $method] = $places[$descriptor['id']];
+            if (! in_array($method, $methods[$descriptor['type']], true)) {
+                $wrong[] = sprintf('%s (%s) is on %s::%s', $descriptor['id'], $descriptor['type'], $class->getShortName(), $method);
+            }
+
+            $state = ltrim($descriptor['rt'], '#');
+            if ($method !== 'onGet' || in_array($state, $this->alpsIdsOf($class), true)) {
+                continue;
+            }
+
+            $wrong[] = sprintf('%s goes to %s but is on %s', $descriptor['id'], $state, $class->getShortName());
+        }
+
+        $this->assertNotSame([], $places);
+        $this->assertSame([], $wrong);
+    }
+
+    public function testEveryLinkGoesToTheMethodOfItsTransition(): void
+    {
+        $places = $this->transitionPlaces();
+        $wrong = [];
+        foreach ($this->appClasses() as $class) {
+            foreach ($class->getMethods() as $method) {
+                foreach ($method->getAttributes(Link::class) as $attribute) {
+                    $link = $attribute->newInstance();
+                    if (! isset($places[$link->rel])) {
+                        continue;
+                    }
+
+                    [$target, $targetMethod] = $places[$link->rel];
+                    $path = strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', $target->getShortName()));
+                    $expected = sprintf('%s app://self/%s', strtolower(substr($targetMethod, 2)), $path);
+                    $actual = sprintf('%s %s', strtolower($link->method), (string) preg_replace('/\{.*$/', '', $link->href));
+                    if ($actual === $expected) {
+                        continue;
+                    }
+
+                    $wrong[] = sprintf('%s of %s: %s, not %s', $link->rel, $class->getShortName(), $actual, $expected);
+                }
+            }
+        }
+
+        $this->assertNotSame([], $places);
+        $this->assertSame([], $wrong);
+    }
+
     public function testEveryClassOfThePagesIsADescriptorOfTheProfile(): void
     {
         $classes = [];
         foreach (glob(dirname(__DIR__, 2) . '/templates/{,*/}*.php', GLOB_BRACE) ?: [] as $file) {
-            preg_match_all('/class="([^"]*)"/', (string) file_get_contents($file), $matches);
-            $classes = array_merge($classes, ...array_map(static fn (string $c): array => explode(' ', $c), $matches[1]));
+            preg_match_all('/\sclass\s*=\s*(["\'])(.*?)\1/s', (string) file_get_contents($file), $matches);
+            $classes = array_merge($classes, ...array_map(static fn (string $c): array => preg_split('/\s+/', $c, -1, PREG_SPLIT_NO_EMPTY) ?: [], $matches[2]));
         }
 
         $this->assertNotSame([], $classes);
@@ -225,6 +285,31 @@ final class AlpsReferenceTest extends TestCase
         }
 
         return array_map(static fn (ReflectionAttribute $attribute): string => $attribute->newInstance()->id, $attributes);
+    }
+
+    /** @return array<string, array{ReflectionClass<object>, string}> The App class and method that carry each id */
+    private function transitionPlaces(): array
+    {
+        $places = [];
+        foreach ($this->appClasses() as $class) {
+            foreach ($class->getMethods() as $method) {
+                foreach ($this->alpsIdsOf($method) as $id) {
+                    $places[$id] = [$class, $method->getName()];
+                }
+            }
+        }
+
+        return $places;
+    }
+
+    /**
+     * @param ReflectionClass<object>|ReflectionMethod $reflection
+     *
+     * @return list<string>
+     */
+    private function alpsIdsOf(ReflectionClass|ReflectionMethod $reflection): array
+    {
+        return array_map(static fn (ReflectionAttribute $a): string => $a->newInstance()->id, $reflection->getAttributes(Alps::class));
     }
 
     /** @return list<ReflectionClass<object>> */

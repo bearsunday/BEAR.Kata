@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
@@ -14,6 +15,7 @@ use MyVendor\Approval\Service\Auth\MemberGuard;
 use MyVendor\Approval\Service\Permission\Permission;
 use MyVendor\Approval\Service\RequestAccessInterface;
 
+#[Alps('ApproveConfirm')]
 #[NoHttpCache]
 class ApproveConfirm extends ResourceObject
 {
@@ -25,6 +27,7 @@ class ApproveConfirm extends ResourceObject
     }
 
     /** `submittedAt` is the one `review` showed; a request submitted again since gives 409. */
+    #[Alps('goApproveConfirm')]
     #[RequiredPermission(Permission::Approver)]
     #[Link(rel: 'doApproveRequest', href: 'app://self/request-approve{?requestId,submittedAt}', method: 'put')]
     #[Link(rel: 'goReview', href: 'app://self/review{?requestId}')]

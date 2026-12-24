@@ -6,7 +6,7 @@ Requesters draft a request and submit it. Approvers approve, reject or send it b
 
 ## Setup
 
-Requires PHP 8.4 or later and Composer.
+Requires PHP 8.4 or later and Composer. `composer doc` (the API docs in `docs/`) also needs [asd](https://github.com/alps-asd/app-state-diagram) on `PATH`.
 
 ```bash
 cd examples/apps/approval

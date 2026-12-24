@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
@@ -18,6 +19,7 @@ use MyVendor\Approval\Service\RequestAccessInterface;
 
 use function array_map;
 
+#[Alps('Review')]
 #[NoHttpCache]
 class Review extends ResourceObject
 {
@@ -29,6 +31,7 @@ class Review extends ResourceObject
     ) {
     }
 
+    #[Alps('goReview')]
     #[RequiredPermission(Permission::Approver)]
     #[Link(rel: 'goAttachment', href: 'app://self/attachment{?attachmentId}')]
     #[Link(rel: 'goApproveConfirm', href: 'app://self/approve-confirm{?requestId,submittedAt}')]

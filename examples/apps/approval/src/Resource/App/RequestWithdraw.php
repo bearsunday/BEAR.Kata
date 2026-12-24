@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 use MyVendor\Approval\Attribute\RequiredPermission;
@@ -25,6 +26,7 @@ class RequestWithdraw extends ResourceObject
     ) {
     }
 
+    #[Alps('doWithdrawRequest')]
     #[RequiredPermission(Permission::Member)]
     public function onPut(string $requestId): static
     {

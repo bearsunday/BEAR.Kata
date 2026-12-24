@@ -6,7 +6,7 @@ Upload the sales CSV your register writes out, every day, instead of typing the 
 
 ## Setup
 
-Requires PHP 8.5 or later and Composer.
+Requires PHP 8.5 or later and Composer. `composer doc` (the API docs in `docs/`) also needs [asd](https://github.com/alps-asd/app-state-diagram) on `PATH`.
 
 ```bash
 cd examples/apps/sales-import

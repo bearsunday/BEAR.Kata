@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;
@@ -18,6 +19,7 @@ class TodoClear extends ResourceObject
     ) {
     }
 
+    #[Alps('doClearCompleted')]
     public function onDelete(int $listId): static
     {
         if ($this->list->item($listId) === null) {

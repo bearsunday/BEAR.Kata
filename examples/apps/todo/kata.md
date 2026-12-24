@@ -16,7 +16,7 @@
 | `doDeleteTodo` | `DELETE app://self/todo` | [`api-delete-no-content`](../../../kata/api-delete-no-content.md) [`not-found-response`](../../../kata/not-found-response.md) |
 | `doClearCompleted` | `DELETE app://self/todo-clear` | [`api-delete-no-content`](../../../kata/api-delete-no-content.md) [`db-command-write`](../../../kata/db-command-write.md) [`not-found-response`](../../../kata/not-found-response.md) |
 
-どの遷移にも共通して使う Kata: [`semantic-fake-data`](../../../kata/semantic-fake-data.md)、[`json-schema-generated`](../../../kata/json-schema-generated.md)、[`fake-sql-query`](../../../kata/fake-sql-query.md)。HTML のページは [`page-resource-list`](../../../kata/page-resource-list.md)、[`page-resource-qiq-detail`](../../../kata/page-resource-qiq-detail.md)、[`admin-prg-form`](../../../kata/admin-prg-form.md)。
+どの遷移にも共通して使う Kata: [`semantic-fake-data`](../../../kata/semantic-fake-data.md)、[`json-schema-generated`](../../../kata/json-schema-generated.md)、[`fake-sql-query`](../../../kata/fake-sql-query.md)、[`alps-reference-integrity`](../../../kata/alps-reference-integrity.md)。HTML のページは [`page-resource-list`](../../../kata/page-resource-list.md)、[`page-resource-qiq-detail`](../../../kata/page-resource-qiq-detail.md)、[`admin-prg-form`](../../../kata/admin-prg-form.md)。
 
 ## 実装の前に決めたこと
 

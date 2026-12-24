@@ -18,7 +18,7 @@
 | `doApproveRequest` `doRejectRequest` `doReturnRequest` | `PUT app://self/request-approve` `PUT app://self/request-reject` `PUT app://self/request-return` | [`state-transition-resource`](../../../kata/state-transition-resource.md) [`db-transactional`](../../../kata/db-transactional.md) [`json-schema-validation`](../../../kata/json-schema-validation.md) [`resource-permission-authorization`](../../../kata/resource-permission-authorization.md) |
 | `goHistory` | `GET app://self/request-history` | [`api-get-hal-resource`](../../../kata/api-get-hal-resource.md) [`not-found-response`](../../../kata/not-found-response.md) |
 
-どの遷移にも共通して使う Kata: [`admin-session-login`](../../../kata/admin-session-login.md)、[`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)、[`error-status-mapping`](../../../kata/error-status-mapping.md)。ページの POST は [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md)。
+どの遷移にも共通して使う Kata: [`admin-session-login`](../../../kata/admin-session-login.md)、[`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)、[`error-status-mapping`](../../../kata/error-status-mapping.md)、[`alps-reference-integrity`](../../../kata/alps-reference-integrity.md)。ページの POST は [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md)。
 
 ## 実装の前に決めたこと
 

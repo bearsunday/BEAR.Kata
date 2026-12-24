@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
@@ -18,6 +19,7 @@ use MyVendor\Approval\Service\RequestAccessInterface;
 
 use function array_map;
 
+#[Alps('History')]
 #[NoHttpCache]
 class RequestHistory extends ResourceObject
 {
@@ -29,6 +31,7 @@ class RequestHistory extends ResourceObject
     ) {
     }
 
+    #[Alps('goHistory')]
     #[RequiredPermission(Permission::Member)]
     #[Link(rel: 'goRequest', href: 'app://self/request{?requestId}')]
     #[Link(rel: 'goReview', href: 'app://self/review{?requestId}')]

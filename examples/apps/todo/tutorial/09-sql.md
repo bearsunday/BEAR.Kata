@@ -388,13 +388,13 @@ composer test
 Seeded 8 lists and 50 todos.
 PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
 
-................................................................. 65 / 79 ( 82%)
-..............                                                    79 / 79 (100%)
+................................................................. 65 / 85 ( 76%)
+....................                                              85 / 85 (100%)
 
-OK (79 tests, 311 assertions)
+OK (87 tests, 327 assertions)
 ```
 
-79 件の内訳は、Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5、現在時刻が UTC であることの検査 1（[`tests/Module/CurrentTimeTest.php`](../tests/Module/CurrentTimeTest.php)）である。HTML の row 16 件と断られた画面の 5 件は、[10 章](10-pages.md)で足すテストである。
+87 件の内訳は、Fake の土台の row 17、実 DB の row 17、連鎖削除 1、HTTP の API の row 17、HTML の row 16、応答の見本のスキーマ検査 5、断られた画面 5、現在時刻が UTC であることの検査 1（[`tests/Module/CurrentTimeTest.php`](../tests/Module/CurrentTimeTest.php)）、ALPS の id と属性・リンク・class が合うことの検査 8（[`tests/Alps/AlpsReferenceTest.php`](../tests/Alps/AlpsReferenceTest.php)）である。HTML の row 16 件と断られた画面の 5 件は、[10 章](10-pages.md)で足すテストである。
 
 開発用の DB も作れる。
 

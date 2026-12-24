@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Todo\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
@@ -14,6 +15,7 @@ use MyVendor\Todo\Query\TodoCommandInterface;
 use MyVendor\Todo\Query\TodoQueryInterface;
 use Ray\InputQuery\Attribute\Input;
 
+#[Alps('Todo')]
 class Todo extends ResourceObject
 {
     public function __construct(
@@ -22,6 +24,7 @@ class Todo extends ResourceObject
     ) {
     }
 
+    #[Alps('goTodo')]
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[Link(rel: 'doUpdateTodo', href: 'app://self/todo{?todoId}', method: 'put')]
     #[Link(rel: 'doCompleteTodo', href: 'app://self/todo-complete{?todoId}', method: 'put')]
@@ -49,6 +52,7 @@ class Todo extends ResourceObject
         return $this;
     }
 
+    #[Alps('doUpdateTodo')]
     #[JsonSchema(schema: 'todoRef.json', params: 'todo_update.json')]
     public function onPut(#[Input]
     TodoUpdateInput $input,): static
@@ -73,6 +77,7 @@ class Todo extends ResourceObject
         return $this;
     }
 
+    #[Alps('doDeleteTodo')]
     public function onDelete(string $todoId): static
     {
         $todo = $this->todo->item($todoId);

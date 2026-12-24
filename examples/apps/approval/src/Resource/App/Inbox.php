@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
@@ -21,6 +22,7 @@ use function count;
 use function max;
 use function min;
 
+#[Alps('ApprovalInbox')]
 #[NoHttpCache]
 class Inbox extends ResourceObject
 {
@@ -32,6 +34,7 @@ class Inbox extends ResourceObject
     ) {
     }
 
+    #[Alps('goApprovalInbox')]
     #[RequiredPermission(Permission::Approver)]
     #[Link(rel: 'goReview', href: 'app://self/review{?requestId}')]
     #[Link(rel: 'goApprovalInbox', href: 'app://self/inbox{?page}')]

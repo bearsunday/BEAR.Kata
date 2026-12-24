@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 use DateTimeInterface;
@@ -29,6 +30,7 @@ class RequestSubmit extends ResourceObject
     }
 
     /** A repeated submit changes nothing and answers 303. */
+    #[Alps('doSubmitRequest')]
     #[RequiredPermission(Permission::Member)]
     public function onPut(string $requestId): static
     {

@@ -4,7 +4,7 @@
 
 - **入力**: 利用者のストーリー（散文。`stories.md` の形）。技術の知識は前提にしない。
 - **出力**: 同じ row（ストーリーの 1 件を実行するテスト）が、Fake・実 SQLite・HTML の 3 つの土台で通る BEAR.Sunday アプリ。途中の成果物（`stories.md`、`tags.html`、`alps.json`、`kata.md`、Fake データ、JSON Schema、`Stories.php`、golden、SQL、テンプレート）はすべてリポジトリに残る。手順 1〜4 で作るファイル（`stories.md`、`tags.html`、`alps.json`、`kata.md`、`mock/`）はアプリの直下に、手順 5 から作る材料（`var/fake/`、`var/json_schema/`、`var/json_validate/`、`var/db/sql/`、`var/db/migrations/`）は `var/` に置く。
-- **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、61 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
+- **実例**: [`examples/apps/todo`](../../examples/apps/todo/)。9 本のストーリー、9 つのフロー、12 の遷移、85 のテスト。コマンドと件数は、この例で実行して確かめたものである。文中の件数（17 tests など）は todo の値で、自分のアプリでは自分の数に読み替える。
 - **使う部品**: Kata の索引（[`index.md`](../../index.md)）、asd 2.6.0（ALPS の検査と図、利用者が ALPS を直すエディタ）、BEAR.Skeleton 1.20 以上（手順 7 で作るプロジェクトの元。`bear/devtools` 1.11 以上の `story-accept`、`story-docs` が入る）。PHP 8.5 以上が要る。
 
 この文書は日本語だけである。作るアプリと成果物の言語は、利用者に合わせる（[始める前に](#before)）。
@@ -668,7 +668,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 
 ```bash
 cd examples/apps/todo
-composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (61 tests, 276 assertions)）
+composer test    # 実 DB の row を含めて全部 green（全体の件数は手順 10 の終わりで OK (87 tests, 327 assertions)）
 ```
 
 `composer test` はテスト用 DB を作り直してから PHPUnit を実行する。`phpunit` だけを直接呼ぶと `var/db/test.sqlite3` が無くて落ちる。
@@ -712,7 +712,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 
 ```bash
 cd examples/apps/todo
-composer test                          # OK (61 tests, 276 assertions)
+composer test                          # OK (87 tests, 327 assertions)
 composer story:docs                    # Generated 18 files in .../docs/stories
 ```
 

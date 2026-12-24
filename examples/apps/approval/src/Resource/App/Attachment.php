@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\Approval\Resource\App;
 
+use BEAR\ApiDoc\Annotation\Alps;
 use BEAR\RepositoryModule\Annotation\NoHttpCache;
 use BEAR\Resource\ResourceObject;
 use BEAR\Streamer\StreamTransferInject;
@@ -22,6 +23,7 @@ use function rawurlencode;
 use function rewind;
 use function strlen;
 
+#[Alps('attachment')]
 #[NoHttpCache]
 class Attachment extends ResourceObject
 {
@@ -36,6 +38,7 @@ class Attachment extends ResourceObject
     }
 
     /** The body is the file's bytes. */
+    #[Alps('goAttachment')]
     #[RequiredPermission(Permission::Member)]
     public function onGet(string $attachmentId): static
     {
