@@ -709,7 +709,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 12. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
 13. `composer.json` の `story:docs` を、`story-screens` で画面を撮ってから `story-docs --alps=.` を流す形にする（todo の `composer.json`）。`story-docs` は前に撮った画像をそのまま使うので、別々に流すと、文は新しいのに画面が古い Story Docs になる。画面が多いと 5 分を超えることがあるので、composer の時間の上限（300 秒）を外す。Chrome が無ければ、何も撮らずに先へ進む。
 
-**画面のないアプリ**では、ページ、テンプレート、`HtmlModule`、`tests/Http/html-index.php`、`HtmlStoryTest` を作らない。README（12）は作る。`story:docs` は `story-docs --alps=.` だけにする（HTML のログが無いと `story-screens` は失敗する）。row は、入口から応答が返すリンクだけをたどるものを `followable()` に、使う側のシステムが自分で組み立てる要求（知らない番号、形の違う値）を `apiOnly()` に置く。入口の `/` は 303 で移さず、入口の状態（できることへのリンクの一覧）を返す。完了条件のうち、4xx の画面の `probe` と `mock/approved/` との見比べは流さない。`mock/api/` の見本と、できた応答を比べる手順は、まだ無い（[確かめていないこと](#not-covered)）。
+**画面のないアプリ**では、ページ、テンプレート、`HtmlModule`、`tests/Http/html-index.php`、`HtmlStoryTest` を作らない。README（12）は作る。`story:docs` は `story-docs --alps=.` だけにする（HTML のログが無いと `story-screens` は失敗する）。row は、入口から応答が返すリンクだけをたどるものを `followable()` に、使う側のシステムが自分で組み立てる要求（知らない番号、形の違う値）を `apiOnly()` に置く。入口の `/` は 303 で移さず、入口の状態（できることへのリンクの一覧）を返す。完了条件のうち、4xx の画面の `probe`、テンプレートの `class` の検査、`mock/approved/` との見比べは流さない。`mock/api/` の見本と、できた応答を比べる手順は、まだ無い（[確かめていないこと](#not-covered)）。
 
 **完了条件**:
 
@@ -743,7 +743,7 @@ foreach (array_diff(array_unique($names), $ids) as $name) {
 PHP
 ```
 
-allowlist に置いた名前のほかは、何も出ず、終了コードが 0 であること。
+allowlist に置いた名前のほかは、何も出ず、終了コードが 0 であること。この検査が読むのは、テンプレートに直に書いた `class="…"` だけである。`{{ }}` などで組み立てる `class` は、出うる名前を自分で ALPS と比べる。
 
 出た名前が画面に出る意味（項目、空の一覧の文、入力の誤りの文）なら、ALPS に足し、`mock/` の `class` にも足して（→ 手順 3、手順 4）、最終報告に書く。ストーリーの外の画面（試用のサインインなど）の名前は ALPS に入れず、[`alps-reference-integrity`](../../kata/alps-reference-integrity.md) のテストに、テンプレートの `class` の allowlist（名前と、それを使うテンプレート）を設けて、理由と一緒に置く。`#[Alps]` の allowlist とは分ける。各行について、その名前が ALPS にまだ無く、書いたテンプレートでだけ使われていることも、テストで確かめる（使われなくなった行や、ほかのテンプレートに広がった名前で落ちる）。出てよいのは、この allowlist の名前だけである。
 
@@ -965,6 +965,7 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 | 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | `mock-check`（手順 4・5・10） | ALPS にある項目、遷移、入力欄が、すべて画面に出ているか。横にはみ出していないか | 並びと配置の良しあし。隠した項目や、画面によって違う項目が意図どおりか（一覧を読んで決める） |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
+| 手順 10 のテンプレートの `class` の検査 | テンプレートの `class` がすべて ALPS の id か、allowlist の名前か | 式で組み立てる `class` |
 | 手順 3 の、どの状態にも入っていない遷移の `comm` | アプリの外から入る遷移と、状態に入れ忘れた遷移の一覧 | どちらなのか（自分で見て決める） |
 | 手順 4 の `mock/api/` のキーの `comm`（画面のないアプリ） | 応答の見本のキーが、ALPS の id か決めた例外か | 一覧の配列の名前の綴り（例外として通す） |
 | 手順 5・6 の `php bin/gen-fake.php`・`php bin/gen-schemas.php` と `diff -r` | 生成物が再生成で変わらないか | |
