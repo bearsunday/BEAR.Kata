@@ -54,7 +54,7 @@ GOOGLE_REDIRECT_URI=http://127.0.0.1:8081/admin/callback
 ```
 
 Pageサーバー起動後、`http://127.0.0.1:8081/admin/login` からサインイン。
-認証済みGoogleメールが `authors.email` 行に一致する必要がある。
+Google が保証するメール（`@gmail.com` か、Google Workspace の確認済みアドレス）が `authors.email` 行に一致する必要がある。
 Auth0/OIDC は `CMS_AUTH_PROVIDER=auth0` で切り替え可能。
 詳細は [auth-google.md](auth-google.md) を参照。
 

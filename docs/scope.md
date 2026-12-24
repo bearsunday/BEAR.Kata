@@ -94,7 +94,7 @@ variation that demonstrates `BEAR.Streamer` without changing canonical
 | `Auth0AuthProvider` | `auth0/auth0-php`; selected with `CMS_AUTH_PROVIDER=auth0` |
 | `FakeAuthProvider` | Test/fake context |
 | `AuthenticatedUser` | `final readonly`; keeps `id` as a backward-compatible subject alias and exposes `provider` + `subject` |
-| `AuthIdentity` | `(provider, subject) -> authorId` mapping for stable external identities; email is first-login fallback only |
+| `AuthIdentity` | `(provider, subject) -> authorId` mapping for stable external identities; email is a first-login fallback, used only when the provider vouches for it |
 | `Auth` resource | Auth flow shape with response schema |
 | `AuthSessionInterface` | Session-backed current-user, OAuth state, login, and logout boundary |
 | `AdminUserInterface` | Authenticated admin identity carrying author ownership; enforced in `Page/Admin/*` through `AdminGuard` |

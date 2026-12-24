@@ -144,7 +144,7 @@ public function logout(): void
 
 ### Identity mapping
 
-恒久キーは `(provider, subject)`。未マッピング時のみemailでauthorを引き、mappingを1回だけ `add` する。unique制約違反（並行ログイン）は既存mappingを読み直して吸収する:
+恒久キーは `(provider, subject)`。未マッピングで、providerがemailを保証しているとき（`emailTrusted`）だけemailでauthorを引き、mappingを1回だけ `add` する。unique制約違反（並行ログイン）は既存mappingを読み直して吸収する:
 
 ```php
 public function resolveAuthorId(AuthenticatedUser $user): int|null
@@ -154,7 +154,7 @@ public function resolveAuthorId(AuthenticatedUser $user): int|null
         return $identity->authorId;
     }
 
-    $author = $this->author->byEmail($user->email);
+    $author = $user->emailTrusted ? $this->author->byEmail($user->email) : null;
     if ($author === null) {
         return null;
     }
@@ -194,7 +194,7 @@ login / callback / logout は別Page Resourceに分け、URLと1対1にする（
 
 - [ ] login（state発行→302）/ callback（state検証→token交換→session確立）/ logout（user を外し、cookie を失効させて session を破棄する）を別Page Resourceに分けると決めたか。
 - [ ] CSRF/replay対策として `issueState()` → `consumeState()`（one-time消費 + `hash_equals` 比較）のstate検証を入れると決めたか。
-- [ ] 外部identityを `(provider, subject) → authorId` でマッピングし、emailは初回ログインのfallbackのみと理解したか。
+- [ ] 外部identityを `(provider, subject) → authorId` でマッピングし、emailはproviderが保証しているときの初回ログインのfallbackのみと理解したか。
 - [ ] logoutはGETでなくPOST（`#[SameOrigin]` + `#[CsrfToken]`）にすると決めたか。
 - [ ] `login()` は session id を回してから user を書き、`logout()` は回さずに session と cookie を捨てる（中身は [`session-cookie-hardening`](./session-cookie-hardening.md)）と理解したか。
 
@@ -209,6 +209,7 @@ login / callback / logout は別Page Resourceに分け、URLと1対1にする（
 ## Tests
 
 - [`tests/Resource/Page/Admin/LoginTest.php`](../tests/Resource/Page/Admin/LoginTest.php)
+- [`tests/Resource/Page/Admin/CallbackEmailTrustTest.php`](../tests/Resource/Page/Admin/CallbackEmailTrustTest.php) — providerが保証しないemailでは著者としてログインできない
 - [`tests/Service/Auth/AuthorIdentityResolverTest.php`](../tests/Service/Auth/AuthorIdentityResolverTest.php)
 - [`tests/Service/Auth/NativeAuthSessionTest.php`](../tests/Service/Auth/NativeAuthSessionTest.php) — login での session id 再生成、logout での session 破棄と cookie 失効、両方での token 破棄
 
@@ -219,12 +220,14 @@ Loginは `issueState()` → 302（authorization URL）。Callbackはstate検証�
 ## Do not
 
 - emailを恒久的なアカウントキーにしない — 恒久キーは `(provider, subject)`。emailはprovider側で変更・再割当されうるため、初回ログインでauthorを引き当てるfallbackにだけ使う。
+- 保証のないemailで既存のauthorを引かない — 他人のemailを名乗るだけで、その人としてログインできる。Googleは `GoogleUser::isEmailTrustworthy()`（`@gmail.com` か、確認済みのWorkspaceのaddress）、Auth0は `email_verified` で判定する。
 - 開発やデモのためのログイン（決まった人を選ぶだけで通るもの）を環境変数で切り替えない — 環境変数はどのコンテキストでも効くので、本番で立てると誰でもログインできる。`fake-` か `dev-` のコンテキストのモジュールで束縛する（このリポジトリは `src/Module/FakeModule.php` で、決まった管理者のセッションを束縛する）。
 
 ## マスター確認（After）
 
 - [ ] login→callbackの正常系で303が返り、admin pageが200になる。
 - [ ] 同一subjectの再ログインでidentity mappingが重複作成されないことを `LoginTest.php` 相当で green。
+- [ ] providerが保証しないemailでは403になり、identity mappingが作られないことを `CallbackEmailTrustTest.php` 相当で green。
 
 ## See also
 
