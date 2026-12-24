@@ -53,6 +53,10 @@ final readonly class NativeMemberSession implements MemberSessionInterface
     #[Override]
     public function consumeState(string $state): LoginAttempt|null
     {
+        if (! $this->session->exists()) {
+            return null;
+        }
+
         $this->session->start();
         $attempt = $_SESSION[self::ATTEMPT] ?? null;
         unset($_SESSION[self::ATTEMPT]);

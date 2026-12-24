@@ -31,6 +31,7 @@ final class NativeMemberSessionTest extends TestCase
     public function testVisitorWithoutACookieStartsNoSession(): void
     {
         $this->assertNull($this->session->memberId());
+        $this->assertNull($this->session->consumeState('state'));
         $this->assertSame(PHP_SESSION_NONE, session_status());
     }
 

@@ -208,7 +208,7 @@ login / callback / logout は別Page Resourceに分け、URLと1対1にする（
 ## Tests
 
 - [`tests/Resource/Page/Admin/LoginTest.php`](../tests/Resource/Page/Admin/LoginTest.php)
-- [`tests/Resource/Page/Admin/CallbackEmailTrustTest.php`](../tests/Resource/Page/Admin/CallbackEmailTrustTest.php) — providerが保証しないemailでは著者としてログインできない
+- [`tests/Resource/Page/Admin/CallbackEmailTrustTest.php`](../tests/Resource/Page/Admin/CallbackEmailTrustTest.php) — 初回ログインで、providerが保証しないemailでは著者と結び付かない
 - [`tests/Service/Auth/AuthorIdentityResolverTest.php`](../tests/Service/Auth/AuthorIdentityResolverTest.php)
 - [`tests/Service/Auth/NativeAuthSessionTest.php`](../tests/Service/Auth/NativeAuthSessionTest.php) — login での session id 再生成、logout での session 破棄と cookie 失効、両方での token 破棄
 
@@ -226,7 +226,7 @@ Loginは `issueState()` → 302（authorization URL）。Callbackはstate検証�
 
 - [ ] login→callbackの正常系で303が返り、admin pageが200になる。
 - [ ] 同一subjectの再ログインでidentity mappingが重複作成されないことを `LoginTest.php` 相当で green。
-- [ ] providerが保証しないemailでは403になり、identity mappingが作られないことを `CallbackEmailTrustTest.php` 相当で green。
+- [ ] identity mappingの無い初回ログインで、providerが保証しないemailは403になり、mappingが作られないことを `CallbackEmailTrustTest.php` 相当で green。
 
 ## See also
 

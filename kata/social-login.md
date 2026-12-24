@@ -70,6 +70,8 @@ public function signIn(SocialIdentity $identity): Member
 
 会員には自然キーが無いので、idはアプリが作る（`bin2hex(random_bytes(16))`）。書いたあとの読み直しにも同じidを使う。
 
+`subject` は大文字と小文字を区別する。MySQLの既定の照合順序は区別しないので、[migration](../var/db/migrations/Version20260425000009.php) で `utf8mb4_bin` を指定する。
+
 ### stateに「何のためのログインか」を結び付ける
 
 sessionには、stateと一緒に、選んだサービスと「誰に追加するか」を置く。callbackはURLのパラメータからではなく、このsessionからサービスを知る:
@@ -181,6 +183,7 @@ Appleが違う点:
 - [`tests/Provider/SocialClientsProviderTest.php`](../tests/Provider/SocialClientsProviderTest.php) — サービスごとのURLとパラメータ、応答の読み取り、失敗の応答（HTTPの応答だけを差し替える）
 - [`tests/Service/SocialLogin/NativeMemberSessionTest.php`](../tests/Service/SocialLogin/NativeMemberSessionTest.php) — 実際のPHP sessionでのstateと会員
 - [`tests/Smoke/SocialLoginSqliteTest.php`](../tests/Smoke/SocialLoginSqliteTest.php) — 実DBで、同時の初回ログインが会員を1人だけ作る
+- [`tests/Integration/MemberMySQLTest.php`](../tests/Integration/MemberMySQLTest.php) — MySQLで、大文字小文字だけが違う `subject` を別人として扱う
 - [`tests/Fake/FakeSocialClient.php`](../tests/Fake/FakeSocialClient.php) — codeがそのまま本人になるFake
 
 本物のGoogleとFacebookでのログインの成功は、認証情報が要るのでテストしていない。

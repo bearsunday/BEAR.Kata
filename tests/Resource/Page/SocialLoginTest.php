@@ -170,6 +170,16 @@ final class SocialLoginTest extends TestCase
         $this->assertSame($newMember, $this->memberId());
     }
 
+    public function testProviderAlreadyAddedIsNotAddedAgain(): void
+    {
+        $this->login('google', 'returning-reader');
+
+        $start = $this->resource->post('page://self/account', ['provider' => 'google']);
+
+        $this->assertSame(404, $start->code);
+        $this->assertArrayNotHasKey('Location', $start->headers);
+    }
+
     public function testVisitorCannotAddAProvider(): void
     {
         $this->expectException(UnauthenticatedException::class);

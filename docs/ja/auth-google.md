@@ -112,7 +112,8 @@ client id、redirect URI、state、scope を含む authorization URL を作れ�
 |---|---|---|
 | Google が `redirect_uri_mismatch` を出す | Google Cloud の callback URL と `.env` が完全一致していない | OAuth client に exact `GOOGLE_REDIRECT_URI` を追加する |
 | `/admin/callback` が 401 | code がない、session が古い、state 不一致、token exchange failure | `/admin/login` からやり直し、cookie と callback URI を確認する |
-| `/admin/callback` が 403 | identity mapping がなく、Google email が `authors.email` に一致しないか、Google がその email を保証していない | その email の Author row を追加/seed するか、`auth_identities` を事前作成する |
+| 初回 login で `/admin/callback` が 403 | Google email に一致する `authors.email` がない | その email の Author row を追加/seed する |
+| Author row があるのに、初回 login で `/admin/callback` が 403 | Google がその email を保証していない | 先に `auth_identities` row を作る |
 | Admin page が 401 | admin session がない | 再 login する |
 | Admin edit/delete が 403 | login author が article owner ではない | `authorId` が一致する article を使う |
 | GET logout で何も起きない | logout は POST-only | logout form または `POST /admin/logout` を使う |

@@ -117,7 +117,8 @@ redirect URI, state, and scopes.
 |---|---|---|
 | Google shows `redirect_uri_mismatch` | The callback URL in Google Cloud does not exactly match `.env` | Add the exact `GOOGLE_REDIRECT_URI` to the OAuth client |
 | `/admin/callback` returns 401 | Missing code, stale session, bad state, or failed token exchange | Start again from `/admin/login`; confirm cookies and callback URI |
-| `/admin/callback` returns 403 | No identity mapping exists, and the Google email does not match any `authors.email` row or Google does not vouch for it | Add or seed an Author row for that email, or pre-create `auth_identities` |
+| `/admin/callback` returns 403 on a first login | The Google email does not match any `authors.email` row | Add or seed an Author row for that email |
+| `/admin/callback` returns 403 on a first login although the Author row exists | Google does not vouch for that email | Create the `auth_identities` row beforehand |
 | Admin page returns 401 | No active admin session | Log in again |
 | Admin edit/delete returns 403 | Authenticated author does not own the article | Use an article whose `authorId` matches the logged-in author |
 | Logout via GET does nothing | Logout is POST-only | Submit the logout form or POST to `/admin/logout` |

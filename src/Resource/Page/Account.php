@@ -50,10 +50,11 @@ class Account extends ResourceObject
     public function onPost(SocialProvider $provider): static
     {
         $member = $this->guard->member();
-        $client = $this->clients->get($provider);
+        $account = $this->account($member);
+        $client = in_array($provider, $account['linkable'], true) ? $this->clients->get($provider) : null;
         if ($client === null) {
             $this->code = Code::NOT_FOUND;
-            $this->body = $this->account($member);
+            $this->body = $account;
 
             return $this;
         }
