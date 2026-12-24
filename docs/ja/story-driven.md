@@ -472,7 +472,7 @@ comm -23 <(keys) <(sort -u <(jq -r '..|objects|.id? // empty' alps.json) \
 3. `openCount` や `done` のように書き込みで嘘になる値を、表（`.jsonl`）に入れない。
 4. `.jsonl` は表の行（Fake の SQL と seed が読む）、`.json` は応答の見本（docs と schema の検査に使う）。見本は schema ごとに `var/fake/<schema 名>.json` に置き、同名の `.jsonl` と並んでよい。
 5. `mock/html/` の画面に出る値を、見本（`var/fake/<schema 名>.json`）の値にそろえる。一覧の画面には、見本の一覧の行を全部（1 ページ分）並べる。間引くと、1 ページの件数が利用者に見えず、手順 10 でできた画面と長さが合わなくなる。一覧が空の画面は、空の行（空リストなど）の値で描く。配置、大きさ、色は、値の入ったこの画面で決めて `level3.css` に書く。
-6. **利用者に画面を見せる。** 利用者がデータを見る最初の機会である（原則 4）。見せ方: `mock/html/*.html` の全部の画面のスクリーンショットを撮って渡す。利用者がブラウザで開けるときも撮る。手順 10 で、できた画面と比べるからである。スクリーンショットはページの下まで入る高さで撮り、撮った画像を開いて、下が切れていないことを確かめる。一覧が空のときの画面も撮る。承認までのスクリーンショットは `mock/preview/` に置く。利用者の承認と手順 10 の見比べには、ラベルのない `level3.css` に差し替えた一時コピーを、`mock/html/` の中に作って撮り（相対パスの CSS・画像が変わらない）、撮ったら消す。CSS が隠した項目を見つけるため、消す前にこの一時コピーも `mock/mock-check` で数える。`mock/preview/` と `mock/approved/` に置くのは、このラベルなしの画面である。ブラウザの headless 実行（`--headless=new --screenshot=<出力先> <html のパス>`）で撮れる。利用者が違和感を言ったら、手順 1 に戻る。
+6. **利用者に画面を見せる。** 利用者がデータを見る最初の機会である（原則 4）。見せ方: `mock/html/*.html` の全部の画面のスクリーンショットを撮って渡す。利用者がブラウザで開けるときも撮る。手順 10 で、できた画面と比べるからである。スクリーンショットはページの下まで入る高さで撮り、撮った画像を開いて、下が切れていないことを確かめる。一覧が空のときの画面も撮る。承認までのスクリーンショットは `mock/preview/` に置く。利用者の承認と手順 10 の見比べには、ラベルのない `level3.css` に差し替えた一時コピーを、`mock/html/` の中に作って撮り（相対パスの CSS・画像が変わらない）、撮ったら消す。一時コピーからは、mock にだけある `<footer>` も消す。残すと、手順 10 でどの画面も違って見える。CSS が隠した項目を見つけるため、消す前にこの一時コピーも `mock/mock-check` で数える。`mock/preview/` と `mock/approved/` に置くのは、このラベルなしの画面である。ブラウザの headless 実行（`--headless=new --screenshot=<出力先> <html のパス>`）で撮れる。利用者が違和感を言ったら、手順 1 に戻る。
 7. **見本のデータも見せる。** JSON が分かる利用者だけに見せる（[見せ方](#audience)）。ほかの利用者には、画面ごとの表（画面の名前、スクリーンショットのパス）だけで案内し、データは画面の中で見てもらう。JSON が分かる利用者には、画面ごとに 1 行の表（画面の名前、スクリーンショットのパス、見本の JSON `var/fake/<schema 名>.json` のパス）で案内する（[報告の書き方](#report)）。一覧と 1 件の画面など代表の JSON は、メッセージにも載せ、キーごとに意味を 1 行添える。長い一覧は最初の 1 件に縮める。キーは ALPS の id なので、意味は `alps.json` の `title` と `doc` から書く。画面と見え方が違う値（世界標準時の日時など）と、見なくてよいファイル（`.jsonl` など）も書く。
 8. 利用者が承認したら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。手順 10 と最終報告で、できた画面をこのスクリーンショットと比べる。どちらもコミットしない（アプリの `.gitignore` に `/mock/preview/` と `/mock/approved/` を足す）。見比べが済んだあとの画面の記録は、Story Docs のスクリーンショットが受け持つ。
 
@@ -755,7 +755,13 @@ post same-origin   # 303
 
 `cross-site` が 303 なら、許す origin が束縛されていない（[`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) の「どちらの門を arm するか」）。
 
-`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`。todo は `composer clean:screens` にしている）、できた画面を `composer serve:fake` で開き、`mock/approved/` と同じファイル名でそこに撮る。承認したときと同じ Fake データが出るので、DB は用意しない。一覧が空の画面も、Fake に入れた空の一覧（手順 5 の境目）を開いて撮る。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+`var/tmp/screens/` を空にしてから（`rm -rf var/tmp/screens && mkdir -p var/tmp/screens`。todo は `composer clean:screens` にしている）、できた画面を `composer serve:fake` で開き、`mock/approved/` と同じファイル名でそこに撮る。承認したときと同じ Fake データが出るので、DB は用意しない。一覧が空の画面は、Fake に空の一覧（手順 5 の境目）があれば、それを開いて撮る。Fake のデータのままでは出ない画面（書き込んだあとの状態や、1 つしかない一覧が空の状態）は、下のように `var/fake/*.jsonl` の行を一時的にその状態に書き換え、`composer serve:fake` で開いて撮る。要求ごとに読み直すので、サーバーは動かしたままでよい。あとの `mock-check` に渡す HTML も、このときに保存する。全部の画面を撮ったことを確かめてから、1 枚ずつ見比べる。
+
+```bash
+rm -rf var/tmp/fake && mkdir -p var/tmp && cp -R var/fake var/tmp/fake   # 書き換える前に写しを取る
+# var/fake/*.jsonl を書き換え、画面を撮り、HTML を保存する
+composer fake && diff -r var/tmp/fake var/fake                           # 元に戻ったことを確かめる。diff の出力なし
+```
 
 ```bash
 comm -3 <(ls mock/approved) <(ls var/tmp/screens)   # 出力なし
