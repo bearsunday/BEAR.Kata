@@ -56,7 +56,9 @@ final class TagTest extends AbstractAdminPageTestCase
     public function testMissingTagReturns404(): void
     {
         $this->assertSame(404, $this->resource->get('page://self/admin/tag-delete', ['id' => 99999])->code);
-        $this->assertSame(404, $this->resource->post('page://self/admin/tag-delete', ['id' => 99999])->code);
+        $deleted = $this->resource->post('page://self/admin/tag-delete', ['id' => 99999]);
+        $this->assertSame(404, $deleted->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $deleted->toString());
     }
 
     public function testListLinksToTheWrites(): void
