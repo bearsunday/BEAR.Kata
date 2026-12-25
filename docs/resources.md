@@ -121,6 +121,10 @@ author-owned articles.
 - POST — `name`, `email`, optional `bio`.
 - PUT `{id}`.
 
+## `app://self/authors`
+
+- GET — list of authors.
+
 ## `app://self/account`
 
 - GET — the member who is logged in with a social account: `id`, `name`, and
@@ -138,7 +142,10 @@ author-owned articles.
 - POST — `#[InputFile] FileUpload|ErrorFileUpload $file`, optional `alt`.
 - Accepts `image/jpeg`, `image/png`, and `image/webp` up to 5 MiB.
 - Stores files under `CMS_UPLOAD_DIR` (default `var/tmp/uploads`) and records the
-  resulting Media metadata with the existing `MediaCommandInterface`.
+  resulting Media metadata, width and height included, with the existing
+  `MediaCommandInterface`.
+- `composer serve` stores them in `public/uploads`, so the built-in server also
+  serves them at the recorded URL (`CMS_UPLOAD_BASE_URL`, default `/uploads`).
 - This is the canonical file-upload example; `app://self/media` remains the
   scalar metadata write path so readers can compare both parameter styles.
 

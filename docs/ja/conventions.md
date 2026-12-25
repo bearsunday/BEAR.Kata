@@ -711,6 +711,10 @@ URI だけです。`app://self/articles?categoryId=3` のような query string 
 - サイズ・型・拡張子の検査は、attribute だけでなくリソースにも置きます。テストは
   組み立て済みの `FileUpload` を query 配列で渡せて、そのときは意図して
   `FileUploadFactory` の検証を通りません。
+- 受け取ったファイルを App リソースに渡す Page は、自分の `#[InputFile]` にも同じ
+  制限を書きます。factory がファイルの中身を調べるのは、ファイルが届いた場所だけです。
+  App リソースは組み立て済みの `FileUpload` を受け取り、ブラウザが申告した型しか
+  見ません（`Page/Admin/MediaUpload`）。
 - 実行時のファイルは `CMS_UPLOAD_DIR`（既定 `var/tmp/uploads`）に書き、git で管理する
   fixture のディレクトリには書きません。
 - ファイルを保存したら、`MediaCommandInterface` で Media のメタデータを作り、

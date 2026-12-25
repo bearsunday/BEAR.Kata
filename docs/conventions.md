@@ -761,6 +761,10 @@ as scalar metadata so the project shows both parameter styles side by side.
 - Keep size/type/extension checks in the resource as well as the attribute:
   tests can pass pre-built `FileUpload` objects through the query array, which
   intentionally bypasses `FileUploadFactory` validation.
+- A Page that passes an upload on to the App resource declares the same limits in
+  its own `#[InputFile]`. The factory looks into the bytes only where the file
+  arrives; the App resource receives a ready-made `FileUpload` and sees only the
+  type the browser claimed (`Page/Admin/MediaUpload`).
 - Write runtime files to `CMS_UPLOAD_DIR` (default `var/tmp/uploads`), not to
   tracked fixture directories.
 - After storing the file, create Media metadata through `MediaCommandInterface`
