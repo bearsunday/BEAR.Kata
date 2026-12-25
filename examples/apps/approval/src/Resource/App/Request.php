@@ -27,8 +27,8 @@ class Request extends ResourceObject
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
-        private readonly AttachmentQueryInterface $attachments,
-        private readonly DecisionQueryInterface $decisions,
+        private readonly AttachmentQueryInterface $attachment,
+        private readonly DecisionQueryInterface $decision,
         private readonly AppResponseInterface $response,
     ) {
     }
@@ -59,13 +59,13 @@ class Request extends ResourceObject
             'status' => $request->status->value,
             'applicantName' => $request->applicantName,
             'submittedAt' => $request->submittedAt,
-            'comment' => $this->decisions->last($requestId)?->comment,
+            'comment' => $this->decision->last($requestId)?->comment,
             'attachments' => array_map(static fn (Attachment $file): array => [
                 'attachmentId' => $file->attachmentId,
                 'fileName' => $file->fileName,
                 'mediaType' => $file->mediaType,
                 'size' => $file->size,
-            ], $this->attachments->list($requestId)),
+            ], $this->attachment->list($requestId)),
         ];
 
         return $this;

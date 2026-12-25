@@ -26,7 +26,7 @@ class Review extends ResourceObject
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
-        private readonly AttachmentQueryInterface $attachments,
+        private readonly AttachmentQueryInterface $attachment,
         private readonly AppResponseInterface $response,
     ) {
     }
@@ -59,7 +59,7 @@ class Review extends ResourceObject
                 'fileName' => $file->fileName,
                 'mediaType' => $file->mediaType,
                 'size' => $file->size,
-            ], $this->attachments->list($requestId)),
+            ], $this->attachment->list($requestId)),
         ];
 
         return $this;

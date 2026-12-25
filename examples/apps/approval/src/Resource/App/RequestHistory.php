@@ -26,7 +26,7 @@ class RequestHistory extends ResourceObject
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
-        private readonly DecisionQueryInterface $decisions,
+        private readonly DecisionQueryInterface $decision,
         private readonly AppResponseInterface $response,
     ) {
     }
@@ -49,7 +49,7 @@ class RequestHistory extends ResourceObject
                 'approverName' => $decision->approverName,
                 'comment' => $decision->comment,
                 'decidedAt' => $decision->decidedAt,
-            ], $this->decisions->list($requestId)),
+            ], $this->decision->list($requestId)),
         ];
 
         return $this;

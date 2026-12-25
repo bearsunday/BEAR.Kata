@@ -371,7 +371,7 @@ final class FakeSqlQuery implements SqlQueryInterface
     }
 
     /**
-     * The rows request_mine.sql and request_pending.sql return.
+     * The rows request_list_by_applicant.sql and request_list_pending.sql return.
      *
      * @param array<string, mixed> $values
      *
@@ -380,8 +380,8 @@ final class FakeSqlQuery implements SqlQueryInterface
     private function pageRows(string $sqlId, array $values): array
     {
         return match ($sqlId) {
-            'request_mine' => $this->mineRows((int) $values['applicantId']),
-            'request_pending' => $this->pendingRows((int) $values['approverId']),
+            'request_list_by_applicant' => $this->mineRows((int) $values['applicantId']),
+            'request_list_pending' => $this->pendingRows((int) $values['approverId']),
             default => throw new LogicException("FakeSqlQuery: unknown pages sqlId '{$sqlId}'"),
         };
     }

@@ -13,7 +13,7 @@ use MyVendor\Approval\Service\Auth\UserInterface;
 class Request extends ResourceObject
 {
     public function __construct(
-        private readonly RequestQueryInterface $requests,
+        private readonly RequestQueryInterface $request,
         private readonly UserInterface $user,
     ) {
     }
@@ -22,7 +22,7 @@ class Request extends ResourceObject
     #[Embed(rel: '_self', src: 'app://self/request{?requestId}')]
     public function onGet(string $requestId): static
     {
-        $request = $this->requests->item($requestId);
+        $request = $this->request->item($requestId);
         $this->body += ['mine' => $this->user instanceof Member && $request !== null && $this->user->owns($request->applicantId)];
 
         return $this;
