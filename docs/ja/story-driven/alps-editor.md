@@ -16,7 +16,7 @@ Editing alps.json at http://127.0.0.1:<ポート>/?token=<token>
 - 渡す前に、渡す URL を自分で開いて確かめる。`curl -s -o /dev/null -w '%{http_code}\n' '<渡す URL>'` が `200` なら開ける。`token` が無いと `403`、エディタが止まっていると `000` になる。`--listen` を付けたときは、利用者に渡す VPN のアドレスの URL で確かめる。
 - 既定では、同じ機械からしか開けない。利用者がほかの端末から開くときは、`--listen <VPN のアドレス>:<ポート>` を付ける。条件は[開発機のアプリを、利用者の端末から開いてもらう](after-completion.md#remote)と同じで、`0.0.0.0` で待たない。
 - 利用者には「Preview で開きます。変えたいところがあれば、F8 で編集に切り替えて直し、Save を押してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。
-- 保存されると、`var/tmp/asd-edit.log` に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
+- 保存されると、`var/tmp/asd-edit.log` に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、[手順 3](../story-driven.md#step-3) の完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
 - 利用者の返事（承認か直し）が来るまで止めない。止めると URL は開けなくなる。返事が来たら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
 - 開けないと言われたら、確かめた URL と同じかを聞き、それでも開けなければ、`kill "$(cat var/tmp/asd-edit.pid)"` でエディタを止めてから、下の Share URL の形に切り替える。止める前に保存された直しは、`alps.json` に残っている。
 

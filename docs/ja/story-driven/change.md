@@ -55,7 +55,7 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 1. **`stories.md`**: 利用者に見せて承認を得る（原則 4）。変えた行を先に見せる。操作を足すときは、誰が、どの状態のときにその操作をできるかの既定を決まりに書いて、一緒に承認を取る。新しい決まりが古い決まりと食い違うときは、古い決まりを書き換える（足さない）。先に、古い語句を `stories.md`・`kata.md`・`tags.html` で `grep` する。決まりの数（手順 1 の `grep -c`）は、既存の行を直しただけでは変わらない。
 2. **`tags.html`**: フローの目的と根拠を直す。ストーリーの数とフローの数を合わせる。
 3. **`alps.json`**: 状態・遷移・descriptor・タグを直す。`asd --validate alps.json`。
-4. **`mock/`**: 変わった画面の HTML を直し、手順 4 の `mock-check` と `comm` を流す。画面のないアプリでは、変わった状態の `mock/api/` の見本を直し、手順 4 の `mock/api/` の確かめを流す。
+4. **`mock/`**: 変わった画面の HTML を直し、手順 4 の `mock-check` と `comm` を流す。画面のないアプリでは、変わった状態の `mock/api/` の見本を直し、[手順 4 の `mock/api/` の確かめ](no-screen.md#step-4)を流す。
 5. **`kata.md`**: 決めたことと、BDR の対応表を直す。
 6. **Fake**: `bin/gen-fake.php` を直し、`composer fake`。並び順は `tests/Fake/FakeSqlQuery.php`（手書き）にも同じ並びがあるので、両方を直す。
 7. **スキーマ**: `bin/gen-schemas.php` と手書きのスキーマを直し、`composer schema`。項目が 1 件の応答だけにあるときは、共通の項目の定義を一覧と 1 件で共有し、1 件のスキーマにだけ足す。
