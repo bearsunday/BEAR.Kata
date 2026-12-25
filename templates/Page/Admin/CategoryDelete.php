@@ -3,6 +3,9 @@
  * @var \BEAR\Kata\Entity\Category $category
  * @var array<string, list<string>> $errors
  */
+if (! isset($category)) {
+    throw new \BEAR\Kata\Exception\CategoryNotFoundException();
+}
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('bodyClass') ~}}admin admin-confirm admin-categorydelete{{ endBlock() }}

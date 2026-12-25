@@ -301,7 +301,8 @@ The exception is per-entity (`ArticleNotFoundException`,
 `AuthorNotFoundException`, …), not shared, mirroring the existing
 `BEAR\Kata\Exception\*NotFoundException` family. Only the *primary*
 entity needs the guard; list-shaped vars are always lists (possibly
-empty), not null.
+empty), not null. In a form that both creates and edits, the entity is null
+on create too, so guard `$values`, which every form has.
 
 Every Page test for such a resource includes
 `testNotFoundRendersErrorTemplate` so the warning regression is caught.

@@ -65,9 +65,9 @@ success redirects with `?deleted=1`, and publish success redirects to the
 public article URL.
 
 Categories, tags and media belong to no author, so every signed-in author may
-change them. An author may change only their own profile (403 otherwise): the
-first login finds the author by email, so changing someone else's email would
-be a way to sign in as them. A write the database refuses (duplicate slug,
+change them. An author may change only their own profile (403 otherwise), and
+not its email: the first login binds an identity to the author with that email,
+so a new address would let its holder sign in as the author. A write the database refuses (duplicate slug,
 category that still has articles) shows the form again with 409.
 
 ### Resource variations (reading material, not API)

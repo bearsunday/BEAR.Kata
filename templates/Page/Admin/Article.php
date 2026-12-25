@@ -10,6 +10,10 @@
  * @var list<int> $selectedTagIds
  * @var string|null $saved
  */
+if (! isset($values)) {
+    throw new \BEAR\Kata\Exception\ArticleNotFoundException();
+}
+
 $isEdit = $mode === 'edit' && $article !== null;
 $title = (string) ($values['title'] ?? '');
 $slug = (string) ($values['slug'] ?? '');

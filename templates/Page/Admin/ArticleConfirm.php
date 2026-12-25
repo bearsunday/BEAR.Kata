@@ -7,6 +7,9 @@
  * @var bool $alreadyPublished
  * @var list<string> $errors
  */
+if (! isset($article)) {
+    throw new \BEAR\Kata\Exception\ArticleNotFoundException();
+}
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('bodyClass') ~}}admin admin-confirm admin-articleconfirm{{ endBlock() }}

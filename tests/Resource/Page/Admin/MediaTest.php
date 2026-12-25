@@ -8,6 +8,7 @@ use BEAR\Kata\AbstractAdminPageTestCase;
 use BEAR\Kata\Resource\App\MediaUpload as UploadResource;
 use Koriym\FileUpload\ErrorFileUpload;
 use Koriym\FileUpload\FileUpload;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Ray\InputQuery\Attribute\InputFile;
 use ReflectionParameter;
 
@@ -132,5 +133,22 @@ final class MediaTest extends AbstractAdminPageTestCase
         $this->assertSame(404, $this->resource->get('page://self/admin/media', ['id' => 99999])->code);
         $this->assertSame(404, $this->resource->get('page://self/admin/media-delete', ['id' => 99999])->code);
         $this->assertSame(404, $this->resource->post('page://self/admin/media-delete', ['id' => 99999])->code);
+    }
+
+    #[DataProvider('missing')]
+    public function testNotFoundRendersErrorTemplate(string $uri): void
+    {
+        $ro = $this->resource->get($uri, ['id' => 99999]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $ro->toString());
+        $this->assertSame(404, $ro->code);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function missing(): iterable
+    {
+        yield 'media' => ['page://self/admin/media'];
+        yield 'media-delete' => ['page://self/admin/media-delete'];
     }
 }

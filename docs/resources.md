@@ -144,8 +144,8 @@ author-owned articles.
 - Stores files under `CMS_UPLOAD_DIR` (default `var/tmp/uploads`) and records the
   resulting Media metadata, width and height included, with the existing
   `MediaCommandInterface`.
-- `composer serve` stores them in `public/uploads`, so the built-in server also
-  serves them at the recorded URL (`CMS_UPLOAD_BASE_URL`, default `/uploads`).
+- `composer serve` and `serve:api` store them in `public/uploads`, so the built-in
+  server also serves them at the recorded URL (`CMS_UPLOAD_BASE_URL`, default `/uploads`).
 - This is the canonical file-upload example; `app://self/media` remains the
   scalar metadata write path so readers can compare both parameter styles.
 

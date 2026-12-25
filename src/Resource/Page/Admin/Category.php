@@ -18,7 +18,10 @@ use Koriym\HttpConstants\ResponseHeader;
 use Koriym\HttpConstants\StatusCode;
 use PDOException;
 
+use function filter_var;
 use function trim;
+
+use const FILTER_VALIDATE_INT;
 
 /**
  * Categories belong to no author, so every signed-in author may change them.
@@ -73,15 +76,24 @@ class Category extends ResourceObject
             return $this->notFound();
         }
 
+        $parent = $parentId === '' ? null : filter_var($parentId, FILTER_VALIDATE_INT);
         $values = [
             'slug' => $category->slug ?? trim($slug),
             'name' => trim($name),
             'description' => trim($description) === '' ? null : trim($description),
-            'parentId' => $parentId === '' ? null : (int) $parentId,
+            'parentId' => $parent === false ? null : $parent,
         ];
+        if ($parent === false) {
+            $this->code = 422;
+
+            return $this->form($category, $values, ['parentId' => ['Must be a category ID']]);
+        }
 
         try {
             $id = $this->save($category, $values);
+            if ($id === null) {
+                return $this->notFound();
+            }
         } catch (ValidationException $e) {
             $this->code = 422;
 
@@ -104,8 +116,12 @@ class Category extends ResourceObject
         return $this;
     }
 
-    /** @param array{slug: string, name: string, description: string|null, parentId: int|null} $values */
-    private function save(CategoryEntity|null $category, array $values): int
+    /**
+     * @param array{slug: string, name: string, description: string|null, parentId: int|null} $values
+     *
+     * @return int|null the saved category's ID, or null when it is gone
+     */
+    private function save(CategoryEntity|null $category, array $values): int|null
     {
         if ($category === null) {
             $created = $this->resource->post('app://self/category', $values);
@@ -114,9 +130,9 @@ class Category extends ResourceObject
         }
 
         unset($values['slug']);
-        $this->resource->put('app://self/category', ['id' => $category->id] + $values);
+        $updated = $this->resource->put('app://self/category', ['id' => $category->id] + $values);
 
-        return $category->id;
+        return $updated->code === StatusCode::NOT_FOUND ? null : $category->id;
     }
 
     /**

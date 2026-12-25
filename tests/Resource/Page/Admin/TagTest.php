@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Kata\AbstractAdminPageTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function uniqid;
 
@@ -65,5 +66,21 @@ final class TagTest extends AbstractAdminPageTestCase
         $this->assertStringContainsString('<p class="notice">Tag created.</p>', $html);
         $this->assertStringContainsString('class="doCreateTag" href="/admin/tag"', $html);
         $this->assertStringContainsString('class="doDeleteTag" href="/admin/tag-delete?id=1"', $html);
+    }
+
+    #[DataProvider('missing')]
+    public function testNotFoundRendersErrorTemplate(string $uri): void
+    {
+        $ro = $this->resource->get($uri, ['id' => 99999]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $ro->toString());
+        $this->assertSame(404, $ro->code);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function missing(): iterable
+    {
+        yield 'tag-delete' => ['page://self/admin/tag-delete'];
     }
 }

@@ -5,6 +5,10 @@
  * @var array<string, list<string>> $errors
  * @var string|null $saved
  */
+if (! isset($values)) {
+    throw new \BEAR\Kata\Exception\MediaNotFoundException();
+}
+
 $heading = $media === null ? 'Register Media' : 'Media Detail';
 ?>
 {{ setLayout('layout/Default') }}
