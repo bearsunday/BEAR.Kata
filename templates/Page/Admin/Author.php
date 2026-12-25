@@ -5,6 +5,10 @@
  * @var array<string, list<string>> $errors
  * @var string|null $saved
  */
+if (! isset($values)) {
+    throw new \BEAR\Kata\Exception\AuthorNotFoundException();
+}
+
 $heading = $author === null ? 'Create Author' : 'Edit Your Profile';
 $formAction = $author === null ? '/admin/author' : '/admin/author?id=' . $author->id;
 ?>
@@ -30,8 +34,12 @@ $formAction = $author === null ? '/admin/author' : '/admin/author?id=' . $author
     <label for="name">Name</label>
     <input id="name" name="name" type="text" value="{{a $values['name'] }}" required>
 
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" value="{{a $values['email'] }}" required>
+    <?php if ($author !== null): ?>
+      <p class="email">Email: {{h $author->email }}</p>
+    <?php else: ?>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" value="{{a $values['email'] }}" required>
+    <?php endif ?>
 
     <label for="bio">Bio</label>
     <textarea id="bio" name="bio" rows="6">{{h $values['bio'] }}</textarea>

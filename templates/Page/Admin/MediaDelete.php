@@ -2,6 +2,9 @@
 /**
  * @var \BEAR\Kata\Entity\Media $media
  */
+if (! isset($media)) {
+    throw new \BEAR\Kata\Exception\MediaNotFoundException();
+}
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('bodyClass') ~}}admin admin-confirm admin-mediadelete{{ endBlock() }}

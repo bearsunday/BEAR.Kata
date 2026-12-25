@@ -2,6 +2,9 @@
 /**
  * @var \BEAR\Kata\Entity\Tag $tag
  */
+if (! isset($tag)) {
+    throw new \BEAR\Kata\Exception\TagNotFoundException();
+}
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('bodyClass') ~}}admin admin-confirm admin-tagdelete{{ endBlock() }}

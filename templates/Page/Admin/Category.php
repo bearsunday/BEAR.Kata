@@ -6,6 +6,10 @@
  * @var list<\BEAR\Kata\Entity\Category> $categories
  * @var string|null $saved
  */
+if (! isset($values)) {
+    throw new \BEAR\Kata\Exception\CategoryNotFoundException();
+}
+
 $heading = $category === null ? 'Create Category' : 'Edit Category';
 $formAction = $category === null ? '/admin/category' : '/admin/category?id=' . $category->id;
 ?>

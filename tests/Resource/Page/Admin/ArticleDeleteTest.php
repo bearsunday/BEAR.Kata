@@ -65,4 +65,13 @@ final class ArticleDeleteTest extends AbstractAdminPageTestCase
         $this->assertSame(403, $deleted->code);
         $this->assertSame('Forbidden', $deleted->body['message']);
     }
+
+    public function testNotFoundRendersErrorTemplate(): void
+    {
+        $ro = $this->resource->get('page://self/admin/article-delete', ['id' => 99999]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $ro->toString());
+        $this->assertSame(404, $ro->code);
+    }
 }

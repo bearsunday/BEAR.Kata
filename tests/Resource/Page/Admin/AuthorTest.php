@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Kata\AbstractAdminPageTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function uniqid;
 
@@ -25,16 +26,18 @@ final class AuthorTest extends AbstractAdminPageTestCase
         $this->assertStringContainsString($email, $list);
     }
 
-    public function testOwnProfileCanBeUpdated(): void
+    /** The email decides who signs in as the author, so a posted one is ignored. */
+    public function testOwnProfileCanBeUpdatedExceptTheEmail(): void
     {
         $before = $this->resource->get('app://self/author', ['id' => 1])->body;
         $form = $this->resource->get('page://self/admin/author', ['id' => 1])->toString();
         $this->assertStringContainsString('value="Evelyn&#x20;Moore"', $form);
+        $this->assertStringNotContainsString('name="email"', $form);
 
         $updated = $this->resource->post('page://self/admin/author', [
             'id' => 1,
             'name' => 'Evelyn M.',
-            'email' => $before['email'],
+            'email' => 'someone-else@example.com',
             'bio' => 'New bio',
         ]);
 
@@ -51,7 +54,9 @@ final class AuthorTest extends AbstractAdminPageTestCase
     {
         $before = $this->resource->get('app://self/author', ['id' => 2])->body;
 
-        $this->assertSame(403, $this->resource->get('page://self/admin/author', ['id' => 2])->code);
+        $form = $this->resource->get('page://self/admin/author', ['id' => 2]);
+        $this->assertSame(403, $form->code);
+        $this->assertStringContainsString('<h1>Error 403</h1>', $form->toString());
         $ro = $this->resource->post('page://self/admin/author', ['id' => 2, 'name' => 'Taken over', 'email' => 'attacker@example.com']);
 
         $this->assertSame(403, $ro->code);
@@ -81,5 +86,21 @@ final class AuthorTest extends AbstractAdminPageTestCase
         $this->assertStringContainsString('class="doCreateAuthor" href="/admin/author"', $html);
         $this->assertStringContainsString('class="doUpdateAuthor" href="/admin/author?id=1"', $html);
         $this->assertStringNotContainsString('href="/admin/author?id=2"', $html);
+    }
+
+    #[DataProvider('missing')]
+    public function testNotFoundRendersErrorTemplate(string $uri): void
+    {
+        $ro = $this->resource->get($uri, ['id' => 99999]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $ro->toString());
+        $this->assertSame(404, $ro->code);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function missing(): iterable
+    {
+        yield 'author' => ['page://self/admin/author'];
     }
 }

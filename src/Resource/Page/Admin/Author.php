@@ -25,8 +25,9 @@ use function trim;
  * Every signed-in author may add an author, but may change only their own profile.
  *
  * The first login binds an external identity to the author with the same email
- * (`AuthorIdentityResolver`), so whoever can change another author's email can
- * sign in as that author.
+ * (`AuthorIdentityResolver`), and the binding stays. So the email is set when the
+ * author is created and does not change here: an unproven new address would let
+ * its holder sign in as this author.
  *
  * @property array{message: string}|array{
  *     author: AuthorEntity|null,
@@ -71,10 +72,13 @@ class Author extends ResourceObject
             return $this->notEditable($author);
         }
 
-        $values = ['name' => trim($name), 'email' => trim($email), 'bio' => trim($bio)];
+        $values = ['name' => trim($name), 'email' => $author->email ?? trim($email), 'bio' => trim($bio)];
 
         try {
             $location = $this->save($author, $values);
+            if ($location === null) {
+                return $this->notEditable(null);
+            }
         } catch (ValidationException $e) {
             $this->code = 422;
 
@@ -97,8 +101,12 @@ class Author extends ResourceObject
         return $this;
     }
 
-    /** @param array{name: string, email: string, bio: string} $values */
-    private function save(AuthorEntity|null $author, array $values): string
+    /**
+     * @param array{name: string, email: string, bio: string} $values
+     *
+     * @return string|null where to go next, or null when the author is gone
+     */
+    private function save(AuthorEntity|null $author, array $values): string|null
     {
         if ($author === null) {
             $this->resource->post('app://self/author', $values);
@@ -107,9 +115,9 @@ class Author extends ResourceObject
             return '/admin/authors?saved=created';
         }
 
-        $this->resource->put('app://self/author', ['id' => $author->id] + $values);
+        $updated = $this->resource->put('app://self/author', ['id' => $author->id] + $values);
 
-        return '/admin/author?id=' . $author->id . '&saved=updated';
+        return $updated->code === StatusCode::NOT_FOUND ? null : '/admin/author?id=' . $author->id . '&saved=updated';
     }
 
     /**

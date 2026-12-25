@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Kata\AbstractAdminPageTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function preg_match;
 use function uniqid;
@@ -95,5 +96,32 @@ final class CategoryTest extends AbstractAdminPageTestCase
         $this->assertStringContainsString('class="doCreateCategory" href="/admin/category"', $html);
         $this->assertStringContainsString('class="doUpdateCategory" href="/admin/category?id=1"', $html);
         $this->assertStringContainsString('class="doDeleteCategory" href="/admin/category-delete?id=1"', $html);
+    }
+
+    #[DataProvider('missing')]
+    public function testNotFoundRendersErrorTemplate(string $uri): void
+    {
+        $ro = $this->resource->get($uri, ['id' => 99999]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $ro->toString());
+        $this->assertSame(404, $ro->code);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function missing(): iterable
+    {
+        yield 'category' => ['page://self/admin/category'];
+        yield 'category-delete' => ['page://self/admin/category-delete'];
+    }
+
+    public function testMalformedParentIdReturnsFormWithErrors(): void
+    {
+        $slug = 'malformed-parent-' . uniqid();
+        $ro = $this->resource->post('page://self/admin/category', ['slug' => $slug, 'name' => 'Typed', 'parentId' => '1garbage']);
+
+        $this->assertSame(422, $ro->code);
+        $this->assertStringContainsString('<strong>parentId</strong>', $ro->toString());
+        $this->assertStringNotContainsString($slug, $this->resource->get('page://self/admin/categories')->toString());
     }
 }

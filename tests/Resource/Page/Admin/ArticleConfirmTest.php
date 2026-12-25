@@ -150,4 +150,13 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
 
         return (int) $created->body['id'];
     }
+
+    public function testNotFoundRendersErrorTemplate(): void
+    {
+        $ro = $this->resource->get('page://self/admin/article-confirm', ['id' => 99999]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $ro->toString());
+        $this->assertSame(404, $ro->code);
+    }
 }

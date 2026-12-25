@@ -284,6 +284,8 @@ if (! isset($article) || $article === null) {
 など) で、既存の `BEAR\Kata\Exception\*NotFoundException` 系列に揃えます。
 ガードが必要なのは *primary* entity のみ。list 形式の変数は常に list
 (空かもしれない) であり、null ではありません。
+作成と編集を兼ねる form では、作成のときも entity が null なので、
+どの form にもある `$values` でガードします。
 
 該当する Page test には `testNotFoundRendersErrorTemplate` を必ず加え、
 警告のリグレッションを検出します。

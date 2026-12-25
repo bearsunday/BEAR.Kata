@@ -53,7 +53,7 @@ class CategoryDelete extends ResourceObject
         }
 
         try {
-            $this->resource->delete('app://self/category', ['id' => $id]);
+            $deleted = $this->resource->delete('app://self/category', ['id' => $id]);
         } catch (PDOException $e) {
             // A category that still has articles is a foreign key violation (409).
             $status = $this->errorMapper->status($e);
@@ -65,6 +65,10 @@ class CategoryDelete extends ResourceObject
             $this->body = ['category' => $category, 'errors' => ['_global' => [$this->errorMapper->message($e, $status)]]];
 
             return $this;
+        }
+
+        if ($deleted->code === StatusCode::NOT_FOUND) {
+            return $this->notFound();
         }
 
         $this->code = StatusCode::SEE_OTHER;

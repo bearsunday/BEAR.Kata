@@ -2,6 +2,9 @@
 /**
  * @var \BEAR\Kata\Entity\Article $article
  */
+if (! isset($article)) {
+    throw new \BEAR\Kata\Exception\ArticleNotFoundException();
+}
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('bodyClass') ~}}admin admin-confirm admin-articledelete{{ endBlock() }}
