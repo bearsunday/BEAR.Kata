@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyVendor\Todo\Resource\App;
 
 use BEAR\ApiDoc\Annotation\Alps;
+use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
@@ -107,6 +108,7 @@ class Todos extends ResourceObject
     }
 
     #[Alps('doDeleteList')]
+    #[Purge(uri: 'app://self/todos?listId={listId}')]
     public function onDelete(int $listId): static
     {
         if ($this->list->item($listId) === null) {

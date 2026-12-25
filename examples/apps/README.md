@@ -49,8 +49,8 @@
 | [`app-readme`](../../kata/app-readme.md) | [sales-import](sales-import/kata.md) |
 | [`app-resource-test`](../../kata/app-resource-test.md) | [sales-import](sales-import/kata.md) |
 | [`batch-command-resource`](../../kata/batch-command-resource.md) | [sales-import](sales-import/kata.md) |
-| [`cache-purge`](../../kata/cache-purge.md) | [StreetNotices][streetnotices-kata] |
-| [`cacheable-leaf`](../../kata/cacheable-leaf.md) | [StreetNotices][streetnotices-kata] |
+| [`cache-purge`](../../kata/cache-purge.md) | [todo](todo/kata.md) [StreetNotices][streetnotices-kata] |
+| [`cacheable-leaf`](../../kata/cacheable-leaf.md) | [todo](todo/kata.md) [StreetNotices][streetnotices-kata] |
 | [`db-link-table-sync`](../../kata/db-link-table-sync.md) | [StreetNotices][streetnotices-kata] |
 | [`db-read-by-natural-key`](../../kata/db-read-by-natural-key.md) | [todo](todo/kata.md) |
 | [`db-result-projection`](../../kata/db-result-projection.md) | [sales-import](sales-import/kata.md) |

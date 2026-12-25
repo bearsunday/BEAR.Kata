@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace MyVendor\Todo\Resource\App;
 
 use BEAR\ApiDoc\Annotation\Alps;
+use BEAR\RepositoryModule\Annotation\Cacheable;
+use BEAR\RepositoryModule\Annotation\DependsOn;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
@@ -16,6 +18,7 @@ use MyVendor\Todo\Query\TodoQueryInterface;
 use Ray\InputQuery\Attribute\Input;
 
 #[Alps('Todo')]
+#[Cacheable(expiry: 'never')]
 class Todo extends ResourceObject
 {
     public function __construct(
@@ -25,6 +28,7 @@ class Todo extends ResourceObject
     }
 
     #[Alps('goTodo')]
+    #[DependsOn(uri: 'app://self/todos?listId={listId}')]
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[Link(rel: 'doUpdateTodo', href: 'app://self/todo{?todoId}', method: 'put')]
     #[Link(rel: 'doCompleteTodo', href: 'app://self/todo-complete{?todoId}', method: 'put')]

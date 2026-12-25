@@ -78,7 +78,7 @@
 
 ## 0. 既存のアプリを直す
 
-- todo：一覧をキャッシュし、書き込みのイベントで消す（`#[Cacheable(expiry: 'never')]`・`#[Purge]`・`#[Refresh]`）。作業は別の枝で進んでいる。merge したら、`examples/apps/todo/kata.md:84` の「キャッシュ：入れない」を直す。キャッシュの 2 本を todo に置くのは、オーナーの 12-16 の判断。配信でも使う。
+- todo：キャッシュを入れた（12-25）。ToDo 1 件とそのページを期限なしで保存し、書き込みが消す（`#[Cacheable(expiry: 'never')]`・`#[Purge]`・`#[DependsOn]`）。一覧は保存しない。決めたことは `examples/apps/todo/kata.md` の「横断する Kata」。キャッシュの 2 本を todo に置くのは、オーナーの 12-16 の判断。配信でも使う。
 - approval：cookie の属性（secure・SameSite・寿命）を配備に任せず（`examples/apps/approval/README.md:23`）、`session-cookie-hardening` に沿ってアプリで決める。ログアウトで cookie を失効させる。
 - `examples/apps/README.md` の冒頭の「承認ワークフローとイベントの告知と参加申込は設計だけ」を直す。approval はもう実装がある。
 - `kata/event-extraction.md:9` の Use when を「書き込みを記録し、あとで絞り込んで読みたい」にする。Do not に「時刻・ID・操作した人が params にない操作を、再実行できると言わない」を足す。理由は「8 本目」の節の事実。
@@ -87,8 +87,8 @@
 ## 1. event
 
 - 設計（手順 1〜3）はある。手順 4 から作る。
-- `mysql-integration-test` を使う。ただし CI に MySQL がない（`.github/workflows` に 0 件）。Kata は MySQL に届かないと suite を飛ばす（`kata/mysql-integration-test.md:15`）。CI に MySQL のジョブを足すかは、オーナーの判断を待つ（下の 3）。
-- キャッシュは入れない。次のフェーズで入れる予定（`examples/apps/event/kata.md:97`）。その前に、purge より前に読んだ GET が purge のあとで保存される競合を、BEAR.QueryRepository で止められるかを調べる。
+- `mysql-integration-test` を使う。ただし CI に MySQL がない（`.github/workflows` に 0 件）。Kata は MySQL に届かないと suite を飛ばす（`kata/mysql-integration-test.md:15`）。CI に MySQL のジョブを足す（下の 3）。
+- キャッシュを今回入れる（下の 4）。`examples/apps/event/kata.md:97` の「次のフェーズ」は、event を作るときに直す。その前に、purge より前に読んだ GET が purge のあとで保存される競合を、BEAR.QueryRepository で止められるかを調べる。
 
 ## 2. 配信
 
@@ -96,7 +96,7 @@
 - `crawl-data-loader` は安定版で使える。`bear/resource` 1.37.1 に DataLoader がある。
 - golden はキャッシュなしで取る。キャッシュのある run のログは観測用で、キャッシュのない run が記録しない読み込みも記録する（12-20 のオーナーの前提）。書き込みのあとにページが新しくなることは、golden とは別のテストで確かめる（StreetNotices の `tests/Story/CacheFreshnessTest.php`）。
 - purge の競合は、StreetNotices では BEAR.QueryRepository 1.22.0 の限界として `kata.md` に書き、アプリでは直していない。
-- 12-20 の StreetNotices の `kata.md` が名を挙げる計画の Kata は、`db-link-table-sync` だけ。キャッシュは、todo に置く予定の `cacheable-leaf`・`cache-purge` で作った。
+- 12-20 の StreetNotices の `kata.md` が名を挙げる計画の Kata は、`db-link-table-sync` だけ。キャッシュは、todo に置く `cacheable-leaf`・`cache-purge` で作った。
 - StreetNotices で見つかったライブラリの課題の候補（12-20）：skeleton の `Bootstrap` が経路の前に呼ぶ `isNotModified()` は、メソッドも URI も見ない（保存済みの ETag を付けた POST が 304 で終わり、書かれない。`prod-html-app` で再現）。ストアの purge が `false` を返しても、`CommandInterceptor` は失敗にしない。purge が失敗したあとのやり直しが、書き込みを繰り返す。todo・approval・sales-import と CMS の `Bootstrap` も同じ形。
 
 ## 3. API
@@ -154,10 +154,10 @@
 1. 外の発行者のトークンを確かめ、`UserInterface` に写す Kata を、API の前に足す。
 2. 削除の応答は API だけ 204 にする。todo と approval は 303 のまま（`examples/apps/todo/src/Resource/App/Todo.php:83`・`Todos.php:111`・`TodoClear.php:30`、`examples/apps/approval/src/Resource/App/RequestDiscard.php:38`）。
 
-まだ決まっていないもの:
+12-25 に決まったもの:
 
-3. CI に MySQL のジョブを足すか、`mysql-integration-test` を外すか（外せば 67 本）。
-4. event の「次のフェーズのキャッシュ」をやめ、キャッシュしないと決めた例にするか。Fable の提案で、委員会は合意していない。オーナーは前に「次のフェーズ」と決めている。
+3. CI に MySQL のジョブを足す。`mysql-integration-test` は外さず、68 本のまま。
+4. event のキャッシュは、次のフェーズに回さず今回入れる。
 
 ## 選んだ経緯
 

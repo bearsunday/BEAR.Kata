@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyVendor\Todo\Resource\App;
 
 use BEAR\ApiDoc\Annotation\Alps;
+use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use DateTimeInterface;
@@ -22,6 +23,7 @@ class TodoComplete extends ResourceObject
     }
 
     #[Alps('doCompleteTodo')]
+    #[Purge(uri: 'app://self/todo?todoId={todoId}')]
     public function onPut(string $todoId): static
     {
         $todo = $this->todo->item($todoId);
