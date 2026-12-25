@@ -18,7 +18,7 @@ final class ArticlesTest extends AbstractAdminPageTestCase
         $this->assertStringContainsString('class="goAdminIndex"', $html);
         $this->assertStringContainsString('class="doCreateArticle" href="/admin/article"', $html);
         $this->assertStringContainsString('class="doUpdateArticle" href="/admin/article?id=', $html);
-        $this->assertStringContainsString('class="doDeleteArticle" href="/admin/articledelete?id=', $html);
+        $this->assertStringContainsString('class="doDeleteArticle" href="/admin/article-delete?id=', $html);
         $this->assertStringContainsString('class="goArticle" href="/article?id=', $html);
         $this->assertStringContainsString('getting-started-with-bear-sunday', $html);
         $this->assertStringNotContainsString('why-ray-mediaquery-changes-how-we-write-sql', $html);

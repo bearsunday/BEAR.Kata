@@ -14,12 +14,12 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
     {
         $id = $this->createDraft();
 
-        $ro = $this->resource->get('page://self/admin/articleconfirm', ['id' => $id]);
+        $ro = $this->resource->get('page://self/admin/article-confirm', ['id' => $id]);
 
         $this->assertSame(200, $ro->code);
         $html = $ro->toString();
         $this->assertStringContainsString('<h1 class="AdminArticleConfirm">Publish Article</h1>', $html);
-        $this->assertStringContainsString('<form class="PublishForm" method="post" action="/admin/articleconfirm">', $html);
+        $this->assertStringContainsString('<form class="PublishForm" method="post" action="/admin/article-confirm">', $html);
         $this->assertStringContainsString('class="doPublishArticle"', $html);
         $this->assertStringContainsString('data-status="draft"', $html);
 
@@ -30,7 +30,7 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
     {
         $id = $this->createPublished();
 
-        $ro = $this->resource->get('page://self/admin/articleconfirm', ['id' => $id]);
+        $ro = $this->resource->get('page://self/admin/article-confirm', ['id' => $id]);
 
         $this->assertSame(200, $ro->code);
         $html = $ro->toString();
@@ -42,7 +42,7 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
 
     public function testGetMissingReturns404(): void
     {
-        $ro = $this->resource->get('page://self/admin/articleconfirm', ['id' => 99999]);
+        $ro = $this->resource->get('page://self/admin/article-confirm', ['id' => 99999]);
 
         $this->assertSame(404, $ro->code);
         $this->assertSame('Article not found', $ro->body['message']);
@@ -52,7 +52,7 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
     {
         $id = $this->createDraft();
 
-        $ro = $this->resource->post('page://self/admin/articleconfirm', ['id' => $id]);
+        $ro = $this->resource->post('page://self/admin/article-confirm', ['id' => $id]);
 
         $this->assertSame(303, $ro->code);
         $this->assertSame('/article?id=' . $id, $ro->headers['Location']);
@@ -68,7 +68,7 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
     {
         $id = $this->createPublished();
 
-        $ro = $this->resource->post('page://self/admin/articleconfirm', ['id' => $id]);
+        $ro = $this->resource->post('page://self/admin/article-confirm', ['id' => $id]);
 
         $this->assertSame(409, $ro->code);
         $html = $ro->toString();
@@ -80,7 +80,7 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
 
     public function testPostMissingReturns404(): void
     {
-        $ro = $this->resource->post('page://self/admin/articleconfirm', ['id' => 99999]);
+        $ro = $this->resource->post('page://self/admin/article-confirm', ['id' => 99999]);
 
         $this->assertSame(404, $ro->code);
         $this->assertSame('Article not found', $ro->body['message']);
@@ -92,7 +92,7 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
 
         $ro = $this->resource->get('page://self/admin/article', ['id' => $id]);
 
-        $this->assertStringContainsString('/admin/articleconfirm?id=' . $id, $ro->toString());
+        $this->assertStringContainsString('/admin/article-confirm?id=' . $id, $ro->toString());
 
         $this->resource->delete('app://self/article', ['id' => $id]);
     }
@@ -103,7 +103,7 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
 
         $ro = $this->resource->get('page://self/admin/article', ['id' => $id]);
 
-        $this->assertStringNotContainsString('/admin/articleconfirm?id=' . $id, $ro->toString());
+        $this->assertStringNotContainsString('/admin/article-confirm?id=' . $id, $ro->toString());
 
         $this->resource->delete('app://self/article', ['id' => $id]);
     }
@@ -114,11 +114,11 @@ final class ArticleConfirmTest extends AbstractAdminPageTestCase
         // than the test admin (authorId=1) — mirrors the pattern in
         // ArticleTest::testUpdateOtherAuthorsArticleReturns403 and
         // ArticleDeleteTest::testDeleteOtherAuthorsArticleReturns403.
-        $preview = $this->resource->get('page://self/admin/articleconfirm', ['id' => 2]);
+        $preview = $this->resource->get('page://self/admin/article-confirm', ['id' => 2]);
         $this->assertSame(403, $preview->code);
         $this->assertSame('Forbidden', $preview->body['message']);
 
-        $publish = $this->resource->post('page://self/admin/articleconfirm', ['id' => 2]);
+        $publish = $this->resource->post('page://self/admin/article-confirm', ['id' => 2]);
         $this->assertSame(403, $publish->code);
         $this->assertSame('Forbidden', $publish->body['message']);
     }

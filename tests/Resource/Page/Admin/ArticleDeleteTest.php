@@ -13,12 +13,12 @@ final class ArticleDeleteTest extends AbstractAdminPageTestCase
 {
     public function testDeleteConfirmationRendersArticle(): void
     {
-        $ro = $this->resource->get('page://self/admin/articledelete', ['id' => 1]);
+        $ro = $this->resource->get('page://self/admin/article-delete', ['id' => 1]);
 
         $this->assertSame(200, $ro->code);
         $html = $ro->toString();
         $this->assertStringContainsString('<h1 class="AdminArticleDelete">Delete Article</h1>', $html);
-        $this->assertStringContainsString('<form class="DeleteForm" method="post" action="/admin/articledelete">', $html);
+        $this->assertStringContainsString('<form class="DeleteForm" method="post" action="/admin/article-delete">', $html);
         $this->assertStringContainsString('class="goAdminIndex"', $html);
         $this->assertStringContainsString('class="doDeleteArticle"', $html);
     }
@@ -38,7 +38,7 @@ final class ArticleDeleteTest extends AbstractAdminPageTestCase
         $this->assertSame(1, preg_match('/id=(\d+)/', (string) $created->headers['Location'], $matches));
         $id = (int) $matches[1];
 
-        $deleted = $this->resource->post('page://self/admin/articledelete', ['id' => $id]);
+        $deleted = $this->resource->post('page://self/admin/article-delete', ['id' => $id]);
         $this->assertSame(303, $deleted->code);
         $this->assertSame('/admin/articles?deleted=1', $deleted->headers['Location']);
         $this->assertSame('', $deleted->toString());
@@ -49,7 +49,7 @@ final class ArticleDeleteTest extends AbstractAdminPageTestCase
 
     public function testMissingDeleteTargetReturns404(): void
     {
-        $ro = $this->resource->get('page://self/admin/articledelete', ['id' => 99999]);
+        $ro = $this->resource->get('page://self/admin/article-delete', ['id' => 99999]);
 
         $this->assertSame(404, $ro->code);
         $this->assertSame('Article not found', $ro->body['message']);
@@ -57,11 +57,11 @@ final class ArticleDeleteTest extends AbstractAdminPageTestCase
 
     public function testDeleteOtherAuthorsArticleReturns403(): void
     {
-        $confirm = $this->resource->get('page://self/admin/articledelete', ['id' => 2]);
+        $confirm = $this->resource->get('page://self/admin/article-delete', ['id' => 2]);
         $this->assertSame(403, $confirm->code);
         $this->assertSame('Forbidden', $confirm->body['message']);
 
-        $deleted = $this->resource->post('page://self/admin/articledelete', ['id' => 2]);
+        $deleted = $this->resource->post('page://self/admin/article-delete', ['id' => 2]);
         $this->assertSame(403, $deleted->code);
         $this->assertSame('Forbidden', $deleted->body['message']);
     }

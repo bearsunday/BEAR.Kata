@@ -15,7 +15,7 @@
     <span class="status" data-status="{{h $article->status->value }}">{{h $article->status->value }}</span>
   </section>
 
-  <form class="DeleteForm" method="post" action="/admin/articledelete">
+  <form class="DeleteForm" method="post" action="/admin/article-delete">
     <input type="hidden" name="id" value="{{a $article->id }}">
     {{= csrfField() }}
     <p>This action deletes the article.</p>

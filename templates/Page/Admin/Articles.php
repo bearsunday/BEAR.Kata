@@ -47,7 +47,7 @@ $qs = static function (array $params): string {
       <?php
       $viewUrl = '/article?id=' . $article->id;
       $editUrl = '/admin/article?id=' . $article->id;
-      $deleteUrl = '/admin/articledelete?id=' . $article->id;
+      $deleteUrl = '/admin/article-delete?id=' . $article->id;
       ?>
       <article class="Article">
         <input type="hidden" class="id" value="{{a $article->id }}">
