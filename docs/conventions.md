@@ -15,7 +15,7 @@ then the code/docs follow.
 
 1. [Code structure](#1-code-structure) — namespaces, directory layout, Read/Write split
 2. [Contexts](#2-contexts) — `hal-api-app` / `cli-` / `fake-` / `test-` composition
-3. [Naming](#3-naming) — class, query method, resource property, SQL filename, ALPS, HAL rel
+3. [Naming](#3-naming) — class, URI, query method, resource property, SQL filename, JSON Schema filename, ALPS, HAL rel
 4. [Resource patterns](#4-resource-patterns) — body construction, status codes, after-INSERT id, pagination, **input shape & validation**, exceptions, named arguments, method order, **cache**, **reachability (Page reads App)**
 5. [Read/Write SQL contract](#5-readwrite-sql-contract) — column order, fetch mode, write-id detection
 6. [File / data layout](#6-filedata-layout) — `var/` artefact placement
@@ -84,6 +84,25 @@ for the short reading guide.
 - Read interface: `<Entity>QueryInterface` (e.g. `ArticleQueryInterface`)
 - Write interface: `<Entity>CommandInterface` (e.g. `ArticleCommandInterface`)
 - Entity: `final readonly class` with public properties only
+- `<Entity>` in a Query/Command interface is the singular of the table name,
+  and the SQL ids start with it. The class a query returns may have another
+  name: approval's `UserQueryInterface` reads `users` (`user_by_email`) and
+  returns `Member`.
+
+[`tests/Architecture/NamingTest.php`](../tests/Architecture/NamingTest.php)
+checks this section in the CMS and in every app under `examples/apps/`.
+
+### Resource class and URI
+
+| Kind | Class (App and Page alike) | URI |
+|---|---|---|
+| One item | `<Entity>` | `/article` |
+| Collection | plural `<Entity>s`, never `<Entity>List` | `/articles`, `/categories` |
+| State transition or operation | `<Entity><Verb>` | `/article-publish`, `/todo-complete` |
+
+An App resource and the Page that shows it have the same class name. The
+class follows the URL, not the ALPS id: the state `ArticleList` is the class
+`Articles`, linked by `#[Alps('ArticleList')]`.
 
 ### Query / Command method names
 **Reads use noun-form (queryable noun + qualifier); writes use verb-form
@@ -95,8 +114,11 @@ one language across attribute and signature.
 |---|---|---|
 | Single-row read by primary key | `item` | `item(int $id)` |
 | Single-row read by natural key | `by<NaturalKey>` | `bySlug`, `byEmail`, `byFilename` |
-| Multi-row read | `list` (variants: `list<Variant>`) | `list()`, `listByArticle(int $articleId)` |
+| Newest row of a set | `last` | `last(string $requestId)` |
+| Multi-row read | `list` (variants: `list<Variant>`) | `list()`, `listByArticle(int $articleId)`, `listPending()` |
 | Single-row write | imperative verb | `add`, `update`, `delete` |
+| State transition | the verb of the ALPS transition | `publish`, `submit`, `complete` |
+| Multi-row write | `<verb>By<Key>`, or a verb that names the set | `deleteByImport`, `clear`, `purgeFinished` |
 | Link-table write | imperative verb | `clear`, `link` (e.g. `ArticleTagCommandInterface`) |
 
 `item` (canonical PK lookup) and `by<NaturalKey>` (alternate access
@@ -111,6 +133,8 @@ shapes: `Article` (item resource) ↔ `Articles` (collection resource);
 After INSERT, fetch the new row by natural key via `by<NaturalKey>`,
 not `lastInsertId`. The natural key is what the client supplied;
 re-SELECT gives back the assigned id without driver-dependent state.
+An entity without a natural key gets its id from the application; see
+[After-INSERT id](#after-insert-id).
 
 ### Resource property names
 
@@ -122,7 +146,7 @@ accordingly:
 |---|---|---|
 | Primary entity's `<Entity>QueryInterface` | `$<entity>` | `private ArticleQueryInterface $article` |
 | Primary entity's `<Entity>CommandInterface` | `$<entity>Cmd` | `private ArticleCommandInterface $articleCmd` |
-| Auxiliary / link-entity's interface | `$<entity><Role>` | `private ArticleTagCommandInterface $articleTagCmd` |
+| Auxiliary / link-entity's interface | the same rule, with the full entity name | `private ArticleTagCommandInterface $articleTagCmd` |
 
 The asymmetric naming carries information:
 
@@ -137,7 +161,8 @@ the unsuffixed property name reserves the read role for the primary
 entity, distinguishing it from auxiliary write-only links.
 
 ### SQL filenames
-- Pattern: `<entity>_<verb>.sql` in `var/db/sql/`
+- Pattern: `<entity>_<method>.sql` in `var/db/sql/`: the interface name without
+  `QueryInterface` / `CommandInterface`, then the method, both in snake_case
 - Verbs match the method names above:
   - `item` ↔ `<entity>_item.sql`
   - `by_<key>` ↔ `<entity>_by_<key>.sql`
@@ -147,6 +172,15 @@ entity, distinguishing it from auxiliary write-only links.
 - Examples: `article_item.sql`, `article_by_slug.sql`,
   `article_list.sql`, `article_add.sql`, `article_update.sql`,
   `article_delete.sql`, `article_tag_clear.sql`, `article_tag_link.sql`
+
+### JSON Schema filenames
+- Response (`var/json_schema/`): the ALPS state in lowerCamelCase
+  (`article.json`, `articleList.json`). A write that returns only ids uses
+  `<entity>Ref.json` (`todoRef.json`).
+- Input (`var/json_validate/`): `<entity>_<verb>.json` in snake_case
+  (`article_create.json`).
+- The CMS keeps a few older snake_case response names (`write_response.json`,
+  `auth_response.json`, …). `NamingTest` lists them; do not add to them.
 
 ### ALPS Ontology
 - Flat, schema.org-anchored: the descriptor id is the plain field name
@@ -288,9 +322,12 @@ the transition; the entity resource keeps verb-rich CRUD. See
 [`article-publish-flow-design.md`](journal/article-publish-flow-design.md).
 
 ### After-INSERT id
-Never `lastInsertId` (driver-dependent, awkward to fake). Always
-re-SELECT via `by<NaturalKey>` using the natural key the client
-supplied (slug / email / filename). The canonical Resource-facing
+Never `lastInsertId` (driver-dependent, awkward to fake). When the entity has
+a natural key, re-SELECT via `by<NaturalKey>` using the value the client
+supplied (slug / email / filename). When it has none (a todo, a request, a
+member), the application makes the id before the INSERT and passes it to
+`add()`: inject `IdGeneratorInterface` (`examples/apps/todo`) so that a test
+can fix the id. The canonical Resource-facing
 `Command` side usually returns `void`. State-transition commands may return
 MediaQuery's `AffectedRows` when the resource must distinguish a successful
 move from a concurrent conflict; `ArticleCommandInterface::publish()` is the
@@ -313,11 +350,11 @@ Keep the App resource and Page resources deliberately different:
 - `app://self/articles` is an API collection. Its `status` query parameter is
   optional; omitting it returns all lifecycle states, while `status=draft` and
   `status=published` are explicit API filters.
-- Public `page://self/articlelist` is reader-facing HTML. It always queries
+- Public `page://self/articles` is reader-facing HTML. It always queries
   with `status=published`; caller-supplied `status=draft` must not expose draft
   rows. The detail page `page://self/article` follows the same rule: a draft
   is a 404.
-- `page://self/admin/articlelist` is editor-facing HTML. It may expose all,
+- `page://self/admin/articles` is editor-facing HTML. It may expose all,
   draft, or published rows, but only within the authenticated author's ownership
   boundary.
 
@@ -760,9 +797,9 @@ Canonical example: `src/Resource/App/Authors.php`
 (`app://self/authors`, `#[Cacheable]`) holds the author collection as
 body state; `templates/App/Authors.php` is its HTML representation (a
 `<ul>` fragment) used only under `html-hal-app`.
-`src/Resource/Page/AuthorList.php` references it via
+`src/Resource/Page/Authors.php` references it via
 `#[Embed(rel: 'authorList', src: 'app://self/authors')]`, and
-`templates/Page/AuthorList.php` only lays it out with `<?= $authorList ?>`.
+`templates/Page/Authors.php` only lays it out with `<?= $authorList ?>`.
 
 `CmsQiqRenderer` pre-resolves each embedded child `Request` to a string
 *before* the page template runs, to avoid Qiq block-state clobbering
@@ -777,7 +814,7 @@ embed → App owns it; self embed → Page owns it.**
   form). The child enters under the `{rel}` namespace, so
   `{child.name}` keeps a DTO-like unit of meaning consistent across
   body, template, and HAL output. The App holds the HTML template used
-  in the display. `AuthorList` above is the canonical example.
+  in the display. `Authors` above is the canonical example.
 - **Fuse several children's data into one integrated view the Page
   lays out itself → SELF embed** (`rel: '_self'`): flatten the child
   body into the parent's top level and discard the child
@@ -863,7 +900,7 @@ test case may extend a base test case and call its helpers, such as
 |------|----------|
 | Read/Write SQL | `var/db/sql/<entity>_<verb>.sql` |
 | Doctrine migrations | `var/db/migrations/Version<timestamp>.php` |
-| Response JSON Schema | `var/json_schema/<entity>.json` (flat, no subdirs) |
+| Response JSON Schema | `var/json_schema/<state>.json` (flat, no subdirs; [§3](#json-schema-filenames)) |
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
 | Fake data | `var/fake/<entity>.jsonl` for tables (one row per line), `var/fake/<state>.json` for response samples (deterministic, `mt_srand(42)`) |
 | ALPS profile | `alps.json` (single source of truth for semantics) |

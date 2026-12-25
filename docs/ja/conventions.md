@@ -74,6 +74,24 @@
 - Read interface: `<Entity>QueryInterface` (例: `ArticleQueryInterface`)
 - Write interface: `<Entity>CommandInterface` (例: `ArticleCommandInterface`)
 - Entity: public プロパティのみを持つ `final readonly class`
+- Query / Command interface の `<Entity>` は表の名前の単数形で、SQL id もこれで
+  始めます。クエリが返すクラスの名前は違っても構いません。approval の
+  `UserQueryInterface` は `users` を読み（`user_by_email`）、`Member` を返します。
+
+[`tests/Architecture/NamingTest.php`](../../tests/Architecture/NamingTest.php) が、
+CMS と `examples/apps/` の全アプリでこの節を検査します。
+
+### Resource のクラス名と URI
+
+| 種類 | クラス名（App も Page も同じ） | URI |
+|---|---|---|
+| 1 件 | `<Entity>` | `/article` |
+| 一覧 | 複数形 `<Entity>s`。`<Entity>List` にしない | `/articles`、`/categories` |
+| 状態遷移・操作 | `<Entity><Verb>` | `/article-publish`、`/todo-complete` |
+
+App リソースと、それを見せる Page は同じクラス名にします。クラス名は ALPS の id
+ではなく URL に従います。状態 `ArticleList` のクラスは `Articles` で、
+`#[Alps('ArticleList')]` が両者を結びます。
 
 ### Query / Command メソッド名
 **Read は名詞形 (queryable な名詞 + 修飾)、Write は動詞形 (命令形のアクション)
@@ -85,8 +103,11 @@ signature の間で同じ言語を話します。
 |---|---|---|
 | 主キーによる単行 read | `item` | `item(int $id)` |
 | 自然キーによる単行 read | `by<NaturalKey>` | `bySlug`、`byEmail`、`byFilename` |
-| 複数行 read | `list` (variant: `list<Variant>`) | `list()`、`listByArticle(int $articleId)` |
+| 集合の中で最新の 1 行 | `last` | `last(string $requestId)` |
+| 複数行 read | `list` (variant: `list<Variant>`) | `list()`、`listByArticle(int $articleId)`、`listPending()` |
 | 単行 write | 命令形動詞 | `add`、`update`、`delete` |
+| 状態遷移 | ALPS の遷移の動詞 | `publish`、`submit`、`complete` |
+| 複数行 write | `<verb>By<Key>`、または集合を表す動詞 | `deleteByImport`、`clear`、`purgeFinished` |
 | Link テーブルの write | 命令形動詞 | `clear`、`link` (例: `ArticleTagCommandInterface`) |
 
 `item` (canonical な PK lookup) と `by<NaturalKey>` (代替アクセスパス) は意図的に
@@ -100,7 +121,8 @@ signature の間で同じ言語を話します。
 
 INSERT のあと、新しい行は `lastInsertId` ではなく `by<NaturalKey>` で自然キー
 経由で取得します。自然キーは client が渡したものなので、re-SELECT すれば
-driver 依存の状態に頼らずに付与された id を返せます。
+driver 依存の状態に頼らずに付与された id を返せます。自然キーの無い entity の id は
+アプリが作ります（[INSERT 後の id](#insert-後の-id)）。
 
 ### Resource property 名
 
@@ -112,7 +134,7 @@ Resource は Query / Command interface への依存を保持します。Read は
 |---|---|---|
 | 主 entity の `<Entity>QueryInterface` | `$<entity>` | `private ArticleQueryInterface $article` |
 | 主 entity の `<Entity>CommandInterface` | `$<entity>Cmd` | `private ArticleCommandInterface $articleCmd` |
-| 補助 / link entity の interface | `$<entity><Role>` | `private ArticleTagCommandInterface $articleTagCmd` |
+| 補助 / link entity の interface | 同じ規則を entity の全名に当てる | `private ArticleTagCommandInterface $articleTagCmd` |
 
 非対称な命名が情報を運びます:
 
@@ -126,7 +148,9 @@ Resource は Query / Command interface への依存を保持します。Read は
 property 名は read 役を主 entity に予約し、補助的な write-only リンクと区別します。
 
 ### SQL ファイル名
-- パターン: `var/db/sql/` 配下の `<entity>_<verb>.sql`
+- パターン: `var/db/sql/` 配下の `<entity>_<method>.sql`。interface 名から
+  `QueryInterface` / `CommandInterface` を除いたものとメソッド名を、どちらも
+  snake_case にします
 - 動詞は上のメソッド名と一致させます:
   - `item` ↔ `<entity>_item.sql`
   - `by_<key>` ↔ `<entity>_by_<key>.sql`
@@ -136,6 +160,16 @@ property 名は read 役を主 entity に予約し、補助的な write-only リ
 - 例: `article_item.sql`、`article_by_slug.sql`、
   `article_list.sql`、`article_add.sql`、`article_update.sql`、
   `article_delete.sql`、`article_tag_clear.sql`、`article_tag_link.sql`
+
+### JSON Schema ファイル名
+- 応答（`var/json_schema/`）: ALPS の状態を lowerCamelCase にした名前
+  （`article.json`、`articleList.json`）。id だけを返す書き込みは
+  `<entity>Ref.json`（`todoRef.json`）。
+- 入力（`var/json_validate/`）: snake_case の `<entity>_<verb>.json`
+  （`article_create.json`）。
+- CMS には、これより古い snake_case の応答名（`write_response.json`、
+  `auth_response.json` など）が残っています。`NamingTest` に列挙してあり、
+  増やしません。
 
 ### ALPS Ontology
 - Entity prefix を付けます: `articleId`、`articleSlug`、`articleTitle`、
@@ -265,9 +299,11 @@ endpoint — は結果 body と一緒に `200` を返し、`Location` ヘッダ�
 を参照してください。
 
 ### INSERT 後の id
-`lastInsertId` を使ってはいけません (driver 依存で fake しにくい)。client が
-渡した自然キー (slug / email / filename) を使い、`by<NaturalKey>` で再 SELECT
-します。canonical な Resource 向け `Command` 側は通常 `void` を返します。
+`lastInsertId` を使ってはいけません (driver 依存で fake しにくい)。自然キーのある
+entity は、client が渡した値 (slug / email / filename) を使い、`by<NaturalKey>` で
+再 SELECT します。自然キーの無い entity（ToDo、稟議、会員）は、INSERT の前に
+アプリが id を作って `add()` に渡します。テストで id を固定できるように
+`IdGeneratorInterface` を注入します（`examples/apps/todo`）。canonical な Resource 向け `Command` 側は通常 `void` を返します。
 ただし状態遷移 command では、resource が成功した遷移と concurrent conflict を
 区別する必要がある場合に MediaQuery の `AffectedRows` を返して構いません。
 `ArticleCommandInterface::publish()` がその標準例です。Resource 以外の caller が
@@ -289,11 +325,11 @@ App resource と Page resource は意図的に違う扱いにします:
 - `app://self/articles` は API collection です。`status` query parameter は任意で、
   省略時はすべての lifecycle state を返します。`status=draft` と
   `status=published` は明示的な API filter です。
-- Public `page://self/articlelist` は reader-facing HTML です。常に
+- Public `page://self/articles` は reader-facing HTML です。常に
   `status=published` で query し、caller が `status=draft` を送っても draft row を
   露出させてはいけません。詳細の `page://self/article` も同じ規則で、draft は
   404 です。
-- `page://self/admin/articlelist` は editor-facing HTML です。認証済み author の
+- `page://self/admin/articles` は editor-facing HTML です。認証済み author の
   ownership boundary 内に限って、all / draft / published を表示できます。
 
 ### Input shape & validation
@@ -596,7 +632,7 @@ App が 201 を返すときは、Page が同じ `Location` への 303 に変え�
 |------|------|
 | Read/Write SQL | `var/db/sql/<entity>_<verb>.sql` |
 | Doctrine migration | `var/db/migrations/Version<timestamp>.php` |
-| Response JSON Schema | `var/json_schema/<entity>.json` (フラット、サブディレクトリなし) |
+| Response JSON Schema | `var/json_schema/<state>.json` (フラット、サブディレクトリなし。[§3](#json-schema-ファイル名)) |
 | Input JSON Schema | `var/json_validate/<entity>_<verb>.json` |
 | Fake data | 表は `var/fake/<entity>.jsonl`（1 行 1 行データ）、応答の見本は `var/fake/<state>.json`（決定論的、`mt_srand(42)`） |
 | ALPS profile | `alps.json` (semantics の single source of truth) |

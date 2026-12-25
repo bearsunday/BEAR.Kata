@@ -984,6 +984,7 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 | `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
 | `composer story:docs` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
+| `ls src/Resource/*/*List.php`（何も出ない） | 一覧のリソースが複数形か（[命名](conventions.md#3-命名)） | ほかの名前（BEAR.Kata では `NamingTest` が見る） |
 | 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | `mock-check`（手順 4・5・10） | ALPS にある項目、遷移、入力欄が、すべて画面に出ているか。横にはみ出していないか | 並びと配置の良しあし。隠した項目や、画面によって違う項目が意図どおりか（一覧を読んで決める） |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
@@ -1049,7 +1050,7 @@ todo では 4 つとも 9 になる。ずれたら、どれかが欠けている
 | ALPS | アプリの状態（画面）と遷移（操作）を記述する形式。`alps.json` |
 | 状態・遷移 | 画面と、画面から画面への操作。遷移の id は `go〜`（読む）と `do〜`（書き換え） |
 | kata | BEAR.Sunday の実装の型。[`index.md`](../../index.md) にある |
-| 着手前チェック（Before） | kata が、書き始める前に答えさせる問い |
+| 着手前チェック（Before） | kata が、書き始める前に示す前提の規則と、答えさせる問い（`- [ ]` の行） |
 | BDR | Ray.MediaQuery の、読み取りと書き込みを分けるパターン |
 | Fake | 何度作っても同じ代表データ、または DB の代わりに動く実装 |
 | スキーマ | JSON Schema。普通名詞では「スキーマ」と書く |
