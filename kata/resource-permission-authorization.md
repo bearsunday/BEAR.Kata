@@ -33,9 +33,9 @@
 
 ## 着手前チェック（Before）
 
-- [ ] `#[RequiredPermission(resourceName, Permission::Write)]` のようにmethodへ要求権限を宣言し、interceptorが現在ユーザーの `AccessControl::isAllowed()` で判定すると決めたか。
-- [ ] attribute未付与のmethodをfail-closed（Forbidden）にする方針を理解したか（bear-appの `AdminAuthorization` はannotation不在で即throw）。
-- [ ] Permissionをenumで定義し、allow/denyルールの構築をResourceから分離すると決めたか。
+- `#[RequiredPermission(resourceName, Permission::Write)]` のようにmethodへ要求権限を宣言し、interceptorが現在ユーザーの `AccessControl::isAllowed()` で判定する。
+- attribute未付与のmethodをfail-closed（Forbidden）にする（bear-appの `AdminAuthorization` はannotation不在で即throw）。
+- Permissionをenumで定義し、allow/denyルールの構築をResourceから分離する。
 
 ## Source
 

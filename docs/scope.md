@@ -47,11 +47,11 @@ demonstrated from each top-level resource.)
 
 | Surface | Resources | Verbs |
 |---------|-----------|-------|
-| Public read-only | `Index`, `Article`, `ArticleList`, `Author`, `AuthorList`, `Category`, `CategoryList`, `Tag`, `TagList` | GET only; `ArticleList` always restricts results to published articles |
+| Public read-only | `Index`, `Article`, `Articles`, `Author`, `Authors`, `Category`, `Categories`, `Tag`, `Tags` | GET only; `Articles` always restricts results to published articles |
 | Admin write | `Page/Admin/Article` (create / edit form) | GET, POST |
 | Admin write | `Page/Admin/ArticleConfirm` (publish preview / confirm form) | GET, POST |
 | Admin write | `Page/Admin/ArticleDelete` (confirm form) | GET, POST |
-| Admin read | `Page/Admin/ArticleList` | GET only |
+| Admin read | `Page/Admin/Articles` | GET only |
 
 Admin pages wrap the App resources via `$this->resource->post/put/delete(...)`.
 PRG: create/update success redirects with `?saved=created|updated`, delete
@@ -169,7 +169,7 @@ Patterns the codebase deliberately demonstrates (each appears in at least one pl
 | Application import companion | `examples/import/ImportedCatalog`; `ImportAppModule` mounts `app://catalog/status` alongside `app://self/*` in a focused test |
 | Production/security operating reference | `src/Module/ProdModule.php` plus `docs/production.md`; BEAR.Package prod module, optional `CMS_REDIS_DSN` QueryRepository storage, compile artifacts, and SAST/taint commands |
 | Practical Google auth reference | `docs/auth-google.md`; Google OAuth setup, callback, identity mapping, logout, common failures, and env-gated smoke |
-| Reader/admin article visibility split | Public `Page/ArticleList` enforces `published`; admin `Page/Admin/ArticleList` can show all, draft, or published author-owned articles |
+| Reader/admin article visibility split | Public `Page/Articles` enforces `published`; admin `Page/Admin/Articles` can show all, draft, or published author-owned articles |
 | PRG redirect on admin write | `Page/Admin/Article`, `Page/Admin/ArticleConfirm`, and `Page/Admin/ArticleDelete` redirect 303 after successful writes |
 
 ### Documentation surface

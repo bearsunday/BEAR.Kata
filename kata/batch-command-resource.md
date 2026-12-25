@@ -98,11 +98,11 @@ Command Resourceは「実行する動作」そのものをclass名にする:
 
 ## 着手前チェック（Before）
 
-- [ ] バッチも `ResourceObject`（`Resource/Command/*` の `onPost`）にし、cron側は `php bin/command.php post /run-imports` のようにURIで起動すると決めたか。
-- [ ] バッチ専用のCLI context（`command-cli-api-app`）を用意し、既定のスキームを `command://self` にすると理解したか。
-- [ ] 失ってはいけない処理（取り込み）は、受け付けたときに DB に保存し、バッチが DB から読んで行うと決めたか。Defer に載せるのは、失っても結果が変わらない補助の処理だけ。
+- バッチも `ResourceObject`（`Resource/Command/*` の `onPost`）にし、cron側は `php bin/command.php post /run-imports` のようにURIで起動する。
+- バッチ専用のCLI context（`command-cli-api-app`）を用意し、既定のスキームを `command://self` にする。
+- 失ってはいけない処理（取り込み）は、受け付けたときに DB に保存し、バッチが DB から読んで行う。Defer に載せるのは、失っても結果が変わらない補助の処理だけ。
 - [ ] 2 つの実行が重なったときの扱い（鍵を取れなければ何もせずに終わる）と、途中で止まった処理を次の回にどう拾うかを決めたか。
-- [ ] 処理の実体はservice（`SalesImporter`）に置き、Command Resourceは境界（起動点とトランザクションの境目）にすると決めたか。
+- 処理の実体はservice（`SalesImporter`）に置き、Command Resourceは境界（起動点とトランザクションの境目）にする。
 
 ## Source
 

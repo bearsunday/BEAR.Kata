@@ -83,7 +83,7 @@ class ArticleDelete extends ResourceObject
         }
 
         $this->code = StatusCode::SEE_OTHER;
-        $this->headers[ResponseHeader::LOCATION] = '/admin/articlelist?deleted=1';
+        $this->headers[ResponseHeader::LOCATION] = '/admin/articles?deleted=1';
         $this->body = [];
 
         return $this;

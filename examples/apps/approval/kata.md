@@ -62,9 +62,9 @@
 
 | 状態 | 読む SQL（Query のメソッド → SQL id） | 持つ値 |
 |---|---|---|
-| `MyRequestList` | `RequestQueryInterface::mine()` → `request_mine` | ログインした人の稟議（書いた日時の新しい順）、`page` |
+| `MyRequestList` | `RequestQueryInterface::listByApplicant()` → `request_list_by_applicant` | ログインした人の稟議（書いた日時の新しい順）、`page` |
 | `Request` | `RequestQueryInterface::item()` → `request_item`、`AttachmentQueryInterface::list()` → `attachment_list`、`DecisionQueryInterface::last()` → `decision_last` | 1 件の全項目、資料、最後の判断の `comment` |
-| `ApprovalInbox` | `RequestQueryInterface::pending()` → `request_pending` | `status = 'submitted'` で、申請者がログインした人でない稟議（提出日時の古い順）、`page` |
+| `ApprovalInbox` | `RequestQueryInterface::listPending()` → `request_list_pending` | `status = 'submitted'` で、申請者がログインした人でない稟議（提出日時の古い順）、`page` |
 | `Review` | `request_item`、`attachment_list` | 判断待ちの 1 件と資料 |
 | `ApproveConfirm` | `request_item` | 題名・金額・申請者 |
 | `History` | `DecisionQueryInterface::list()` → `decision_list` | 判断の行（古い順） |

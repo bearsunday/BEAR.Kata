@@ -22,6 +22,6 @@ final class AuthBoundaryTest extends AbstractPageTestCase
         $this->expectException(UnauthenticatedException::class);
         $this->expectExceptionCode(401);
 
-        $this->resource->get('page://self/admin/articlelist');
+        $this->resource->get('page://self/admin/articles');
     }
 }

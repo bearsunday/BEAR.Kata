@@ -69,9 +69,9 @@ Read依存のpropertyは queryable noun — `$this->article->item($id)` と読�
 
 ## 着手前チェック（Before）
 
-- [ ] ResourceObject は状態を `$this->body` に置き、表現（JSON化）は renderer に任せると理解したか。
-- [ ] `#[Embed]` を使う場合は scalar を `$this->body += [...]`、使わない場合は `$this->body = [...]` と決めたか。
-- [ ] not-found 分岐を先に決めたか（`Code::NOT_FOUND` + message body、[`not-found-response`](./not-found-response.md) 参照）。
+- ResourceObject は状態を `$this->body` に置き、表現（JSON化）は renderer に任せる。
+- `#[Embed]` を使う場合は scalar を `$this->body += [...]`、使わない場合は `$this->body = [...]` にする。
+- not-found 分岐を先に書く（`Code::NOT_FOUND` + message body、[`not-found-response`](./not-found-response.md) 参照）。
 
 ## Source
 

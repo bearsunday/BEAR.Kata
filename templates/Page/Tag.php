@@ -40,6 +40,6 @@ if (! isset($tag) || $tag === null) {
 </main>
 <nav class="Related">
   <ul>
-    <li><a href="/articlelist?tagId={{h $tag->id }}" class="goArticleList">All articles tagged {{h $tag->name }}</a></li>
+    <li><a href="/articles?tagId={{h $tag->id }}" class="goArticleList">All articles tagged {{h $tag->name }}</a></li>
   </ul>
 </nav>

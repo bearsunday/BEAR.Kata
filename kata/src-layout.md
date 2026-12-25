@@ -9,10 +9,10 @@
 
 ## 着手前チェック（Before）
 
-- [ ] `src/` の直下は閉じた一覧で、足すものではないと理解したか。一覧に無いディレクトリを作りたくなったら、下の表の問いでどこに入るかを決める。
-- [ ] BEAR の拡張点の実装は `Provide/` の下に、BEAR.Package と BEAR.Sunday が自分の `Provide/` で使う役割の名前で置くと決めたか。
+- `src/` の直下は閉じた一覧で、足すものではない。一覧に無いディレクトリを作りたくなったら、下の表の問いでどこに入るかを決める。
+- BEAR の拡張点の実装は `Provide/` の下に、BEAR.Package と BEAR.Sunday が自分の `Provide/` で使う役割の名前で置く。
 - [ ] `phpcs.xml` が `BearSunday.Di.NoNewService` を使っているか確かめたか。`Service/` に置いたクラスが値オブジェクトを `new` するなら、その名前を `allowedClasses` に書く。
-- [ ] アプリの直下と `var/` の境（手順 1〜4 の成果物は直下、手順 5 からの材料は `var/`）は [conventions.md §1](../docs/ja/conventions.md#1-コード構造) にあると確かめたか。この Kata は `src/` の中だけを扱う。
+- アプリの直下と `var/` の境（手順 1〜4 の成果物は直下、手順 5 からの材料は `var/`）は [conventions.md §1](../docs/ja/conventions.md#1-コード構造) にある。この Kata は `src/` の中だけを扱う。
 
 ## 例
 

@@ -29,8 +29,8 @@
 
 ## 着手前チェック（Before）
 
-- [ ] `composer require ray/validate-module` が必要（未インストール）と確認したか。
-- [ ] `#[OnValidate]` methodは元methodと同じ引数を取り `Validation` を返す、失敗時は `#[OnFailure]` へ分岐（無ければ `InvalidArgumentException`）と理解したか。
+- `composer require ray/validate-module` が必要（未インストール）。
+- `#[OnValidate]` methodは元methodと同じ引数を取り `Validation` を返す、失敗時は `#[OnFailure]` へ分岐（無ければ `InvalidArgumentException`）。
 
 ## Key points
 

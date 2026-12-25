@@ -152,9 +152,9 @@ protected function setUp(): void
 
 ## 着手前チェック（Before）
 
-- [ ] client視点でResourceを呼び、status / body / schema / hypermedia の期待を pin すると決めたか。
-- [ ] private method単位ではなく Resource の contract をテスト対象にすると理解したか。
-- [ ] テスト個別のbinding差し替えは `Injector::getOverrideInstance($context, $module)` で行うと理解したか。
+- client視点でResourceを呼び、status / body / schema / hypermedia の期待を pin する。
+- private method単位ではなく Resource の contract をテスト対象にする。
+- テスト個別のbinding差し替えは `Injector::getOverrideInstance($context, $module)` で行う。
 
 ## Source
 

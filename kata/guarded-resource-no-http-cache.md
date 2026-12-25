@@ -95,9 +95,9 @@ testの `isGuarded()` は「コンストラクタ引数の型」の代わりに�
 
 ## 着手前チェック（Before）
 
-- [ ] ユーザーごとに答えが変わるResourceを、guardの注入（または認証のattribute）で見分けられる形にしたか。
-- [ ] そのResourceのクラスに `#[NoHttpCache]` を付け、`#[Cacheable]` / `#[CacheableResponse]` / `#[DonutCache]` / `#[HttpCache]` を付けないと決めたか。
-- [ ] 付け忘れをtestで拾うと決めたか — 新しいguardの型を足したら `GUARD_TYPES` にも足す。
+- ユーザーごとに答えが変わるResourceを、guardの注入（または認証のattribute）で見分けられる形にする。
+- そのResourceのクラスに `#[NoHttpCache]` を付け、`#[Cacheable]` / `#[CacheableResponse]` / `#[DonutCache]` / `#[HttpCache]` を付けない。
+- 付け忘れをtestで拾う — 新しいguardの型を足したら `GUARD_TYPES` にも足す。
 
 ## Source
 
@@ -105,7 +105,7 @@ testの `isGuarded()` は「コンストラクタ引数の型」の代わりに�
 - [`src/Resource/Page/Admin/Article.php`](../src/Resource/Page/Admin/Article.php)
 - [`src/Resource/Page/Admin/ArticleConfirm.php`](../src/Resource/Page/Admin/ArticleConfirm.php)
 - [`src/Resource/Page/Admin/ArticleDelete.php`](../src/Resource/Page/Admin/ArticleDelete.php)
-- [`src/Resource/Page/Admin/ArticleList.php`](../src/Resource/Page/Admin/ArticleList.php)
+- [`src/Resource/Page/Admin/Articles.php`](../src/Resource/Page/Admin/Articles.php)
 - [`src/Service/Auth/AdminGuard.php`](../src/Service/Auth/AdminGuard.php)
 
 ## Tests

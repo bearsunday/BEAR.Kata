@@ -16,7 +16,7 @@ final readonly class ApproverDecision implements ApproverDecisionInterface
 
     public function __construct(
         private MemberGuard $guard,
-        private RequestQueryInterface $requests,
+        private RequestQueryInterface $request,
         private DecisionRecorderInterface $recorder,
         private AppResponseInterface $response,
     ) {
@@ -66,7 +66,7 @@ final readonly class ApproverDecision implements ApproverDecisionInterface
      */
     private function decidableBy(int $approverId, string $requestId): Request|null
     {
-        $request = $this->requests->item($requestId);
+        $request = $this->request->item($requestId);
 
         return $request === null || $request->applicantId === $approverId || $request->status === RequestStatus::Draft ? null : $request;
     }

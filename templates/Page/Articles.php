@@ -15,7 +15,7 @@ $qs = static function (array $params): string {
 };
 ?>
 {{ setLayout('layout/Default') }}
-{{ setBlock('bodyClass') ~}}public public-list public-articlelist{{ endBlock() }}
+{{ setBlock('bodyClass') ~}}public public-list public-articles{{ endBlock() }}
 {{ setBlock('title') ~}}Article List - BEAR.Kata{{ endBlock() }}
 {{ setBlock('header') ~}}
 <h1 class="ArticleList">Article List</h1>
@@ -62,11 +62,11 @@ $qs = static function (array $params): string {
 <nav class="Pagination">
   <ul>
     <?php if ($page > 1): ?>
-      <?php $prevUrl = '/articlelist' . $qs(['categoryId' => $filter['categoryId'], 'tagId' => $filter['tagId'], 'authorId' => $filter['authorId'], 'status' => $filter['status'], 'page' => $page - 1, 'perPage' => $perPage]); ?>
+      <?php $prevUrl = '/articles' . $qs(['categoryId' => $filter['categoryId'], 'tagId' => $filter['tagId'], 'authorId' => $filter['authorId'], 'status' => $filter['status'], 'page' => $page - 1, 'perPage' => $perPage]); ?>
       <li><a class="goPrev" {{a ['href' => $prevUrl] }}>Previous page</a></li>
     <?php endif ?>
     <?php if ($hasNext): ?>
-      <?php $nextUrl = '/articlelist' . $qs(['categoryId' => $filter['categoryId'], 'tagId' => $filter['tagId'], 'authorId' => $filter['authorId'], 'status' => $filter['status'], 'page' => $page + 1, 'perPage' => $perPage]); ?>
+      <?php $nextUrl = '/articles' . $qs(['categoryId' => $filter['categoryId'], 'tagId' => $filter['tagId'], 'authorId' => $filter['authorId'], 'status' => $filter['status'], 'page' => $page + 1, 'perPage' => $perPage]); ?>
       <li><a class="goNext" {{a ['href' => $nextUrl] }}>Next page</a></li>
     <?php endif ?>
   </ul>

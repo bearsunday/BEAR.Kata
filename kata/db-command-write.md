@@ -139,6 +139,7 @@ Write の method 命名は命令形で、SQL ファイル名と対応:
 | 形 | メソッド | SQL ファイル |
 |---|---|---|
 | 単一行 write | `add` / `update` / `delete` | `<entity>_add.sql` / `<entity>_update.sql` / `<entity>_delete.sql` |
+| 状態遷移 | ALPS の遷移の動詞（`publish`） | `<entity>_publish.sql` |
 
 Resource の依存プロパティ名は read と write で非対称にする:
 
@@ -151,10 +152,10 @@ Resource の依存プロパティ名は read と write で非対称にする:
 
 ## 着手前チェック（Before）
 
-- [ ] read を `<Entity>QueryInterface`、write を `<Entity>CommandInterface` に分離すると決めたか。
-- [ ] write method を `add` / `update` / `delete` の命令形にすると決めたか。
-- [ ] write method の戻り値を `void`（または `AffectedRows`）にする前提を理解したか。
-- [ ] Resource依存名は read=queryable noun（`$article`）、write=`Cmd` 接尾辞（`$articleCmd`）にすると決めたか。
+- read を `<Entity>QueryInterface`、write を `<Entity>CommandInterface` に分離する。
+- write method を `add` / `update` / `delete` の命令形にする。
+- write method の戻り値を `void`（または `AffectedRows`）にする。
+- Resource依存名は read=queryable noun（`$article`）、write=`Cmd` 接尾辞（`$articleCmd`）にする。
 
 ## Source
 
@@ -181,7 +182,7 @@ readは `<Entity>QueryInterface`、writeは `<Entity>CommandInterface` に分け
 ## Do not
 
 - `gmdate()` や `new DateTimeImmutable()` で現在時刻を作らない — テストで時刻を固定できない。`DateTimeInterface` を注入する。
-- `lastInsertId` で新規IDを回収しない — write は `void` を返し、INSERT後のIDは自然キーの `by<NaturalKey>` 再SELECTで取る（→ [`db-read-by-natural-key`](./db-read-by-natural-key.md)）。`lastInsertId` はdriver依存で、fakeでも再現しにくい。
+- `lastInsertId` で新規IDを回収しない — write は `void` を返し、INSERT後のIDは自然キーの `by<NaturalKey>` 再SELECTで取り、自然キーが無ければINSERT前にアプリが作る（→ [`db-read-by-natural-key`](./db-read-by-natural-key.md)）。`lastInsertId` はdriver依存で、fakeでも再現しにくい。
 
 ## マスター確認（After）
 

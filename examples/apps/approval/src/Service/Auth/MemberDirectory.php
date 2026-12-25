@@ -11,19 +11,19 @@ use MyVendor\Approval\Query\UserQueryInterface;
 final readonly class MemberDirectory
 {
     public function __construct(
-        private UserQueryInterface $users,
+        private UserQueryInterface $user,
         private UserCommandInterface $userCmd,
     ) {
     }
 
     public function signIn(Identity $identity): Member|null
     {
-        $member = $this->users->bySubject($identity->provider, $identity->subject);
+        $member = $this->user->byProviderSubject($identity->provider, $identity->subject);
         if ($member !== null) {
             return $member;
         }
 
-        $member = $this->users->byEmail($identity->email);
+        $member = $this->user->byEmail($identity->email);
         if ($member === null) {
             return null;
         }

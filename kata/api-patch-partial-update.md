@@ -25,9 +25,9 @@
 
 ## 着手前チェック（Before）
 
-- [ ] PUT（全置換・冪等）とPATCH（差分適用・非冪等）の意味論の違いを理解したか。
-- [ ] `onPatch` はBEAR.Sundayがネイティブ対応（`onGet`/`onPost`/`onPut`/`onPatch`/`onDelete` の統一インターフェース）と理解したか。
-- [ ] 「省略されたフィールドは維持」の入力設計に [`api-put-tristate-input`](./api-put-tristate-input.md) のtri-state型を流用すると決めたか。
+- PUT（全置換・冪等）とPATCH（差分適用・非冪等）は意味論が違う。
+- `onPatch` はBEAR.Sundayがネイティブ対応（`onGet`/`onPost`/`onPut`/`onPatch`/`onDelete` の統一インターフェース）。
+- 「省略されたフィールドは維持」の入力設計に [`api-put-tristate-input`](./api-put-tristate-input.md) のtri-state型を流用する。
 
 ## Key points
 

@@ -97,7 +97,7 @@ public function onPost(int $id): static
     // ...App側の4xxはそのまま返す
 
     $this->code = 303;
-    $this->headers['Location'] = '/admin/articlelist?deleted=1';
+    $this->headers['Location'] = '/admin/articles?deleted=1';
     $this->body = [];
 
     return $this;
@@ -158,9 +158,9 @@ Resourceの依存property — readはqueryable noun、書き込みの入口は `
 
 ## 着手前チェック（Before）
 
-- [ ] Page Admin が write rules を再実装せず、App Resource の write API を**包む**だけにすると決めたか。
-- [ ] 成功時は303 redirect（Post/Redirect/Get）、validation失敗時はredirectせず422で同じformを `errors` 付き再描画にすると決めたか。
-- [ ] 認可境界（author-scoped）とCSRF保護の前提を理解したか。
+- Page Admin が write rules を再実装せず、App Resource の write API を**包む**だけにする。
+- 成功時は303 redirect（Post/Redirect/Get）、validation失敗時はredirectせず422で同じformを `errors` 付き再描画にする。
+- 認可境界（author-scoped）とCSRF保護が前提である。
 
 ## Source
 

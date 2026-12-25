@@ -11,7 +11,7 @@
   <section class="AdminIndex">
     <h2>Manage</h2>
     <ul>
-      <li><a href="/admin/articlelist" class="goAdminArticleList">Articles</a></li>
+      <li><a href="/admin/articles" class="goAdminArticleList">Articles</a></li>
       <li><a href="/admin/article" class="doCreateArticle">New article</a></li>
     </ul>
   </section>

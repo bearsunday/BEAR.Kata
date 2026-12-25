@@ -9,7 +9,7 @@ use BEAR\Resource\Request;
 use BEAR\Resource\ResourceObject;
 
 /** @property array{authorList: Request} $body */
-class AuthorList extends ResourceObject
+class Authors extends ResourceObject
 {
     /**
      * Reachability principle: the author collection lives in

@@ -27,8 +27,8 @@
 
 ## 着手前チェック（Before）
 
-- [ ] OPTIONS応答（`Allow` header + method別のparameters/required JSON）はResourceのsignatureから自動生成され、自分で `onOptions` を書かないと理解したか。
-- [ ] devコンテキストでは有効、productionでは `$this->override(new OptionsMethodModule)` で明示的にenableすると理解したか（backing classは `vendor/bear/resource/src/Module/OptionsMethodModule.php`）。
+- OPTIONS応答（`Allow` header + method別のparameters/required JSON）はResourceのsignatureから自動生成され、自分で `onOptions` を書かない。
+- devコンテキストでは有効、productionでは `$this->override(new OptionsMethodModule)` で明示的にenableする（backing classは `vendor/bear/resource/src/Module/OptionsMethodModule.php`）。
 
 ## Source
 

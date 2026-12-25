@@ -127,8 +127,8 @@ fake ファイルは ALPS の state 名、フィールドは descriptor 名に�
 
 ## 着手前チェック（Before）
 
-- [ ] fake data を決定的（`mt_srand(42)`）かつ参照整合性ありで生成すると決めたか。
-- [ ] 同じfakeを no-DB テストと real seed の共通入力にすると理解したか。
+- fake data を決定的（`mt_srand(42)`）かつ参照整合性ありで生成する。
+- 同じfakeを no-DB テストと real seed の共通入力にする。
 
 ## Source
 

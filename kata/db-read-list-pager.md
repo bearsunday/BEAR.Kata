@@ -77,7 +77,7 @@ public function onGet(
 }
 ```
 
-Page側の一覧（`ArticleList::onGet()`）も同じ `list()` を叩き、`$articlePage->hasNext` をtemplateへ渡す — [`page-resource-list`](./page-resource-list.md) を参照。
+Page側の一覧（`Articles::onGet()`）も同じ `list()` を叩き、`$articlePage->hasNext` をtemplateへ渡す — [`page-resource-list`](./page-resource-list.md) を参照。
 
 ### Factory（rows → Entity）
 
@@ -143,11 +143,11 @@ ORDER BY a.published_at DESC, a.id DESC
 
 ## 着手前チェック（Before）
 
-- [ ] item resource（1件）と collection resource（一覧）を別Resourceに分けると決めたか。
-- [ ] 一覧methodを `list(...)` と命名し、SQLを `<entity>_list.sql` に置くと決めたか。
-- [ ] ページングを `#[Pager(perPage: 'perPage')]` と `PagesInterface` で扱う前提を理解したか（`perPage` はint固定値と引数名stringの両対応）。
-- [ ] `page` / `perPage` の範囲外入力をResource側でclampすると決めたか（`Articles::onGet()` はperPage上限100・範囲外pageは最終ページへ丸める）。
-- [ ] bodyのキーをアプリの語彙に合わせると決めたか。例の `page` / `perPage` / `count` / `totalCount` は `Articles` の語彙で、ALPSがあればそのdescriptor（例: `page` / `lastPage`）を使う。
+- item resource（1件）と collection resource（一覧）を別Resourceに分ける。
+- 一覧methodを `list(...)` と命名し、SQLを `<entity>_list.sql` に置く。
+- ページングを `#[Pager(perPage: 'perPage')]` と `PagesInterface` で扱う（`perPage` はint固定値と引数名stringの両対応）。
+- `page` / `perPage` の範囲外入力をResource側でclampする（`Articles::onGet()` はperPage上限100・範囲外pageは最終ページへ丸める）。
+- bodyのキーをアプリの語彙に合わせる。例の `page` / `perPage` / `count` / `totalCount` は `Articles` の語彙で、ALPSがあればそのdescriptor（例: `page` / `lastPage`）を使う。
 
 ## Source
 
@@ -155,12 +155,12 @@ ORDER BY a.published_at DESC, a.id DESC
 - [`src/Query/ArticleQueryInterface.php::list()`](../src/Query/ArticleQueryInterface.php)
 - [`src/Factory/ArticleFactory.php::fromRows()`](../src/Factory/ArticleFactory.php)
 - [`var/db/sql/article_list.sql`](../var/db/sql/article_list.sql)
-- [`src/Resource/Page/ArticleList.php::onGet()`](../src/Resource/Page/ArticleList.php)
+- [`src/Resource/Page/Articles.php::onGet()`](../src/Resource/Page/Articles.php)
 
 ## Tests
 
 - [`tests/Resource/App/ArticlesTest.php`](../tests/Resource/App/ArticlesTest.php)
-- [`tests/Resource/Page/ArticleListTest.php`](../tests/Resource/Page/ArticleListTest.php)
+- [`tests/Resource/Page/ArticlesTest.php`](../tests/Resource/Page/ArticlesTest.php)
 - [`tests/Smoke/MediaQuerySamplesTest.php`](../tests/Smoke/MediaQuerySamplesTest.php)
 
 ## Key points

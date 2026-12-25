@@ -95,8 +95,8 @@ HAL relはALPSのlayerで分ける — `_embedded` はTaxonomy、`_links` はCho
 
 ## 着手前チェック（Before）
 
-- [ ] embed rel に Taxonomy 名詞（`author`/`category`/`tagList` 等）を使うと決めたか。
-- [ ] `#[Embed]` が先に Request slot を作るため、scalar は `$this->body += [...]` で足すと理解したか。
+- embed rel に Taxonomy 名詞（`author`/`category`/`tagList` 等）を使う。
+- `#[Embed]` が先に Request slot を作るため、scalar は `$this->body += [...]` で足す。
 
 ## Source
 

@@ -27,8 +27,8 @@
 
 ## 着手前チェック（Before）
 
-- [ ] `composer require bear/accept` が必要（このリポジトリには未インストール）と確認したか。
-- [ ] `Accept*` header → context のマップを `var/locale/available.php` に置くと理解したか。
+- `composer require bear/accept` が必要（このリポジトリには未インストール）。
+- `Accept*` header → context のマップを `var/locale/available.php` に置く。
 - [ ] アプリ全体（`public/index.php` で `Accept` クラスを使いcontextを決定）かresource単位（`AcceptModule` + `#[Produces]`）かを選んだか。
 
 ## Key points

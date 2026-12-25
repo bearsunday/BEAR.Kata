@@ -10,8 +10,8 @@ use Ray\MediaQuery\Annotation\DbQuery;
 
 interface UserQueryInterface
 {
-    #[DbQuery('user_by_subject', factory: MemberFactory::class)]
-    public function bySubject(string $provider, string $subject): Member|null;
+    #[DbQuery('user_by_provider_subject', factory: MemberFactory::class)]
+    public function byProviderSubject(string $provider, string $subject): Member|null;
 
     /** A user not yet bound to a sign-in identity. */
     #[DbQuery('user_by_email', factory: MemberFactory::class)]

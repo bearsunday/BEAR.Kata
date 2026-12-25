@@ -95,8 +95,8 @@ Routes / ResourceObjects / Responses / Query Interfaces / SQL / Entities を1フ
 
 ## 着手前チェック（Before）
 
-- [ ] ドキュメントを手書きで固定せず、Resource/schema/ALPS から生成すると決めたか。
-- [ ] 出力の役割分担を理解したか — 人間向けは `docs/api.html`（ApiDoc HTML）、ツールチェーン統合用は `docs/openapi.json`（OpenAPI 3.1）、AI向け入口は `docs/llms.txt`。
+- ドキュメントを手書きで固定せず、Resource/schema/ALPS から生成する。
+- 出力の役割分担 — 人間向けは `docs/api.html`（ApiDoc HTML）、ツールチェーン統合用は `docs/openapi.json`（OpenAPI 3.1）、AI向け入口は `docs/llms.txt`。
 
 ## Source
 

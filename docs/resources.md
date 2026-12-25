@@ -101,7 +101,7 @@ layer returns all lifecycle states. Response:
 {"items": [...article summaries...], "page": 1, "perPage": 20, "count": 20, "totalCount": 50}
 ```
 
-Reader-facing Page lists are stricter: `/articlelist` always restricts results
+Reader-facing Page lists are stricter: `/articles` always restricts results
 to published articles, while the admin list can show all, draft, or published
 author-owned articles.
 

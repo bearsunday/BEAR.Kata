@@ -145,7 +145,7 @@ Result wrapperでも Read の命名は通常どおり:
 ## 着手前チェック（Before）
 
 - [ ] 表示用の加工（絞り込み、整形）を汎用Entityやtemplateに入れたくない理由を明確にしたか。
-- [ ] Result objectを `PostQueryInterface` 実装にし、named method（`published()` 等）で意図を表すと決めたか。
+- Result objectを `PostQueryInterface` 実装にし、named method（`published()` 等）で意図を表す。
 
 ## Source
 

@@ -110,7 +110,7 @@ final class FakeSqlQuery implements SqlQueryInterface
             'request_item' => $this->findRequest((string) $values['requestId']),
             'attachment_item' => $this->findAttachment((string) $values['attachmentId']),
             'decision_last' => $this->lastDecision((string) $values['requestId']),
-            'user_by_subject' => $this->findMember(static fn (array $u): bool => $u['provider'] === $values['provider'] && $u['subject'] === $values['subject']),
+            'user_by_provider_subject' => $this->findMember(static fn (array $u): bool => $u['provider'] === $values['provider'] && $u['subject'] === $values['subject']),
             'user_by_email' => $this->findMember(static fn (array $u): bool => $u['email'] === $values['email'] && $u['subject'] === null),
             default => throw new LogicException("FakeSqlQuery: unknown row sqlId '{$sqlId}'"),
         };
@@ -371,7 +371,7 @@ final class FakeSqlQuery implements SqlQueryInterface
     }
 
     /**
-     * The rows request_mine.sql and request_pending.sql return.
+     * The rows request_list_by_applicant.sql and request_list_pending.sql return.
      *
      * @param array<string, mixed> $values
      *
@@ -380,8 +380,8 @@ final class FakeSqlQuery implements SqlQueryInterface
     private function pageRows(string $sqlId, array $values): array
     {
         return match ($sqlId) {
-            'request_mine' => $this->mineRows((int) $values['applicantId']),
-            'request_pending' => $this->pendingRows((int) $values['approverId']),
+            'request_list_by_applicant' => $this->mineRows((int) $values['applicantId']),
+            'request_list_pending' => $this->pendingRows((int) $values['approverId']),
             default => throw new LogicException("FakeSqlQuery: unknown pages sqlId '{$sqlId}'"),
         };
     }

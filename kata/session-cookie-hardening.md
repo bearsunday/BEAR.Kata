@@ -235,12 +235,12 @@ session を開始しないのはその前提を整える側で、どちらの ca
 
 ## 着手前チェック（Before）
 
-- [ ] `session_start()` を呼ぶ側（session adapter、CSRF store、library）は cookie 属性を決めず、Bootstrap が最初の start より前に一度だけ決めると理解したか。
-- [ ] `Secure` を `$_SERVER['HTTPS']` だけで決めない — TLS を終端する proxy の背後では public origin の scheme を正にすると決めたか。
-- [ ] `SameSite` は OAuth callback（cross-site top-level navigation）を通す `Lax` にすると決めたか。
-- [ ] `login()` は回してから user を書き、回せなければ中断する — この順序を理解したか。
-- [ ] `logout()` は回転ではなく破棄 — user を外し、token を捨て、cookie を失効させ、`session_destroy()` する。残った cookie は以後の公開 Page で毎回 session を開始させる、と理解したか。
-- [ ] cookie を持たない request には session を開始しない（`Visitor` を返す）と決めたか。
+- `session_start()` を呼ぶ側（session adapter、CSRF store、library）は cookie 属性を決めず、Bootstrap が最初の start より前に一度だけ決める。
+- `Secure` を `$_SERVER['HTTPS']` だけで決めない — TLS を終端する proxy の背後では public origin の scheme を正にする。
+- `SameSite` は OAuth callback（cross-site top-level navigation）を通す `Lax` にする。
+- `login()` は回してから user を書き、回せなければ中断する — この順序を守る。
+- `logout()` は回転ではなく破棄 — user を外し、token を捨て、cookie を失効させ、`session_destroy()` する。残った cookie は以後の公開 Page で毎回 session を開始させる、。
+- cookie を持たない request には session を開始しない（`Visitor` を返す）。
 
 ## Source
 

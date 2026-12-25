@@ -140,8 +140,8 @@ Fakeクラスは `Fake` prefix で `tests/Fake/`（namespace `BEAR\Kata\Fake`）
 
 ## 着手前チェック（Before）
 
-- [ ] Fake は便利データではなく Query contract の実行可能な代替であると理解したか。
-- [ ] `DbQueryInterceptor` の3分岐を理解したか — `#[Pager]` 付きはgetPages/getCount、戻り型が `PostQueryInterface`（`InsertedRow`/`AffectedRows` 等）はexecPostQuery、それ以外を戻り型でgetRow/getRowListに振り分ける（write idもgetRow/getRowList側で扱う）。
+- Fake は便利データではなく Query contract の実行可能な代替である。
+- `DbQueryInterceptor` は3つに分岐する — `#[Pager]` 付きはgetPages/getCount、戻り型が `PostQueryInterface`（`InsertedRow`/`AffectedRows` 等）はexecPostQuery、それ以外を戻り型でgetRow/getRowListに振り分ける（write idもgetRow/getRowList側で扱う）。
 
 ## Source
 

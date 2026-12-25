@@ -151,9 +151,9 @@ if ($article->isPublished()) {
 
 ## 着手前チェック（Before）
 
-- [ ] 確認画面を編集フォームのquery-string modeではなく独立Page Resourceにする（URLが状態: `/admin/article/confirm?id=N` がbookmarkable）と決めたか。
-- [ ] POSTはwrite rulesを再実装せず `app://self/article-publish` に転送すると決めたか（Reachability）。
-- [ ] GET/POST間の競合（既にpublished）を409で受け、確認画面に差し戻す設計を理解したか。
+- 確認画面を編集フォームのquery-string modeではなく独立Page Resourceにする（URLが状態: `/admin/article/confirm?id=N` がbookmarkable）。
+- POSTはwrite rulesを再実装せず `app://self/article-publish` に転送する（Reachability）。
+- GET/POST間の競合（既にpublished）を409で受け、確認画面に差し戻す。
 
 ## Source
 

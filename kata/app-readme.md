@@ -9,8 +9,8 @@
 
 ## 着手前チェック（Before）
 
-- [ ] 規則は [README Spec](../docs/readme-spec.md) だと確かめたか — 節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の 5 つで、この順に並べる。見出しも本文も英語で書く。
-- [ ] 中身の在りかを確かめたか — できることは `stories.md`、フローの目的と根拠は `tags.html`、語彙と遷移は `alps.json`、遷移ごとの Kata は `kata.md`、各コマンドの説明は `composer.json` の `scripts-descriptions` にある。README はそこへリンクする。
+- 規則は [README Spec](../docs/readme-spec.md) である — 節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の 5 つで、この順に並べる。見出しも本文も英語で書く。
+- 中身の在りか — できることは `stories.md`、フローの目的と根拠は `tags.html`、語彙と遷移は `alps.json`、遷移ごとの Kata は `kata.md`、各コマンドの説明は `composer.json` の `scripts-descriptions` にある。README はそこへリンクする。
 
 ## 例
 

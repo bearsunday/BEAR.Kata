@@ -138,8 +138,8 @@ cache showcaseのResourceは正規CMS Resourceとは別に `Cache/` 配下に置
 
 ## 着手前チェック（Before）
 
-- [ ] cache surface を class-level `#[Cacheable]` だけで表し、manual cache primitive をResourceに出さないと決めたか。
-- [ ] 非prod contextのcache adapterはNullAdapterのため、demo/testでは `Injector::getOverrideInstance('test-hal-api-app', new CacheShowcaseModule())`（ArrayAdapter override）を重ねると理解したか。
+- cache surface を class-level `#[Cacheable]` だけで表し、manual cache primitive をResourceに出さない。
+- 非prod contextのcache adapterはNullAdapterのため、demo/testでは `Injector::getOverrideInstance('test-hal-api-app', new CacheShowcaseModule())`（ArrayAdapter override）を重ねる。
 
 ## Source
 

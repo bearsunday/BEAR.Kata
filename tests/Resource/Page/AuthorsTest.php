@@ -8,12 +8,12 @@ use BEAR\Kata\AbstractPageTestCase;
 
 use function assert;
 
-final class AuthorListTest extends AbstractPageTestCase
+final class AuthorsTest extends AbstractPageTestCase
 {
     public function testOnGetReturnsAuthorList(): void
     {
-        $ro = $this->resource->get('page://self/authorlist');
-        assert($ro instanceof AuthorList);
+        $ro = $this->resource->get('page://self/authors');
+        assert($ro instanceof Authors);
 
         $this->assertSame(200, $ro->code);
 

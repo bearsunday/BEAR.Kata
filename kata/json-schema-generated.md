@@ -84,8 +84,8 @@ Schemaファイルは2系統あり、置き場所と命名で区別する:
 
 ## 着手前チェック（Before）
 
-- [ ] 出力の長さは入力の制限に合わせ、fake dataの観測値で狭めないと理解したか。狭めると、書き込めた値が読めなくなる。
-- [ ] 生成対象はentity/list **response schema**（`var/json_schema/` の9件）であり、`var/json_validate/*.json`（input validation schema）と `write_response.json` 等は手書き維持と理解したか。
+- 出力の長さは入力の制限に合わせ、fake dataの観測値で狭めない。狭めると、書き込めた値が読めなくなる。
+- 生成対象はentity/list **response schema**（`var/json_schema/` の9件）であり、`var/json_validate/*.json`（input validation schema）と `write_response.json` 等は手書き維持。
 
 ## Source
 

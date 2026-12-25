@@ -74,8 +74,8 @@ CLI名は `#[Cli(name:)]` で指定し、生成物は `bin/cli/<name>` に置か
 
 ## 着手前チェック（Before）
 
-- [ ] 同じResource methodを再利用し、CLI用の別serviceを重複実装しないと決めたか。
-- [ ] method に `#[Cli]` / `#[Option]` を付け、`composer cli` で生成すると理解したか。
+- 同じResource methodを再利用し、CLI用の別serviceを重複実装しない。
+- method に `#[Cli]` / `#[Option]` を付け、`composer cli` で生成する。
 
 ## Source
 

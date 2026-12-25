@@ -40,7 +40,7 @@ final class ArticleDeleteTest extends AbstractAdminPageTestCase
 
         $deleted = $this->resource->post('page://self/admin/articledelete', ['id' => $id]);
         $this->assertSame(303, $deleted->code);
-        $this->assertSame('/admin/articlelist?deleted=1', $deleted->headers['Location']);
+        $this->assertSame('/admin/articles?deleted=1', $deleted->headers['Location']);
         $this->assertSame('', $deleted->toString());
 
         $missing = $this->resource->get('app://self/article', ['id' => $id]);

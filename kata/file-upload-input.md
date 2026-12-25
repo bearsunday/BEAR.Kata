@@ -142,9 +142,9 @@ Resource property は read が `$media`、write が `$mediaCmd`。保存後の�
 
 ## 着手前チェック（Before）
 
-- [ ] `#[InputFile(maxSize: ..., allowedTypes: [...], allowedExtensions: [...])]` で検証を宣言し、違反は `ErrorFileUpload` として引数に届く（Resourceが400へ変換する）形にしたか。
-- [ ] Resource側の再検証（空ファイル/サイズ/MIME/拡張子）は防御の二重化として置くと決めたか。
-- [ ] upload失敗時はロールバック（保存ファイル削除）し、500 または 400 を返すと決めたか。
+- `#[InputFile(maxSize: ..., allowedTypes: [...], allowedExtensions: [...])]` で検証を宣言し、違反は `ErrorFileUpload` として引数に届く（Resourceが400へ変換する）形にする。
+- Resource側の再検証（空ファイル/サイズ/MIME/拡張子）は防御の二重化として置く。
+- upload失敗時はロールバック（保存ファイル削除）し、500 または 400 を返す。
 
 ## Source
 
