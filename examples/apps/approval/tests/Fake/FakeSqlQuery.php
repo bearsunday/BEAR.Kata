@@ -110,7 +110,7 @@ final class FakeSqlQuery implements SqlQueryInterface
             'request_item' => $this->findRequest((string) $values['requestId']),
             'attachment_item' => $this->findAttachment((string) $values['attachmentId']),
             'decision_last' => $this->lastDecision((string) $values['requestId']),
-            'user_by_subject' => $this->findMember(static fn (array $u): bool => $u['provider'] === $values['provider'] && $u['subject'] === $values['subject']),
+            'user_by_provider_subject' => $this->findMember(static fn (array $u): bool => $u['provider'] === $values['provider'] && $u['subject'] === $values['subject']),
             'user_by_email' => $this->findMember(static fn (array $u): bool => $u['email'] === $values['email'] && $u['subject'] === null),
             default => throw new LogicException("FakeSqlQuery: unknown row sqlId '{$sqlId}'"),
         };
