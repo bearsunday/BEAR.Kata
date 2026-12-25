@@ -1,140 +1,140 @@
 # `admin-prg-form`
 
-**Admin formでPRGを使う** · [← 索引に戻る](../index.md)
+**管理画面の一覧・作成・編集・削除を、PRGのformで作る** · [← 索引に戻る](../index.md)
 
 - **Category:** HTML / Page
 - **Status:** `showcase`
-- **Aliases:** admin form, PRG, Post Redirect Get, form validation, author scoped admin, write UI, フォーム, 管理画面, 303 See Other, バリデーション再描画, 422
+- **Aliases:** admin form, admin CRUD, 管理画面, 一覧・作成・編集・削除, 409 Conflict, PRG, Post Redirect Get, form validation, author scoped admin, write UI, フォーム, 303 See Other, バリデーション再描画, 422
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/form.html
-- **Use when:** HTML formからApp Resourceのwrite APIを呼び、成功時にredirectしたい。
+- **Use when:** HTML formからApp Resourceのwrite APIを呼び、成功時にredirectしたい。1つのentityの管理画面をひとそろい作りたい。
 
 ## 例
 
+手本はカテゴリーの管理画面。項目が多く、作成と更新で受ける値が違うformは、記事の画面（[`Page/Admin/Article`](../src/Resource/Page/Admin/Article.php)）を見る。
+
+### 画面のひとそろい
+
+| 画面 | class / URL | verb | 成功したら |
+|---|---|---|---|
+| 一覧 | `Admin\Categories` `/admin/categories` | GET | — |
+| 作成と編集 | `Admin\Category` `/admin/category`（編集は `?id=`） | GET, POST | 303 → `/admin/category?id=…&saved=created`（更新は `updated`） |
+| 削除の確認と実行 | `Admin\CategoryDelete` `/admin/category-delete?id=` | GET, POST | 303 → `/admin/categories?deleted=1` |
+
+作るのは `alps.json` に遷移がある画面だけ。タグには `doUpdateTag` が無いので、編集の画面も無い。
+
 ### Form POST受け口
 
-HTML formはGET/POSTのみなのでeditも `onPost` で受け、`id` の有無でcreate/updateを分岐する。validation失敗はcatchして422で同じformを `errors` 付き再描画:
+HTML formはGET/POSTのみなのでeditも `onPost` で受け、`id` の有無でcreate/updateを分岐する。入力の誤りは422、DBが断った書き込み（重複など）は409で、同じformを `errors` 付きで再描画する:
 
 ```php
 #[SameOrigin]
 #[CsrfToken]
 public function onPost(
-    mixed $id = null,
-    mixed $slug = '',
-    mixed $title = '',
-    mixed $body = '',
-    // ...form fieldをそのまま引数で受ける
+    int|null $id = null,
+    string $slug = '',
+    string $name = '',
+    string $description = '',
+    string $parentId = '',
 ): static {
-    $admin = $this->admin->user();
-    $articleId = $this->intOrNull($id);
-    // ...edit時は存在確認とauthor所有チェック、入力値のnormalise
+    $this->admin->user();
+    $category = $id === null ? null : $this->category->item($id);
+    if ($id !== null && $category === null) {
+        return $this->notFound();
+    }
+
+    $values = [/* ...trimし、空の任意項目はnullにする */];
 
     try {
-        return $articleId === null
-            ? $this->createArticle($values)
-            : $this->updateArticle($articleId, $values);
-    } catch (ValidationException | ParameterException $e) {
-        $errors = $e instanceof ValidationException
-            ? $e->errors
-            : ['_global' => [$e->getMessage()]];
+        $id = $this->save($category, $values);
+    } catch (ValidationException $e) {
         $this->code = 422;
-        $this->body = $this->formBody($article, $values, $errors, null);
 
-        return $this;
-    }
-}
-```
+        return $this->form($category, $values, $e->errors);
+    } catch (PDOException $e) {
+        $status = $this->errorMapper->status($e);
+        if ($status === null) {
+            throw $e;
+        }
 
-### 成功時の303 redirect
+        $this->code = $status;
 
-Page AdminはApp Resourceのwrite APIを包むだけ。成功したときだけ303（Post/Redirect/Get）:
-
-```php
-/** @param array<string, mixed> $values */
-private function createArticle(array $values): static
-{
-    $created = $this->resource->post('app://self/article', $values);
-    if ($created->code >= 400 || ! is_array($created->body) || ! isset($created->body['id'])) {
-        return $this->writeFailure($created, 'Article create failed');
+        return $this->form($category, $values, ['_global' => [$this->errorMapper->message($e, $status)]]);
     }
 
-    $createdId = (int) $created->body['id'];
-    $this->redirect('/admin/article?id=' . $createdId . '&saved=created');
+    $this->code = StatusCode::SEE_OTHER;
+    $this->headers[ResponseHeader::LOCATION] = '/admin/category?id=' . $id . '&saved=' . ($category === null ? 'created' : 'updated');
+    $this->body = [];
 
     return $this;
 }
+```
 
-private function redirect(string $location): void
+包むApp Resourceの書き込みが `#[Transactional]` なら、DBの例外は `RollbackException` に包まれて届く。記事の画面はそちらをcatchしている。
+
+### 書き込みはApp Resource
+
+```php
+private function save(CategoryEntity|null $category, array $values): int
 {
-    $this->code = 303;
-    $this->headers['Location'] = $location;
-    $this->body = [];
+    if ($category === null) {
+        $created = $this->resource->post('app://self/category', $values);
+
+        return (int) $created->body['id'];
+    }
+
+    unset($values['slug']);
+    $this->resource->put('app://self/category', ['id' => $category->id] + $values);
+
+    return $category->id;
 }
 ```
 
 ### Delete
 
-author-scopedの所有チェック（他authorなら403）を通してからApp Resourceのdeleteを呼び、一覧へ303:
+GETで確認の画面を出し、POSTで消す。まだ使われていてDBが断ったときは、409で確認の画面を出し直す:
 
 ```php
-#[SameOrigin]
-#[CsrfToken]
-public function onPost(int $id): static
-{
-    $admin = $this->admin->user();
-    $article = $this->article->item($id);
-    if ($article === null) {
-        $this->code = 404;
-        $this->body = ['message' => 'Article not found'];
-
-        return $this;
+try {
+    $this->resource->delete('app://self/category', ['id' => $id]);
+} catch (PDOException $e) {
+    // A category that still has articles is a foreign key violation (409).
+    $status = $this->errorMapper->status($e);
+    if ($status === null) {
+        throw $e;
     }
 
-    if (! $this->owns($article, $admin)) {
-        return $this->forbidden();
-    }
-
-    $deleted = $this->resource->delete('app://self/article', ['id' => $id]);
-    // ...App側の4xxはそのまま返す
-
-    $this->code = 303;
-    $this->headers['Location'] = '/admin/articles?deleted=1';
-    $this->body = [];
+    $this->code = $status;
+    $this->body = ['category' => $category, 'errors' => ['_global' => [$this->errorMapper->message($e, $status)]]];
 
     return $this;
 }
+```
 
-private function owns(Article $article, AdminUserInterface $admin): bool
-{
-    return $article->authorId === $admin->authorId();
+### 持ち主がいるもの
+
+記事のように持ち主がいるものは、GETとPOSTの両方で確かめ、他人のものなら403にする:
+
+```php
+if (! $this->owns($article, $admin)) {
+    return $this->forbidden();
 }
 ```
 
 ### Template
 
-`errors` があればform上部に一覧表示し、入力値は `values` で復元。CSRF tokenとedit時の `id` はhidden field:
+`errors` の一覧は `partial/ErrorList` に任せ、入力値は `values` で復元する。CSRF tokenと編集時の `id` はhidden field:
 
 ```php
-<?php if ($errors !== []): ?>
-  <section class="ErrorList">
-    <h2>Could not save article</h2>
-    <ul>
-      <?php foreach ($errors as $field => $messages): ?>
-        <?php foreach ($messages as $message): ?>
-          <li><?php if ($field !== '_global'): ?><strong>{{h $field }}</strong>: <?php endif ?>{{h $message }}</li>
-        <?php endforeach ?>
-      <?php endforeach ?>
-    </ul>
-  </section>
-<?php endif ?>
+{{= render('partial/ErrorList', ['heading' => 'Could not save category', 'errors' => $errors]) }}
 
-<form class="ArticleForm" method="post" action="{{h $formAction }}">
+<form class="CategoryForm" method="post" action="{{h $formAction }}">
   {{= csrfField() }}
-  <?php if ($isEdit): ?>
-    <input type="hidden" name="id" value="{{h $article->id }}">
+  <?php if ($category !== null): ?>
+    <input type="hidden" name="id" value="{{a $category->id }}">
   <?php endif ?>
-  <label for="title">Title</label>
-  <input id="title" name="title" type="text" value="{{a $title }}" required>
-  <button type="submit">{{h $submit }}</button>
+  <label for="name">Name</label>
+  <input id="name" name="name" type="text" value="{{a $values['name'] }}" required>
+  <button type="submit">{{h $category === null ? 'Create category' : 'Update category' }}</button>
 </form>
 ```
 
@@ -144,50 +144,63 @@ Template内のnavリンクのclass名はALPS Choreographyの遷移動詞で付�
 
 | 種別 | 形 | 例 |
 |---|---|---|
-| 画面遷移 | `go<Target>` | `goAdminIndex`, `goAdminArticleList` |
-| 作用を伴う遷移 | `do<Action>` | `doDeleteArticle`, `doPublishArticle` |
+| 画面遷移 | `go<Target>` | `goAdminIndex`, `goAdminCategoryList` |
+| 作用を伴う遷移 | `do<Action>` | `doDeleteCategory`, `doPublishArticle` |
 
 Resourceの依存property — readはqueryable noun、書き込みの入口は `$resource`（App Resourceを包むため `<Entity>CommandInterface` は持たない）:
 
 | 依存 | Property | 例 |
 |---|---|---|
-| Read | `$<entity>` | `private ArticleQueryInterface $article` |
+| Read | `$<entity>` | `private CategoryQueryInterface $category` |
 | Write（App経由） | `$resource` | `private ResourceInterface $resource` |
+
+URLは2語のclassをハイフンで区切る（`CategoryDelete` → `/admin/category-delete`）。区切らない `/admin/categorydelete` は別のclass名 `Categorydelete` に解決される。Ray.Diの警告が出て、それを画面に出す設定ではsessionが始まらず、ログイン済みでも401になる。
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
 
 ## 着手前チェック（Before）
 
 - Page Admin が write rules を再実装せず、App Resource の write API を**包む**だけにする。
-- 成功時は303 redirect（Post/Redirect/Get）、validation失敗時はredirectせず422で同じformを `errors` 付き再描画にする。
-- 認可境界（author-scoped）とCSRF保護が前提である。
+- 成功時は303 redirect（Post/Redirect/Get）、失敗時はredirectせず、同じformを `errors` 付きで再描画する（入力の誤りは422、重複や使用中は409）。
+- 認可境界とCSRF保護が前提である。
+- [ ] それは誰のものか。持ち主がいれば本人だけが変えられ、他人には403。共有のもの（カテゴリー・タグ）は、ログインした人なら誰でも変えられる。
+- [ ] 変えると、ほかの人としてログインできてしまう項目は無いか。著者のメールアドレスは初回ログインの照合に使うので、プロフィールは本人だけが変えられる。
+- [ ] 使われているものを消そうとしたら、断るか、一緒に消すか、参照を外すか。DBの外部キーと、確認の画面の文を合わせる。
 
 ## Source
 
-- [`src/Resource/Page/Admin/Article.php`](../src/Resource/Page/Admin/Article.php)
-- [`src/Resource/Page/Admin/ArticleDelete.php`](../src/Resource/Page/Admin/ArticleDelete.php)
-- [`templates/Page/Admin/Article.php`](../templates/Page/Admin/Article.php)
-- [`templates/Page/Admin/ArticleDelete.php`](../templates/Page/Admin/ArticleDelete.php)
+- [`src/Resource/Page/Admin/Categories.php`](../src/Resource/Page/Admin/Categories.php)
+- [`src/Resource/Page/Admin/Category.php`](../src/Resource/Page/Admin/Category.php)
+- [`src/Resource/Page/Admin/CategoryDelete.php`](../src/Resource/Page/Admin/CategoryDelete.php)
+- [`templates/Page/Admin/Categories.php`](../templates/Page/Admin/Categories.php)
+- [`templates/Page/Admin/Category.php`](../templates/Page/Admin/Category.php)
+- [`templates/Page/Admin/CategoryDelete.php`](../templates/Page/Admin/CategoryDelete.php)
+- [`templates/partial/ErrorList.php`](../templates/partial/ErrorList.php)
+- 持ち主がいるもの: [`src/Resource/Page/Admin/Article.php`](../src/Resource/Page/Admin/Article.php), [`src/Resource/Page/Admin/Author.php`](../src/Resource/Page/Admin/Author.php)
 
 ## Tests
 
-- [`tests/Resource/Page/Admin/ArticleTest.php`](../tests/Resource/Page/Admin/ArticleTest.php)
-- [`tests/Resource/Page/Admin/ArticleDeleteTest.php`](../tests/Resource/Page/Admin/ArticleDeleteTest.php)
-- [`tests/Resource/Page/Admin/AuthBoundaryTest.php`](../tests/Resource/Page/Admin/AuthBoundaryTest.php)
+- [`tests/Resource/Page/Admin/CategoryTest.php`](../tests/Resource/Page/Admin/CategoryTest.php)
+- [`tests/Resource/Page/Admin/ArticleTest.php`](../tests/Resource/Page/Admin/ArticleTest.php) / [`AuthorTest.php`](../tests/Resource/Page/Admin/AuthorTest.php)（他人のものは403）
+- [`tests/Resource/Page/Admin/AuthBoundaryTest.php`](../tests/Resource/Page/Admin/AuthBoundaryTest.php)（未ログインは401）
+- [`tests/Smoke/WriteConsistencySqliteTest.php`](../tests/Smoke/WriteConsistencySqliteTest.php)（重複と使用中は409。Fakeは制約を持たないので、SQLiteで確かめる）
 
 ## Key points
 
-Page Adminは `$this->resource->post/put/delete('app://self/article', ...)` でApp Resourceを包み、成功時は303 redirect。HTML formはGET/POSTのみなのでeditも `onPost` で受け、`id` の有無でcreate（post）/update（put）を分岐する。validation失敗はPage側で `ValidationException` / `ParameterException` をcatchし、422で `errors` 付きにform再描画（PRGは成功時のみ）。公式manualのform.html（Ray.WebFormModule方式）は別アプローチ — [`form-validation-webform`](./form-validation-webform.md) 参照。
+Page Adminは `$this->resource->post/put/delete('app://self/category', ...)` でApp Resourceを包み、成功時は303 redirect。HTML formはGET/POSTのみなのでeditも `onPost` で受け、`id` の有無でcreate（post）/update（put）を分岐する。失敗はPage側で `ValidationException`（422）とDBの例外（409）をcatchし、同じformを再描画する（PRGは成功時のみ）。公式manualのform.html（Ray.WebFormModule方式）は別アプローチ — [`form-validation-webform`](./form-validation-webform.md) 参照。
 
 ## Do not
 
 - validation失敗時までredirectしない — errorsをsession flashに載せてredirectで戻す他フレームワークの型ではなく、同じrequest内で422 + `errors` 付き再描画する。303はwrite成功時のみ。
+- `$this->errorMapper->status($e)` が `null` の例外を握りつぶさない — 想定外の失敗なので、そのまま投げて500にする。
 
 ## マスター確認（After）
 
 - [ ] Page Admin が `app://self/...` の write を呼び、独自のSQL/write logicを持たない。
-- [ ] 成功時に303 redirect、validation失敗時に422 + errors再描画している。
-- [ ] 他authorの記事をedit/update/deleteできない（403）ことを `ArticleTest.php` / `ArticleDeleteTest.php` の該当ケース相当で green（未ログイン→401の境界は `AuthBoundaryTest.php`）。
+- [ ] 成功時に303 redirect、入力の誤りで422、重複と使用中で409になり、打った値が残っている。
+- [ ] 未ログインは、どの画面もGET・POSTとも401になる。
+- [ ] 持ち主がいるものは、他人のGETとPOSTが403になり、行が変わらない。
+- [ ] 画面のリンクとformのactionが、ハイフン区切りのURLになっている。
 
 ## See also
 
