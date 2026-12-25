@@ -15,11 +15,11 @@
 
 1. [コード構造](#1-コード構造) — namespace、ディレクトリ配置、Read/Write 分離
 2. [Contexts](#2-contexts) — `hal-api-app` / `cli-` / `fake-` / `test-` の構成
-3. [命名](#3-命名) — class、query メソッド、resource property、SQL ファイル名、ALPS、HAL rel
-4. [Resource パターン](#4-resource-パターン) — body 構築、status code、INSERT 後の id、ページネーション、**input shape & validation**、例外、named arguments、メソッド順序
+3. [命名](#3-命名) — class、URI、query メソッド、resource property、SQL ファイル名、JSON Schema ファイル名、ALPS、HAL rel
+4. [Resource パターン](#4-resource-パターン) — body 構築、status code、INSERT 後の id、ページネーション、**input shape & validation**、例外、named arguments、メソッド順序、**キャッシュ**、**Reachability（Page は App を読む）**
 5. [Read/Write SQL contract](#5-readwrite-sql-contract) — カラム順、fetch mode、書き込み id 検出
 6. [ファイル / データ配置](#6-ファイルデータ配置) — `var/` の成果物配置
-7. [テスト](#7-テスト) — context wiring、hermetic な fake、assertion スタイル
+7. [テスト](#7-テスト) — context wiring、hermetic な fake、ハイパーメディアのワークフローテスト
 8. [プロセス](#8-プロセス) — 規約の採用、deprecate された規約の引退
 
 ---
@@ -49,7 +49,15 @@
 | [`Variations\ArticleSqlQuery`](../../src/Resource/App/Variations/ArticleSqlQuery.php) | 抽象レベル (declarative `#[DbQuery]` vs programmatic `SqlQuery` class) | "`#[DbQuery]` で済まないときはどうするか？" |
 | [`Variations\ArticleRawPdo`](../../src/Resource/App/Variations/ArticleRawPdo.php) | フレームワークの有無 (MediaQuery vs raw `ExtendedPdoInterface`) | "MediaQuery は実際何をしてくれているのか？" |
 
-4 つ目の variation を追加してはいけません。代替設計を比較したいときは
+Article の 4 つ目の variation を追加してはいけません。Article 以外の variation は、
+上の 3 つでは示せない、フレームワークの別の軸を示すときだけ置けます。いまの例は
+[`Variations\MediaStream`](../../src/Resource/App/Variations/MediaStream.php) です。
+canonical な `Media::onGet()` を JSON の形に保ったまま、開いた file handle を
+`$this->body` に入れ、`Content-Type`、`Content-Length`、`Content-Disposition` を明示して
+`BEAR.Streamer` を示します。応答の body が JSON ではなくストリームなので、成功時の
+経路に `#[JsonSchema]` はありません。
+
+代替設計を比較したいときは
 `composer demo:variations` を使い、`composer demo` はメインの golden path として
 保ちます。短い読みガイドは
 [`src/Resource/App/Variations/README.md`](../../src/Resource/App/Variations/README.md)
@@ -411,6 +419,24 @@ response schema は endpoint が実際に何を返すかで選び、テンプレ
 `ArticleUpdateInput.php`、`AuthExchangeInput.php`。それぞれ
 `Article::onPost`、`Article::onPut`、`Auth::onPost` で消費されています。
 
+#### Page リソースは scalar のままにする（暫定）
+
+Page リソースは、7 フィールドの閾値を超えても、フォームの入力が tri-state でも
+(例: `Page/Admin/Article::onPost`)、いまは引数を scalar のままにします。フォームの
+受け手としては、技術的には DTO の方が合います。派生フィールド (`birthdate → age`) を
+持てて、HTML フォームの形 (`""` → `null`、mixed → `list<int>` など) を吸収する、
+型付きの `unsafe → safe` 境界になるからです。妨げているのはドキュメントです。ApiDoc は
+phpdoc の input-param 展開 (`docs/001-input-param-expansion.md` を参照) をまだ
+読まないので、Page の Input DTO はいまのドキュメントに現れません。
+
+ApiDoc が input-param に対応したら移行します。そのとき Page リソースは
+`#[Input] <Dto>` のフォーム入力に移り、いまリソースのヘルパー
+(例: `Page/Admin/Article::normaliseValues`) にあるフォームの正規化は DTO の
+constructor に移ります。
+
+App 層の Input DTO (`ArticleCreateInput` など) は影響を受けません。Page が
+`app://self/<resource>` を通して POST する先の、すでに検証され文書化された入口です。
+
 #### なぜ DTO を Command interface に通さないのか
 
 Ray.MediaQuery は `#[DbQuery]` interface で Input DTO を native にサポート
@@ -579,6 +605,184 @@ PHP-CS-Fixer) を検討してください。
 します。ハンドラより上にヘルパがあると、読み手は entry point に到達する前に
 内部 plumbing をスキップする必要が出てきます。
 
+### キャッシュ — `#[Cacheable]` とリソースをまたぐ無効化
+
+QueryRepository のキャッシュの実例は `src/Resource/App/Cache/*` にあり、
+`composer demo:cache` で動かせます。このコードベースが正規形とするパターンを示します。
+ほかの形は使いません。
+
+#### 既定 — leaf はキャッシュのコードを書かない
+
+ほかのリソースを集約しない読み取りリソースに要るのは `#[Cacheable]` だけです。
+フレームワークが保存時に自分の URI タグを書き、`#[Cacheable]` が自動で登録する
+`RefreshSameCommand` が、同じ URI への `PUT` / `POST` / `PATCH` / `DELETE` で
+そのタグを purge します。**`Header::SURROGATE_KEY` に触らず、`UriTagInterface` を
+注入せず、`DonutRepositoryInterface::invalidateTags()` を呼びません。** どれも
+フレームワークがすでにしていることの重複で、同じ応答に手動と自動の Surrogate-Key を
+混ぜることを禁じる `CacheDependency::depends()` の assertion を破ります。
+
+標準例は `Cache\Author` と `Cache\Tag` です。reflection テスト
+`AuthorCacheTest::testSourceContainsNoCachePrimitives` がこの不変条件を固定して
+いるので、手動のキャッシュコードを戻すとテストが落ちます。
+
+#### リソースをまたぐ依存 — 2 つの形
+
+親の無効化が **ほかのリソースの URI** に依存するとき、形は 2 つあります。依存の集合を
+宣言の時点で静的に書けるかどうかで選びます。
+
+**形 A — `#[Embed]` だけ（自動）。** 依存する子をそのまま `#[Embed]` で合成する親には、
+手動のキャッシュコードは要りません。`QueryRepository::setCacheDependency` が HAL の
+描画の前に body をたどり、各 `AbstractRequest` を実体化し、Cacheable な子の
+Surrogate-Key を親へ自動で合わせます。標準例は `Cache\AuthorProfile` で、
+`#[Embed(rel: 'author', src: 'app://self/cache/author')]` が契約のすべてです。
+reflection テスト `AuthorProfileCacheTest::testSourceHasNoManualCacheCode` が固定して
+いて、子が 1 つの親に `fromAssoc()` や `Header::SURROGATE_KEY` を戻すと落ちます。
+
+**形 B — 明示の `fromAssoc`（動的・body 由来）。** 依存の集合が **数や引数が DB から
+決まる N 個の URI** のときは、`#[Embed]` で静的に書けません。親は行を読み、
+`UriTagInterface::fromAssoc('<template>', $assocList)` に通した結果を
+`Header::SURROGATE_KEY` に入れます。標準例は `Cache\ArticleTags` で、N 件のタグの行を
+`$this->uriTag->fromAssoc('app://self/cache/tag{?id}', $items)` で写します。
+`$items === []` のときはヘッダを付けません。`fromAssoc([])` は `''` を返し、Symfony の
+tag-aware cache adapter は空のタグを拒みます。ちょうど 1 行という不変条件は
+`ArticleTagsCacheTest::testSourceHasExactlyOneFromAssocCall` が固定しています。
+
+依存の集合を `#[Embed]` で書けるなら必ず A を選びます。B は、依存の数や引数が
+body から決まるときだけ使います。
+
+**形 C — 明示の `#[DonutCache]`（scalar の HAL プレビュー）。** 依存の形ではなく、
+`#[DonutCache]` の実例です（`Cache\ArticlePreview`）。この HAL API では scalar だけに
+保ちます。donut の穴の placeholder は `DonutRequest::__toString()` による文字列の描画に
+頼りますが、HAL のオブジェクト描画は、描画前の request placeholder をオブジェクトとして
+直列化するからです。HAL の embed 依存を示すには `#[Embed]` + `#[Cacheable]` を使い、
+ここでの明示の `#[DonutCache]` は、ETag の無い donut の view cache を示すためだけに
+使います。
+
+#### query string 違いの無効化
+
+`#[Purge(uri: 'app://self/articles')]` が対象にするのは、意図して、正規の記事一覧の
+URI だけです。`app://self/articles?categoryId=3` のような query string 違いは別の
+キャッシュ項目です。
+
+それらの絞り込みのキャッシュを要る CMS の具体的な作業が現れるまで、アプリ固有の
+無効化処理を足しません。独自の purge サービスは本番のアプリでは正しいこともありますが、
+再利用できる BEAR.Sunday の部品を教えません。そのため実行できる例は、`#[Purge]`、
+`#[Embed]` の依存伝播、明示の `fromAssoc()`、明示の `#[DonutCache]` に限ります。
+
+#### アンチパターン
+
+- 自分の URI を `Header::SURROGATE_KEY` に書く。フレームワークの
+  `SurrogateKeys::setSurrogateHeader` がすでに書いています。
+- `onPut` / `onDelete` から `DonutRepositoryInterface::invalidateTags()` を呼ぶ。
+  `#[Cacheable]` なリソースへの書き込みでは、`CommandInterceptor` +
+  `RefreshSameCommand` がすでに自分の URI タグを purge しています。
+- 同じ応答に `#[Embed]` と `fromAssoc()` を混ぜる。`Header::SURROGATE_KEY` を手で
+  入れると、body をたどる自動の合成が止まります（`setCacheDependency` はヘッダが
+  あると早期に return します）。`fromAssoc` の一覧に自分で入れない限り、embed の子の
+  タグは黙って落ちます。1 リソースにつき A か B のどちらかだけにします。
+- リソースをまたぐ依存が無いのに `fromAssoc()` を使う。`#[Cacheable]` だけの leaf が
+  正しい形です。
+- このプロジェクトで、明示の `#[DonutCache]` と HAL の `#[Embed]` を組み合わせる。
+  キャッシュの意味ではなく、renderer の食い違いを教えることになります。
+
+### `#[InputFile]` によるファイルアップロード
+
+ファイルアップロードの標準例は `MediaUpload` です。2 つの引数の形を並べて見せるため、
+`Media::onPost` は scalar のメタデータのままにします。
+
+- `#[InputFile] FileUpload|ErrorFileUpload $file` を使います。
+- サイズ・型・拡張子の検査は、attribute だけでなくリソースにも置きます。テストは
+  組み立て済みの `FileUpload` を query 配列で渡せて、そのときは意図して
+  `FileUploadFactory` の検証を通りません。
+- 実行時のファイルは `CMS_UPLOAD_DIR`（既定 `var/tmp/uploads`）に書き、git で管理する
+  fixture のディレクトリには書きません。
+- ファイルを保存したら、`MediaCommandInterface` で Media のメタデータを作り、
+  `byFilename()` で新しい行を読み直します。
+
+### Reachability — Page は App を読む
+
+情報をどこに置くかを決める設計上の結論です。問いは 1 つで、それを繰り返し当てます。
+**この情報は App の面にあるべきか。** はい → App リソース（`app://`）。いいえ → Page。
+
+#### 原則
+
+Page が App リソースを読むのは、その情報が *App の文脈で操作できる* 必要があるからです。
+App の面に属するドメインの情報は App リソースとして定義し、Page はそれを **参照** します。
+**所有** はしません。
+
+App リソースであるとは、その情報に HAL API、CLI（`#[Cli]`）、`#[Embed]`、`#[Link]`、
+`#[Cacheable]`、JSON Schema、ALPS の *すべて* から **到達できる** ということです。Page に
+置いた情報は HTML の島に閉じ込められ、これらのどの面からも見えません。
+
+文脈の関係は **一方向** です。`Page → App` は参照でき、`App → Page` は存在しません。
+そのため、1:1 に対応するときでも Page は App を読みます。重複を避けるためではなく、
+情報を *App の文脈に住まわせておく* ためです。
+
+失敗は 2 種類あり、重さが違います:
+
+| 失敗 | 重さ | 失うもの |
+|---|---|---|
+| **対応する `app://` の無い** 情報を Page が組み立てる | **重い — 禁止** | 到達性の *穴*。API / CLI / Embed から見えない |
+| App にすでにある情報を Page が **組み立て直す** | 軽い | DRY を損なうが、到達性は保つ |
+
+参照する側に寄せます。重複は smell で、穴は欠陥です。
+
+**例外は、純粋に表示のための派生物だけ** です。API の面で意味を持たないもの、つまり
+`bodyHtml`、CSRF トークン、フォームの表示状態、空の一覧の文言、ログイン表示の切り替え、
+not-found の guard です。これらは Page が所有してかまいません。
+
+#### App は状態を持ち、文脈が表現を束縛する
+
+App リソースが持つのは **状態だけ** です。表現は *外側の文脈* が外から束縛します。
+App は、自分がどう描画されるかに関知しません:
+
+- `hal-api-app` では `HalRenderer` が JSON を出します。
+- `html-hal-app` では、App リソース *も* `templates/App/*` に HTML テンプレートを持ち、
+  `CmsQiqRenderer` が描画します。
+
+標準例: `src/Resource/App/Authors.php`（`app://self/authors`、`#[Cacheable]`）が著者の
+一覧を body の状態として持ちます。`templates/App/Authors.php` はその HTML の表現
+（`<ul>` の断片）で、`html-hal-app` でだけ使います。`src/Resource/Page/Authors.php` は
+`#[Embed(rel: 'authorList', src: 'app://self/authors')]` で参照し、
+`templates/Page/Authors.php` は `<?= $authorList ?>` で並べるだけです。
+
+`CmsQiqRenderer` は、ページのテンプレートが走る *前* に、埋め込まれた子の `Request` を
+文字列に解決します。Qiq の block の状態が壊れる（clone が共有する header のバグ）のを
+避けるためです。
+
+#### embed の種類を選ぶ
+
+**表現** を誰が所有するかは、embed の種類で決まります。**normal embed → App が所有、
+self embed → Page が所有。**
+
+- **子の表現をそのまま見せる → NORMAL embed**（基本の形）。子は `{rel}` の名前空間の
+  下に入るので、`{child.name}` が body・テンプレート・HAL の出力を通して、DTO のような
+  意味の単位を保ちます。表示に使う HTML テンプレートは App が持ちます。上の Page の
+  `Authors` が標準例です。
+- **複数の子のデータを、Page が自分で並べる 1 つの統合 view に融合する → SELF embed**
+  （`rel: '_self'`）。子の body を親の最上位に平らに入れ、子の表現は捨てます。
+
+self embed には制約が 2 つあります:
+
+1. `_self` で埋め込むリソースは `#[Cacheable]`（value cache）を **使わなければ
+   なりません**。`#[CacheableResponse]` / `#[DonutCache]` は、cache hit で *view* だけを
+   戻し *body* を戻さないので、body を読む `linkSelf` が壊れます。フレームワークが
+   ドメイン例外で強制します。
+2. self embed の平らな合成は、子が複数あると **衝突** し（`user.name` と `contact.name`
+   がどちらも `name` になる）、出どころも失います。名前空間のある normal embed の方が
+   安全な既定です。
+
+#### キャッシュと表現
+
+測って分かった細則です:
+
+- App 層のキャッシュが持つのは **表現に依存しない状態だけ** です（`#[Cacheable]` の
+  `type=value`。body を保存し、`view=null`）。
+- 表現を持つキャッシュ（`type=view` / `#[CacheableResponse]`）には **文脈ごとの pool の
+  分離** が要ります。キャッシュの鍵 `getUriKey` は URI だけで、描画の文脈を区別しない
+  ので、pool を共有すると HTML の view が HAL の応答に混ざることがあります。
+- App は、描画の失敗を自分の状態（`code`）に反映 **しません**。
+
 ### 処理は継承ではなく注入で共有する
 
 BEAR のクラスは、親クラスのメソッドを子クラスから呼びません。アプリケーションの
@@ -645,6 +849,83 @@ App が 201 を返すときは、Page が同じ `Location` への 303 に変え�
   MySQL に到達できなければ自動 skip されます。
 - mock は使いません。外部サービスは Docker を、内部依存は `tests/Fake/` 配下の
   Fake クラスを使います。
+
+### 7.1 ハイパーメディアのワークフローテスト
+
+`tests/Hypermedia/` のワークフローテストは、**小さなステップを `#[Depends]` で
+つないで語るユーザーストーリー** です。あるステップが返した `ResourceObject` を
+入力にして、次のステップが rel をたどります。**1 ストーリーにつき 1 ファイル** で、
+クラス名がストーリーの題、メソッド名がステップになり、PHPUnit の testdox の出力が
+上から下へユーザーストーリーとして読めます:
+
+```text
+Reader Browses By Tag (BEAR\Kata\Hypermedia\ReaderBrowsesByTag)
+ ✔ Opens tag list
+ ✔ Picks a tag
+ ✔ Views articles under that tag
+ ✔ Opens an article
+ ✔ Looks up the author
+
+Editor Manages Article (BEAR\Kata\Hypermedia\EditorManagesArticle)
+ ✔ Creates an article
+ ✔ Reads back the new article
+ ✔ Revises the article
+ ✔ Retires the article
+```
+
+各ステップの本体は 1 行です（`return $this->follow($prev, $rel, $vars)`）。物語は、
+クラス名、メソッド名、`#[Depends]` の鎖にあり、本体にはありません。
+`tests/Resource/` のリソースごとの smoke テストとは目的が違います。あちらは
+エンドポイントを 1 つずつ確かめ、ワークフローテストは、リソースが ALPS の言うとおりに
+*つながっている* ことを確かめます。
+
+規則:
+
+1. **1 ストーリーにつき 1 ファイル。** ストーリーごとに、
+   `Hypermedia\AbstractWorkflowTestCase` を継承する `<Actor><Verb>Test` クラスを
+   作ります。actor はクラス名が持つ（`ReaderBrowsesByTag`、`EditorManagesArticle`）ので、
+   ステップのメソッドでは省きます（`testReaderOpensTagList` ではなく
+   `testOpensTagList`）。HAL envelope の形などの契約の固定は、ストーリーとは別の
+   `*ContractTest` クラスに置きます。
+2. **URI を直に書くのは 1 ストーリーに 1 つ、入口だけ。** 以降の遷移はすべて
+   `ResourceInterface::href($rel, $vars, $ro)` を通します。これは元のリソースの
+   `#[Link]` を読んで URI Template を展開します。rel の改名、つまり ALPS の
+   Choreography の遷移の改名は、鎖を切り、ここに現れます。
+3. **`#[Depends]` でつないだテストメソッド 1 つにつき 1 ステップ。** 最初のテストが入口の
+   GET（または POST）をして `ResourceObject` を返し、続くテストは
+   `#[Depends('previousStep')]` を宣言して、それを第 1 引数で受け取ります。メソッド名は
+   三人称現在の叙述にし、testdox の報告がユーザーストーリーとして読めるようにします。
+4. **Link の template に body のフィールド名を書き、vars なしでたどる。** template は、
+   client が見る `_links` でも `follow($ro, 'goAuthor')` でも、元の body から展開
+   されます。どのリソースも自分の主キーを `id` として出すので、`{?id}` はいつも元の
+   リソース自身の id を意味します。別の entity へのリンクには外部キーの名前を書きます:
+   `app://self/author?id={authorId}`。`app://self/author{?id}` と書くと、記事の id と同じ
+   番号の著者を要求し、たいてい別の著者が 200 で返ります。vars を渡すのは、一覧から
+   たどるリンクで、選んだ項目から id が来るときだけです:
+   `follow($articles, 'goArticle', ['id' => $articles->body['items'][0]['id']])`。
+5. **ステップごとの形の検証は `#[JsonSchema]` の役目で、ワークフローテストの役目では
+   ない。** ワークフローテストが assert するのは、status code、rel の鎖、業務の不変条件
+   （編集が次の読み取りに見える、など）です。フィールド単位の検査は重ねません。
+   「遷移が成功した」の検査は `AbstractWorkflowTestCase` の `follow()` に集め、ステップの
+   本体を 1 行に保ちます。
+6. **正規のライフサイクルは create → read → edit → read → delete → 404。** 書き込みの
+   できるリソースの最小の範囲で、`EditorManagesArticleTest` の背骨です
+   （`testCreatesAnArticle` → … → `testRetiresTheArticle`）。
+7. **`_embedded` と `_links` の区別は、ストーリーではなく契約テストで固定する。**
+   Taxonomy の名詞（`author`、`category`、`tagList`）は `_embedded` に、Choreography の
+   動詞（`goAuthor`、`doCreateArticle`）は `_links` に出ます。HAL envelope の契約は
+   `HalEnvelopeContractTest` で assert するので、どちらかがずれても、物語を汚さずに独立した
+   テストが 1 つ落ちます（[§3 HAL rel 命名](#hal-rel-命名--alps-layer-で分割する)）。
+8. **`POST` のあとの `Location` が、次に進む手がかり。** ハイパーメディアの client は、
+   作ったばかりのリソースの URL を推測できません。`onPost` は `Location: /<noun>?id=<id>` を
+   返し、ワークフローテストはブラウザと同じようにそれをたどります。PUT と DELETE は HTTP
+   メソッドで直に呼ぶ unsafe な遷移で、意図して `_links` の rel として出しません。
+
+鎖の途中で `app://self/article` を直に書く、JsonSchema の形のフィールドを assert する、
+ストーリー全体を 1 つのメソッドに詰める。このどれかをするテストは、名前だけの
+ワークフローテストです。その検査は `tests/Resource/` の適切なテストへ移すか、schema の
+attribute に任せるか、`#[Depends]` でつないだステップに分けて専用の `<Actor><Verb>Test`
+ファイルに置きます。
 
 ## 8. プロセス
 
