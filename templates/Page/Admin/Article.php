@@ -107,7 +107,7 @@ $nameFor = static function (array $entities, int $id): string {
   <h2>Navigation</h2>
   <ul>
     <li><a href="/admin/index" class="goAdminIndex">Admin home</a></li>
-    <li><a href="/admin/articlelist" class="goAdminArticleList">Back to article administration</a></li>
+    <li><a href="/admin/articles" class="goAdminArticleList">Back to article administration</a></li>
     <?php if ($isEdit): ?>
       <?php if ($article->isDraft()): ?>
         <li><a href="/admin/articleconfirm?id={{h $article->id }}" class="doPublishArticle">Publish article…</a></li>

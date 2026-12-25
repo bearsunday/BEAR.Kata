@@ -4,7 +4,7 @@
  */
 ?>
 {{ setLayout('layout/Default') }}
-{{ setBlock('bodyClass') ~}}public public-list public-categorylist{{ endBlock() }}
+{{ setBlock('bodyClass') ~}}public public-list public-categories{{ endBlock() }}
 {{ setBlock('title') ~}}Category List - BEAR.Kata{{ endBlock() }}
 {{ setBlock('header') ~}}<h1 class="CategoryList">Categories</h1>{{ endBlock() }}
 <main>

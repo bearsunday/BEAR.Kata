@@ -20,6 +20,6 @@ if (! isset($author) || $author === null) {
 </main>
 <nav class="Related">
   <ul>
-    <li><a href="/articlelist?authorId={{h $author->id }}" class="goArticleList" title="Articles by this author.">Articles by {{h $author->name }}</a></li>
+    <li><a href="/articles?authorId={{h $author->id }}" class="goArticleList" title="Articles by this author.">Articles by {{h $author->name }}</a></li>
   </ul>
 </nav>

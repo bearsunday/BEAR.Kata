@@ -6,11 +6,11 @@ namespace BEAR\Kata\Resource\Page\Admin;
 
 use BEAR\Kata\AbstractAdminPageTestCase;
 
-final class ArticleListTest extends AbstractAdminPageTestCase
+final class ArticlesTest extends AbstractAdminPageTestCase
 {
     public function testAdminArticleListRendersArticleActions(): void
     {
-        $ro = $this->resource->get('page://self/admin/articlelist');
+        $ro = $this->resource->get('page://self/admin/articles');
 
         $this->assertSame(200, $ro->code);
         $html = $ro->toString();
@@ -26,7 +26,7 @@ final class ArticleListTest extends AbstractAdminPageTestCase
 
     public function testAdminArticleListKeepsStatusFilterAndPagination(): void
     {
-        $ro = $this->resource->get('page://self/admin/articlelist', [
+        $ro = $this->resource->get('page://self/admin/articles', [
             'status' => 'draft',
             'perPage' => 5,
         ]);
@@ -43,7 +43,7 @@ final class ArticleListTest extends AbstractAdminPageTestCase
 
     public function testAdminArticleListShowsDeletedNotice(): void
     {
-        $ro = $this->resource->get('page://self/admin/articlelist', ['deleted' => 1]);
+        $ro = $this->resource->get('page://self/admin/articles', ['deleted' => 1]);
 
         $this->assertSame(200, $ro->code);
         $this->assertStringContainsString('<p class="notice">Article deleted.</p>', $ro->toString());

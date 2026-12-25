@@ -9,7 +9,7 @@ use BEAR\Kata\Query\CategoryQueryInterface;
 use BEAR\Resource\ResourceObject;
 
 /** @property array{categories: list<Category>} $body */
-class CategoryList extends ResourceObject
+class Categories extends ResourceObject
 {
     public function __construct(
         private readonly CategoryQueryInterface $category,

@@ -14,7 +14,7 @@ $qs = static function (array $params): string {
 };
 ?>
 {{ setLayout('layout/Default') }}
-{{ setBlock('bodyClass') ~}}admin admin-list admin-articlelist{{ endBlock() }}
+{{ setBlock('bodyClass') ~}}admin admin-list admin-articles{{ endBlock() }}
 {{ setBlock('title') ~}}Article Administration - BEAR.Kata{{ endBlock() }}
 {{ setBlock('header') ~}}<h1 class="AdminArticleList">Article Administration</h1>{{ endBlock() }}
 <main>
@@ -26,7 +26,7 @@ $qs = static function (array $params): string {
     <a class="doCreateArticle" href="/admin/article">New article</a>
   </nav>
 
-  <form class="AdminFilter" method="get" action="/admin/articlelist">
+  <form class="AdminFilter" method="get" action="/admin/articles">
     <label for="status">Status</label>
     <select id="status" name="status">
       <option value="" <?php if ($filter['status'] === null): ?>selected<?php endif ?>>All</option>
@@ -73,14 +73,14 @@ $qs = static function (array $params): string {
   <ul>
     <li><a href="/admin/index" class="goAdminIndex">Admin home</a></li>
     <?php if ($page > 1): ?>
-      <?php $prevUrl = '/admin/articlelist' . $qs(['status' => $filter['status'], 'page' => $page - 1, 'perPage' => $perPage]); ?>
+      <?php $prevUrl = '/admin/articles' . $qs(['status' => $filter['status'], 'page' => $page - 1, 'perPage' => $perPage]); ?>
       <li><a class="goPrev" {{a ['href' => $prevUrl] }}>Previous page</a></li>
     <?php endif ?>
     <?php if ($hasNext): ?>
-      <?php $nextUrl = '/admin/articlelist' . $qs(['status' => $filter['status'], 'page' => $page + 1, 'perPage' => $perPage]); ?>
+      <?php $nextUrl = '/admin/articles' . $qs(['status' => $filter['status'], 'page' => $page + 1, 'perPage' => $perPage]); ?>
       <li><a class="goNext" {{a ['href' => $nextUrl] }}>Next page</a></li>
     <?php endif ?>
-    <li><a href="/articlelist" class="goArticleList">Public article list</a></li>
+    <li><a href="/articles" class="goArticleList">Public article list</a></li>
     <li><a href="/" class="goIndex">Home</a></li>
   </ul>
 </nav>
