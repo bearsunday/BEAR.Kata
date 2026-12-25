@@ -108,9 +108,9 @@ $injector = Injector::getOverrideInstance('test-hal-api-app', new CacheShowcaseM
 
 ## 着手前チェック（Before）
 
-- [ ] 単一の子依存は `#[Embed]` で表し、`fromAssoc()` を使わないと決めたか。
-- [ ] 親はmanual cache codeを持たず、QueryRepositoryが子URI tagを親へmergeする前提を理解したか。
-- [ ] demo/testでは `CacheShowcaseModule`（ArrayAdapter override）を重ねると理解したか。
+- 単一の子依存は `#[Embed]` で表し、`fromAssoc()` を使わない。
+- 親はmanual cache codeを持たず、QueryRepositoryが子URI tagを親へmergeする。
+- demo/testでは `CacheShowcaseModule`（ArrayAdapter override）を重ねる。
 
 ## Source
 

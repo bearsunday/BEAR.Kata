@@ -75,9 +75,9 @@ $this->assertTrue($this->httpCache->isNotModified([
 
 ## 着手前チェック（Before）
 
-- [ ] ETag付与は `#[Cacheable]` / `#[CacheableResponse]`（QueryRepository）に任せ、手書きしないと決めたか。
-- [ ] 304判定はResourceではなくbootstrap（routing前）で行うと理解したか。
-- [ ] write時のETag無効化はAOPがキャッシュ無効化と連動して管理することを理解したか。
+- ETag付与は `#[Cacheable]` / `#[CacheableResponse]`（QueryRepository）に任せ、手書きしない。
+- 304判定はResourceではなくbootstrap（routing前）で行う。
+- write時のETag無効化はAOPがキャッシュ無効化と連動して管理する。
 
 ## Source
 

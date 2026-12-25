@@ -170,8 +170,8 @@ $this->bind(AuthInterface::class)->to(FakeAuthProvider::class)->in(Scope::SINGLE
 ## 着手前チェック（Before）
 
 - [ ] 認証backendを `AuthInterface` で抽象化し、providerをDI bindingで切り替えられるようにしたか。
-- [ ] GETでauthorization URLを返し、POSTでcode+stateをtoken exchangeする2段階フローにしたか。
-- [ ] 認証失敗時はprovider内部情報を漏らさず401にすると決めたか。
+- GETでauthorization URLを返し、POSTでcode+stateをtoken exchangeする2段階フローにする。
+- 認証失敗時はprovider内部情報を漏らさず401にする。
 
 ## Source
 

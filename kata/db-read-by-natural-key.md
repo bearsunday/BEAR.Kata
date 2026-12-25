@@ -91,10 +91,10 @@ method名とSQLファイル名が同じ語彙で対応する:
 
 ## 着手前チェック（Before）
 
-- [ ] 対象Entityに slug / email / filename のような自然キー（一意制約）があるか確認したか。
-- [ ] 取得methodを `by<NaturalKey>()`（`bySlug`/`byEmail`/`byFilename`）と命名すると決めたか。
-- [ ] INSERT後の新規ID回収を `lastInsertId()` ではなく自然キー再SELECTで行う方針を理解したか。
-- [ ] INSERT直後の `by<NaturalKey>()` がnullを返す異常系は `assert` で表面化させる方針か確認したか（`Tag::onPost()` の `assert($created !== null)` 参照）。
+- [ ] 対象Entityに slug / email / filename のような自然キー（一意制約）があるか確認したか。無ければ、INSERT の前に `IdGeneratorInterface` で id を作って `add()` に渡し、この Kata は使わない（[conventions.md §4](../docs/ja/conventions.md#insert-後の-id)、実例は [`Todos::onPost()`](../examples/apps/todo/src/Resource/App/Todos.php)）。
+- 取得methodを `by<NaturalKey>()`（`bySlug`/`byEmail`/`byFilename`）と命名する。
+- INSERT後の新規ID回収を `lastInsertId()` ではなく自然キー再SELECTで行う。
+- INSERT直後の `by<NaturalKey>()` がnullを返す異常系は `assert` で表面化させる（`Tag::onPost()` の `assert($created !== null)` 参照）。
 
 ## Source
 

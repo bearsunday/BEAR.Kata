@@ -28,8 +28,8 @@
 ## 着手前チェック（Before）
 
 - [ ] このリポジトリの正規形（`#[JsonSchema(params:)]` + `#[Input]` DTO + PRG）で足りないか先に確認したか。
-- [ ] `composer require ray/web-form-module` が必要（未インストール）と確認したか。
-- [ ] form classは `AbstractForm` を継承し `init()` でfield/ruleを定義、検証は `#[FormValidation(form:, onFailure:)]` で差し込むと理解したか。
+- `composer require ray/web-form-module` が必要（未インストール）。
+- form classは `AbstractForm` を継承し `init()` でfield/ruleを定義、検証は `#[FormValidation(form:, onFailure:)]` で差し込む。
 
 ## Key points
 

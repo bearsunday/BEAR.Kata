@@ -141,9 +141,9 @@ foreach ($this->import->listPending() as ['id' => $importId]) {
 
 ## 着手前チェック（Before）
 
-- [ ] 常にdeferするなら宣言的な `#[Defer]`（[`defer-resource-request`](./defer-resource-request.md)）、runtime条件で分岐する時だけ `add()` を使うと決めたか。
-- [ ] `DeferInterface` と `ResourceInterface` をinjectし、`$defer->add($request)` で手動enqueueすると決めたか。
-- [ ] `DeferTransfer` がbase transfer後にconnectionをreleaseし、その後に `flush()` が走ることを理解したか。
+- 常にdeferするなら宣言的な `#[Defer]`（[`defer-resource-request`](./defer-resource-request.md)）、runtime条件で分岐する時だけ `add()` を使う。
+- `DeferInterface` と `ResourceInterface` をinjectし、`$defer->add($request)` で手動enqueueする。
+- `DeferTransfer` がbase transfer後にconnectionをreleaseし、その後に `flush()` が走る。
 
 ## Source
 

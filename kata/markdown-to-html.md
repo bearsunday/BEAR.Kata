@@ -103,9 +103,9 @@ public function onGet(int $id): static
 
 ## 着手前チェック（Before）
 
-- [ ] 変換を interface（`MarkdownRendererInterface`）越しにDI注入すると決めたか。
-- [ ] 変換結果（`bodyHtml`）は Page Resource で作り、template内でparserを生成しないと理解したか。
-- [ ] raw出力（`{{= $bodyHtml }}`）の前提となる変換時の無害化（生HTMLエスケープ・unsafe link拒否）を構成すると決めたか。
+- 変換を interface（`MarkdownRendererInterface`）越しにDI注入する。
+- 変換結果（`bodyHtml`）は Page Resource で作り、template内でparserを生成しない。
+- raw出力（`{{= $bodyHtml }}`）の前提となる変換時の無害化（生HTMLエスケープ・unsafe link拒否）を構成する。
 
 ## Source
 

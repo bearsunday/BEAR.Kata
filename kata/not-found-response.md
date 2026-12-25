@@ -87,8 +87,8 @@ try {
 
 ## 着手前チェック（Before）
 
-- [ ] not-found を例外ではなくResource側で404 bodyとして表現すると決めたか。
-- [ ] Page template は4xxでも呼ばれるため guard を置くと理解したか。
+- not-found を例外ではなくResource側で404 bodyとして表現する。
+- Page template は4xxでも呼ばれるため guard を置く。
 
 ## Source
 

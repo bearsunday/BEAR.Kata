@@ -91,9 +91,9 @@ write は imperative verb（`append`）、一覧 read は `list()` — 通常の
 
 ## 着手前チェック（Before）
 
-- [ ] `EventStoreInterface` は `append`, `appendAll`, `all` の小さい永続化ポートで、runtime hookではないと理解したか。
-- [ ] test用は `InMemoryEventStore`、SQL永続化は `MediaQueryEventStore`（Ray.MediaQuery経由）を使うと決めたか。
-- [ ] SQL永続化では `event_store_append` / `event_store_list` のSQLファイルとevent_storeテーブルをアプリ側で用意すると理解したか。
+- `EventStoreInterface` は `append`, `appendAll`, `all` の小さい永続化ポートで、runtime hookではない。
+- test用は `InMemoryEventStore`、SQL永続化は `MediaQueryEventStore`（Ray.MediaQuery経由）を使う。
+- SQL永続化では `event_store_append` / `event_store_list` のSQLファイルとevent_storeテーブルをアプリ側で用意する。
 
 ## Source
 

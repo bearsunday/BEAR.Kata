@@ -80,8 +80,8 @@ HAL rel はALPSの層で分ける:
 
 ## 着手前チェック（Before）
 
-- [ ] 語彙の出所を `alps.json`（SSOT）に一本化すると決めたか。
-- [ ] Ontology（語彙）/ Taxonomy（名詞）/ Choreography（遷移名）の3層を区別したか。
+- 語彙の出所を `alps.json`（SSOT）に一本化する。
+- Ontology（語彙）/ Taxonomy（名詞）/ Choreography（遷移名）の3層を分ける。
 
 ## Source
 

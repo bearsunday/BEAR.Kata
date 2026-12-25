@@ -95,9 +95,9 @@ composer parallel:demo  # container内で php bin/async.php get 'app://self/arti
 
 ## 着手前チェック（Before）
 
-- [ ] Resource code は通常の `#[Embed]` のまま変えず、並列化は runtime/context 側のmodule overlayで行うと理解したか。
-- [ ] 実行に ext-parallel + ZTS PHP（または Swoole）が必要な前提を確認したか（BEAR.AsyncはmanualでAlpha表記）。
-- [ ] 並列実行される `#[Embed]` 子はread-only（冪等GET）で順序依存が無く、thread boundaryを跨ぐ値はcopyable（scalar/null/そのnested array）のみと確認したか。各workerは独立したDI containerを持つ。
+- Resource code は通常の `#[Embed]` のまま変えず、並列化は runtime/context 側のmodule overlayで行う。
+- 実行に ext-parallel + ZTS PHP（または Swoole）が必要である（BEAR.AsyncはmanualでAlpha表記）。
+- 並列実行される `#[Embed]` 子はread-only（冪等GET）で順序依存が無く、thread boundaryを跨ぐ値はcopyable（scalar/null/そのnested array）のみ。各workerは独立したDI containerを持つ。
 
 ## Source
 

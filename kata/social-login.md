@@ -196,11 +196,11 @@ Appleが違う点:
 
 ## 着手前チェック（Before）
 
-- [ ] 使うのは誰でもか、登録済みの人だけか。後者なら [`admin-session-login`](./admin-session-login.md) を使うと決めたか。
-- [ ] 会員の鍵を `(provider, subject)` だけにし、emailの一致では結び付けないと決めたか。
-- [ ] 会員とidentityを1つのトランザクションで書き、同時の初回ログインは主キーで止めて読み直すと理解したか。
-- [ ] ログインと追加をどちらもPOSTで始め、stateにサービス、追加先の会員、PKCEのverifierを結び付けると決めたか。
-- [ ] サービスとの通信に時間の上限を付けたか（Guzzleの既定は無制限）。
+- [ ] 使うのは誰でもか、登録済みの人だけか。後者なら [`admin-session-login`](./admin-session-login.md) を使う。
+- 会員の鍵を `(provider, subject)` だけにし、emailの一致では結び付けない。
+- 会員とidentityを1つのトランザクションで書き、同時の初回ログインは主キーで止めて読み直す。
+- ログインと追加をどちらもPOSTで始め、stateにサービス、追加先の会員、PKCEのverifierを結び付ける。
+- サービスとの通信に時間の上限を付ける（Guzzleの既定は無制限）。
 
 ## Source
 

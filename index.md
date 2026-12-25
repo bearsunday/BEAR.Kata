@@ -4,28 +4,11 @@
 
 BEAR.Kata の各エントリは「Kata（型）」です。武道の型と同じく、**着手前に型を確認し、実装後に型に従えたかを検証する**ことで、「このKataをマスターした」と自信を持って言える状態を目指します。
 
-## エージェントの引き方（6ステップ）
-
-```
-1. INTENT    「BEAR.Sundayでページング一覧を実装したい」
-               ↓ skill `bear-kata` が intent でトリガー（能動的入口）
-2. ROUTE     skill → この索引 → kata `db-read-list-pager`
-               ↓ Status=canonical なら真似してよい正規形
-3. READ      Source（Resource + Query + SQL + Entity）+ Key points + Do not
-               ↓ 【着手前チェック】型と前提を確認してから書く
-4. OBSERVE   Tests = 正しい振る舞いの仕様
-               ↓
-5. IMPLEMENT 自分のプロジェクトに移植
-               ↓
-6. MASTER    【マスター確認】greppable assertion ＋ listされたTestを写経してgreen
-               → 全項目 ✓ なら「このKataをマスターした」
-```
-
 ## 前提
 
 - namespace は `BEAR\Kata\`。`Source` と `Tests` はこのリポジトリ root からの相対パスです。
 - 各Kataの `Manual:` は対応するBEAR.Sunday公式マニュアル章へのリンクです。型の背景にあるフレームワーク仕様はそちらが一次資料です。
-- サンプルの位置付けは次の5種類です。
+- サンプルの位置付けは次の6種類です。
 
 | Status | 意味 |
 |---|---|
@@ -38,12 +21,10 @@ BEAR.Kata の各エントリは「Kata（型）」です。武道の型と同じ
 
 ## 使い方
 
-1. `Aliases` にある語で検索します。例: `streaming`, `DbQuery`, `PRG`, `FakeSqlQuery`。
-2. `Status` で、そのコードをコピーしてよい正規形か、比較用かを確認します。
-3. **着手前チェック** で、書き始める前に守るべき型と前提を確認します。
-4. `Source` を読みます。
-5. `Tests` を読み、期待される振る舞いを確認します。
-6. 実装後に **マスター確認** のチェックリストを自分のコードに対して走らせ、全項目が満たされたらそのKataをマスターしたと判断します。マスター確認は「`Tests` に挙げたテストを自分の実装へ写経して green になること」を最終確証とします。
+1. 下の一覧か、各Kataの `Aliases`（`streaming`, `PRG`, `FakeSqlQuery` など）で探します。
+2. `Status` で、コピーしてよい正規形か、比較用かを確認します。
+3. Kataを読んでから書きます。着手前チェックには、前提の規則と、書く前に決める問い（`- [ ]`）があります。名前は [conventions.md §3](docs/conventions.md#3-naming) で決めます。
+4. マスター確認を自分のコードに流します。最終確証は「`Tests` に挙げたテストを自分の実装へ写して green になること」です。
 
 `manual-only` と `external` のKataは手順が異なります。Sourceの代わりに一次資料（公式マニュアル章、または `Reference:` の外部リポジトリ）を読み、**近いKata** に挙げた実装済みKataの型（命名・分離・テスト形）を流用して移植します。マスター確認は自プロジェクトに書いたテストのgreenが最終確証です。
 

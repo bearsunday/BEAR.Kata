@@ -115,10 +115,10 @@ stream転送は comparison-only の Variation として `src/Resource/App/Variat
 
 ## 着手前チェック（Before）
 
-- [ ] 通常のMedia応答はJSON形（`src/Resource/App/Media.php`）が正規で、streamにするのは表現がファイル本体そのものである時のみと確認したか。
-- [ ] `StreamTransferInject` を使い、open stream resource を `$this->body` に置くと決めたか。
-- [ ] `Content-Type` / `Content-Length` / `Content-Disposition` を明示すると決めたか。
-- [ ] stream success body には `#[JsonSchema]` を付けないと理解したか。
+- 通常のMedia応答はJSON形（`src/Resource/App/Media.php`）が正規で、streamにするのは表現がファイル本体そのものである時のみ。
+- `StreamTransferInject` を使い、open stream resource を `$this->body` に置く。
+- `Content-Type` / `Content-Length` / `Content-Disposition` を明示する。
+- stream success body には `#[JsonSchema]` を付けない。
 
 ## Source
 

@@ -8,7 +8,7 @@ user-invocable: true
 
 このスキルは BEAR.Kata の **ソース索引** [`index.md`](index.md) を入口に、「これを実装したい」という intent から、真似してよい正規形ソース・確認すべきテスト・マスター確認チェックリストへ最短で到達させる。
 
-索引は武道の「型(Kata)」の集まり。各 Kata は **着手前チェック → ソース → テスト → 実装 → マスター確認** を備える。
+索引は武道の「型(Kata)」の集まり。各 Kata は着手前チェック、ソース、テスト、要点、マスター確認を備える。
 
 ## いつ使うか
 
@@ -24,26 +24,25 @@ user-invocable: true
 - それ以外は、既定を先に実装して「〜にしました。変えたいときは言ってください。」と平易な言葉で報告する。
 - 利用者に見えること（何）は `stories.md` の決まりに、実現の方法（どう）は `kata.md` に書く。確認するのは、手順 1 の `stories.md`、手順 3 の ALPS（書いた言語もここで聞く）、手順 4 のワイヤーフレーム、手順 5 の画面と見本データ、ストーリーに戻ったときの 5 回だけ。
 
-## Kata を引く手順（6ステップ）
+## Kata を引く手順
 
-1. **INTENT を言語化する。** ユーザーがやりたいことを1文にする。例:「記事一覧をページングして返したい」。
-2. **ROUTE — 索引で Kata を引く。** [`index.md`](index.md) を開き、`Aliases`（`pager`, `#[Embed]`, `streaming`, `PRG`, `CSRF`, `OAuth`, `#[Defer]`, `event sourcing`, `FakeSqlQuery` 等）でマッチする Kata を選ぶ。冒頭の一覧テーブルからも引ける。
-3. **Status を確認する。**
-   - `canonical` … 最初に真似する正規形。コピー可。
+1. [`index.md`](index.md) の一覧か、各 Kata の `Aliases`（`pager`、`#[Embed]`、`PRG` など）で Kata を選ぶ。
+2. `Status` で扱いを決める。
+   - `canonical` … 最初に真似する正規形。
    - `showcase` … 特定機能の実例。
-   - `comparison-only` … 比較理解用。**デフォルト実装にコピーしない。**
-   - `support` … テスト/Fake/生成物。
-   - `manual-only` … 型の記述のみ。**公式マニュアルを一次資料に、「近いKata」の型を流用して移植する。**
-   - `external` … 型の記述のみ。**`Reference:` の外部リポジトリを参照実装として読み、自プロジェクトで再実装する（コードはコピーしない）。**
-4. **着手前チェック（Before）を読む。** 書き始める前に守るべき型と前提（命名・分離・契約）を確認する。
-5. **READ → OBSERVE。** `Source` を読んで `Key points` と `Do not` を把握し、`Tests` で期待される振る舞い（status / body / link / embed）を確認する。`manual-only` / `external` にはこのリポジトリ内の `Source` / `Tests` が無い。前者は公式マニュアル、後者は `Reference:` の外部リポジトリを、同じ位置の一次資料として読む。
-6. **IMPLEMENT → MASTER。** ユーザーのプロジェクトに移植したら、**マスター確認（After）** のチェックリストを実装に対して走らせる。最終確証は「`Tests` に挙げたテストを自分の実装へ写経して green になること」。`Tests` を持たない `manual-only` / `external` では、一次資料から読み取った仕様に対して自分で書いたテストが green になることを確証とする。全項目 ✓ なら、その Kata をマスターしたと判断する。
+   - `support` … テスト・Fake・生成物。
+   - `comparison-only` … 比較理解用。移植しない。
+   - `manual-only` … 公式マニュアルを一次資料にし、「近い Kata」の型で書く。
+   - `external` … `Reference:` のリポジトリを読んで再実装する。コードはコピーしない。
+3. Kata の全部の節を読んでから書く。着手前チェックの `- [ ]` は、決めてから書く問いである。
+4. 名前は [`docs/conventions.md`](docs/conventions.md) §3 で決める。規則に無い場面は推測で済ませず、選んだ名前と理由を報告する。
+5. マスター確認を流す。最後の確証は、`Tests` に挙げたテストを自分の実装へ写して green になること（`manual-only` / `external` は、一次資料の仕様に対して自分で書いたテスト）。
 
 ## 索引の構造（各 Kata の項目）
 
 ```
 - ID / Aliases / Status / Use when
-- 着手前チェック（Before）  … 書く前に確認する型・前提
+- 着手前チェック（Before）  … 前提の規則と、書く前に決める問い（`- [ ]`）
 - Source                    … 真似してよいソース（このリポジトリの実パス）
 - Tests                     … 正しい振る舞いの仕様
 - Key points / Do not       … 要点とアンチパターン

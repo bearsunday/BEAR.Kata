@@ -191,11 +191,11 @@ login / callback / logout は別Page Resourceに分け、URLと1対1にする（
 
 ## 着手前チェック（Before）
 
-- [ ] login（state発行→302）/ callback（state検証→token交換→session確立）/ logout（user を外し、cookie を失効させて session を破棄する）を別Page Resourceに分けると決めたか。
-- [ ] CSRF/replay対策として `issueState()` → `consumeState()`（one-time消費 + `hash_equals` 比較）のstate検証を入れると決めたか。
-- [ ] 外部identityを `(provider, subject) → authorId` でマッピングし、emailはproviderが保証しているときの初回ログインのfallbackのみと理解したか。
-- [ ] logoutはGETでなくPOST（`#[SameOrigin]` + `#[CsrfToken]`）にすると決めたか。
-- [ ] `login()` は session id を回してから user を書き、`logout()` は回さずに session と cookie を捨てる（中身は [`session-cookie-hardening`](./session-cookie-hardening.md)）と理解したか。
+- login（state発行→302）/ callback（state検証→token交換→session確立）/ logout（user を外し、cookie を失効させて session を破棄する）を別Page Resourceに分ける。
+- CSRF/replay対策として `issueState()` → `consumeState()`（one-time消費 + `hash_equals` 比較）のstate検証を入れる。
+- 外部identityを `(provider, subject) → authorId` でマッピングし、emailはproviderが保証しているときの初回ログインのfallbackのみ。
+- logoutはGETでなくPOST（`#[SameOrigin]` + `#[CsrfToken]`）にする。
+- `login()` は session id を回してから user を書き、`logout()` は回さずに session と cookie を捨てる（中身は [`session-cookie-hardening`](./session-cookie-hardening.md)）。
 
 ## Source
 

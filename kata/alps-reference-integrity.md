@@ -176,10 +176,10 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 ## 着手前チェック（Before）
 
-- [ ] `npm run alps:validate`（`asd --validate alps.json`）はprofile単体の構文しか見ない — コード側の参照はチェックしないと理解したか。リポジトリ直下の `vendor/bin/asd` は位置引数しか受けない別実装で、`--validate` を渡しても検証せず図を生成するだけ。
-- [ ] `vendor/bin/apidoc audit`（BEAR.ApiDoc）に頼れないと理解したか — 見るのは `#[Alps]` が付いているかだけで、idがprofileにあるかは見ない。指摘があっても終了コードは0なので、CIを止めるゲートにもならない。だからこの検査はテストに置く。
-- [ ] allowlistに入れてよいのは「理由を1文で説明できるもの」だけと決めたか（「いま落ちているのを黙らせるため」は不可）。
-- [ ] `#[Alps]` は実行時の振る舞いを変えず、ALPS からコードを引く索引だと理解したか。状態はクラス、遷移はメソッドの最初の属性に付け、クラス名は URL に従うと決めたか。
+- `npm run alps:validate`（`asd --validate alps.json`）はprofile単体の構文しか見ない — コード側の参照はチェックしない。リポジトリ直下の `vendor/bin/asd` は位置引数しか受けない別実装で、`--validate` を渡しても検証せず図を生成するだけ。
+- `vendor/bin/apidoc audit`（BEAR.ApiDoc）に頼れない — 見るのは `#[Alps]` が付いているかだけで、idがprofileにあるかは見ない。指摘があっても終了コードは0なので、CIを止めるゲートにもならない。だからこの検査はテストに置く。
+- allowlistに入れてよいのは「理由を1文で説明できるもの」だけ（「いま落ちているのを黙らせるため」は不可）。
+- `#[Alps]` は実行時の振る舞いを変えず、ALPS からコードを引く索引である。状態はクラス、遷移はメソッドの最初の属性に付け、クラス名は URL に従う。
 - [ ] 新しい `tests/<Dir>/` を作ったら `phpunit.xml.dist` の `<testsuites>` にその directory を追加したか。登録を忘れると `vendor/bin/phpunit`（デフォルト実行）がそのディレクトリを一切走らせず、このテストは書いた瞬間から誰にも実行されない「存在しない検査」になる。
 
 ## Source

@@ -30,9 +30,9 @@
 
 ## 着手前チェック（Before）
 
-- [ ] superglobal直読みをやめ、`#[CookieParam('id')] string $tokenId = "0000"` のように引数束縛（default値でunset時の挙動を明示）にすると決めたか。
-- [ ] client指定値が優先される（テストで上書き可能）と理解したか。
-- [ ] 他Resourceの値は `#[ResourceParam('app://self//login#nickname')]`（URI fragment = body key）で受けると理解したか。
+- superglobal直読みをやめ、`#[CookieParam('id')] string $tokenId = "0000"` のように引数束縛（default値でunset時の挙動を明示）にする。
+- client指定値が優先される（テストで上書き可能）。
+- 他Resourceの値は `#[ResourceParam('app://self//login#nickname')]`（URI fragment = body key）で受ける。
 
 ## Key points
 

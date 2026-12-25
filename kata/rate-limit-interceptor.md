@@ -32,9 +32,9 @@ attribute → interceptor → domain service の対応（bear-appの命名）:
 
 ## 着手前チェック（Before）
 
-- [ ] ポリシー（`limit` / `interval`）はattribute引数に持たせ、interceptorは `getAnnotation()` で読むと決めたか。
+- ポリシー（`limit` / `interval`）はattribute引数に持たせ、interceptorは `getAnnotation()` で読む。
 - [ ] 制限キーの単位（例: `sha1($uri . '|' . $remoteIp)`）とカウンタの保存先（DB/cache）を決めたか。
-- [ ] カウント・判定はdomain service（`ThrottlingHandlerInterface` 相当）に委譲し、interceptorは調停のみにすると決めたか。
+- カウント・判定はdomain service（`ThrottlingHandlerInterface` 相当）に委譲し、interceptorは調停のみにする。
 
 ## Key points
 

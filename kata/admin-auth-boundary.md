@@ -122,8 +122,8 @@ private function forbidden(): static
 
 ## 着手前チェック（Before）
 
-- [ ] 認証境界を型で表現すると決めたか — sessionが返す `UserInterface` は `Visitor` か `AdminUser`。`AdminGuard` は `UserInterface` を注入し `instanceof AdminUserInterface` で絞り込む（失敗は `UnauthenticatedException` → 401）。
-- [ ] author-scoped認可（作者本人以外の操作）は各Admin Resourceの `owns()` で `authorId` を比較し403にすると決めたか。
+- 認証境界を型で表現する — sessionが返す `UserInterface` は `Visitor` か `AdminUser`。`AdminGuard` は `UserInterface` を注入し `instanceof AdminUserInterface` で絞り込む（失敗は `UnauthenticatedException` → 401）。
+- author-scoped認可（作者本人以外の操作）は各Admin Resourceの `owns()` で `authorId` を比較し403にする。
 
 ## Source
 

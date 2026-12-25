@@ -124,8 +124,8 @@ MediaQuery正規形の命名（`item()` / `<entity>_item.sql`）に対し、こ�
 
 ## 着手前チェック（Before）
 
-- [ ] これは比較学習用で、正規のApp Resourceにinline SQLを戻さないと理解したか。
-- [ ] Ray.MediaQueryが肩代わりしている責務（SQL外部化・bind・fetch・型変換）を意識したか。
+- これは比較学習用で、正規のApp Resourceにinline SQLを戻さない。
+- Ray.MediaQueryが肩代わりしている責務（SQL外部化・bind・fetch・型変換）に注目して読む。
 
 ## Source
 
