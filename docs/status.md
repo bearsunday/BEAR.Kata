@@ -82,8 +82,8 @@ runtime work, or a larger production slice.
 
 These are not backlog.
 
-- No full production CMS admin: the admin is a server-rendered Article
-  slice, not a product UI.
+- No full production CMS admin: the admin puts the transitions of
+  `alps.json` on server-rendered pages; it is not a product UI.
 - No JavaScript-enhanced editing flow: server-side Resource/Page patterns
   are the subject.
 - No `media` collection resource: `alps.json` has no such state, and existing collections already
