@@ -46,6 +46,9 @@ public function onPost(
 
     try {
         $id = $this->save($category, $values);
+        if ($id === null) {
+            return $this->notFound();
+        }
     } catch (ValidationException $e) {
         $this->code = 422;
 
@@ -74,7 +77,7 @@ public function onPost(
 ### 書き込みはApp Resource
 
 ```php
-private function save(CategoryEntity|null $category, array $values): int
+private function save(CategoryEntity|null $category, array $values): int|null
 {
     if ($category === null) {
         $created = $this->resource->post('app://self/category', $values);
@@ -83,11 +86,13 @@ private function save(CategoryEntity|null $category, array $values): int
     }
 
     unset($values['slug']);
-    $this->resource->put('app://self/category', ['id' => $category->id] + $values);
+    $updated = $this->resource->put('app://self/category', ['id' => $category->id] + $values);
 
-    return $category->id;
+    return $updated->code === StatusCode::NOT_FOUND ? null : $category->id;
 }
 ```
+
+読んでから書くまでの間に、ほかの人が消すことがある。App Resourceの404を見ずに303を返すと、消えた行を「更新した」と伝えてしまう。
 
 ### Delete
 
@@ -95,7 +100,7 @@ GETで確認の画面を出し、POSTで消す。まだ使われていてDBが�
 
 ```php
 try {
-    $this->resource->delete('app://self/category', ['id' => $id]);
+    $deleted = $this->resource->delete('app://self/category', ['id' => $id]);
 } catch (PDOException $e) {
     // A category that still has articles is a foreign key violation (409).
     $status = $this->errorMapper->status($e);
@@ -107,6 +112,10 @@ try {
     $this->body = ['category' => $category, 'errors' => ['_global' => [$this->errorMapper->message($e, $status)]]];
 
     return $this;
+}
+
+if ($deleted->code === StatusCode::NOT_FOUND) {
+    return $this->notFound();
 }
 ```
 
@@ -122,9 +131,14 @@ if (! $this->owns($article, $admin)) {
 
 ### Template
 
-`errors` の一覧は `partial/ErrorList` に任せ、入力値は `values` で復元する。CSRF tokenと編集時の `id` はhidden field:
+先頭で `$values` があるかを確かめ、無ければentityの例外を投げる。これが無いと、404でもふつうのformが描かれる（[Page template not-found pattern](../docs/conventions.md#page-template-not-found-pattern)）。`errors` の一覧は `partial/ErrorList` に任せ、入力値は `values` で復元する。CSRF tokenと編集時の `id` はhidden field:
 
 ```php
+<?php
+if (! isset($values)) {
+    throw new \BEAR\Kata\Exception\CategoryNotFoundException();
+}
+?>
 {{= render('partial/ErrorList', ['heading' => 'Could not save category', 'errors' => $errors]) }}
 
 <form class="CategoryForm" method="post" action="{{h $formAction }}">
@@ -164,7 +178,7 @@ URLは2語のclassをハイフンで区切る（`CategoryDelete` → `/admin/cat
 - 成功時は303 redirect（Post/Redirect/Get）、失敗時はredirectせず、同じformを `errors` 付きで再描画する（入力の誤りは422、重複や使用中は409）。
 - 認可境界とCSRF保護が前提である。
 - [ ] それは誰のものか。持ち主がいれば本人だけが変えられ、他人には403。共有のもの（カテゴリー・タグ）は、ログインした人なら誰でも変えられる。
-- [ ] 変えると、ほかの人としてログインできてしまう項目は無いか。著者のメールアドレスは初回ログインの照合に使うので、プロフィールは本人だけが変えられる。
+- [ ] 変えると、ほかの人としてログインできてしまう項目は無いか。著者のメールアドレスは初回ログインの照合に使うので、作成のときだけ決め、本人のプロフィールの画面でも変えられない。
 - [ ] 使われているものを消そうとしたら、断るか、一緒に消すか、参照を外すか。DBの外部キーと、確認の画面の文を合わせる。
 
 ## Source
@@ -183,6 +197,7 @@ URLは2語のclassをハイフンで区切る（`CategoryDelete` → `/admin/cat
 - [`tests/Resource/Page/Admin/CategoryTest.php`](../tests/Resource/Page/Admin/CategoryTest.php)
 - [`tests/Resource/Page/Admin/ArticleTest.php`](../tests/Resource/Page/Admin/ArticleTest.php) / [`AuthorTest.php`](../tests/Resource/Page/Admin/AuthorTest.php)（他人のものは403）
 - [`tests/Resource/Page/Admin/AuthBoundaryTest.php`](../tests/Resource/Page/Admin/AuthBoundaryTest.php)（未ログインは401）
+- [`tests/Resource/Page/Admin/DeletedMeanwhileTest.php`](../tests/Resource/Page/Admin/DeletedMeanwhileTest.php)（読んだあとに消された行は404）
 - [`tests/Smoke/WriteConsistencySqliteTest.php`](../tests/Smoke/WriteConsistencySqliteTest.php)（重複と使用中は409。Fakeは制約を持たないので、SQLiteで確かめる）
 
 ## Key points
@@ -199,6 +214,7 @@ Page Adminは `$this->resource->post/put/delete('app://self/category', ...)` で
 - [ ] Page Admin が `app://self/...` の write を呼び、独自のSQL/write logicを持たない。
 - [ ] 成功時に303 redirect、入力の誤りで422、重複と使用中で409になり、打った値が残っている。
 - [ ] 未ログインは、どの画面もGET・POSTとも401になる。
+- [ ] 無いIDは、どの画面も404になり、エラーの画面が描かれる（`testNotFoundRendersErrorTemplate`）。
 - [ ] 持ち主がいるものは、他人のGETとPOSTが403になり、行が変わらない。
 - [ ] 画面のリンクとformのactionが、ハイフン区切りのURLになっている。
 
