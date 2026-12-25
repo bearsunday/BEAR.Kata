@@ -118,7 +118,7 @@ signature の間で同じ言語を話します。
 | 集合の中で最新の 1 行 | `last` | `last(string $requestId)` |
 | 複数行 read | `list` (variant: `list<Variant>`) | `list()`、`listByArticle(int $articleId)`、`listPending()` |
 | 単行 write | 命令形動詞 | `add`、`update`、`delete` |
-| すでにある行の状態遷移 | ALPS の遷移の動詞 | `publish`、`submit`、`complete` |
+| すでにある行の状態遷移 | ALPS の遷移の動詞。複数の遷移が共有する変化と、ALPS に無い内部の変化は、その変化を表す動詞 | `publish`、`submit`、`complete`。`decide`、`start` |
 | 複数行 write | `<verb>By<Key>`、または集合を表す動詞 | `deleteByImport`、`clear`、`purgeFinished` |
 | Link テーブルの write | 命令形動詞 | `clear`、`link` (例: `ArticleTagCommandInterface`) |
 
@@ -187,7 +187,8 @@ property 名は read 役を主 entity に予約し、補助的な write-only リ
     （`article_create.json`。`ListRename` は `list_update.json`）
   - ほかの `<Entity><Verb>`: `<entity>_<verb>.json`（`request_approve.json`）
   - GET の引数: クラス名（`Month` は `month.json`）
-  - 複数のメソッドで共有する、id だけの入力: `<entity>_id.json`（`request_id.json`）
+  - 複数のメソッドで共有する、id だけの入力: `<entity>_id.json`（`import_id.json`）
+  - この規則より古い名前: `auth_exchange.json`、`cache_article_tags_update.json`
 - CMS には、これより古い snake_case の応答名（`write_response.json`、
   `auth_response.json` など）が残っています。`NamingTest` に列挙してあり、
   増やしません。

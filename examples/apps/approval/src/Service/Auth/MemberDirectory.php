@@ -18,7 +18,7 @@ final readonly class MemberDirectory
 
     public function signIn(Identity $identity): Member|null
     {
-        $member = $this->user->bySubject($identity->provider, $identity->subject);
+        $member = $this->user->byProviderSubject($identity->provider, $identity->subject);
         if ($member !== null) {
             return $member;
         }

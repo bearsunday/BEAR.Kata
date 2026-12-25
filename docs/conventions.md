@@ -121,7 +121,7 @@ one language across attribute and signature.
 | Newest row of a set | `last` | `last(string $requestId)` |
 | Multi-row read | `list` (variants: `list<Variant>`) | `list()`, `listByArticle(int $articleId)`, `listPending()` |
 | Single-row write | imperative verb | `add`, `update`, `delete` |
-| State transition of an existing row | the verb of the ALPS transition | `publish`, `submit`, `complete` |
+| State transition of an existing row | the verb of the ALPS transition; a verb for the change itself when several transitions share it or ALPS has none | `publish`, `submit`, `complete`; `decide`, `start` |
 | Multi-row write | `<verb>By<Key>`, or a verb that names the set | `deleteByImport`, `clear`, `purgeFinished` |
 | Link-table write | imperative verb | `clear`, `link` (e.g. `ArticleTagCommandInterface`) |
 
@@ -193,7 +193,9 @@ entity, distinguishing it from auxiliary write-only links.
     `list_update.json`)
   - any other `<Entity><Verb>`: `<entity>_<verb>.json` (`request_approve.json`)
   - the parameters of a GET: the class name (`Month` uses `month.json`)
-  - only an id, shared by several methods: `<entity>_id.json` (`request_id.json`)
+  - only an id, shared by several methods: `<entity>_id.json` (`import_id.json`)
+  - older names that do not follow this: `auth_exchange.json`,
+    `cache_article_tags_update.json`
 - The CMS keeps a few older snake_case response names (`write_response.json`,
   `auth_response.json`, …). `NamingTest` lists them; do not add to them.
 
