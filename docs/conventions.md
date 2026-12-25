@@ -104,6 +104,10 @@ An App resource and the Page that shows it have the same class name. The
 class follows the URL, not the ALPS id: the state `ArticleList` is the class
 `Articles`, linked by `#[Alps('ArticleList')]`.
 
+In `<Entity><Verb>`, `<Entity>` is what the user acts on, even when the row
+is written to another table: attaching a file to a request is `RequestAttach`,
+and its write is `AttachmentCommandInterface::add()` (next section).
+
 ### Query / Command method names
 **Reads use noun-form (queryable noun + qualifier); writes use verb-form
 (imperative action).** Same vocabulary as the SQL filenames below, so
@@ -113,11 +117,11 @@ one language across attribute and signature.
 | Kind | Method shape | Examples |
 |---|---|---|
 | Single-row read by primary key | `item` | `item(int $id)` |
-| Single-row read by natural key | `by<NaturalKey>` | `bySlug`, `byEmail`, `byFilename` |
+| Single-row read by natural key | `by<NaturalKey>` | `bySlug`, `byEmail`, `byFilename`; for a key of several columns, the names in the order of the unique index: `byProviderSubject`; for a key held by another table, what that table identifies: `byIdentity` |
 | Newest row of a set | `last` | `last(string $requestId)` |
 | Multi-row read | `list` (variants: `list<Variant>`) | `list()`, `listByArticle(int $articleId)`, `listPending()` |
 | Single-row write | imperative verb | `add`, `update`, `delete` |
-| State transition | the verb of the ALPS transition | `publish`, `submit`, `complete` |
+| State transition of an existing row | the verb of the ALPS transition | `publish`, `submit`, `complete` |
 | Multi-row write | `<verb>By<Key>`, or a verb that names the set | `deleteByImport`, `clear`, `purgeFinished` |
 | Link-table write | imperative verb | `clear`, `link` (e.g. `ArticleTagCommandInterface`) |
 
@@ -125,6 +129,11 @@ one language across attribute and signature.
 path) are intentionally distinct shapes: PK is the technical identity
 handle, natural keys (`slug`, `email`, `filename`) are domain-meaningful
 alternates. The asymmetry encodes that real distinction.
+
+A write belongs to the `<Entity>CommandInterface` of the table it writes. A
+transition that inserts or deletes a row of another table uses `add` or
+`delete` there, not its own verb: approving a request also calls
+`DecisionCommandInterface::add()`.
 
 `item` ↔ `list` form a lexical pair that mirrors BEAR's resource
 shapes: `Article` (item resource) ↔ `Articles` (collection resource);
@@ -177,8 +186,14 @@ entity, distinguishing it from auxiliary write-only links.
 - Response (`var/json_schema/`): the ALPS state in lowerCamelCase
   (`article.json`, `articleList.json`). A write that returns only ids uses
   `<entity>Ref.json` (`todoRef.json`).
-- Input (`var/json_validate/`): `<entity>_<verb>.json` in snake_case
-  (`article_create.json`).
+- Input (`var/json_validate/`), in snake_case, named after the resource and not
+  the table it writes:
+  - creating or changing the entity itself: `<entity>_create.json`,
+    `<entity>_update.json` (`article_create.json`; `ListRename` uses
+    `list_update.json`)
+  - any other `<Entity><Verb>`: `<entity>_<verb>.json` (`request_approve.json`)
+  - the parameters of a GET: the class name (`Month` uses `month.json`)
+  - only an id, shared by several methods: `<entity>_id.json` (`request_id.json`)
 - The CMS keeps a few older snake_case response names (`write_response.json`,
   `auth_response.json`, …). `NamingTest` lists them; do not add to them.
 
@@ -290,6 +305,10 @@ Every Page test for such a resource includes
 `testNotFoundRendersErrorTemplate` so the warning regression is caught.
 
 ### Status codes
+
+This table is for the CMS. An app built from stories follows step 3 of the
+[story guide](ja/story-driven.md#step-3) (Japanese) instead: a write other than creation
+answers 303 + `Location`, and invalid input is 400.
 
 | Method | Success | Not found | Validation fail (App layer) | Validation fail (Page layer) |
 |--------|---------|-----------|-----------------------------|-------------------------------|

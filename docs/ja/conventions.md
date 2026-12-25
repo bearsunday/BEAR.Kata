@@ -101,6 +101,10 @@ App リソースと、それを見せる Page は同じクラス名にします�
 ではなく URL に従います。状態 `ArticleList` のクラスは `Articles` で、
 `#[Alps('ArticleList')]` が両者を結びます。
 
+`<Entity><Verb>` の `<Entity>` は、書く先が別の表でも、利用者が操作する対象です。
+稟議にファイルを添付する操作は `RequestAttach` で、書き込みは
+`AttachmentCommandInterface::add()` です（次の節）。
+
 ### Query / Command メソッド名
 **Read は名詞形 (queryable な名詞 + 修飾)、Write は動詞形 (命令形のアクション)
 を使います。** 下にある SQL ファイル名と同じ語彙なので、
@@ -110,11 +114,11 @@ signature の間で同じ言語を話します。
 | 種類 | メソッドの形 | 例 |
 |---|---|---|
 | 主キーによる単行 read | `item` | `item(int $id)` |
-| 自然キーによる単行 read | `by<NaturalKey>` | `bySlug`、`byEmail`、`byFilename` |
+| 自然キーによる単行 read | `by<NaturalKey>` | `bySlug`、`byEmail`、`byFilename`。複数の列からなるキーは、一意索引の列の順に並べる: `byProviderSubject`。キーが別の表にあるときは、その表が表すものの名前にする: `byIdentity` |
 | 集合の中で最新の 1 行 | `last` | `last(string $requestId)` |
 | 複数行 read | `list` (variant: `list<Variant>`) | `list()`、`listByArticle(int $articleId)`、`listPending()` |
 | 単行 write | 命令形動詞 | `add`、`update`、`delete` |
-| 状態遷移 | ALPS の遷移の動詞 | `publish`、`submit`、`complete` |
+| すでにある行の状態遷移 | ALPS の遷移の動詞 | `publish`、`submit`、`complete` |
 | 複数行 write | `<verb>By<Key>`、または集合を表す動詞 | `deleteByImport`、`clear`、`purgeFinished` |
 | Link テーブルの write | 命令形動詞 | `clear`、`link` (例: `ArticleTagCommandInterface`) |
 
@@ -122,6 +126,10 @@ signature の間で同じ言語を話します。
 異なる形にしています: PK は技術的な identity ハンドル、自然キー
 (`slug`、`email`、`filename`) はドメインで意味のある代替手段です。この非対称性
 が両者の役割の違いをエンコードします。
+
+書き込みは、書く表の `<Entity>CommandInterface` に置きます。遷移が別の表に行を足す・
+消すときは、遷移の動詞ではなく `add`・`delete` にします。稟議の承認は
+`DecisionCommandInterface::add()` も呼びます。
 
 `item` ↔ `list` は語彙的なペアを成し、BEAR の resource shape をミラーします:
 `Article` (item resource) ↔ `Articles` (collection resource);
@@ -173,8 +181,13 @@ property 名は read 役を主 entity に予約し、補助的な write-only リ
 - 応答（`var/json_schema/`）: ALPS の状態を lowerCamelCase にした名前
   （`article.json`、`articleList.json`）。id だけを返す書き込みは
   `<entity>Ref.json`（`todoRef.json`）。
-- 入力（`var/json_validate/`）: snake_case の `<entity>_<verb>.json`
-  （`article_create.json`）。
+- 入力（`var/json_validate/`）は snake_case で、書く表ではなくリソースの名前に
+  従います:
+  - entity そのものを作る・変える: `<entity>_create.json`、`<entity>_update.json`
+    （`article_create.json`。`ListRename` は `list_update.json`）
+  - ほかの `<Entity><Verb>`: `<entity>_<verb>.json`（`request_approve.json`）
+  - GET の引数: クラス名（`Month` は `month.json`）
+  - 複数のメソッドで共有する、id だけの入力: `<entity>_id.json`（`request_id.json`）
 - CMS には、これより古い snake_case の応答名（`write_response.json`、
   `auth_response.json` など）が残っています。`NamingTest` に列挙してあり、
   増やしません。
@@ -275,6 +288,9 @@ if (! isset($article) || $article === null) {
 警告のリグレッションを検出します。
 
 ### Status code
+
+この表は CMS のものです。ストーリーから作るアプリは、[手順書](story-driven.md#step-3)の
+手順 3 に従います。作成ではない書き込みは 303 + `Location`、入力の誤りは 400 です。
 
 | Method | 成功 | 見つからない | 検証失敗 (App 層) | 検証失敗 (Page 層) |
 |--------|------|-------------|--------------------|--------------------|

@@ -300,7 +300,7 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 1. `alps.json` の `title` と `doc` は、ストーリーの言語で書く。descriptor の `id` は、どの言語でも英語の camelCase にする（mock の `class`、Fake の項目名、スキーマが同じ名前を使う）。
 2. ストーリーが見る画面ごとに状態を 1 つ置く。遷移は `go`（読むだけ）と `do`（書き換え）で名前を付け、`type`（safe / idempotent / unsafe）と `rt`（行き先の状態）を持たせる。遷移の `tag` は空白区切りの 1 つの文字列。
    - アプリの中のどの状態もリンクを出さない遷移（ほかのサイトのページが読む一覧、メールのリンクで開く画面）は、どの状態の `descriptor` にも入れない。番号を入れて読むもの（受付番号で記録を読む、など）は、それを出す状態（API なら入口の状態）に、テンプレートのリンクとして入れる。asd は、どの状態にも入っていない遷移を `UnknownState` から出る矢印で描く。`UnknownState` は「アプリの外」の意味である。利用者に図を見せるときは、どこがアプリの外から入るところかを 1 文で伝える。外から入るところは、`kata.md` の「横断する Kata」の入口の行にも書く。
-3. リソースのパス、メソッド、書き込みの応答の形を決める。
+3. リソースのパス、メソッド、書き込みの応答の形を決める。[conventions.md §4](conventions.md#status-code) の表は CMS の形（PUT 200、DELETE 204、入力の誤りは 422 で再描画）なので使わない。ストーリーから作るアプリは、次の形と、入力の誤りの 400（手順 10）にする。
    - 作成（POST）は 201 + `Location`。
    - 書き換え（PUT・DELETE）と、作成ではない POST（「完了にする」など）は、行き先の状態へ 303 + `Location`。
    - ページが POST する遷移は、専用のパスを持つリソースにする。HTML のフォームは GET と POST しか送れず、DevTools は `_method` で PUT・DELETE に変える POST を `LinkException` で拒む。ページから消す・直す遷移には、最初からページの専用のパス（todo の `/list-delete`）を置く。その遷移の失敗（「使われているものは消せない」など）を row にするなら、App も同じ専用のパスにする。パスが違うと、着いたパスが API と HTML で食い違う。専用のパスには、手順 10 でテンプレートも作る（`templates/Page/ListDelete.php`）。
@@ -524,7 +524,7 @@ regen Asia/Tokyo   # diff の出力なし（時間帯を変えても同じ）
 **やること**:
 
 1. Fake を観察して応答スキーマを生成する。`enum`・`format`・null かどうかは生成スクリプトに宣言する。
-2. 入力のスキーマに、手順 1 の決まり（必須・文字数・空にできるか）を写す。決まりが変わるとここが変わる。必須の名前は `"pattern": "\\S"` も付け、空白だけの文字列を断る（`minLength: 1` は通す）。
+2. 入力のスキーマに、手順 1 の決まり（必須・文字数・空にできるか）を写す。決まりが変わるとここが変わる。必須の名前は `"pattern": "\\S"` も付け、空白だけの文字列を断る（`minLength: 1` は通す）。検証器は `u` 修飾子付きで照合するので、全角の空白だけの文字列も断る。
 3. 応答の `minLength` は、入力が許す下限に揃える（観察した最小長をそのまま使わない）。
 4. フォームの空欄は空文字で届く。入力のスキーマでは通し、入力クラスで null に直す。
 5. `#[JsonSchema(params:)]` を使うときは `schema:` を組にする。
@@ -577,7 +577,7 @@ done
    - `composer require` の 3 つは DB とクエリの部品。HTML の部品は手順 10、マイグレーションは手順 9 で足す。
 2. Skeleton の見本を消す。`src/Resource/Page/Index.php`、`tests/Resource/Page/IndexTest.php`、`tests/Story/golden/` の見本、`Stories.php` の見本の row、`tests/Story/HttpStoryTest.php`（手順 9 で作り直す）。
 3. 現在時刻は `DateTimeInterface` を constructor に注入して得る。Ray.MediaQuery が束縛しているので、時計の interface は作らない。`AppModule` で `DateTimeZone` を UTC に束縛する。文字列にするのは保存する側。時刻はオブジェクトを作ったときに決まるので、singleton のクラスには注入しない。ID は interface（`IdGeneratorInterface`）にする。
-4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
+4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。例外は、現在時刻を使うもの（`DateTimeInterface` を受け取るクラスと、それを受け取るクラス）で、`bind(...)` だけにして singleton にしない。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
 5. `FakeModule` で Fake（`FakeSqlQuery`、`FakeIdGenerator`）と、固定した現在時刻（`DateTimeInterface` に `DateTimeImmutable` のインスタンス）を束縛し、`ResourceStoryTest` のコンテキストを `fake-hal-api-app` にする。モジュールの名前は束縛の中身で付ける。同じ束縛は、手順 10 で DB なしに画面を開くときにも使う。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
 6. 命名テストを写す。`<clone>` は[始める前に](#before)で clone した BEAR.Kata で、`MyVendor\Todo` は自分の namespace にする。
 
@@ -674,7 +674,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 3. 現在時刻と ID だけを固定し、SQL は実物にする束縛（`PersistedModule`）で、同じ row を実 SQLite で流す。
 4. Fake と実 SQL が食い違う所（並び順、連鎖削除、`openCount`）は、実 DB の row で突き合わせる。
 5. 日付で状態が変わるデータ（期日など）は、`bin/seed.php` が開発用の DB（`composer sqlite:up`）に入れるときだけ、「実行した日 − Fake の今日」だけずらす。ずらさないと、`composer serve` で開いたアプリでは、Fake の今日より前の日付がすべて過ぎた日になる（期日のあるものがすべて期限切れに見える）。テスト用の DB（`composer sqlite:test`）はずらさない。row は固定の時計で流す。
-6. 同じ row を HTTP の API で流す（`HttpStoryTest`）。Story Docs の「HTTP Log (API)」は、このテストが書く `tests/Http/log/http/` から作られる。入口（`tests/Http/index.php`）のコンテキストは、row の `uri` が `app://` なら `hal-api-app` にする。DB は row ごとに `var/db/test.sqlite3` のコピーを使う。サーバーは実の時計と ID で動くので、body は比べず、コードとパスだけを見る。
+6. 同じ row を HTTP の API で流す（`HttpStoryTest`）。Story Docs の「HTTP Log (API)」は、このテストが書く `tests/Http/log/http/` から作られる。入口（`tests/Http/index.php`）のコンテキストは、row の `uri` が `app://` なら `hal-api-app` にする。DB は row ごとに `var/db/test.sqlite3` のコピーを使う。サーバーは実の時計と ID で動くので、body は比べず、コードとパスだけを見る。今日に依存する row（「先の日は断る」など）があるなら、入口のコンテキストで現在時刻だけを固定する（束縛の差し替え方は `examples/apps/approval/tests/Http/index.php`）。SQL は実物のままにする。固定しないと、その row は日がたつと落ちる。手順 10 の 8 でも同じ固定を使う。
 
 **完了条件**:
 
