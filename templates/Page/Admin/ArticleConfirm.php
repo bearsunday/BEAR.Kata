@@ -7,6 +7,9 @@
  * @var bool $alreadyPublished
  * @var list<string> $errors
  */
+if (! isset($article)) {
+    throw new \BEAR\Kata\Exception\ArticleNotFoundException();
+}
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('bodyClass') ~}}admin admin-confirm admin-articleconfirm{{ endBlock() }}
@@ -48,7 +51,7 @@
       <a href="/admin/article?id={{h $article->id }}" class="doUpdateArticle">Back to edit</a>
     </nav>
   <?php else: ?>
-    <form class="PublishForm" method="post" action="/admin/articleconfirm">
+    <form class="PublishForm" method="post" action="/admin/article-confirm">
       <input type="hidden" name="id" value="{{a $article->id }}">
       {{= csrfField() }}
       <p>Publishing will make this article visible on the public site.</p>

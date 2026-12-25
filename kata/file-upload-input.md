@@ -15,9 +15,9 @@
 検証条件を attribute で宣言する。違反は throw されず `ErrorFileUpload` として引数に届き、Resourceが400へ変換する:
 
 ```php
-private const int MAX_UPLOAD_BYTES = 5_242_880;
-private const array ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-private const array ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+public const int MAX_UPLOAD_BYTES = 5_242_880;
+public const array ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+public const array ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
 public function onPost(
     #[InputFile(
@@ -70,14 +70,15 @@ private function storedFilename(FileUpload $file): string
 登録に失敗したら保存済みファイルを削除して500を返す:
 
 ```php
+[$width, $height] = getimagesize($path) ?: [0, 0];
 try {
     $this->mediaCmd->add(
         $filename,
         $file->type,
         $this->baseUrl() . '/' . $filename,
         $alt,
-        0,
-        0,
+        $width,
+        $height,
     );
     $created = $this->media->byFilename($filename);
 } catch (Throwable) {
@@ -160,6 +161,7 @@ Resource property は read が `$media`、write が `$mediaCmd`。保存後の�
 
 ## Do not
 
+- HTML formを受けるPageで `#[InputFile]` の制限を省かない — ファイルの中身から型を調べるのは、ファイルが届いたresourceの `#[InputFile]` だけ。App Resourceへ渡した `FileUpload` は組み立て済みで、ブラウザが申告した型しか見られない。Pageは [`Page/Admin/MediaUpload`](../src/Resource/Page/Admin/MediaUpload.php) のようにApp側の定数を使う。
 - `image/svg+xml` を安易に `allowedTypes` に入れない — SVGはscriptを内包できる。本リポジトリはSVG uploadの400拒否をテストで固定している。
 
 ## マスター確認（After）

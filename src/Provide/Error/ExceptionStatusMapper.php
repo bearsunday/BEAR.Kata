@@ -9,6 +9,7 @@ use BEAR\Kata\Exception\ArticleNotFoundException;
 use BEAR\Kata\Exception\AuthorNotFoundException;
 use BEAR\Kata\Exception\CategoryNotFoundException;
 use BEAR\Kata\Exception\ForbiddenException;
+use BEAR\Kata\Exception\MediaNotFoundException;
 use BEAR\Kata\Exception\TagNotFoundException;
 use BEAR\Kata\Exception\UnauthenticatedException;
 use BEAR\Kata\Exception\ValidationException;
@@ -58,6 +59,7 @@ final class ExceptionStatusMapper
             $e instanceof ArticleNotFoundException
             || $e instanceof AuthorNotFoundException
             || $e instanceof CategoryNotFoundException
+            || $e instanceof MediaNotFoundException
             || $e instanceof TagNotFoundException
         ) {
             return Code::NOT_FOUND;

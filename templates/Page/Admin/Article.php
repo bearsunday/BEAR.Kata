@@ -10,6 +10,10 @@
  * @var list<int> $selectedTagIds
  * @var string|null $saved
  */
+if (! isset($values)) {
+    throw new \BEAR\Kata\Exception\ArticleNotFoundException();
+}
+
 $isEdit = $mode === 'edit' && $article !== null;
 $title = (string) ($values['title'] ?? '');
 $slug = (string) ($values['slug'] ?? '');
@@ -110,11 +114,11 @@ $nameFor = static function (array $entities, int $id): string {
     <li><a href="/admin/articles" class="goAdminArticleList">Back to article administration</a></li>
     <?php if ($isEdit): ?>
       <?php if ($article->isDraft()): ?>
-        <li><a href="/admin/articleconfirm?id={{h $article->id }}" class="doPublishArticle">Publish article…</a></li>
+        <li><a href="/admin/article-confirm?id={{h $article->id }}" class="doPublishArticle">Publish article…</a></li>
       <?php else: ?>
         <li><a href="/article?id={{h $article->id }}" class="goArticle">View public article</a></li>
       <?php endif ?>
-      <li><a href="/admin/articledelete?id={{h $article->id }}" class="doDeleteArticle">Delete article</a></li>
+      <li><a href="/admin/article-delete?id={{h $article->id }}" class="doDeleteArticle">Delete article</a></li>
     <?php endif ?>
   </ul>
 </nav>

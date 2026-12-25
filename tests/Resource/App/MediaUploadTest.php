@@ -88,6 +88,8 @@ final class MediaUploadTest extends AbstractAppTestCase
 
         $files = (array) glob($this->uploadDir . '/*-upload.png');
         $this->assertCount(1, $files);
+        $media = $this->resource->get('app://self/media', ['id' => $ro->body['id']]);
+        $this->assertSame([1, 1], [$media->body['width'], $media->body['height']]);
     }
 
     public function testUploadErrorReturnsBadRequest(): void

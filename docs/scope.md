@@ -24,7 +24,8 @@ in the current `1.x` HEAD — if you find a discrepancy, that's a doc bug.
 | `app://self/article` | GET / POST / PUT / DELETE | Full CRUD; POST/PUT accept `tagIds` (tri-state `null` / `[]` / list) |
 | `app://self/article-publish` | POST | State-transition resource for draft → published; optional `publishedAt`, 404 on missing article, 409 when already published |
 | `app://self/articles` | GET | Filter (`status`, `categoryId`, `tagId`, `authorId`) + page/perPage; omitted `status` returns all lifecycle states |
-| `app://self/author` | GET / POST / PUT | No DELETE; no `authors` collection (asymmetric — see "By design") |
+| `app://self/author` | GET / POST / PUT | No DELETE: articles keep their author |
+| `app://self/authors` | GET | `#[Cacheable]`, purged by author writes; pages embed it |
 | `app://self/category` / `categories` | GET / POST / PUT / DELETE | |
 | `app://self/tag` / `tags` | GET / POST / DELETE | |
 | `app://self/media` | GET / POST / DELETE | No `media` collection (asymmetric — see "By design") |
@@ -52,11 +53,22 @@ demonstrated from each top-level resource.)
 | Admin write | `Page/Admin/ArticleConfirm` (publish preview / confirm form) | GET, POST |
 | Admin write | `Page/Admin/ArticleDelete` (confirm form) | GET, POST |
 | Admin read | `Page/Admin/Articles` | GET only |
+| Admin write | `Page/Admin/Category` (create / edit), `CategoryDelete` | GET, POST |
+| Admin write | `Page/Admin/Tag` (create only: `alps.json` has no `doUpdateTag`), `TagDelete` | GET, POST |
+| Admin write | `Page/Admin/Author` (create, or edit one's own profile) | GET, POST |
+| Admin write | `Page/Admin/Media` (show, or register a file hosted elsewhere), `MediaUpload`, `MediaDelete` | GET, POST |
+| Admin read | `Page/Admin/Categories`, `Tags`, `Authors` | GET only |
 
 Admin pages wrap the App resources via `$this->resource->post/put/delete(...)`.
 PRG: create/update success redirects with `?saved=created|updated`, delete
 success redirects with `?deleted=1`, and publish success redirects to the
 public article URL.
+
+Categories, tags and media belong to no author, so every signed-in author may
+change them. An author may change only their own profile (403 otherwise), and
+not its email: the first login binds an identity to the author with that email,
+so a new address would let its holder sign in as the author. A write the database refuses (duplicate slug,
+category that still has articles) shows the form again with 409.
 
 ### Resource variations (reading material, not API)
 
@@ -170,7 +182,7 @@ Patterns the codebase deliberately demonstrates (each appears in at least one pl
 | Production/security operating reference | `src/Module/ProdModule.php` plus `docs/production.md`; BEAR.Package prod module, optional `CMS_REDIS_DSN` QueryRepository storage, compile artifacts, and SAST/taint commands |
 | Practical Google auth reference | `docs/auth-google.md`; Google OAuth setup, callback, identity mapping, logout, common failures, and env-gated smoke |
 | Reader/admin article visibility split | Public `Page/Articles` enforces `published`; admin `Page/Admin/Articles` can show all, draft, or published author-owned articles |
-| PRG redirect on admin write | `Page/Admin/Article`, `Page/Admin/ArticleConfirm`, and `Page/Admin/ArticleDelete` redirect 303 after successful writes |
+| PRG redirect on admin write | Every `Page/Admin/*` write redirects 303 on success |
 
 ### Documentation surface
 
@@ -216,8 +228,8 @@ These aren't bugs or backlog — they're deliberate choices that keep the refere
 | Item | Why this way |
 |------|--------------|
 | Scalar `onPost` / `onPut` on Author, Category, Tag, Media | Kept scalar so a reader sees both styles side-by-side. `Article` and `Auth` show the `#[Input]` + DTO style; the others show plain scalar parameters. Migrating all four would erase the contrast |
-| No `authors` or `media` list resource | The two collections that exist (`articles`, `categories`, `tags`) are enough to demonstrate the list pattern, filtering, and pagination. Adding more would be repetition |
-| Generated CLI beyond `article-show` / `article-list` | `article-show` and `article-list` already demonstrate the `#[Cli]` / `#[Option]` pattern in full. Generating the same wrappers for the other entities and the write-side methods is the repetition this reference deliberately avoids — the same rationale as "No `authors` or `media` list resource" above. `Article::onPost` / `onPut` could not be CLI-exposed in any case: they take an `#[Input]` DTO and `bear/cli` only maps `#[Option]` scalar parameters, so that scalar-vs-DTO boundary is documented here rather than demonstrated with generated files |
+| No `media` list resource | `alps.json` has no media list state, and the collections that exist (`articles`, `authors`, `categories`, `tags`) are enough to demonstrate the list pattern, filtering, and pagination. The admin opens a media by ID |
+| Generated CLI beyond `article-show` / `article-list` | `article-show` and `article-list` already demonstrate the `#[Cli]` / `#[Option]` pattern in full. Generating the same wrappers for the other entities and the write-side methods is the repetition this reference deliberately avoids — the same rationale as "No `media` list resource" above. `Article::onPost` / `onPut` could not be CLI-exposed in any case: they take an `#[Input]` DTO and `bear/cli` only maps `#[Option]` scalar parameters, so that scalar-vs-DTO boundary is documented here rather than demonstrated with generated files |
 | No `app://self/` entry point | `Page/Index` is the public HTML entry; HAL discoverability is shown via per-resource `_links` |
 | JS-enhanced admin (HTMX or similar) | Out of demonstration scope; the patterns to demonstrate are server-side. An optional add-on would not change App-layer code |
 | Applying `#[Cacheable]` to the main `Article` resource | `Article` composes three embeds (`author`, `category`, `tagList`) and `tagList` is itself a body-derived variable-length list. Mixing `#[Embed]`-driven composition and `fromAssoc()`-driven cross-resource invalidation on the same response is exercised by the `Cache\*` showcase as the canonical pattern; leaving the main `Article` untouched keeps the principal resource side-by-side comparable against the showcase rather than entangling the two demos |

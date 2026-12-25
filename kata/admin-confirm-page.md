@@ -112,7 +112,7 @@ private function previewBody(Article $article, array $errors, bool $alreadyPubli
     <a href="/admin/article?id={{h $article->id }}" class="doUpdateArticle">Back to edit</a>
   </nav>
 <?php else: ?>
-  <form class="PublishForm" method="post" action="/admin/articleconfirm">
+  <form class="PublishForm" method="post" action="/admin/article-confirm">
     <input type="hidden" name="id" value="{{a $article->id }}">
     {{= csrfField() }}
     <button type="submit" class="doPublishArticle">Publish article</button>
@@ -142,7 +142,7 @@ if ($article->isPublished()) {
 
 | 対象 | 規則 | 例 |
 |---|---|---|
-| 確認Page Resource | `<Entity>Confirm` — `src/Resource/Page/Admin/` 以下 | `ArticleConfirm` → `page://self/admin/articleconfirm` |
+| 確認Page Resource | `<Entity>Confirm` — `src/Resource/Page/Admin/` 以下 | `ArticleConfirm` → `page://self/admin/article-confirm` |
 | Qiqテンプレート | Resourceの `src/Resource/` 以下のパスを `templates/` に写す | `templates/Page/Admin/ArticleConfirm.php` |
 | 転送先の遷移Resource | `<Entity><Verb>` | `ArticlePublish` → `app://self/article-publish` |
 | template内のtransition class | ALPS Choreography動詞（`do*` / `go*`） | `doPublishArticle` / `goArticle` / `doUpdateArticle` |

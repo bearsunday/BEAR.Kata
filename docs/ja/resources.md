@@ -118,6 +118,10 @@ Reader-facing Page list の `/articles` はより厳しく、常に published ar
 - POST — `name`、`email`、optional `bio`。
 - PUT `{id}`。
 
+## `app://self/authors`
+
+- GET — 著者の一覧。
+
 ## `app://self/media`
 
 - GET `{id}`。
@@ -129,7 +133,9 @@ Reader-facing Page list の `/articles` はより厳しく、常に published ar
 - POST — `#[InputFile] FileUpload|ErrorFileUpload $file`、optional `alt`。
 - `image/jpeg`、`image/png`、`image/webp` を 5 MiB まで受け付けます。
 - ファイル本体は `CMS_UPLOAD_DIR` (default `var/tmp/uploads`) に保存し、既存の
-  `MediaCommandInterface` で metadata を登録します。
+  `MediaCommandInterface` で、幅と高さを含む metadata を登録します。
+- `composer serve` と `serve:api` は `public/uploads` に保存するので、登録した URL
+  (`CMS_UPLOAD_BASE_URL`、default `/uploads`) でそのまま表示できます。
 - `app://self/media` は scalar metadata write の対比例として残します。
 
 ## Crawl/DataLoader companion resources (`app://self/crawl/*`)

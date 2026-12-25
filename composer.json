@@ -163,8 +163,8 @@
             "@compile",
             "@metrics"
         ],
-        "serve": "COMPOSER_PROCESS_TIMEOUT=0 php -S 127.0.0.1:8081 -t public public/page.php",
-        "serve:api": "COMPOSER_PROCESS_TIMEOUT=0 php -dzend_extension=xdebug.so -S 127.0.0.1:8080 -t public",
+        "serve": "COMPOSER_PROCESS_TIMEOUT=0 CMS_UPLOAD_DIR=${CMS_UPLOAD_DIR:-$PWD/public/uploads} php -S 127.0.0.1:8081 -t public public/page.php",
+        "serve:api": "COMPOSER_PROCESS_TIMEOUT=0 CMS_UPLOAD_DIR=${CMS_UPLOAD_DIR:-$PWD/public/uploads} php -dzend_extension=xdebug.so -S 127.0.0.1:8080 -t public",
         "app": "php bin/app.php",
         "async": "php bin/async.php",
         "page": "php bin/page.php",
