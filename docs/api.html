@@ -27,6 +27,14 @@
 </thead>
 <tbody>
 <tr>
+  <td rowspan="1" class="path-cell" id="path-account">/account</td>
+  <td class="method-cell"><span class="ti safe"></span>GET</td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td><a href="#Account" class="schema-link">Account</a></td>
+</tr>
+<tr>
   <td rowspan="18" class="path-cell" id="path-article">/article</td>
   <td rowspan="1" class="method-cell"><span class="ti safe"></span>GET<div class="method-alps"><a href="alps.html#goArticle" class="alps-link">goArticle</a></div><div class="method-examples">Example: <a href="./examples/article.json" class="example-link" rel="example">Response</a></div></td>
   <td><a href="alps.html#id" class="param alps-param" title="Identifier">id</a><span class="req">*</span></td>
@@ -1000,6 +1008,42 @@ on completion, so the next GET re-renders against the updated relation.</div><di
 </table>
 
 <h2>Objects</h2>
+<div class="object-section" id="Account">
+<h3 class="object-name"><a href="schemas/account.json" class="schema-file-link" title="JSON Schema">📄</a>Account</h3>
+<table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Description</th><th>Meta</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="prop-name">id</span></td>
+  <td><span class="badge type-string">string</span></td>
+  <td class="param-desc">Member id</td>
+  <td><div class="extra-info">
+      <span class="badge constraint">minLength: 1</span>
+      <span class="badge constraint">maxLength: 32</span>
+    </div></td>
+</tr>
+<tr>
+  <td><span class="prop-name">name</span></td>
+  <td><span class="badge type-string">string</span></td>
+  <td class="param-desc">Name the member registered with</td>
+  <td><div class="extra-info">
+      <span class="badge constraint">maxLength: 100</span>
+    </div></td>
+</tr>
+<tr>
+  <td><span class="prop-name">linked</span></td>
+  <td><span class="badge type-array">array</span></td>
+  <td class="param-desc">Services the member can log in with</td>
+  <td><div class="extra-info">
+
+    </div></td>
+</tr>
+
+</tbody>
+</table>
+</div>
 <div class="object-section" id="Article">
 <h3 class="object-name"><a href="schemas/article.json" class="schema-file-link" title="JSON Schema">📄</a>Article</h3>
 <table>
