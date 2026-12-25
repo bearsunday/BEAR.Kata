@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace BEAR\Kata\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
+use function array_diff;
 use function array_merge;
+use function array_values;
 use function basename;
-use function count;
 use function dirname;
 use function file_get_contents;
 use function glob;
@@ -27,15 +29,18 @@ use const GLOB_ONLYDIR;
 use const PREG_SET_ORDER;
 
 /**
- * The names `docs/conventions.md` §3 fixes, checked in the CMS and every example
- * app. `src/Query/Samples/` is out of scope: it maps second interfaces onto the
+ * The names `docs/conventions.md` §3 fixes, checked in this app and in every app
+ * under `examples/apps/`, if there are any. A new app copies this file and
+ * changes only the namespace (step 7 of `docs/ja/story-driven.md`).
+ *
+ * `src/Query/Samples/` is out of scope: it maps second interfaces onto the
  * canonical SQL on purpose.
  */
 final class NamingTest extends TestCase
 {
     private const string READ_METHOD = '/^(item|last|by[A-Z]\w*|list([A-Z]\w*)?)$/';
 
-    /** Response schemas older than the camelCase rule. Do not add to this list. */
+    /** Response schemas of BEAR.Kata older than the camelCase rule. Do not add to this list. */
     private const array SNAKE_CASE_RESPONSE_SCHEMAS = [
         'auth_authorization',
         'auth_response',
@@ -52,7 +57,7 @@ final class NamingTest extends TestCase
     public static function apps(): array
     {
         $root = dirname(__DIR__, 2);
-        $apps = ['cms' => [$root]];
+        $apps = ['this app' => [$root]];
         foreach (glob($root . '/examples/apps/*/src', GLOB_ONLYDIR) ?: [] as $src) {
             $apps[basename(dirname($src))] = [dirname($src)];
         }
@@ -62,7 +67,6 @@ final class NamingTest extends TestCase
 
     public function testTheChecksReadTheCode(): void
     {
-        $this->assertGreaterThanOrEqual(4, count(self::apps()));
         foreach (self::apps() as [$app]) {
             $this->assertNotSame([], $this->queryMethods($app), $app);
         }
@@ -74,14 +78,31 @@ final class NamingTest extends TestCase
         $wrong = [];
         foreach ($this->queryMethods($app) as [$entity, , $sqlId, $method]) {
             $expected = $this->snake($entity) . '_' . $this->snake($method);
-            if ($sqlId === $expected && is_file("{$app}/var/db/sql/{$sqlId}.sql")) {
+            if ($sqlId === $expected) {
                 continue;
             }
 
-            $wrong[] = "{$entity}::{$method}() is mapped to {$sqlId}, expected {$expected}.sql";
+            $wrong[] = "{$entity}::{$method}() is mapped to {$sqlId}, expected {$expected}";
         }
 
         $this->assertSame([], $wrong);
+    }
+
+    /** The SQL files come after the interfaces: until step 9, run with `--exclude-group sql-files`. */
+    #[Group('sql-files')]
+    #[DataProvider('apps')]
+    public function testEverySqlIdHasAFile(string $app): void
+    {
+        $missing = [];
+        foreach ($this->queryMethods($app) as [, , $sqlId]) {
+            if (is_file("{$app}/var/db/sql/{$sqlId}.sql")) {
+                continue;
+            }
+
+            $missing[] = $sqlId;
+        }
+
+        $this->assertSame([], $missing);
     }
 
     #[DataProvider('apps')]
@@ -150,7 +171,7 @@ final class NamingTest extends TestCase
             $wrong[] = $name;
         }
 
-        $this->assertSame(basename($app) === basename(dirname(__DIR__, 2)) ? self::SNAKE_CASE_RESPONSE_SCHEMAS : [], $wrong);
+        $this->assertSame([], array_values(array_diff($wrong, self::SNAKE_CASE_RESPONSE_SCHEMAS)));
 
         foreach (glob($app . '/var/json_validate/*.json') ?: [] as $file) {
             $this->assertMatchesRegularExpression('/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/', basename($file, '.json'));

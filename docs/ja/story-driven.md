@@ -307,7 +307,7 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    - 同じ操作の 2 回目: ALPS の `type` を `idempotent` にし、`doc` で「繰り返しても変わらない」と約束した遷移は、2 回目も 303 で返す（観点 3 の既定）。2 回目を断る決まりがある遷移（「予約済みの枠はもう予約できない」）は `unsafe` にし、409 で断る。
 4. 遷移ごとに kata を選ぶ。[`index.md`](../../index.md) の Use when だけで選ばず、選んだ kata の「着手前チェック」（Before）と Do not を全部読み、答えを `kata.md` の「実装の前に決めたこと」に書く。ぴったりの kata が無い場面は、いちばん近い kata に従い、自分で決めたこと（ページの境目で並びを安定させる最後の鍵、現在時刻の注入など）を `kata.md` に書く。
 5. 手順 1 の「決まり」を、`kata.md` の決めたことの行に写す。決まり 1 つにつき、少なくとも 1 行が、どう実現するかを持つ（例: 「同じ名前のリストは 2 つ作れない」→ 一意索引 `uq_lists_name`、409）。
-6. `kata.md` の「BDR の対応表」に、状態ごとに読む SQL（Query のメソッドと SQL id）と、状態を変える遷移ごとの Command を書く。遷移の行は最初の列に遷移の id をコードの書式（`doCreateList`）で書き、DB が守る不変条件と、繰り返したときの結果も書く。手順 9 は、この表から SQL を書く。
+6. `kata.md` の「BDR の対応表」に、状態ごとに読む SQL（Query のメソッドと SQL id）と、状態を変える遷移ごとの Command を書く。メソッド・SQL id・リソースのクラス名は [conventions.md §3](conventions.md#3-命名) で決め、推測で付けない。§3 に規則が無い名前は、`kata.md` に理由と一緒に書き、最終報告にも書く。遷移の行は最初の列に遷移の id をコードの書式（`doCreateList`）で書き、DB が守る不変条件と、繰り返したときの結果も書く。手順 9 は、この表から SQL を書く。
 7. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）と無いパス（404）も、`QiqErrorModule` と `templates/Error.php` で 1 文と一覧へのリンクにする（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストと、よその origin からの POST が 403 になるテストを入れる。属性が付いていても、許す origin が束縛されていなければ検査は働かず、付け忘れのテストでは見つからない。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
 8. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
 9. **利用者に ALPS を見せる**（原則 4）。`asd --label title alps.json` で `alps.json` の隣に作ったドキュメント（`alps.html`）を、パスとリンクで渡し（[報告の書き方](#report)）、書いた言語で良いかも聞く。`--label title` で、図に `title` を出す（付けないと `id` が出る）。利用者が開発機のファイルを開けないときは、図を画像で渡す（`asd -f svg --label title -o var/tmp/alps.svg alps.json` の SVG を添える）。ALPS が分かる利用者には、日本語なら「ALPS ダイアグラムを日本語で作成しました。日本語で良いですか？」と聞く。ALPS が分からない利用者には、ALPS の名前を出す前に、何の図かを 1〜2 文で伝え、公式サイト（ https://alps.io/ ）を添える。例:「アプリにある画面と、どの画面からどの画面へ移れるか、画面に出る項目の意味を、1 枚の図にまとめました。ALPS という書き方で書いています（説明: https://alps.io/ ）。日本語で作りましたが、日本語で良いですか？」別の言語を選ばれたら、`title` と `doc` をその言語で書き直して見せ直す。`alps.json` を直したら（言語、エディタから返ってきた直し、頼まれた直し）、`alps.html` を作り直してから見せ直す。SVG で渡していたなら、SVG も作り直して渡し直す。
@@ -558,7 +558,7 @@ done
 
 **入力**: Fake データ、スキーマ、`kata.md`。
 
-**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`FakeModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php`、`Types.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
+**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`FakeModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeIdGenerator`、`FakePages`）、命名テスト（`tests/Architecture/NamingTest.php`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php`、`Types.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
 
 **やること**:
 
@@ -579,17 +579,26 @@ done
 3. 現在時刻は `DateTimeInterface` を constructor に注入して得る。Ray.MediaQuery が束縛しているので、時計の interface は作らない。`AppModule` で `DateTimeZone` を UTC に束縛する。文字列にするのは保存する側。時刻はオブジェクトを作ったときに決まるので、singleton のクラスには注入しない。ID は interface（`IdGeneratorInterface`）にする。
 4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
 5. `FakeModule` で Fake（`FakeSqlQuery`、`FakeIdGenerator`）と、固定した現在時刻（`DateTimeInterface` に `DateTimeImmutable` のインスタンス）を束縛し、`ResourceStoryTest` のコンテキストを `fake-hal-api-app` にする。モジュールの名前は束縛の中身で付ける。同じ束縛は、手順 10 で DB なしに画面を開くときにも使う。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
-6. row を 1 件書く。
+6. 命名テストを写す。`<clone>` は[始める前に](#before)で clone した BEAR.Kata で、`MyVendor\Todo` は自分の namespace にする。
 
-**完了条件**: 最初の row が **red** になる。期待する失敗は `ResourceNotFoundException: app://self/lists`（骨組みだけの時点。完成版の todo で流すと green になる）。
+   ```bash
+   mkdir -p tests/Architecture
+   sed 's/^namespace BEAR\\Kata\\/namespace MyVendor\\Todo\\/' <clone>/tests/Architecture/NamingTest.php > tests/Architecture/NamingTest.php
+   ```
+
+   `phpunit.xml.dist` の `<testsuites>` が `tests` 全体を読まないなら、`tests/Architecture` を足す。落ちたら、テストではなく名前を直す。
+7. row を 1 件書く。
+
+**完了条件**: 命名テストが green で、最初の row が **red** になる。期待する失敗は `ResourceNotFoundException: app://self/lists`（骨組みだけの時点。完成版の todo で流すと green になる）。
 
 ```bash
+php vendor/bin/phpunit --exclude-group sql-files tests/Architecture
 php vendor/bin/phpunit tests/Story/ResourceStoryTest.php
 composer cs
 ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Types\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'
 ```
 
-`composer cs` は終了コード 0。`ls src | grep` は何も出さない。出た名前は一覧に無い項目で、[`src-layout`](../../kata/src-layout.md) の問いで置き場所を決め直す。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
+`--exclude-group sql-files` は、SQL のファイルがまだ無い間（手順 9 まで）だけ付ける。`composer cs` は終了コード 0。`ls src | grep` は何も出さない。出た名前は一覧に無い項目で、[`src-layout`](../../kata/src-layout.md) の問いで置き場所を決め直す。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
 
 **兆候と戻り先**:
 
@@ -602,7 +611,7 @@ ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Types\.php|Resource|Entity|Resu
 | red が `Ray\Di\Exception\Unbound`（具象クラスの束縛が無い） | 手順 7 のやること 4 |
 | 実 DB で日時の形が混ざる（9 章で見つかる） | 手順 7。日時を `DateTimeInterface` で渡す |
 
-**実例**: `src/`、`tests/Fake/`、[7 章](../../examples/apps/todo/tutorial/07-skeleton.md)。やること 1〜6 は、todo の手順 1〜6 の成果物を空のディレクトリに写し、BEAR.Skeleton 1.20.0 で流して、完了条件の red と `composer cs` まで確かめた。todo は Skeleton 1.20 より前に手で組んだので、`composer.json`・`phpcs.xml`・`phpunit.xml.dist` が Skeleton と違う。`src/Bootstrap.php`・`src/Injector.php`・`src/Module/App.php` は同じである。
+**実例**: `src/`、`tests/Fake/`、[7 章](../../examples/apps/todo/tutorial/07-skeleton.md)。命名テスト（やること 6）を除くやること 1〜7 は、todo の手順 1〜6 の成果物を空のディレクトリに写し、BEAR.Skeleton 1.20.0 で流して、完了条件の red と `composer cs` まで確かめた。todo は Skeleton 1.20 より前に手で組んだので、`composer.json`・`phpcs.xml`・`phpunit.xml.dist` が Skeleton と違う。`src/Bootstrap.php`・`src/Injector.php`・`src/Module/App.php` は同じである。
 
 <a id="step-8"></a>
 ## 手順 8 フローごとに row を書く
@@ -984,7 +993,7 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 | `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
 | `composer story:docs` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
-| `ls src/Resource/*/*List.php`（何も出ない） | 一覧のリソースが複数形か（[命名](conventions.md#3-命名)） | ほかの名前（BEAR.Kata では `NamingTest` が見る） |
+| `NamingTest`（手順 7 で写す） | [命名](conventions.md#3-命名)のうち、SQL id とメソッドの対応、読みと書きの形、依存のプロパティ名、一覧のクラス名、スキーマ名。SQL のファイルがあるか | 動詞が ALPS の遷移と合っているか、`kata.md` の表の名前 |
 | 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | `mock-check`（手順 4・5・10） | ALPS にある項目、遷移、入力欄が、すべて画面に出ているか。横にはみ出していないか | 並びと配置の良しあし。隠した項目や、画面によって違う項目が意図どおりか（一覧を読んで決める） |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
