@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.4/phpunit.xsd" bootstrap="vendor/autoload.php" cacheDirectory=".phpunit.cache">
+  <php>
+    <!-- Each rule test builds its own injector over var/fake; the generated AOP classes stay loaded -->
+    <ini name="memory_limit" value="512M"/>
+  </php>
+  <coverage includeUncoveredFiles="false"/>
+  <testsuites>
+    <testsuite name="story">
+      <directory>tests/Story</directory>
+    </testsuite>
+    <testsuite name="rule">
+      <directory>tests/Rule</directory>
+    </testsuite>
+    <testsuite name="architecture">
+      <directory>tests/Architecture</directory>
+    </testsuite>
+    <testsuite name="schema">
+      <directory>tests/Schema</directory>
+    </testsuite>
+    <testsuite name="http">
+      <directory>tests/Http</directory>
+    </testsuite>
+  </testsuites>
+  <source>
+    <include>
+      <directory suffix=".php">src</directory>
+    </include>
+    <exclude>
+      <file>src/Bootstrap.php</file>
+    </exclude>
+  </source>
+</phpunit>

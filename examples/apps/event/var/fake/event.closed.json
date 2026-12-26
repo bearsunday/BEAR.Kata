@@ -1,0 +1,11 @@
+{
+    "eventId": "e0000000-0000-4000-8000-000000000004",
+    "title": "そば打ち体験",
+    "startsAt": "2027-01-23T04:00:00Z",
+    "endsAt": "2027-01-23T06:00:00Z",
+    "place": "中央公民館 調理室",
+    "description": "そば粉から打ちます。",
+    "capacity": 12,
+    "remainingSeats": 3,
+    "availability": "closed"
+}

@@ -33,12 +33,12 @@
 | 日時 | ページは日本の時刻（`datetime-local`）で受け取り、App には RFC 3339 で渡す。保存は UTC。「同じ日」は日本の時刻で比べる。今の時刻は注入した `DateTimeInterface` を使い、テストでは固定した時刻を束縛する。 |
 | 状態 | `status` は `draft`・`published`・`closed`・`cancelled` の enum（`EventStatus`）。始まったかどうかは状態に持たず、`starts_at` と今の時刻で決める。 |
 | 受付の状態 | `availability`（`open`・`full`・`closed`・`started`・`cancelled`）は保存せず、`status`・`starts_at`・`taken`・`capacity`・今の時刻から作る。いくつも当たるときは、中止 > 始まった > 締切 > 満席 > 受付中 の順で 1 つを出す。 |
-| 状態の遷移 | フィールドの直し（`event-edit`）と分け、遷移ごとのリソースにする。SQL の `WHERE` で今の状態を確かめ、更新が 0 行なら読み直す。すでに行き先の状態なら `Location` へ 303（ALPS が idempotent。Kata は 409）、ほかの状態なら 409、無ければ 404。 |
+| 状態の遷移 | フィールドの直し（`event-edit`）と分け、遷移ごとのリソースにする。SQL の `WHERE` で今の状態を確かめ、そのあと読み直す。すでに行き先の状態なら `Location` へ 303（ALPS が idempotent。Kata は 409）、ほかの状態なら 409、無ければ 404。 |
 | 直せる状態 | 下書きと、受付中・締切で始まる前のもの。公開したあと（下書きでないとき）に日時を変える入力は 409。定員を、今の申込の数より少なくする入力は 409 と、今の申込の数。 |
 | 定員と同時の申込 | `events.taken`（受け付けた申込の数）を持つ。申込は `#[Transactional]` の中で、まず `event_take`（`taken < capacity` のときだけ 1 増やす）、1 行増えたときだけ `application_add`。0 行なら読み直して、無ければ 404、受付中でなければ 409 と理由。`CHECK (taken BETWEEN 0 AND capacity)` が最後の守り。 |
-| 同じメールアドレス | 小文字にし、前後の空白を除いてから保存して比べる。先に `application_by_email` で探し、あれば 409。同時に来た 2 件目は、一意の索引 `uq_applications_event_email (event_id, email)` が止め、その例外を 409 に対応づける。 |
-| 申込の応答 | `201` と `Location`（`/application?token=…`）。ページは 303 で `Location` へ移す。ALPS が unsafe なので、繰り返すと 409（もう申し込まれている）。 |
-| 控えのリンク | `token` は、申込の id・`eventId`・期限（イベントの始まる日時）を入れて暗号化した不透明な文字列。鍵は環境から読む。読めない・書き換えた `token` は 404「このリンクは使えません」、期限が過ぎたものは 410「イベントが始まったため、このリンクは使えません」、正しいが申込の行が無いものは 410「この申込は取り消されています」。公開したあとは日時を変えられないので、期限はずれない。 |
+| 同じメールアドレス | 小文字にしてから保存して比べる。前後に空白のある値は、入力の誤りとして 400。先に `application_by_event_email` で探し、あれば 409。同時に来た 2 件目は、一意の索引 `uq_applications_event_email (event_id, email)` が止め、トランザクションが取り消されたあと（`RollbackException`）に読み直して、あれば 409 にする。 |
+| 申込の応答 | `201` と `Location`（`/application?applicationToken=…`）。ページは 303 で `Location` へ移す。ALPS が unsafe なので、繰り返すと 409（もう申し込まれている）。 |
+| 控えのリンク | `applicationToken` は、申込の id・`eventId`・期限（イベントの始まる日時）と、その署名（HMAC-SHA256）をつないだ文字列。暗号化はしない。中の値は、リンクを持つ人が控えの画面で見るものだけで、申込の id は UUID なので、ほかの控えのリンクは作れない。鍵は環境変数 `EVENT_TOKEN_KEY`（32 バイト以上）から、使うたびに読む。鍵が無ければ、申込を書き込む前に 503。読めない・書き換えたもの は 404「このリンクは使えません」、期限が過ぎたものは 410「イベントが始まったため、このリンクは使えません」、正しいが申込の行が無いものは 410「この申込は取り消されています」。公開したあとは日時を変えられないので、期限はずれない。 |
 | 取り消し | `application_delete` と、行が消えたときだけ `event_release`（`taken` を 1 減らす）を、1 つのトランザクションにする。応答は `/event?eventId=` へ 303。行が無いとき（もう取り消した）も同じ 303。名前とメールアドレスは行と一緒に消え、どこにも残らない。 |
 | 捨てる | 消す（状態として残さない）。`event_delete` は `WHERE status = 'draft'` の 1 文で消す。下書きでなければ 409、無ければ 404。あれば `/organizer-events` へ 303（Kata は 204）。下書きには申込が無いので、消える申込は無い。 |
 | 公開・締切・中止の条件 | 公開は下書きで、始まる日時が今より後かつ 1 年先まで。締切は受付中で始まる前。中止は受付中か締切で始まる前。どれも条件を `WHERE` に書く。 |
@@ -49,9 +49,9 @@
 | 申込者の一覧と CSV | 申し込んだ日時（マイクロ秒まで持つ）の古い順、次に申込の id。全員を 1 ページに出す。CSV は同じ SQL を読む。 |
 | CSV | `text/csv; charset=UTF-8` と `Content-Disposition: attachment`。先頭に UTF-8 の BOM、改行は CRLF、すべての項目を `"` で囲む。`=`・`+`・`-`・`@`・タブ・CR で始まる値は、先頭に `'` を足す。JSON Schema は付けない。 |
 | 参加者が下書きを開いたとき | `event` は下書きで 404 と、見つからないときと同じ `message`。主催者は `organizer-event` で開く。 |
-| 主催者だけの操作 | 主催者の遷移のリソースに、ログインの境界を付ける。ログインしていなければ 401。ページはログインへ送る。どの主催者もすべてのイベントを扱えるので、持ち主は比べない。 |
+| 主催者だけの操作 | 主催者の遷移のメソッドに `#[OrganizerOnly]` を付ける。ログインしていなければ、入力を確かめる前に 401。付け忘れは、ALPS の `actor-organizer` と比べるテスト（`OrganizerOnlyTest`）が見つける。ページはログインへ送る。どの主催者もすべてのイベントを扱えるので、持ち主は比べない。 |
 | 入口 | `/` は `/events` へ 303。主催者がログインしたあとは `/organizer-events` へ移す。 |
-| 控えの画面 | 外へのリンクを置かない。`token` が `Referer` で外に漏れないようにする。 |
+| 控えの画面 | 外へのリンクを置かない。`applicationToken` が `Referer` で外に漏れないようにする。 |
 | リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` ですべて宣言し、どれを見せるかは状態でテンプレートが決める（受付中でなければ申込の form を出さない、下書きにだけ公開と捨てるを出す）。 |
 | `#[Embed]` | 使わない。body はリテラルの配列を代入する。 |
 | link rel | ALPS の遷移の id をそのまま使う。 |
@@ -59,17 +59,17 @@
 ## BDR の対応表
 
 - エンティティ: `Event(eventId, title, startsAt, endsAt, place, description, capacity, taken, status)`、`Application(applicationId, eventId, attendeeName, email, appliedAt)`
-- テーブル: `organizers(id, name, email, provider, subject)`、`events(id, title, starts_at, ends_at, place, description, capacity, taken, status, created_at)`（`CHECK (capacity BETWEEN 1 AND 500)`・`CHECK (taken BETWEEN 0 AND capacity)`・`CHECK (ends_at > starts_at)`）、`applications(id, event_id FK, attendee_name, email, applied_at)`（`uq_applications_event_email (event_id, email)`）
+- テーブル: `organizers(id, name, email, provider, subject)`、`events(id, title, starts_at, ends_at, place, description, capacity, taken, status, created_at)`（`CHECK (capacity BETWEEN 1 AND 500)`・`CHECK (taken BETWEEN 0 AND capacity)`・`CHECK (ends_at > starts_at)`）、`applications(id, event_id FK, attendee_name, email, applied_at)`（`uq_applications_event_email (event_id, email)`）、`attempts(id, throttle_key, expires_at)`（回数の制限）
 
 ### 読み取り側（状態 → 読む SQL）
 
 | 状態 | 読む SQL（Query のメソッド → SQL id） | 持つ値 |
 |---|---|---|
-| `EventList` | `EventQueryInterface::upcoming()` → `event_upcoming` | 受付中・締切で始まる前のイベント（近い順）と、それぞれの `availability` |
+| `EventList` | `EventQueryInterface::listUpcoming()` → `event_list_upcoming` | 受付中・締切で始まる前のイベント（近い順）と、それぞれの `availability` |
 | `Event` | `EventQueryInterface::item()` → `event_item` | 下書きでない 1 件の全項目、`remainingSeats`（`capacity - taken`）、`availability` |
-| `Application` | `ApplicationQueryInterface::item()` → `application_item` | 申込の 1 件と、イベントの題名・日時・場所・`availability` |
-| `OrganizerEventList` | `EventQueryInterface::all()` → `event_all`（`#[Pager]`） | すべてのイベント（新しい順）、`applicationCount`（`taken`）、`page` |
-| `OrganizerEvent` | `event_item` | 1 件の全項目と `applicationCount` |
+| `Application` | `ApplicationQueryInterface::item()` → `application_item`、`event_item` | 申込の 1 件と、イベントの題名・日時・場所・`availability` |
+| `OrganizerEventList` | `EventQueryInterface::list()` → `event_list`（`#[Pager]`） | すべてのイベント（新しい順）、`applicationCount`（`taken`）、`page`、`lastPage` |
+| `OrganizerEvent` | `event_item` | 1 件の全項目、`applicationCount`、`started`（始まったかどうか） |
 | `ApplicantList` | `ApplicationQueryInterface::list()` → `application_list` | 申込者（申し込んだ順） |
 | `applicantCsv`（`goApplicantCsv` の応答） | `application_list` | 申込者（申し込んだ順） |
 
@@ -78,9 +78,9 @@
 | 遷移 | Command → SQL id | DB が守ること | 繰り返したとき |
 |---|---|---|---|
 | `doCreateEvent` | `EventCommandInterface::add()` → `event_add` | `status` は `draft`、`taken` は 0 で始まる | 下書きがもう 1 件できる |
-| `doUpdateEvent` | `EventCommandInterface::update()` → `event_update` | `WHERE status IN ('draft', 'published', 'closed') AND starts_at > :now AND taken <= :capacity` | 同じ結果 |
+| `doUpdateEvent` | `EventCommandInterface::update()` → `event_update` | `WHERE status IN ('draft', 'published', 'closed') AND starts_at > :now AND taken <= COALESCE(:capacity, capacity)`、`status = 'draft'` でなければ日時は元と同じ値だけ | 同じ結果 |
 | `doDeleteEvent` | `EventCommandInterface::delete()` → `event_delete` | `WHERE status = 'draft'` | 404 |
-| `doPublishEvent` | `EventCommandInterface::publish()` → `event_publish` | `WHERE status = 'draft' AND starts_at > :now AND starts_at <= :oneYearLater` | 同じ結果 |
+| `doPublishEvent` | `EventCommandInterface::publish()` → `event_publish` | `WHERE status = 'draft' AND starts_at > :now AND starts_at <= :latestStart` | 同じ結果 |
 | `doCloseEvent` | `EventCommandInterface::close()` → `event_close` | `WHERE status = 'published' AND starts_at > :now` | 同じ結果 |
 | `doCancelEvent` | `EventCommandInterface::cancel()` → `event_cancel` | `WHERE status IN ('published', 'closed') AND starts_at > :now` | 同じ結果 |
 | `doApplyEvent` | `EventCommandInterface::take()` → `event_take`、`ApplicationCommandInterface::add()` → `application_add`（同じトランザクション） | `WHERE status = 'published' AND starts_at > :now AND taken < capacity`、`CHECK (taken BETWEEN 0 AND capacity)`、`uq_applications_event_email` | 409（もう申し込まれている） |
@@ -96,7 +96,7 @@
 | CSRF | ページの POST はすべて [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。ログインしない参加者の申込と取り消しも同じ。App のリソースには付けない。ログインとログアウトでトークンを捨てる。 |
 | キャッシュ | 入れない。`event` は、申込のたびに変わる残りの席と、始まる時刻で変わる受付の状態を持つ。次のフェーズで、時刻で変わる値を外した App の `event` を、期限なしの [`cacheable-leaf`](../../../kata/cacheable-leaf.md) と [`cache-purge`](../../../kata/cache-purge.md) で入れる。その前に、purge より前に読んだ GET が purge のあとで保存する競合を、BEAR.QueryRepository で止められるかを調べる。 |
 | 個人の情報 | 名前とメールアドレスを返すリソース（`application`・主催者の 5 つ）に `#[NoHttpCache]` を付ける（[`guarded-resource-no-http-cache`](../../../kata/guarded-resource-no-http-cache.md)）。取り消した申込の名前とメールアドレスは、行と一緒に消す。 |
-| 回数の制限 | `applications` の POST に `#[RateLimiter(limit: 10, interval: '1 hour')]`（[`rate-limit-interceptor`](../../../kata/rate-limit-interceptor.md)）。キーは URI と `REMOTE_ADDR`。`X-Forwarded-For` は信じない。超えると 429。 |
+| 回数の制限 | `applications` の POST に `#[RateLimiter(limit: 10, interval: '1 hour')]`（[`rate-limit-interceptor`](../../../kata/rate-limit-interceptor.md)）。キーは URI と `REMOTE_ADDR` のハッシュで、アドレスそのものは残さない。`X-Forwarded-For` は信じない。数えるのと記録するのは `attempt_add` の 1 文で、期限の過ぎた記録は次の申込のときに消す。409 で断った申込も数える（知っているメールアドレスが申し込んだかを、際限なく試させない）。400 の入力の誤りは数えない（`#[JsonSchema]` を `#[RateLimiter]` より前に置く）。超えると 429。 |
 | 失敗の見せ方 | [`error-status-mapping`](../../../kata/error-status-mapping.md) で、入力の誤り（400）も含めて、理由の 1 文と戻るリンクを出す。参加者にはイベントの一覧へ、主催者には主催者の一覧へ戻す。404・409・410・429 は、アプリの body の `message` をページが出す。 |
 | 時刻 | 保存と API は UTC（API は RFC 3339）。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。 |
 | Markdown | 説明は Markdown のまま保存し、ページで HTML にする（[`markdown-to-html`](../../../kata/markdown-to-html.md)。`html_input: escape`、`allow_unsafe_links: false`）。App の `description` は Markdown のまま返す。 |

@@ -1,0 +1,86 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "OrganizerEvent",
+    "description": "One event as organizers see it.",
+    "type": "object",
+    "required": [
+        "eventId",
+        "title",
+        "startsAt",
+        "endsAt",
+        "place",
+        "description",
+        "capacity",
+        "remainingSeats",
+        "status",
+        "started",
+        "applicationCount"
+    ],
+    "properties": {
+        "eventId": {
+            "type": "string",
+            "description": "Event ID",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "title": {
+            "type": "string",
+            "description": "Event title",
+            "minLength": 1,
+            "maxLength": 60
+        },
+        "startsAt": {
+            "type": "string",
+            "description": "Start of the event",
+            "format": "date-time"
+        },
+        "endsAt": {
+            "type": "string",
+            "description": "End of the event, on the same day in Japan",
+            "format": "date-time"
+        },
+        "place": {
+            "type": "string",
+            "description": "Place",
+            "minLength": 1,
+            "maxLength": 100
+        },
+        "description": {
+            "type": "string",
+            "description": "Description in Markdown",
+            "minLength": 1,
+            "maxLength": 4000
+        },
+        "capacity": {
+            "type": "integer",
+            "description": "Number of seats",
+            "minimum": 1,
+            "maximum": 500
+        },
+        "remainingSeats": {
+            "type": "integer",
+            "description": "Seats left",
+            "minimum": 0,
+            "maximum": 500
+        },
+        "status": {
+            "type": "string",
+            "description": "Event status",
+            "enum": [
+                "draft",
+                "published",
+                "closed",
+                "cancelled"
+            ]
+        },
+        "started": {
+            "type": "boolean",
+            "description": "Whether the event has started"
+        },
+        "applicationCount": {
+            "type": "integer",
+            "description": "Number of applications",
+            "minimum": 0,
+            "maximum": 500
+        }
+    }
+}

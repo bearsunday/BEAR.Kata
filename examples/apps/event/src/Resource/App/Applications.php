@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MyVendor\Event\Resource\App;
+
+use BEAR\ApiDoc\Annotation\Alps;
+use BEAR\Resource\Annotation\JsonSchema;
+use BEAR\Resource\Code;
+use BEAR\Resource\ResourceObject;
+use DateTimeInterface;
+use Koriym\HttpConstants\ResponseHeader;
+use MyVendor\Event\Attribute\RateLimiter;
+use MyVendor\Event\Entity\Event as EventEntity;
+use MyVendor\Event\Entity\EventStatus;
+use MyVendor\Event\Query\ApplicationQueryInterface;
+use MyVendor\Event\Query\EventQueryInterface;
+use MyVendor\Event\Service\ApplicationTokenInterface;
+use MyVendor\Event\Service\AppResponseInterface;
+use MyVendor\Event\Service\IdGeneratorInterface;
+use MyVendor\Event\Service\SeatKeeperInterface;
+use Ray\AuraSqlModule\Exception\RollbackException;
+
+use function strtolower;
+
+class Applications extends ResourceObject
+{
+    private const string ALREADY_APPLIED = 'このメールアドレスでは、もう申し込まれています。申込の控えから確かめてください';
+
+    public function __construct(
+        private readonly EventQueryInterface $event,
+        private readonly ApplicationQueryInterface $application,
+        private readonly SeatKeeperInterface $seats,
+        private readonly ApplicationTokenInterface $token,
+        private readonly IdGeneratorInterface $idGenerator,
+        private readonly DateTimeInterface $now,
+        private readonly AppResponseInterface $response,
+    ) {
+    }
+
+    /**
+     * Location is the link to the application. It is shown only here: the app sends no mail.
+     *
+     * Attributes run in this order: an application with a wrong input is refused before it is counted.
+     */
+    #[Alps('doApplyEvent')]
+    #[JsonSchema(schema: 'applicationRef.json', params: 'application_create.json')]
+    #[RateLimiter(limit: 10, interval: '1 hour')]
+    public function onPost(string $eventId, string $attendeeName, string $email): static
+    {
+        $event = $this->published($eventId);
+        if ($event === null) {
+            return $this->response->eventNotFound($this);
+        }
+
+        $email = strtolower($email);
+        if ($this->application->byEventEmail($eventId, $email) !== null) {
+            return $this->response->conflict($this, self::ALREADY_APPLIED);
+        }
+
+        $applicationId = $this->idGenerator->next();
+        try {
+            $seated = $this->seats->apply($applicationId, $eventId, $attendeeName, $email);
+        } catch (RollbackException $e) {
+            // The same email got in between the check above and the insert: the unique index refused this one.
+            return $this->application->byEventEmail($eventId, $email) === null
+                ? throw $e
+                : $this->response->conflict($this, self::ALREADY_APPLIED);
+        }
+
+        if (! $seated) {
+            return $this->notSeated($eventId);
+        }
+
+        $applicationToken = $this->token->issue($applicationId, $eventId, $event->startsAt);
+        $this->code = Code::CREATED;
+        $this->headers[ResponseHeader::LOCATION] = '/application?applicationToken=' . $applicationToken;
+        $this->body = ['applicationToken' => $applicationToken];
+
+        return $this;
+    }
+
+    private function published(string $eventId): EventEntity|null
+    {
+        $event = $this->event->item($eventId);
+
+        return $event === null || $event->status === EventStatus::Draft ? null : $event;
+    }
+
+    /** Read again: the reason is the event as it is now, not as it was before the seat was refused. */
+    private function notSeated(string $eventId): static
+    {
+        $event = $this->published($eventId);
+
+        return $event === null
+            ? $this->response->eventNotFound($this)
+            : $this->response->notAccepting($this, $event->availability($this->now));
+    }
+}

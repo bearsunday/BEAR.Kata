@@ -1,0 +1,8 @@
+resource_request get 'app://self/application?applicationToken=%5BFILTERED%5D' [not replayable]
+├── uri: app://self/application
+├── method: GET
+├── params.applicationToken: [FILTERED]
+├── replayable: false
+└── close resource_response
+    ├── code: 410
+    └── durationMs: [volatile]

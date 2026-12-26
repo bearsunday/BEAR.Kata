@@ -1,0 +1,13 @@
+{
+    "eventId": "e0000000-0000-4000-8000-000000000006",
+    "title": "落語を楽しむ夕べ",
+    "startsAt": "2027-01-30T09:00:00Z",
+    "endsAt": "2027-01-30T11:00:00Z",
+    "place": "駅前会館 ホール",
+    "description": "出演者の都合で中止しました。",
+    "capacity": 100,
+    "remainingSeats": 95,
+    "status": "cancelled",
+    "started": false,
+    "applicationCount": 5
+}
