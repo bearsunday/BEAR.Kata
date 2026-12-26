@@ -1,0 +1,146 @@
+{
+    "page": 1,
+    "lastPage": 2,
+    "events": [
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000011",
+            "title": "1 年より先の集い",
+            "startsAt": "2027-12-26T01:15:00Z",
+            "status": "draft",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000010",
+            "title": "ちょうど 1 年先の集い",
+            "startsAt": "2027-12-26T01:00:00Z",
+            "status": "draft",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000012",
+            "title": "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長",
+            "startsAt": "2027-04-03T01:00:00Z",
+            "status": "draft",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000008",
+            "title": "春の花の寄せ植え",
+            "startsAt": "2027-03-06T01:00:00Z",
+            "status": "draft",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000005",
+            "title": "スマートフォン相談会",
+            "startsAt": "2027-02-06T01:00:00Z",
+            "status": "published",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000006",
+            "title": "落語を楽しむ夕べ",
+            "startsAt": "2027-01-30T09:00:00Z",
+            "status": "cancelled",
+            "applicationCount": 5
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000004",
+            "title": "そば打ち体験",
+            "startsAt": "2027-01-23T04:00:00Z",
+            "status": "closed",
+            "applicationCount": 9
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000001",
+            "title": "はじめての味噌づくり",
+            "startsAt": "2027-01-16T01:00:00Z",
+            "status": "published",
+            "applicationCount": 12
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000003",
+            "title": "親子で作る凧あげ大会",
+            "startsAt": "2027-01-11T00:30:00Z",
+            "status": "published",
+            "applicationCount": 7
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000002",
+            "title": "冬の星を見る会",
+            "startsAt": "2027-01-09T09:30:00Z",
+            "status": "published",
+            "applicationCount": 3
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000007",
+            "title": "年末の餅つき",
+            "startsAt": "2026-12-26T00:00:00Z",
+            "status": "published",
+            "applicationCount": 6
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000009",
+            "title": "去年の忘れ物の下書き",
+            "startsAt": "2026-12-20T01:00:00Z",
+            "status": "draft",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000013",
+            "title": "手話の入門講座",
+            "startsAt": "2026-12-19T05:00:00Z",
+            "status": "published",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000014",
+            "title": "朝のラジオ体操",
+            "startsAt": "2026-12-12T05:00:00Z",
+            "status": "published",
+            "applicationCount": 1
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000015",
+            "title": "本の交換会",
+            "startsAt": "2026-12-05T05:00:00Z",
+            "status": "published",
+            "applicationCount": 2
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000016",
+            "title": "防災の勉強会",
+            "startsAt": "2026-11-28T05:00:00Z",
+            "status": "closed",
+            "applicationCount": 3
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000017",
+            "title": "編み物の会",
+            "startsAt": "2026-11-21T05:00:00Z",
+            "status": "published",
+            "applicationCount": 4
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000018",
+            "title": "将棋の集い",
+            "startsAt": "2026-11-14T05:00:00Z",
+            "status": "published",
+            "applicationCount": 0
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000019",
+            "title": "地域の歴史を歩く",
+            "startsAt": "2026-11-07T05:00:00Z",
+            "status": "published",
+            "applicationCount": 1
+        },
+        {
+            "eventId": "e0000000-0000-4000-8000-000000000020",
+            "title": "映画の上映会",
+            "startsAt": "2026-10-31T05:00:00Z",
+            "status": "closed",
+            "applicationCount": 2
+        }
+    ]
+}

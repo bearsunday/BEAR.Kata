@@ -1,0 +1,25 @@
+link_request get 'app://self/event#link=self:doApplyEvent'
+├── uri: app://self/event
+├── method: GET
+├── links[0]: self:doApplyEvent
+├── resource_request get 'app://self/event?eventId=e0000000-0000-4000-8000-000000000001'
+│   ├── uri: app://self/event
+│   ├── method: GET
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000001
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request post 'app://self/applications?eventId=e0000000-0000-4000-8000-000000000001&attendeeName=%E8%8A%B1%E5%AD%90&email=HANAKO%40example.com'
+│   ├── uri: app://self/applications
+│   ├── method: POST
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000001
+│   ├── params.attendeeName: 花子
+│   ├── params.email: HANAKO@example.com
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 409
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 409
+    └── durationMs: [volatile]

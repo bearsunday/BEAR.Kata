@@ -1,0 +1,25 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ApplicationCreate",
+    "description": "An application for one seat.",
+    "type": "object",
+    "required": [
+        "attendeeName",
+        "email"
+    ],
+    "properties": {
+        "attendeeName": {
+            "type": "string",
+            "description": "Attendee name",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "\\S"
+        },
+        "email": {
+            "type": "string",
+            "description": "Email address",
+            "format": "email",
+            "maxLength": 254
+        }
+    }
+}
