@@ -20,8 +20,9 @@ const TODAY = '2026-12-26';
 $conn = require dirname(__DIR__) . '/migrations-db.php';
 assert($conn instanceof Connection);
 
+$japan = new DateTimeZone('Asia/Tokyo');
 $days = in_array('--from-today', $argv, true)
-    ? (int) (new DateTimeImmutable(TODAY))->diff(new DateTimeImmutable('today', new DateTimeZone('Asia/Tokyo')))->format('%r%a')
+    ? (int) (new DateTimeImmutable(TODAY, $japan))->diff(new DateTimeImmutable('today', $japan))->format('%r%a')
     : 0;
 $counts = [];
 $conn->beginTransaction();

@@ -69,6 +69,7 @@ final class Version20261226000001 extends AbstractMigration
             )
             SQL);
         $this->addSql('CREATE INDEX idx_attempts_key ON attempts (throttle_key, expires_at)');
+        $this->addSql('CREATE INDEX idx_attempts_expires ON attempts (expires_at)');
     }
 
     #[Override]
