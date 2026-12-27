@@ -16,6 +16,12 @@ final readonly class AppResponse implements AppResponseInterface
     private const int GONE = 410;
 
     #[Override]
+    public function badRequest(ResourceObject $ro, string $message): ResourceObject
+    {
+        return $this->refuse($ro, Code::BAD_REQUEST, $message);
+    }
+
+    #[Override]
     public function eventNotFound(ResourceObject $ro): ResourceObject
     {
         return $this->refuse($ro, Code::NOT_FOUND, 'そのイベントは見つかりません');
@@ -25,6 +31,12 @@ final readonly class AppResponse implements AppResponseInterface
     public function notAccepting(ResourceObject $ro, Availability $availability): ResourceObject
     {
         return $this->refuse($ro, self::CONFLICT, "このイベントは申込を受け付けていません（{$availability->inWords()}）");
+    }
+
+    #[Override]
+    public function wrongState(ResourceObject $ro, string $reason): ResourceObject
+    {
+        return $this->refuse($ro, self::CONFLICT, "このイベントは、今の状態ではできません（{$reason}）");
     }
 
     #[Override]

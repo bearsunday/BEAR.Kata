@@ -9,6 +9,7 @@ use MyVendor\Event\Fake\FixedModule;
 use MyVendor\Event\Service\SignedApplicationToken;
 
 use function http_build_query;
+use function str_starts_with;
 
 /**
  * Ids are those of var/fake, at the time FixedModule::NOW.
@@ -21,12 +22,121 @@ final class Stories
     private const string STARS_FULL = 'e0000000-0000-4000-8000-000000000002';
     private const string KITE_ONE_LEFT = 'e0000000-0000-4000-8000-000000000003';
     private const string SOBA_CLOSED = 'e0000000-0000-4000-8000-000000000004';
+    private const string PHONE_NOBODY = 'e0000000-0000-4000-8000-000000000005';
     private const string RAKUGO_CANCELLED = 'e0000000-0000-4000-8000-000000000006';
     private const string MOCHI_STARTED = 'e0000000-0000-4000-8000-000000000007';
     private const string FLOWER_DRAFT = 'e0000000-0000-4000-8000-000000000008';
+    private const string PAST_DRAFT = 'e0000000-0000-4000-8000-000000000009';
+
+    /** Titles that begin with 主催者 are an organizer's; the others are of an attendee, who never signs in. */
+    public static function isOrganizer(string $title): bool
+    {
+        return str_starts_with($title, '主催者');
+    }
 
     /** @return array<string, Story> */
     public static function followable(): array
+    {
+        return self::attendee() + self::organizer();
+    }
+
+    /**
+     * What the pages offer no button or link for.
+     *
+     * @return array<string, Story>
+     */
+    public static function apiOnly(): array
+    {
+        $apply = '#link=self:doApplyEvent?' . http_build_query(['attendeeName' => '新井みどり', 'email' => 'midori@example.com']);
+        $notAccepting = 'このイベントは申込を受け付けていません';
+        $notNow = 'このイベントは、今の状態ではできません';
+
+        return [
+            '参加者は満席のイベントに申し込めない' => [
+                'uri' => self::event(self::STARS_FULL) . $apply,
+                'code' => 409,
+                'path' => '/applications',
+                'body' => ['message' => $notAccepting . '（満席）'],
+                'description' => '残りの席が無いイベントへの申込は、満席という理由で断られる。',
+                'flow' => 'flow-attendee-apply',
+            ],
+            '参加者は締め切ったイベントに申し込めない' => [
+                'uri' => self::event(self::SOBA_CLOSED) . $apply,
+                'code' => 409,
+                'path' => '/applications',
+                'body' => ['message' => $notAccepting . '（締切）'],
+                'description' => '席が残っていても、締め切ったイベントへの申込は断られる。',
+                'flow' => 'flow-attendee-apply',
+            ],
+            '参加者は始まったイベントに申し込めない' => [
+                'uri' => self::event(self::MOCHI_STARTED) . $apply,
+                'code' => 409,
+                'path' => '/applications',
+                'body' => ['message' => $notAccepting . '（始まった）'],
+                'description' => '締め切らなくても、始まったイベントへの申込は断られる。',
+                'flow' => 'flow-attendee-apply',
+            ],
+            '参加者は中止したイベントに申し込めない' => [
+                'uri' => self::event(self::RAKUGO_CANCELLED) . $apply,
+                'code' => 409,
+                'path' => '/applications',
+                'body' => ['message' => $notAccepting . '（中止）'],
+                'description' => '中止したイベントへの申込は断られる。',
+                'flow' => 'flow-attendee-apply',
+            ],
+            '主催者は中止したイベントを直せない' => [
+                'uri' => self::organizerEvent(self::RAKUGO_CANCELLED) . '#link=self:doUpdateEvent?' . http_build_query(['title' => '落語の会']),
+                'code' => 409,
+                'path' => '/event-edit',
+                'body' => ['message' => $notNow . '（中止したので直せません）'],
+                'description' => '中止したイベントは直せず、理由が出る。',
+                'flow' => 'flow-organizer-fix-event',
+            ],
+            '主催者は公開したイベントを捨てられない' => [
+                'uri' => self::organizerEvent(self::MISO) . '#link=self:doDeleteEvent',
+                'code' => 409,
+                'path' => '/event-discard',
+                'body' => ['message' => $notNow . '（公開したので捨てられません）'],
+                'description' => '捨てられるのは下書きだけ。公開したイベントは中止する。',
+                'flow' => 'flow-organizer-discard-draft',
+            ],
+            '主催者は始まる日時が過ぎた下書きを公開できない' => [
+                'uri' => self::organizerEvent(self::PAST_DRAFT) . '#link=self:doPublishEvent',
+                'code' => 409,
+                'path' => '/event-publish',
+                'body' => ['message' => $notNow . '（始まる日時を過ぎたので公開できません）'],
+                'description' => '始まる日時が過ぎた下書きは公開できない。',
+                'flow' => 'flow-organizer-publish-event',
+            ],
+            '主催者が公開したイベントにもう一度公開しても変わらない' => [
+                'uri' => self::organizerEvent(self::MISO) . '#link=self:doPublishEvent',
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['status' => 'published', 'applicationCount' => 12],
+                'description' => '公開済みのイベントに公開を繰り返しても、結果は同じ。',
+                'flow' => 'flow-organizer-publish-event',
+            ],
+            '主催者は中止したイベントを締め切れない' => [
+                'uri' => self::organizerEvent(self::RAKUGO_CANCELLED) . '#link=self:doCloseEvent',
+                'code' => 409,
+                'path' => '/event-close',
+                'body' => ['message' => $notNow . '（中止したので締め切れません）'],
+                'description' => '締め切れるのは受付中のイベントだけ。',
+                'flow' => 'flow-organizer-close-applications',
+            ],
+            '主催者は始まったイベントを中止できない' => [
+                'uri' => self::organizerEvent(self::MOCHI_STARTED) . '#link=self:doCancelEvent',
+                'code' => 409,
+                'path' => '/event-cancel',
+                'body' => ['message' => $notNow . '（始まる日時を過ぎたので中止できません）'],
+                'description' => '中止できるのは、始まる前まで。',
+                'flow' => 'flow-organizer-cancel-event',
+            ],
+        ];
+    }
+
+    /** @return array<string, Story> */
+    private static function attendee(): array
     {
         $applied = 'a0000000-0000-4000-8000-000000000001';
         $kiteApplied = 'a0000000-0000-4000-8000-000000000016';
@@ -172,48 +282,160 @@ final class Stories
         ];
     }
 
-    /**
-     * What the pages offer no button or link for.
-     *
-     * @return array<string, Story>
-     */
-    public static function apiOnly(): array
+    /** @return array<string, Story> */
+    private static function organizer(): array
     {
-        $apply = '#link=self:doApplyEvent?' . http_build_query(['attendeeName' => '新井みどり', 'email' => 'midori@example.com']);
-        $notAccepting = 'このイベントは申込を受け付けていません';
+        $draft = [
+            'title' => 'こいのぼりを作ろう',
+            'startsAt' => '2027-04-24T10:00:00+09:00',
+            'endsAt' => '2027-04-24T12:00:00+09:00',
+            'place' => '中央公民館 会議室',
+            'capacity' => 16,
+            'description' => '布の**こいのぼり**を作ります。',
+        ];
 
         return [
-            '参加者は満席のイベントに申し込めない' => [
-                'uri' => self::event(self::STARS_FULL) . $apply,
-                'code' => 409,
-                'path' => '/applications',
-                'body' => ['message' => $notAccepting . '（満席）'],
-                'description' => '残りの席が無いイベントへの申込は、満席という理由で断られる。',
-                'flow' => 'flow-attendee-apply',
+            '主催者がイベントを下書きする' => [
+                'uri' => 'app://self/organizer-events#link=self:doCreateEvent?' . http_build_query($draft),
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => [
+                    'title' => 'こいのぼりを作ろう',
+                    'startsAt' => '2027-04-24T01:00:00Z',
+                    'endsAt' => '2027-04-24T03:00:00Z',
+                    'capacity' => 16,
+                    'status' => 'draft',
+                    'applicationCount' => 0,
+                ],
+                'description' => '6 項目を書いて書き留めると、下書きができる。参加者にはまだ見えない。',
+                'flow' => 'flow-organizer-draft-event',
             ],
-            '参加者は締め切ったイベントに申し込めない' => [
-                'uri' => self::event(self::SOBA_CLOSED) . $apply,
-                'code' => 409,
-                'path' => '/applications',
-                'body' => ['message' => $notAccepting . '（締切）'],
-                'description' => '席が残っていても、締め切ったイベントへの申込は断られる。',
-                'flow' => 'flow-attendee-apply',
+            '主催者が下書きの日時を直す' => [
+                'uri' => self::organizerEvent(self::FLOWER_DRAFT) . '#link=self:doUpdateEvent?'
+                    . http_build_query(['startsAt' => '2027-03-13T10:00:00+09:00', 'endsAt' => '2027-03-13T12:15:00+09:00']),
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['title' => '春の花の寄せ植え', 'startsAt' => '2027-03-13T01:00:00Z', 'endsAt' => '2027-03-13T03:15:00Z'],
+                'description' => '下書きのうちは日時も直せる。直さなかった項目は元のまま残る。',
+                'flow' => 'flow-organizer-fix-event',
             ],
-            '参加者は始まったイベントに申し込めない' => [
-                'uri' => self::event(self::MOCHI_STARTED) . $apply,
-                'code' => 409,
-                'path' => '/applications',
-                'body' => ['message' => $notAccepting . '（始まった）'],
-                'description' => '締め切らなくても、始まったイベントへの申込は断られる。',
-                'flow' => 'flow-attendee-apply',
+            '主催者が公開したイベントの場所を直す' => [
+                'uri' => self::organizerEvent(self::MISO) . '#link=self:doUpdateEvent?' . http_build_query(['place' => '中央公民館 大ホール']),
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['title' => 'はじめての味噌づくり', 'place' => '中央公民館 大ホール', 'status' => 'published', 'capacity' => 20],
+                'description' => '公開したあとも、日時のほかは直せる。',
+                'flow' => 'flow-organizer-fix-event',
             ],
-            '参加者は中止したイベントに申し込めない' => [
-                'uri' => self::event(self::RAKUGO_CANCELLED) . $apply,
+            '主催者は公開したイベントの日時を変えられない' => [
+                'uri' => self::organizerEvent(self::MISO) . '#link=self:doUpdateEvent?'
+                    . http_build_query(['startsAt' => '2027-01-17T10:00:00+09:00', 'endsAt' => '2027-01-17T12:00:00+09:00']),
                 'code' => 409,
-                'path' => '/applications',
-                'body' => ['message' => $notAccepting . '（中止）'],
-                'description' => '中止したイベントへの申込は断られる。',
-                'flow' => 'flow-attendee-apply',
+                'path' => '/event-edit',
+                'body' => ['message' => 'このイベントは、今の状態ではできません（公開したので日時は変えられません）'],
+                'description' => '公開したあとは日時を変えられない。変えたいときは、中止して新しく作る。',
+                'flow' => 'flow-organizer-fix-event',
+            ],
+            '主催者は定員を申込の数より少なくできない' => [
+                'uri' => self::organizerEvent(self::MISO) . '#link=self:doUpdateEvent?capacity=11',
+                'code' => 409,
+                'path' => '/event-edit',
+                'body' => ['message' => '定員を、今の申込の数より少なくできません（今の申込は 12 件）'],
+                'description' => '定員を減らしすぎると断られ、今の申込の数が出る。',
+                'flow' => 'flow-organizer-fix-event',
+            ],
+            '主催者が要らない下書きを捨てる' => [
+                'uri' => self::organizerEvent(self::FLOWER_DRAFT) . '#link=self:doDeleteEvent',
+                'code' => 200,
+                'path' => '/organizer-events',
+                'body' => ['page' => 1, 'events.3.title' => 'スマートフォン相談会'],
+                'description' => '下書きを捨てて、一覧に戻る。捨てた下書きは一覧に出ない。',
+                'flow' => 'flow-organizer-discard-draft',
+            ],
+            '主催者がイベントを公開する' => [
+                'uri' => self::organizerEvent(self::FLOWER_DRAFT) . '#link=self:doPublishEvent',
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['title' => '春の花の寄せ植え', 'status' => 'published'],
+                'description' => '下書きを公開すると、受付が始まる。',
+                'flow' => 'flow-organizer-publish-event',
+            ],
+            '主催者が申込を締め切る' => [
+                'uri' => self::organizerEvent(self::MISO) . '#link=self:doCloseEvent',
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['status' => 'closed', 'applicationCount' => 12, 'remainingSeats' => 8],
+                'description' => '席が残っていても、準備のために締め切れる。',
+                'flow' => 'flow-organizer-close-applications',
+            ],
+            '主催者がイベントを中止する' => [
+                'uri' => self::organizerEvent(self::SOBA_CLOSED) . '#link=self:doCancelEvent',
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['status' => 'cancelled', 'applicationCount' => 9],
+                'description' => '締め切ったイベントも中止できる。申込はそのまま残る。',
+                'flow' => 'flow-organizer-cancel-event',
+            ],
+            '主催者がすべてのイベントを新しい順に見る' => [
+                'uri' => 'app://self/organizer-events',
+                'code' => 200,
+                'path' => '/organizer-events',
+                'body' => [
+                    'page' => 1,
+                    'lastPage' => 2,
+                    'events.0.title' => '1 年より先の集い',
+                    'events.0.status' => 'draft',
+                    'events.4.title' => 'スマートフォン相談会',
+                    'events.5.status' => 'cancelled',
+                    'events.5.applicationCount' => 5,
+                ],
+                'description' => 'どの状態のイベントも、始まる日時の新しい順に、状態と申込の数と一緒に出る。',
+                'flow' => 'flow-organizer-track-events',
+            ],
+            '主催者が一覧の次のページを見る' => [
+                'uri' => 'app://self/organizer-events#link=self:goOrganizerEventList?page=2',
+                'code' => 200,
+                'path' => '/organizer-events',
+                'body' => ['page' => 2, 'lastPage' => 2],
+                'description' => '20 件を超えた残りは、次のページに出る。',
+                'flow' => 'flow-organizer-track-events',
+            ],
+            '主催者が申し込んだ人を確かめる' => [
+                'uri' => self::organizerEvent(self::SOBA_CLOSED) . '#link=self:goApplicantList',
+                'code' => 200,
+                'path' => '/applicants',
+                'body' => [
+                    'title' => 'そば打ち体験',
+                    'applicants.0.attendeeName' => '山田花子',
+                    'applicants.0.email' => 'hanako@example.com',
+                    'applicants.8.email' => 'ann@example.com',
+                ],
+                'description' => '名前・メールアドレス・申し込んだ日時が、申し込んだ順に出る。',
+                'flow' => 'flow-organizer-check-applicants',
+            ],
+            '主催者がまだ申込の無いイベントの申込者を見る' => [
+                'uri' => self::organizerEvent(self::PHONE_NOBODY) . '#link=self:goApplicantList',
+                'code' => 200,
+                'path' => '/applicants',
+                'body' => ['title' => 'スマートフォン相談会', 'applicants' => []],
+                'description' => '申込が無いときは、空の一覧が出る。',
+                'flow' => 'flow-organizer-check-applicants',
+            ],
+            '主催者が申込者の一覧からイベントに戻る' => [
+                'uri' => 'app://self/applicants?eventId=' . self::SOBA_CLOSED . '#link=self:goOrganizerEvent',
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['title' => 'そば打ち体験'],
+                'description' => '申し込んだ人を確かめたあと、イベントに戻る。',
+                'flow' => 'flow-organizer-check-applicants',
+            ],
+            '主催者が申し込んだ人の一覧をファイルで受け取る' => [
+                'uri' => 'app://self/applicants?eventId=' . self::SOBA_CLOSED . '#link=self:goApplicantCsv',
+                'code' => 200,
+                'path' => '/applicants-csv',
+                'body' => [],
+                'description' => '画面の一覧と同じ人が同じ順に入った CSV を受け取る。',
+                'flow' => 'flow-organizer-export-applicants',
             ],
         ];
     }
@@ -221,6 +443,11 @@ final class Stories
     private static function event(string $eventId): string
     {
         return 'app://self/event?eventId=' . $eventId;
+    }
+
+    private static function organizerEvent(string $eventId): string
+    {
+        return 'app://self/organizer-event?eventId=' . $eventId;
     }
 
     /** The link the attendee has kept */

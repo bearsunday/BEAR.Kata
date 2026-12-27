@@ -17,6 +17,15 @@ interface AppResponseInterface
      *
      * @template T of ResourceObject
      */
+    public function badRequest(ResourceObject $ro, string $message): ResourceObject;
+
+    /**
+     * @param T $ro
+     *
+     * @return T
+     *
+     * @template T of ResourceObject
+     */
     public function eventNotFound(ResourceObject $ro): ResourceObject;
 
     /**
@@ -27,6 +36,16 @@ interface AppResponseInterface
      * @template T of ResourceObject
      */
     public function notAccepting(ResourceObject $ro, Availability $availability): ResourceObject;
+
+    /**
+     * @param T      $ro
+     * @param string $reason Such as 中止したので直せません
+     *
+     * @return T
+     *
+     * @template T of ResourceObject
+     */
+    public function wrongState(ResourceObject $ro, string $reason): ResourceObject;
 
     /**
      * @param T $ro

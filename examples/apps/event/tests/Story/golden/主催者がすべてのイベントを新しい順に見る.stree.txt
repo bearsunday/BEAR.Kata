@@ -1,0 +1,7 @@
+resource_request get 'app://self/organizer-events'
+├── uri: app://self/organizer-events
+├── method: GET
+├── replayable: true
+└── close resource_response
+    ├── code: 200
+    └── durationMs: [volatile]

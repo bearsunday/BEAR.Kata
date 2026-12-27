@@ -1,0 +1,23 @@
+link_request get 'app://self/organizer-event#link=self:doDeleteEvent'
+├── uri: app://self/organizer-event
+├── method: GET
+├── links[0]: self:doDeleteEvent
+├── resource_request get 'app://self/organizer-event?eventId=e0000000-0000-4000-8000-000000000001'
+│   ├── uri: app://self/organizer-event
+│   ├── method: GET
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000001
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request delete 'app://self/event-discard?eventId=e0000000-0000-4000-8000-000000000001'
+│   ├── uri: app://self/event-discard
+│   ├── method: DELETE
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000001
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 409
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 409
+    └── durationMs: [volatile]

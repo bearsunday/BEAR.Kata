@@ -14,10 +14,12 @@ use Ray\Di\NullModule;
 /** Follows every story on var/fake in memory. */
 final class ResourceStoryTest extends AbstractStoryTest
 {
+    private bool $isOrganizer = false;
+
     #[Override]
     protected function newResource(): ResourceInterface
     {
-        return StoryResource::create('MyVendor\Event', 'fake-hal-api-app', [], new NullModule());
+        return StoryResource::create('MyVendor\Event', 'fake-hal-api-app', [], $this->isOrganizer ? new ActorModule() : new NullModule());
     }
 
     /** @param array<string, mixed> $body */
@@ -25,6 +27,8 @@ final class ResourceStoryTest extends AbstractStoryTest
     #[DataProviderExternal(Stories::class, 'apiOnly')]
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
+        $this->isOrganizer = Stories::isOrganizer((string) $this->dataName());
+        $this->resetResource();
         $this->assertStory($uri, $code, $path, $body);
     }
 }

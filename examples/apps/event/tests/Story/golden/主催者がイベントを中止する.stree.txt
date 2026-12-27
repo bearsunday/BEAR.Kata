@@ -1,0 +1,31 @@
+link_request get 'app://self/organizer-event#link=self:doCancelEvent'
+├── uri: app://self/organizer-event
+├── method: GET
+├── links[0]: self:doCancelEvent
+├── resource_request get 'app://self/organizer-event?eventId=e0000000-0000-4000-8000-000000000004'
+│   ├── uri: app://self/organizer-event
+│   ├── method: GET
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000004
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request put 'app://self/event-cancel?eventId=e0000000-0000-4000-8000-000000000004'
+│   ├── uri: app://self/event-cancel
+│   ├── method: PUT
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000004
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 303
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/organizer-event?eventId=e0000000-0000-4000-8000-000000000004'
+│   ├── uri: app://self/organizer-event
+│   ├── method: GET
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000004
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]
