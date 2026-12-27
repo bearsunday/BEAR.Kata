@@ -57,6 +57,11 @@
       "EVENT_DB_DSN=sqlite:var/db/test.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
       "EVENT_DB_DSN=sqlite:var/db/test.sqlite3 php bin/seed.php"
     ],
+    "mysql:test": [
+      "EVENT_DB_DSN=$EVENT_TEST_DSN ./vendor/bin/doctrine-migrations migrate first --no-interaction",
+      "EVENT_DB_DSN=$EVENT_TEST_DSN ./vendor/bin/doctrine-migrations migrate --no-interaction",
+      "EVENT_DB_DSN=$EVENT_TEST_DSN php bin/seed.php"
+    ],
     "doc": [
       "./vendor/bin/apidoc",
       "asd --label title -o docs/alps.html alps.json"

@@ -13,8 +13,8 @@ use MyVendor\Event\Query\EventCommandInterface;
 use MyVendor\Event\Query\EventQueryInterface;
 use MyVendor\Event\Story\PersistedModule;
 use MyVendor\Event\Story\SignedInModule;
+use MyVendor\Event\Story\TestDb;
 use Override;
-use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Ray\Di\AbstractModule;
 use Ray\Di\InjectorInterface;
@@ -156,14 +156,14 @@ final class OrganizerRulesTest extends RuleTestCase
     /** Another organizer moves the start between the reading and the writing. */
     public function testNewEndIsNotWrittenAgainstAStartThatHasMoved(): void
     {
-        $stored = $this->injector(new PersistedModule($this->db))->getInstance(EventQueryInterface::class);
+        $stored = $this->injector(new PersistedModule($this->dsn))->getInstance(EventQueryInterface::class);
         $event = $this->createStub(EventQueryInterface::class);
         $moved = false;
         $event->method('item')->willReturnCallback(function (string $eventId) use ($stored, &$moved): Event|null {
             $read = $stored->item($eventId);
             if (! $moved) {
                 $moved = true;
-                (new PDO('sqlite:' . $this->db))->exec("UPDATE events SET starts_at = '2027-03-06 01:30:00' WHERE id = '" . self::DRAFT . "'");
+                (new TestDb())->connect($this->dsn)->exec("UPDATE events SET starts_at = '2027-03-06 01:30:00' WHERE id = '" . self::DRAFT . "'");
             }
 
             return $read;
@@ -333,7 +333,7 @@ final class OrganizerRulesTest extends RuleTestCase
     /** @param class-string $interface */
     private function resourceWith(string $interface, object $instance): ResourceInterface
     {
-        $module = new PersistedModule($this->db);
+        $module = new PersistedModule($this->dsn);
         $module->override(new class ($interface, $instance) extends AbstractModule {
             /** @param class-string $interface */
             public function __construct(private readonly string $interface, private readonly object $instance)

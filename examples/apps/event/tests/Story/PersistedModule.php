@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MyVendor\Event\Story;
 
-use Aura\Sql\ExtendedPdo;
 use Aura\Sql\ExtendedPdoInterface;
 use MyVendor\Event\Fake\FixedModule;
 use Override;
@@ -14,7 +13,7 @@ use Ray\Di\AbstractModule;
 final class PersistedModule extends AbstractModule
 {
     public function __construct(
-        private readonly string $db,
+        private readonly string $dsn,
         private readonly string $now = FixedModule::NOW,
     ) {
         parent::__construct();
@@ -24,6 +23,6 @@ final class PersistedModule extends AbstractModule
     protected function configure(): void
     {
         $this->install(new FixedModule($this->now));
-        $this->bind(ExtendedPdoInterface::class)->toInstance(new ExtendedPdo('sqlite:' . $this->db));
+        $this->bind(ExtendedPdoInterface::class)->toInstance((new TestDb())->connect($this->dsn));
     }
 }
