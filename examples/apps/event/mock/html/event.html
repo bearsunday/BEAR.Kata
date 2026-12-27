@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>はじめての味噌づくり - イベント</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="eventlist.html">イベント</a>
+  </header>
+  <main>
+    <section class="Event">
+      <span class="eventId" hidden>e0000000-0000-4000-8000-000000000001</span>
+      <h1 class="title">はじめての味噌づくり</h1>
+      <p><span class="availability">受付中</span></p>
+      <dl>
+        <dt>日時</dt>
+        <dd><time class="startsAt" datetime="2027-01-16T01:00:00Z">2027年1月16日（土）10:00</time> 〜 <time class="endsAt" datetime="2027-01-16T03:30:00Z">12:30</time></dd>
+        <dt>場所</dt>
+        <dd class="place">中央公民館 調理室</dd>
+        <dt>残りの席</dt>
+        <dd><span class="remainingSeats">8</span> 席（定員 <span class="capacity">20</span> 人）</dd>
+      </dl>
+      <div class="description">
+          <h2>内容</h2>
+          <p>大豆と麹で、2 kg の味噌を仕込みます。はじめての方も参加できます。</p>
+          <ul><li>持ち物: エプロン、手ぬぐい</li><li>仕込んだ味噌は持ち帰れます</li></ul>
+          <p>くわしい場所は <a href="https://example.com/access">公民館の案内</a> を見てください。</p>
+      </div>
+      <form method="get" action="application.html" class="doApplyEvent">
+        <h2>申し込む</h2>
+        <input type="hidden" name="eventId" value="e0000000-0000-4000-8000-000000000001" class="eventId">
+        <label>名前（50 文字まで） <input type="text" name="attendeeName" class="attendeeName" maxlength="50" autocomplete="name" required placeholder="新井みどり"></label>
+        <label>メールアドレス <input type="email" name="email" class="email" maxlength="254" autocomplete="email" required placeholder="midori@example.com"></label>
+        <p>名前とメールアドレスは、主催者と、申込の控えのリンクを持つ人にだけ見えます。</p>
+        <button type="submit">申し込む</button>
+      </form>
+      <p><a href="eventlist.html" class="goEventList">これから開かれるイベントの一覧へ</a></p>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Event Announcements and Applications</footer>
+</body>
+</html>

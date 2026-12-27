@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>はじめての味噌づくり - イベント</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="organizereventlist.html">イベントの管理</a>
+  </header>
+  <main>
+    <section class="OrganizerEvent">
+      <span class="eventId" hidden>e0000000-0000-4000-8000-000000000001</span>
+      <h1 class="title">はじめての味噌づくり</h1>
+      <p><span class="status">受付中</span></p>
+      <p>申込 <span class="applicationCount">12</span> 件（残りの席 <span class="remainingSeats">8</span> 席、定員 <span class="capacity">20</span> 人） <a href="applicantlist.html" class="goApplicantList">申し込んだ人を見る</a></p>
+      <form method="get" action="organizerevent-closed.html" class="doCloseEvent">
+        <input type="hidden" name="eventId" value="e0000000-0000-4000-8000-000000000001" class="eventId">
+        <p>締め切ると、受付中には戻せません。</p>
+        <button type="submit">申込を締め切る</button>
+      </form>
+      <dl>
+        <dt>日時</dt>
+        <dd><time class="startsAt" datetime="2027-01-16T01:00:00Z">2027年1月16日（土）10:00</time> 〜 <time class="endsAt" datetime="2027-01-16T03:30:00Z">12:30</time></dd>
+        <dt>場所</dt>
+        <dd class="place">中央公民館 調理室</dd>
+      </dl>
+      <div class="description">
+          <h2>内容</h2>
+          <p>大豆と麹で、2 kg の味噌を仕込みます。はじめての方も参加できます。</p>
+          <ul><li>持ち物: エプロン、手ぬぐい</li><li>仕込んだ味噌は持ち帰れます</li></ul>
+          <p>くわしい場所は <a href="https://example.com/access">公民館の案内</a> を見てください。</p>
+      </div>
+      <form method="get" action="organizerevent.html" class="doUpdateEvent">
+        <h2>内容を直す</h2>
+        <input type="hidden" name="eventId" value="e0000000-0000-4000-8000-000000000001" class="eventId">
+        <p>公開したので、日時は変えられません。変えたいときは、中止して新しく作ってください。</p>
+        <label>題名（60 文字まで） <input type="text" name="title" class="title" maxlength="60" value="はじめての味噌づくり" required></label>
+        <label>場所（100 文字まで） <input type="text" name="place" class="place" maxlength="100" value="中央公民館 調理室" required></label>
+        <label>定員（12 人から 500 人まで） <input type="number" name="capacity" class="capacity" min="12" max="500" value="20" required></label>
+        <label>説明（4,000 文字まで。Markdown で書けます） <textarea name="description" class="description" rows="8" maxlength="4000" required>
+## 内容
+
+大豆と麹で、2 kg の味噌を仕込みます。はじめての方も参加できます。
+
+- 持ち物: エプロン、手ぬぐい
+- 仕込んだ味噌は持ち帰れます
+
+くわしい場所は [公民館の案内](https://example.com/access) を見てください。</textarea></label>
+        <button type="submit">直す</button>
+      </form>
+      <p><a href="organizereventlist.html" class="goOrganizerEventList">イベントの一覧へ戻る</a></p>
+      <form method="get" action="organizerevent-cancelled.html" class="doCancelEvent">
+        <input type="hidden" name="eventId" value="e0000000-0000-4000-8000-000000000001" class="eventId">
+        <p>参加者の一覧から消え、詳細と申込の控えに中止と出ます。中止は元に戻せません。</p>
+        <button type="submit">イベントを中止する</button>
+      </form>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Event Announcements and Applications</footer>
+</body>
+</html>

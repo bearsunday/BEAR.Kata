@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>春の花の寄せ植え - イベント</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="organizereventlist.html">イベントの管理</a>
+  </header>
+  <main>
+    <section class="OrganizerEvent">
+      <span class="eventId" hidden>e0000000-0000-4000-8000-000000000008</span>
+      <h1 class="title">春の花の寄せ植え</h1>
+      <p><span class="status">下書き</span></p>
+      <p>申込 <span class="applicationCount">0</span> 件（残りの席 <span class="remainingSeats">15</span> 席、定員 <span class="capacity">15</span> 人） <a href="applicantlist-empty.html" class="goApplicantList">申し込んだ人を見る</a></p>
+      <form method="get" action="organizerevent.html" class="doPublishEvent">
+        <input type="hidden" name="eventId" value="e0000000-0000-4000-8000-000000000008" class="eventId">
+        <p>公開すると、参加者の一覧に出て、申込の受付が始まります。公開したあとは、日時を変えられません。</p>
+        <button type="submit">公開する</button>
+      </form>
+      <dl>
+        <dt>日時</dt>
+        <dd><time class="startsAt" datetime="2027-03-06T01:00:00Z">2027年3月6日（土）10:00</time> 〜 <time class="endsAt" datetime="2027-03-06T03:00:00Z">12:00</time></dd>
+        <dt>場所</dt>
+        <dd class="place">中央公民館 中庭</dd>
+      </dl>
+      <div class="description">
+          <p>パンジーとビオラを植えます。</p>
+      </div>
+      <form method="get" action="organizerevent-draft.html" class="doUpdateEvent">
+        <h2>内容を直す</h2>
+        <input type="hidden" name="eventId" value="e0000000-0000-4000-8000-000000000008" class="eventId">
+        <label>題名（60 文字まで） <input type="text" name="title" class="title" maxlength="60" value="春の花の寄せ植え" required></label>
+        <label>始まる日時（15 分刻み） <input type="datetime-local" name="startsAt" class="startsAt" step="900" value="2027-03-06T10:00" required></label>
+        <label>終わる日時（同じ日のうち） <input type="datetime-local" name="endsAt" class="endsAt" step="900" value="2027-03-06T12:00" required></label>
+        <label>場所（100 文字まで） <input type="text" name="place" class="place" maxlength="100" value="中央公民館 中庭" required></label>
+        <label>定員（1 人から 500 人まで） <input type="number" name="capacity" class="capacity" min="1" max="500" value="15" required></label>
+        <label>説明（4,000 文字まで。Markdown で書けます） <textarea name="description" class="description" rows="8" maxlength="4000" required>
+パンジーとビオラを植えます。</textarea></label>
+        <button type="submit">直す</button>
+      </form>
+      <p><a href="organizereventlist.html" class="goOrganizerEventList">イベントの一覧へ戻る</a></p>
+      <form method="get" action="organizereventlist.html" class="doDeleteEvent">
+        <input type="hidden" name="eventId" value="e0000000-0000-4000-8000-000000000008" class="eventId">
+        <p>捨てた下書きは元に戻せません。</p>
+        <button type="submit">下書きを捨てる</button>
+      </form>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Event Announcements and Applications</footer>
+</body>
+</html>

@@ -68,6 +68,7 @@
         {"href": "#title"},
         {"href": "#startsAt"},
         {"href": "#status"},
+        {"href": "#started"},
         {"href": "#applicationCount"},
         {"href": "#page"},
         {"href": "#lastPage"},

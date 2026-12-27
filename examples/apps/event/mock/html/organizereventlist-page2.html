@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>すべてのイベント - イベント</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="organizereventlist.html">イベントの管理</a>
+  </header>
+  <main>
+    <section class="OrganizerEventList">
+      <h1>すべてのイベント</h1>
+      <table>
+        <thead><tr><th>題名</th><th>状態</th><th>申込</th><th>始まる日時</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="eventId" hidden>e0000000-0000-4000-8000-000000000021</span><a href="organizerevent-started.html" class="goOrganizerEvent"><span class="title">パンづくり教室</span></a></td>
+            <td><span class="status">受付中</span> <span class="started">始まった</span></td>
+            <td><span class="applicationCount">3</span> 件</td>
+            <td><time class="startsAt" datetime="2026-10-24T05:00:00Z">2026年10月24日（土）14:00</time></td>
+          </tr>
+          <tr>
+            <td><span class="eventId" hidden>e0000000-0000-4000-8000-000000000022</span><a href="organizerevent-started.html" class="goOrganizerEvent"><span class="title">子ども食堂</span></a></td>
+            <td><span class="status">受付中</span> <span class="started">始まった</span></td>
+            <td><span class="applicationCount">4</span> 件</td>
+            <td><time class="startsAt" datetime="2026-10-17T05:00:00Z">2026年10月17日（土）14:00</time></td>
+          </tr>
+          <tr>
+            <td><span class="eventId" hidden>e0000000-0000-4000-8000-000000000023</span><a href="organizerevent-started.html" class="goOrganizerEvent"><span class="title">秋の写真展</span></a></td>
+            <td><span class="status">受付中</span> <span class="started">始まった</span></td>
+            <td><span class="applicationCount">0</span> 件</td>
+            <td><time class="startsAt" datetime="2026-10-10T05:00:00Z">2026年10月10日（土）14:00</time></td>
+          </tr>
+          <tr>
+            <td><span class="eventId" hidden>e0000000-0000-4000-8000-000000000024</span><a href="organizerevent-started.html" class="goOrganizerEvent"><span class="title">芋煮の会</span></a></td>
+            <td><span class="status">締切</span> <span class="started">始まった</span></td>
+            <td><span class="applicationCount">1</span> 件</td>
+            <td><time class="startsAt" datetime="2026-10-03T05:00:00Z">2026年10月3日（土）14:00</time></td>
+          </tr>
+          <tr>
+            <td><span class="eventId" hidden>e0000000-0000-4000-8000-000000000025</span><a href="organizerevent-started.html" class="goOrganizerEvent"><span class="title">落ち葉でたき火</span></a></td>
+            <td><span class="status">受付中</span> <span class="started">始まった</span></td>
+            <td><span class="applicationCount">2</span> 件</td>
+            <td><time class="startsAt" datetime="2026-09-26T05:00:00Z">2026年9月26日（土）14:00</time></td>
+          </tr>
+        </tbody>
+      </table>
+      <nav><span class="page">2</span> / <span class="lastPage">2</span> ページ <a href="organizereventlist.html" class="goOrganizerEventList">前のページ</a></nav>
+      <form method="get" action="organizerevent-draft.html" class="doCreateEvent">
+        <h2>イベントを下書きする</h2>
+        <p>下書きは、公開するまで参加者には見えません。</p>
+        <label>題名（60 文字まで） <input type="text" name="title" class="title" maxlength="60" value="" placeholder="折り紙の会" required></label>
+        <label>始まる日時（15 分刻み） <input type="datetime-local" name="startsAt" class="startsAt" step="900" value="" required></label>
+        <label>終わる日時（同じ日のうち） <input type="datetime-local" name="endsAt" class="endsAt" step="900" value="" required></label>
+        <label>場所（100 文字まで） <input type="text" name="place" class="place" maxlength="100" value="" placeholder="図書館 会議室" required></label>
+        <label>定員（1 人から 500 人まで） <input type="number" name="capacity" class="capacity" min="1" max="500" value="" placeholder="10" required></label>
+        <label>説明（4,000 文字まで。Markdown で書けます） <textarea name="description" class="description" rows="8" maxlength="4000" placeholder="季節の花を折ります。" required></textarea></label>
+        <button type="submit">下書きする</button>
+      </form>
+    </section>
+  </main>
+  <footer>Mock generated from ALPS profile: Event Announcements and Applications</footer>
+</body>
+</html>
