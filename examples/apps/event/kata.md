@@ -35,7 +35,7 @@
 | 受付の状態 | `availability`（`open`・`full`・`closed`・`started`・`cancelled`）は保存せず、`status`・`starts_at`・`taken`・`capacity`・今の時刻から作る。いくつも当たるときは、中止 > 始まった > 締切 > 満席 > 受付中 の順で 1 つを出す。 |
 | 状態の遷移 | フィールドの直し（`event-edit`）と分け、遷移ごとのリソースにする。SQL の `WHERE` で今の状態を確かめ、そのあと読み直す。すでに行き先の状態なら `Location` へ 303（ALPS が idempotent。Kata は 409）、ほかの状態なら 409、無ければ 404。 |
 | 直せる状態 | 下書きと、受付中・締切で始まる前のもの。公開したあと（下書きでないとき）に日時を変える入力は 409。定員を、今の申込の数より少なくする入力は 409 と、今の申込の数。 |
-| 定員と同時の申込 | `events.taken`（受け付けた申込の数）を持つ。申込は `#[Transactional]` の中で、まず `event_take`（`taken < capacity` のときだけ 1 増やす）、1 行増えたときだけ `application_add`。0 行なら読み直して、無ければ 404、受付中でなければ 409 と理由。`CHECK (taken BETWEEN 0 AND capacity)` が最後の守り。 |
+| 定員と同時の申込 | `events.taken`（受け付けた申込の数）を持つ。申込は `#[Transactional]` の中で、まず `event_take`（`taken < capacity` のときだけ 1 増やす）、1 行増えたときだけ `application_add`。0 行なら読み直して、無ければ 404、あれば 409 と理由（読み直すまでに席が空いて受付中に戻っていたら、理由は満席）。`CHECK (taken BETWEEN 0 AND capacity)` が最後の守り。 |
 | 同じメールアドレス | 小文字にしてから保存して比べる。前後に空白のある値は、入力の誤りとして 400。先に `application_by_event_email` で探し、あれば 409。同時に来た 2 件目は、一意の索引 `uq_applications_event_email (event_id, email)` が止め、トランザクションが取り消されたあと（`RollbackException`）に読み直して、あれば 409 にする。 |
 | 申込の応答 | `201` と `Location`（`/application?applicationToken=…`）。ページは 303 で `Location` へ移す。ALPS が unsafe なので、繰り返すと 409（もう申し込まれている）。 |
 | 控えのリンク | `applicationToken` は、申込の id・`eventId`・期限（イベントの始まる日時）と、その署名（HMAC-SHA256）をつないだ文字列。暗号化はしない。中の値は、リンクを持つ人が控えの画面で見るものだけで、申込の id は UUID なので、ほかの控えのリンクは作れない。鍵は環境変数 `EVENT_TOKEN_KEY`（32 バイト以上）から、使うたびに読む。鍵が無ければ、申込を書き込む前に 503。読めない・書き換えたもの は 404「このリンクは使えません」、期限が過ぎたものは 410「イベントが始まったため、このリンクは使えません」、正しいが申込の行が無いものは 410「この申込は取り消されています」。公開したあとは日時を変えられないので、期限はずれない。 |
