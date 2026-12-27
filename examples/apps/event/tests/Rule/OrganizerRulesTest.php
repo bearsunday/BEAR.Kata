@@ -6,12 +6,16 @@ namespace MyVendor\Event\Rule;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\Exception\JsonSchemaException;
+use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
+use MyVendor\Event\Query\EventCommandInterface;
 use MyVendor\Event\Story\PersistedModule;
 use MyVendor\Event\Story\SignedInModule;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Ray\Di\AbstractModule;
 use Ray\Di\InjectorInterface;
+use Ray\MediaQuery\Result\AffectedRows;
 
 use function array_column;
 use function count;
@@ -128,6 +132,39 @@ final class OrganizerRulesTest extends RuleTestCase
         $this->assertSame(Code::BAD_REQUEST, $this->edit(self::DRAFT, ['endsAt' => '2027-03-06T01:00:00Z'])->code);
         $this->assertSame(Code::SEE_OTHER, $this->edit(self::DRAFT, ['endsAt' => '2027-03-06T14:45:00Z'])->code);
         $this->assertSame('2027-03-06T14:45:00Z', $this->organizerEvent(self::DRAFT)['endsAt']);
+    }
+
+    /** The database counts no row, and the event read afterwards gives no reason. */
+    public function testEditThatChangedNothingSucceedsOnlyWhenTheValuesAreTheSame(): void
+    {
+        $eventCmd = $this->createStub(EventCommandInterface::class);
+        $eventCmd->method('update')->willReturn(new AffectedRows(0));
+        $this->resource = $this->resourceWith($eventCmd);
+
+        $same = $this->edit(self::MISO, ['title' => 'はじめての味噌づくり', 'capacity' => 20]);
+        $crossed = $this->edit(self::MISO, ['title' => '味噌づくり']);
+
+        $this->assertSame(Code::SEE_OTHER, $same->code);
+        $this->assertSame(self::CONFLICT, $crossed->code);
+        $this->assertSame(['message' => 'ほかの操作と重なったため、直せませんでした。もう一度お試しください'], $crossed->body);
+    }
+
+    /** Another organizer moves the start between the reading and the writing. */
+    public function testOneEndOfTheTimesIsWrittenWithTheOther(): void
+    {
+        $written = [];
+        $eventCmd = $this->createStub(EventCommandInterface::class);
+        $eventCmd->method('update')->willReturnCallback(static function (mixed ...$args) use (&$written): AffectedRows {
+            $written[] = [$args[2]?->format('c'), $args[3]?->format('c')];
+
+            return new AffectedRows(1);
+        });
+        $this->resource = $this->resourceWith($eventCmd);
+
+        $this->edit(self::DRAFT, ['endsAt' => '2027-03-06T14:45:00Z']);
+        $this->edit(self::DRAFT, ['title' => '寄せ植え']);
+
+        $this->assertSame([['2027-03-06T01:00:00+00:00', '2027-03-06T14:45:00+00:00'], [null, null]], $written);
     }
 
     public function testDatesOfAPublishedEventAreFixed(): void
@@ -266,6 +303,25 @@ final class OrganizerRulesTest extends RuleTestCase
         $this->resource->delete('app://self/application-cancel', ['applicationToken' => $applicationToken]);
 
         $this->assertNotContains('midori@example.com', $this->applicantEmails(self::MISO));
+    }
+
+    private function resourceWith(EventCommandInterface $eventCmd): ResourceInterface
+    {
+        $module = new PersistedModule($this->db);
+        $module->override(new class ($eventCmd) extends AbstractModule {
+            public function __construct(private readonly EventCommandInterface $eventCmd)
+            {
+                parent::__construct();
+            }
+
+            #[Override]
+            protected function configure(): void
+            {
+                $this->bind(EventCommandInterface::class)->toInstance($this->eventCmd);
+            }
+        });
+
+        return $this->injector($module)->getInstance(ResourceInterface::class);
     }
 
     /** @param array<string, mixed> $input */

@@ -23,6 +23,7 @@ use MyVendor\Event\Service\EventTimesInterface;
 class EventEdit extends ResourceObject
 {
     private const string DATES_ARE_FIXED = '公開したあとは、日時を変えられません。中止して新しく作ってください';
+    private const string CROSSED = 'ほかの操作と重なったため、直せませんでした。もう一度お試しください';
 
     public function __construct(
         private readonly EventQueryInterface $event,
@@ -52,14 +53,16 @@ class EventEdit extends ResourceObject
             return $this->response->eventNotFound($this);
         }
 
-        $newStart = $startsAt === null ? null : new DateTimeImmutable($startsAt)->setTimezone($this->utc);
-        $newEnd = $endsAt === null ? null : new DateTimeImmutable($endsAt)->setTimezone($this->utc);
-        $problem = $this->times->problem($newStart ?? $event->startsAt, $newEnd ?? $event->endsAt);
+        $newStart = $startsAt === null ? $event->startsAt : new DateTimeImmutable($startsAt)->setTimezone($this->utc);
+        $newEnd = $endsAt === null ? $event->endsAt : new DateTimeImmutable($endsAt)->setTimezone($this->utc);
+        $problem = $this->times->problem($newStart, $newEnd);
         if ($problem !== null) {
             return $this->response->badRequest($this, $problem);
         }
 
-        if ($this->eventCmd->update($eventId, $title, $newStart, $newEnd, $place, $description, $capacity, $this->now)->isAffected()) {
+        // Both times or neither: two edits of one end each could leave an end before its start.
+        [$setStart, $setEnd] = $startsAt === null && $endsAt === null ? [null, null] : [$newStart, $newEnd];
+        if ($this->eventCmd->update($eventId, $title, $setStart, $setEnd, $place, $description, $capacity, $this->now)->isAffected()) {
             return $this->response->seeOther($this, '/organizer-event?eventId=' . $eventId);
         }
 
@@ -68,12 +71,23 @@ class EventEdit extends ResourceObject
             return $this->response->eventNotFound($this);
         }
 
-        $reason = $this->reason($current, $newStart ?? $current->startsAt, $newEnd ?? $current->endsAt, $capacity ?? $current->capacity);
+        $asked = new EventEntity(
+            $eventId,
+            $title ?? $current->title,
+            $setStart ?? $current->startsAt,
+            $setEnd ?? $current->endsAt,
+            $place ?? $current->place,
+            $description ?? $current->description,
+            $capacity ?? $current->capacity,
+            $current->taken,
+            $current->status,
+        );
+        $reason = $this->reason($current, $asked->startsAt, $asked->endsAt, $asked->capacity);
 
-        // No reason: MySQL counts no row when every value is the same as before.
-        return $reason === null
+        // phpcs:ignore SlevomatCodingStandard.Operators.DisallowEqualOperators -- MySQL counts no row when every value is the same as before
+        return $reason === null && $asked == $current
             ? $this->response->seeOther($this, '/organizer-event?eventId=' . $eventId)
-            : $this->response->conflict($this, $reason);
+            : $this->response->conflict($this, $reason ?? self::CROSSED);
     }
 
     private function reason(EventEntity $event, DateTimeInterface $startsAt, DateTimeInterface $endsAt, int $capacity): string|null
