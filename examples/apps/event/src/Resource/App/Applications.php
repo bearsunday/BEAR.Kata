@@ -11,6 +11,7 @@ use BEAR\Resource\ResourceObject;
 use DateTimeInterface;
 use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Event\Attribute\RateLimiter;
+use MyVendor\Event\Entity\Availability;
 use MyVendor\Event\Entity\Event as EventEntity;
 use MyVendor\Event\Entity\EventStatus;
 use MyVendor\Event\Query\ApplicationQueryInterface;
@@ -91,9 +92,13 @@ class Applications extends ResourceObject
     private function notSeated(string $eventId): static
     {
         $event = $this->published($eventId);
+        if ($event === null) {
+            return $this->response->eventNotFound($this);
+        }
 
-        return $event === null
-            ? $this->response->eventNotFound($this)
-            : $this->response->notAccepting($this, $event->availability($this->now));
+        $availability = $event->availability($this->now);
+
+        // Open: a seat came free after this application was refused for want of one.
+        return $this->response->notAccepting($this, $availability === Availability::Open ? Availability::Full : $availability);
     }
 }

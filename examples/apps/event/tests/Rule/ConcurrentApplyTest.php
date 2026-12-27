@@ -10,7 +10,9 @@ use PDO;
 use PHPUnit\Framework\TestCase;
 
 use function array_count_values;
+use function array_diff;
 use function array_map;
+use function count;
 use function fclose;
 use function fgets;
 use function fwrite;
@@ -51,6 +53,18 @@ final class ConcurrentApplyTest extends TestCase
 
         $this->assertEquals(['201' => 1, '409' => self::PROCESSES - 1], array_count_values($codes));
         $this->assertSame([13, 13], $this->seats(self::MISO));
+    }
+
+    public function testNoMoreThanTheLimitPassFromOneAddress(): void
+    {
+        $codes = $this->applyAtOnce(self::MISO, array_map(static fn (int $i): string => "guest{$i}@example.com", range(1, 14)));
+
+        $this->assertSame([], array_diff($codes, ['201', '409', '429']));
+        $passed = count(array_diff($codes, ['429']));
+        $this->assertLessThanOrEqual(10, $passed);
+        $attempts = (new PDO('sqlite:' . $this->db))->query('SELECT COUNT(*) FROM attempts');
+        $this->assertNotFalse($attempts);
+        $this->assertSame($passed, (int) $attempts->fetchColumn());
     }
 
     /**

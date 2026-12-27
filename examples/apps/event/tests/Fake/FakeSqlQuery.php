@@ -41,7 +41,7 @@ final class FakeSqlQuery implements SqlQueryInterface
 {
     private const array WRITE_SQL_IDS = [
         'event_add', 'event_update', 'event_delete', 'event_publish', 'event_close', 'event_cancel', 'event_take', 'event_release',
-        'application_add', 'application_delete', 'attempt_add', 'attempt_purge',
+        'application_add', 'application_delete', 'attempt_add', 'attempt_delete',
     ];
 
     /** @var list<Row> */
@@ -185,10 +185,8 @@ final class FakeSqlQuery implements SqlQueryInterface
             'event_release' => $this->updateEvent($v['eventId'], static fn (): bool => true, static fn (array $e): array => ['taken' => $e['taken'] - 1]),
             'application_add' => $this->addApplication($v),
             'application_delete' => $this->remove($this->applications, static fn (array $a): bool => $a['id'] === $v['applicationId']),
-            'attempt_add' => count(array_filter($this->attempts, static fn (array $a): bool => $a['throttle_key'] === $v['throttleKey'] && $a['expires_at'] > $v['now'])) < $v['limit']
-                ? $this->insert($this->attempts, ['throttle_key' => $v['throttleKey'], 'expires_at' => $v['expiresAt']])
-                : 0,
-            'attempt_purge' => $this->remove($this->attempts, static fn (array $a): bool => $a['expires_at'] <= $v['now']),
+            'attempt_add' => $this->insert($this->attempts, ['id' => $v['attemptId'], 'throttle_key' => $v['throttleKey'], 'expires_at' => $v['expiresAt']]),
+            'attempt_delete' => $this->remove($this->attempts, static fn (array $a): bool => $a['id'] === $v['attemptId']),
             default => throw new LogicException("FakeSqlQuery: unknown write sqlId '{$sqlId}'"),
         };
     }
@@ -205,6 +203,11 @@ final class FakeSqlQuery implements SqlQueryInterface
         return match ($sqlId) {
             'event_list_upcoming' => $this->eventFactory->fromRows($this->upcoming((string) $this->scalar($values['now']))),
             'application_list' => $this->applicationEntities($this->sorted($this->where($this->applications, ['event_id' => $values['eventId']]), 'applied_at')),
+            'attempt_list_expired' => array_values(array_filter($this->attempts, fn (array $a): bool => $a['expires_at'] <= $this->scalar($values['now']))),
+            'attempt_list' => array_values(array_filter(
+                $this->where($this->attempts, ['throttle_key' => $values['throttleKey']]),
+                fn (array $a): bool => $a['expires_at'] > $this->scalar($values['now']),
+            )),
             default => throw new LogicException("FakeSqlQuery: unknown row list sqlId '{$sqlId}'"),
         };
     }

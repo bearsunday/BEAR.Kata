@@ -6,12 +6,15 @@ namespace MyVendor\Event\Rule;
 
 use BEAR\Resource\Code;
 use BEAR\Resource\Exception\JsonSchemaException;
+use BEAR\Resource\ResourceInterface;
 use MyVendor\Event\Query\EventQueryInterface;
 use MyVendor\Event\Service\SeatKeeperInterface;
 use MyVendor\Event\Story\PersistedModule;
+use Override;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Ray\AuraSqlModule\Exception\RollbackException;
+use Ray\Di\AbstractModule;
 
 use function str_repeat;
 
@@ -76,6 +79,32 @@ final class ApplicationRulesTest extends RuleTestCase
         $this->assertSame(Code::CREATED, $this->apply(self::KITE_ONE_LEFT, 'late@example.com')->code);
     }
 
+    /** Another attendee cancels between the refusal and the reading of its reason. */
+    public function testRefusalSaysFullEvenWhenASeatHasComeFree(): void
+    {
+        $seats = $this->createStub(SeatKeeperInterface::class);
+        $seats->method('apply')->willReturn(false);
+        $module = new PersistedModule($this->db);
+        $module->override(new class ($seats) extends AbstractModule {
+            public function __construct(private readonly SeatKeeperInterface $seats)
+            {
+                parent::__construct();
+            }
+
+            #[Override]
+            protected function configure(): void
+            {
+                $this->bind(SeatKeeperInterface::class)->toInstance($this->seats);
+            }
+        });
+        $this->resource = $this->injector($module)->getInstance(ResourceInterface::class);
+
+        $refused = $this->apply(self::MISO, 'midori@example.com');
+
+        $this->assertSame(self::CONFLICT, $refused->code);
+        $this->assertSame(['message' => 'このイベントは申込を受け付けていません（満席）'], $refused->body);
+    }
+
     public function testLinkEndsWhenTheEventStarts(): void
     {
         $query = ['applicationToken' => $this->apply(self::MISO, 'midori@example.com')->body['applicationToken']];
@@ -136,5 +165,8 @@ final class ApplicationRulesTest extends RuleTestCase
         $input = ['eventId' => self::MISO, 'attendeeName' => '新井みどり', 'email' => 'midori@example.com'];
         $this->assertSame(self::TOO_MANY_REQUESTS, $this->resourceAt('2026-12-26T01:59:59Z')->post('app://self/applications', $input)->code);
         $this->assertSame(Code::CREATED, $this->resourceAt('2026-12-26T02:00:00Z')->post('app://self/applications', $input)->code);
+        $attempts = (new PDO('sqlite:' . $this->db))->query('SELECT COUNT(*) FROM attempts');
+        $this->assertNotFalse($attempts);
+        $this->assertSame(1, (int) $attempts->fetchColumn(), 'The attempts that no longer count are forgotten.');
     }
 }

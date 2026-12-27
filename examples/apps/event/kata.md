@@ -39,6 +39,8 @@
 | 同じメールアドレス | 小文字にしてから保存して比べる。前後に空白のある値は、入力の誤りとして 400。先に `application_by_event_email` で探し、あれば 409。同時に来た 2 件目は、一意の索引 `uq_applications_event_email (event_id, email)` が止め、トランザクションが取り消されたあと（`RollbackException`）に読み直して、あれば 409 にする。 |
 | 申込の応答 | `201` と `Location`（`/application?applicationToken=…`）。ページは 303 で `Location` へ移す。ALPS が unsafe なので、繰り返すと 409（もう申し込まれている）。 |
 | 控えのリンク | `applicationToken` は、申込の id・`eventId`・期限（イベントの始まる日時）と、その署名（HMAC-SHA256）をつないだ文字列。暗号化はしない。中の値は、リンクを持つ人が控えの画面で見るものだけで、申込の id は UUID なので、ほかの控えのリンクは作れない。鍵は環境変数 `EVENT_TOKEN_KEY`（32 バイト以上）から、使うたびに読む。鍵が無ければ、申込を書き込む前に 503。読めない・書き換えたもの は 404「このリンクは使えません」、期限が過ぎたものは 410「イベントが始まったため、このリンクは使えません」、正しいが申込の行が無いものは 410「この申込は取り消されています」。公開したあとは日時を変えられないので、期限はずれない。 |
+| 控えのリンクが届かなかったとき | 申込は残り、同じメールアドレスでは 409 になる。メールアドレスを知っているだけの人に控えを渡さないため、409 は控えのリンクを返さない。ページを作るときに、申込の form に推測できない番号を埋め込み、同じ番号の再送には同じ控えを返す。 |
+| ほかの人のメールアドレスでの申込 | 防がない。持ち主かどうかを確かめるには確認のメールが要り、メールは送らない（[stories.md](stories.md) の「作らないもの」）。先に使われた人は、そのアドレスでは同じイベントに申し込めない。 |
 | 取り消し | `application_delete` と、行が消えたときだけ `event_release`（`taken` を 1 減らす）を、1 つのトランザクションにする。応答は `/event?eventId=` へ 303。行が無いとき（もう取り消した）も同じ 303。名前とメールアドレスは行と一緒に消え、どこにも残らない。 |
 | 捨てる | 消す（状態として残さない）。`event_delete` は `WHERE status = 'draft'` の 1 文で消す。下書きでなければ 409、無ければ 404。あれば `/organizer-events` へ 303（Kata は 204）。下書きには申込が無いので、消える申込は無い。 |
 | 公開・締切・中止の条件 | 公開は下書きで、始まる日時が今より後かつ 1 年先まで。締切は受付中で始まる前。中止は受付中か締切で始まる前。どれも条件を `WHERE` に書く。 |
@@ -96,7 +98,7 @@
 | CSRF | ページの POST はすべて [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。ログインしない参加者の申込と取り消しも同じ。App のリソースには付けない。ログインとログアウトでトークンを捨てる。 |
 | キャッシュ | 入れない。`event` は、申込のたびに変わる残りの席と、始まる時刻で変わる受付の状態を持つ。次のフェーズで、時刻で変わる値を外した App の `event` を、期限なしの [`cacheable-leaf`](../../../kata/cacheable-leaf.md) と [`cache-purge`](../../../kata/cache-purge.md) で入れる。その前に、purge より前に読んだ GET が purge のあとで保存する競合を、BEAR.QueryRepository で止められるかを調べる。 |
 | 個人の情報 | 名前とメールアドレスを返すリソース（`application`・主催者の 5 つ）に `#[NoHttpCache]` を付ける（[`guarded-resource-no-http-cache`](../../../kata/guarded-resource-no-http-cache.md)）。取り消した申込の名前とメールアドレスは、行と一緒に消す。 |
-| 回数の制限 | `applications` の POST に `#[RateLimiter(limit: 10, interval: '1 hour')]`（[`rate-limit-interceptor`](../../../kata/rate-limit-interceptor.md)）。キーは URI と `REMOTE_ADDR` のハッシュで、アドレスそのものは残さない。`X-Forwarded-For` は信じない。数えるのと記録するのは `attempt_add` の 1 文で、期限の過ぎた記録は次の申込のときに消す。409 で断った申込も数える（知っているメールアドレスが申し込んだかを、際限なく試させない）。400 の入力の誤りは数えない（`#[JsonSchema]` を `#[RateLimiter]` より前に置く）。超えると 429。 |
+| 回数の制限 | `applications` の POST に `#[RateLimiter(limit: 10, interval: '1 hour')]`（[`rate-limit-interceptor`](../../../kata/rate-limit-interceptor.md)）。キーは URI と `REMOTE_ADDR` を `EVENT_TOKEN_KEY` で HMAC-SHA256 にしたもので、アドレスそのものは残さない。`X-Forwarded-For` は信じない。先に `attempt_add` で記録してから `attempt_list` で数え、超えていれば自分の記録を消して断る。同時に来た申込も互いの記録が見えるので、上限を超えて通さない（重なったときに早めに断ることはある）。期限の過ぎた記録は次の申込のときに消す。409 で断った申込も数える（知っているメールアドレスが申し込んだかを、際限なく試させない）。400 の入力の誤りは数えない（`#[JsonSchema]` を `#[RateLimiter]` より前に置く）。超えると 429。 |
 | 失敗の見せ方 | [`error-status-mapping`](../../../kata/error-status-mapping.md) で、入力の誤り（400）も含めて、理由の 1 文と戻るリンクを出す。参加者にはイベントの一覧へ、主催者には主催者の一覧へ戻す。404・409・410・429 は、アプリの body の `message` をページが出す。 |
 | 時刻 | 保存と API は UTC（API は RFC 3339）。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。 |
 | Markdown | 説明は Markdown のまま保存し、ページで HTML にする（[`markdown-to-html`](../../../kata/markdown-to-html.md)。`html_input: escape`、`allow_unsafe_links: false`）。App の `description` は Markdown のまま返す。 |
