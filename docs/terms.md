@@ -4,9 +4,9 @@ This index reports lexical identifier matches only; it does not prove semantic e
 
 ## Summary
 
-- Terms used in API: 40
+- Terms used in API: 41
 - Terms with same-name ALPS descriptor: 26
-- Lexical ALPS coverage: 65%
+- Lexical ALPS coverage: 63.4%
 - Reserved representation fields: 0
 - ☑︎ = ALPS descriptor binding
 
@@ -218,6 +218,7 @@ This index reports lexical identifier matches only; it does not prove semantic e
   - schema property: author_update.json#/properties/id
   - schema property: category_update.json#/properties/id
   - schema property: tag_update.json#/properties/id
+  - schema property: account.json#/properties/id
   - schema property: article.json#/properties/id
   - schema property: articleList.json#/properties/items/items/properties/id
   - schema property: auth_response.json#/properties/id
@@ -239,6 +240,11 @@ This index reports lexical identifier matches only; it does not prove semantic e
   - schema property: cache_article_tags.json#/properties/items
   - schema property: categoryList.json#/properties/items
   - schema property: tagList.json#/properties/items
+
+### `linked`
+
+- usages:
+  - schema property: account.json#/properties/linked
 
 ### `message`
 
@@ -273,6 +279,7 @@ This index reports lexical identifier matches only; it does not prove semantic e
   - schema property: category_update.json#/properties/name
   - schema property: tag_create.json#/properties/name
   - schema property: tag_update.json#/properties/name
+  - schema property: account.json#/properties/name
   - schema property: auth_response.json#/properties/name
   - schema property: author.json#/properties/name
   - schema property: category.json#/properties/name

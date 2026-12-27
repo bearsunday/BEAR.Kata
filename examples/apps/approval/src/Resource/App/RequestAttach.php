@@ -37,7 +37,7 @@ class RequestAttach extends ResourceObject
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
-        private readonly AttachmentQueryInterface $attachments,
+        private readonly AttachmentQueryInterface $attachment,
         private readonly AttachmentCommandInterface $attachmentCmd,
         private readonly IdGeneratorInterface $idGenerator,
         private readonly AppResponseInterface $response,
@@ -64,7 +64,7 @@ class RequestAttach extends ResourceObject
             return $this->response->conflict($this, $request->status, '添えられません');
         }
 
-        if (count($this->attachments->list($requestId)) >= self::MAX_FILES) {
+        if (count($this->attachment->list($requestId)) >= self::MAX_FILES) {
             $this->code = self::CONFLICT;
             $this->body = ['message' => self::TOO_MANY];
 

@@ -106,8 +106,8 @@ Schema ファイルは種別ごとに置き場所と命名が決まっている:
 
 ## 着手前チェック（Before）
 
-- [ ] response schema は `schema:`、request params schema は `params:` に分けると理解したか。
-- [ ] DTO境界とvalidation schemaを同じ項目集合で揃えると決めたか。
+- response schema は `schema:`、request params schema は `params:` に分ける。
+- DTO境界とvalidation schemaを同じ項目集合で揃える。
 
 ## Source
 

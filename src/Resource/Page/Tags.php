@@ -9,7 +9,7 @@ use BEAR\Kata\Query\TagQueryInterface;
 use BEAR\Resource\ResourceObject;
 
 /** @property array{tags: list<Tag>} $body */
-class TagList extends ResourceObject
+class Tags extends ResourceObject
 {
     public function __construct(
         private readonly TagQueryInterface $tag,

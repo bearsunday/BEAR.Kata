@@ -146,8 +146,8 @@ public function testNotFoundRendersErrorTemplate(): void
 
 ## 着手前チェック（Before）
 
-- [ ] HTML context（`HtmlModule` + Fake）でDBなしに描画を検証すると決めたか。
-- [ ] 既定は `Visitor`、admin testでは fake admin session を明示注入すると理解したか。
+- HTML context（`HtmlModule` + Fake）でDBなしに描画を検証する。
+- 既定は `Visitor`、admin testでは fake admin session を明示注入する。
 
 ## Source
 
@@ -155,7 +155,7 @@ public function testNotFoundRendersErrorTemplate(): void
 - [`tests/AbstractAdminPageTestCase.php`](../tests/AbstractAdminPageTestCase.php)
 - [`tests/Fake/FakeUserModule.php`](../tests/Fake/FakeUserModule.php)
 - [`tests/Resource/Page/ArticleTest.php`](../tests/Resource/Page/ArticleTest.php)
-- [`tests/Resource/Page/ArticleListTest.php`](../tests/Resource/Page/ArticleListTest.php)
+- [`tests/Resource/Page/ArticlesTest.php`](../tests/Resource/Page/ArticlesTest.php)
 
 ## Tests
 

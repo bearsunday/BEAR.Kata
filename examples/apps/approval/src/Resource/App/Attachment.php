@@ -32,7 +32,7 @@ class Attachment extends ResourceObject
     public function __construct(
         private readonly MemberGuard $guard,
         private readonly RequestAccessInterface $access,
-        private readonly AttachmentQueryInterface $attachments,
+        private readonly AttachmentQueryInterface $attachment,
         private readonly AppResponseInterface $response,
     ) {
     }
@@ -42,7 +42,7 @@ class Attachment extends ResourceObject
     #[RequiredPermission(Permission::Member)]
     public function onGet(string $attachmentId): static
     {
-        $file = $this->attachments->item($attachmentId);
+        $file = $this->attachment->item($attachmentId);
         if ($file === null || $this->access->viewable($this->guard->member(), $file->requestId) === null) {
             return $this->response->notFound($this);
         }

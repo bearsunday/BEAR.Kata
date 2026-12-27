@@ -82,8 +82,8 @@ cache showcaseのResourceは正規CMS Resourceとは別に `Cache/` 配下に置
 
 ## 着手前チェック（Before）
 
-- [ ] `#[DonutCache]` はembed子（hole）が非キャッシュ可能な時に使い、全体コンテンツキャッシュの対概念は `#[CacheableResponse]` と理解したか（manual: DonutCacheでは全体はキャッシュされずETagも出ない）。
-- [ ] `#[Cacheable]`（QueryRepositoryの個別Resourceキャッシュ・TTL型）とは別枠の使い分けと理解したか。
+- `#[DonutCache]` はembed子（hole）が非キャッシュ可能な時に使い、全体コンテンツキャッシュの対概念は `#[CacheableResponse]` （manual: DonutCacheでは全体はキャッシュされずETagも出ない）。
+- `#[Cacheable]`（QueryRepositoryの個別Resourceキャッシュ・TTL型）とは別枠の使い分け。
 
 ## Source
 

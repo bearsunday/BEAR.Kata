@@ -105,8 +105,8 @@ Story class と step method の命名:
 
 ## 着手前チェック（Before）
 
-- [ ] Resource単体のbody assertだけでなく、rel を辿る遷移可能性をテストすると決めたか。
-- [ ] rel名の層分離（link=Choreography / embed=Taxonomy）を検証対象に含めると理解したか。
+- Resource単体のbody assertだけでなく、rel を辿る遷移可能性をテストする。
+- rel名の層分離（link=Choreography / embed=Taxonomy）を検証対象に含める。
 
 ## Source
 

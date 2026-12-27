@@ -5,6 +5,7 @@
 /vendor/
 /node_modules/
 /build/
+/public/uploads/
 /var/log/*
 !var/log/.gitkeep
 /var/tmp/*

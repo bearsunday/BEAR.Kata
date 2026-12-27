@@ -129,8 +129,8 @@ $injector = Injector::getOverrideInstance('test-hal-api-app', new CacheShowcaseM
 ## 着手前チェック（Before）
 
 - [ ] 依存先が**可変長**（N個）で静的 `#[Embed]` では表せないことを確認したか。
-- [ ] 唯一のmanual cache primitiveを `UriTagInterface::fromAssoc(...)` に限定すると決めたか。
-- [ ] demo/testでは `CacheShowcaseModule`（ArrayAdapter override）を重ねると理解したか。
+- 唯一のmanual cache primitiveを `UriTagInterface::fromAssoc(...)` に限定する。
+- demo/testでは `CacheShowcaseModule`（ArrayAdapter override）を重ねる。
 
 ## Source
 

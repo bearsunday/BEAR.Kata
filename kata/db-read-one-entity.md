@@ -119,10 +119,10 @@ Read の method 命名:
 
 ## 着手前チェック（Before）
 
-- [ ] read用の `<Entity>QueryInterface` を、write用Commandと分けて用意したか。
-- [ ] 1件取得methodを `item(int $id): <Entity>|null` のシグネチャにするか決めたか。
-- [ ] SQLは `<entity>_item.sql` という命名でファイルに置くと決めたか。
-- [ ] `SELECT` のカラム順を hydration 先の引数順（`factory:` 指定時は factory method、無指定時は Entity constructor）に合わせる前提を理解したか（いずれも `PDO::FETCH_FUNC` で位置渡し）。
+- read用の `<Entity>QueryInterface` を、write用Commandと分けて用意する。
+- 1件取得methodを `item(int $id): <Entity>|null` のシグネチャにする。
+- SQLは `<entity>_item.sql` という命名でファイルに置く。
+- `SELECT` のカラム順を hydration 先の引数順（`factory:` 指定時は factory method、無指定時は Entity constructor）に合わせる（いずれも `PDO::FETCH_FUNC` で位置渡し）。
 
 ## Source
 

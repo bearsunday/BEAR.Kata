@@ -125,7 +125,7 @@ final class LoginTest extends TestCase
                 }
 
                 #[Override]
-                public function bySubject(string $provider, string $subject): Member|null
+                public function byProviderSubject(string $provider, string $subject): Member|null
                 {
                     return null;
                 }

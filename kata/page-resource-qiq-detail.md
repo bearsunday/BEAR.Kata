@@ -116,9 +116,9 @@ protected function configure(): void
 
 ## 着手前チェック（Before）
 
-- [ ] Reachability原則を理解したか — 情報はApp Resource（`app://`）に住み、PageはQuery Interfaceを再注入せず**Appを参照**する（`docs/conventions.md` §4）。
-- [ ] 複数の子を統合viewに融合する詳細ページは **self embed**（`#[Embed(rel: '_self', src: 'app://self/article{?id}')]`）、子の表現をそのまま置く一覧は **normal embed**（`AuthorList` の型）と使い分けを決めたか。
-- [ ] Pageが持ってよいのは純粋なpresentation derivative（`bodyHtml` / 表示用ラベル / guard）のみと理解したか。
+- Reachability原則 — 情報はApp Resource（`app://`）に住み、PageはQuery Interfaceを再注入せず**Appを参照**する（`docs/conventions.md` §4）。
+- [ ] 複数の子を統合viewに融合する詳細ページは **self embed**（`#[Embed(rel: '_self', src: 'app://self/article{?id}')]`）、子の表現をそのまま置く一覧は **normal embed**（Page の `Authors` の型）と使い分けを決めたか。
+- Pageが持ってよいのは純粋なpresentation derivative（`bodyHtml` / 表示用ラベル / guard）のみ。
 
 ## Source
 

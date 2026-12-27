@@ -2,6 +2,9 @@
 /**
  * @var \BEAR\Kata\Entity\Article $article
  */
+if (! isset($article)) {
+    throw new \BEAR\Kata\Exception\ArticleNotFoundException();
+}
 ?>
 {{ setLayout('layout/Default') }}
 {{ setBlock('bodyClass') ~}}admin admin-confirm admin-articledelete{{ endBlock() }}
@@ -15,7 +18,7 @@
     <span class="status" data-status="{{h $article->status->value }}">{{h $article->status->value }}</span>
   </section>
 
-  <form class="DeleteForm" method="post" action="/admin/articledelete">
+  <form class="DeleteForm" method="post" action="/admin/article-delete">
     <input type="hidden" name="id" value="{{a $article->id }}">
     {{= csrfField() }}
     <p>This action deletes the article.</p>
@@ -27,6 +30,6 @@
   <ul>
     <li><a href="/admin/index" class="goAdminIndex">Admin home</a></li>
     <li><a href="/admin/article?id={{a $article->id }}" class="doUpdateArticle">Back to edit</a></li>
-    <li><a href="/admin/articlelist" class="goAdminArticleList">Back to article administration</a></li>
+    <li><a href="/admin/articles" class="goAdminArticleList">Back to article administration</a></li>
   </ul>
 </nav>

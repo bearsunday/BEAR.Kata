@@ -141,4 +141,13 @@ final class ArticleTest extends AbstractAdminPageTestCase
         $this->assertSame(403, $ro->code);
         $this->assertSame('Forbidden', $ro->body['message']);
     }
+
+    public function testNotFoundRendersErrorTemplate(): void
+    {
+        $ro = $this->resource->get('page://self/admin/article', ['id' => 99999]);
+
+        $this->assertSame(404, $ro->code);
+        $this->assertStringContainsString('<h1>Error 404</h1>', $ro->toString());
+        $this->assertSame(404, $ro->code);
+    }
 }

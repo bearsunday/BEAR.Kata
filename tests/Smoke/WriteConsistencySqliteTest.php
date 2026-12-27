@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace BEAR\Kata\Smoke;
 
+use Aura\Sql\ExtendedPdoInterface;
 use BEAR\Csrf\CsrfTokenInterface;
 use BEAR\Csrf\Http\RequestTokenInterface;
 use BEAR\Kata\Fake\FakeCsrfToken;
 use BEAR\Kata\Fake\FakeRequestToken;
 use BEAR\Kata\Fake\FakeUserModule;
+use BEAR\Kata\Injector;
 use BEAR\Kata\Provide\Error\ExceptionStatusMapper;
 use BEAR\Kata\Service\Auth\AdminUser;
+use BEAR\Kata\Service\Auth\Visitor;
+use BEAR\Resource\ResourceInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Ray\Di\AbstractModule;
 use Throwable;
 
 use function array_map;
+use function getenv;
+use function putenv;
 
 final class WriteConsistencySqliteTest extends AbstractSqliteTestCase
 {
@@ -112,15 +118,7 @@ final class WriteConsistencySqliteTest extends AbstractSqliteTestCase
     public function testAdminFormKeepsInputOnDuplicateSlug(): void
     {
         $this->pdo->exec("UPDATE articles SET slug = 'taken' WHERE id = 1");
-        $admin = new AdminUser(id: 'admin-1', email: 'admin@example.com', name: 'Admin', authorId: 1);
-        $csrf = new class extends AbstractModule {
-            protected function configure(): void
-            {
-                $this->bind(CsrfTokenInterface::class)->to(FakeCsrfToken::class);
-                $this->bind(RequestTokenInterface::class)->to(FakeRequestToken::class);
-            }
-        };
-        $ro = $this->resource('html-hal-app', new FakeUserModule($admin, $csrf))->post('page://self/admin/article', [
+        $ro = $this->adminPages()->post('page://self/admin/article', [
             'slug' => 'taken',
             'title' => 'TypedTitle',
             'body' => 'TypedBody',
@@ -133,6 +131,64 @@ final class WriteConsistencySqliteTest extends AbstractSqliteTestCase
         $this->assertStringContainsString('class="ErrorList"', $html);
         $this->assertStringContainsString('TypedTitle', $html);
         $this->assertStringNotContainsString('SQLSTATE', $html);
+    }
+
+    /** @return array<string, array{string, array<string, mixed>, string}> */
+    public static function adminConflictProvider(): array
+    {
+        return [
+            'category slug' => ['category', ['slug' => 'taken', 'name' => 'TypedName'], 'TypedName'],
+            'category in use' => ['category-delete', ['id' => 1], 'class="DeleteForm"'],
+            'tag slug' => ['tag', ['slug' => 'taken', 'name' => 'TypedName'], 'TypedName'],
+            'author email' => ['author', ['name' => 'TypedName', 'email' => 'taken@example.com'], 'TypedName'],
+            'media filename' => ['media', ['filename' => 'taken.png', 'mimeType' => 'image/png', 'url' => 'typed.png'], 'typed.png'],
+        ];
+    }
+
+    /** @param array<string, mixed> $query */
+    #[DataProvider('adminConflictProvider')]
+    public function testAdminPageShowsTheFormAgainOnConflict(string $path, array $query, string $kept): void
+    {
+        $this->pdo->exec("UPDATE authors SET email = 'taken@example.com' WHERE id = 2");
+        $this->pdo->exec('UPDATE articles SET category_id = 1 WHERE id = 1');
+        $this->pdo->exec("UPDATE categories SET slug = 'taken' WHERE id = 1");
+        $this->pdo->exec("UPDATE tags SET slug = 'taken' WHERE id = 1");
+        $this->pdo->exec("UPDATE media SET filename = 'taken.png' WHERE id = 1");
+
+        $ro = $this->adminPages()->post('page://self/admin/' . $path, $query);
+
+        $this->assertSame(409, $ro->code);
+        $html = $ro->toString();
+        $this->assertStringContainsString('class="ErrorList"', $html);
+        $this->assertStringContainsString($kept, $html);
+        $this->assertStringNotContainsString('SQLSTATE', $html);
+    }
+
+    /** The other tests bring their own connection; this one is the application's. */
+    public function testApplicationConnectionChecksForeignKeys(): void
+    {
+        $dsn = getenv('DB_DSN');
+        putenv('DB_DSN=sqlite::memory:');
+        try {
+            $pdo = Injector::getOverrideInstance('hal-api-app', new FakeUserModule(new Visitor()))->getInstance(ExtendedPdoInterface::class);
+            $this->assertSame(1, (int) $pdo->fetchValue('PRAGMA foreign_keys'));
+        } finally {
+            putenv($dsn === false ? 'DB_DSN' : 'DB_DSN=' . $dsn);
+        }
+    }
+
+    private function adminPages(): ResourceInterface
+    {
+        $admin = new AdminUser(id: 'admin-1', email: 'admin@example.com', name: 'Admin', authorId: 1);
+        $csrf = new class extends AbstractModule {
+            protected function configure(): void
+            {
+                $this->bind(CsrfTokenInterface::class)->to(FakeCsrfToken::class);
+                $this->bind(RequestTokenInterface::class)->to(FakeRequestToken::class);
+            }
+        };
+
+        return $this->resource('html-hal-app', new FakeUserModule($admin, $csrf));
     }
 
     /**

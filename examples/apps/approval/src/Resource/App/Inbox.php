@@ -30,7 +30,7 @@ class Inbox extends ResourceObject
 
     public function __construct(
         private readonly MemberGuard $guard,
-        private readonly RequestQueryInterface $requests,
+        private readonly RequestQueryInterface $request,
     ) {
     }
 
@@ -42,7 +42,7 @@ class Inbox extends ResourceObject
     #[JsonSchema(schema: 'approvalInbox.json')]
     public function onGet(int $page = 1): static
     {
-        $pages = $this->requests->pending($this->guard->member()->userId, self::PER_PAGE);
+        $pages = $this->request->listPending($this->guard->member()->userId, self::PER_PAGE);
         $lastPage = max(1, (int) ceil(count($pages) / self::PER_PAGE));
         $page = min(max(1, $page), $lastPage);
         $current = $pages[$page];

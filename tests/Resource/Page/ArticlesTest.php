@@ -8,12 +8,12 @@ use BEAR\Kata\AbstractPageTestCase;
 
 use function assert;
 
-final class ArticleListTest extends AbstractPageTestCase
+final class ArticlesTest extends AbstractPageTestCase
 {
     public function testOnGetReturnsHtmlWithArticleLinks(): void
     {
-        $ro = $this->resource->get('page://self/articlelist');
-        assert($ro instanceof ArticleList);
+        $ro = $this->resource->get('page://self/articles');
+        assert($ro instanceof Articles);
 
         $this->assertSame(200, $ro->code);
 
@@ -25,7 +25,7 @@ final class ArticleListTest extends AbstractPageTestCase
 
     public function testCategoryFilterShowsCategoryName(): void
     {
-        $ro = $this->resource->get('page://self/articlelist', ['categoryId' => 1]);
+        $ro = $this->resource->get('page://self/articles', ['categoryId' => 1]);
         $html = $ro->toString();
 
         $this->assertStringContainsString('Filtered by category:', $html);
@@ -35,25 +35,25 @@ final class ArticleListTest extends AbstractPageTestCase
 
     public function testNextLinkAppearsWhenPageIsFull(): void
     {
-        $ro = $this->resource->get('page://self/articlelist', ['perPage' => 5]);
+        $ro = $this->resource->get('page://self/articles', ['perPage' => 5]);
         $html = $ro->toString();
 
         $this->assertStringContainsString('class="goNext"', $html);
-        $this->assertStringContainsString('href="/articlelist?page=2&amp;perPage=5"', $html);
+        $this->assertStringContainsString('href="/articles?page=2&amp;perPage=5"', $html);
     }
 
     public function testPreviousLinkEscapesQueryStringAttributes(): void
     {
-        $ro = $this->resource->get('page://self/articlelist', ['page' => 2, 'perPage' => 5]);
+        $ro = $this->resource->get('page://self/articles', ['page' => 2, 'perPage' => 5]);
         $html = $ro->toString();
 
         $this->assertStringContainsString('class="goPrev"', $html);
-        $this->assertStringContainsString('href="/articlelist?page=1&amp;perPage=5"', $html);
+        $this->assertStringContainsString('href="/articles?page=1&amp;perPage=5"', $html);
     }
 
     public function testStatusFilterCannotExposeDraftArticles(): void
     {
-        $ro = $this->resource->get('page://self/articlelist', ['status' => 'draft', 'perPage' => 100]);
+        $ro = $this->resource->get('page://self/articles', ['status' => 'draft', 'perPage' => 100]);
         $html = $ro->toString();
 
         $this->assertStringContainsString('data-status="published"', $html);

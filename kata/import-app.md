@@ -79,8 +79,8 @@ host名は `ImportApp` の第1引数で決め、URIのauthorityになる。resou
 
 ## 着手前チェック（Before）
 
-- [ ] `ImportAppModule` に `ImportApp($host, $namespace, $context)` を渡してinstallすると決めたか。
-- [ ] 呼び出し側は `app://<host>/<resource>` でアクセスし、`#[Embed]` / `#[Link]` も使えると理解したか。
+- `ImportAppModule` に `ImportApp($host, $namespace, $context)` を渡してinstallする。
+- 呼び出し側は `app://<host>/<resource>` でアクセスし、`#[Embed]` / `#[Link]` も使える。
 - [ ] importするappがcomposer autoload可能であることを確認したか（本リポジトリはautoload-devのPSR-4 mapで代替）。
 
 ## Source

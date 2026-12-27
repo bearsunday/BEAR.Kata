@@ -88,8 +88,8 @@ $filtered = iterator_to_array($writesOnly, false);
 
 ## 着手前チェック（Before）
 
-- [ ] `Events` はcountable + iterableで、PHP標準の `CallbackFilterIterator` でフィルタすると理解したか。
-- [ ] query methodをEventsに追加せず、filterをstackすると理解したか。
+- `Events` はcountable + iterableで、PHP標準の `CallbackFilterIterator` でフィルタする。
+- query methodをEventsに追加せず、filterをstackする。
 
 ## Source
 

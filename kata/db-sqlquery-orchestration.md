@@ -104,9 +104,9 @@ comparison-only の variation resource は `src/Resource/App/Variations/` に置
 
 ## 着手前チェック（Before）
 
-- [ ] これは比較学習用で、単純な1件取得には使わないと理解したか。
-- [ ] 標準形は Query Interface + `#[DbQuery]`、これは複数SQL調停が必要な時のみと区別できたか。
-- [ ] 新しいsqlIdを足す時は `tests/Fake/FakeSqlQuery.php::getRow()` のmatch分岐にも追加すると理解したか。
+- これは比較学習用で、単純な1件取得には使わない。
+- 標準形は Query Interface + `#[DbQuery]`、これは複数SQL調停が必要な時のみ使う。
+- 新しいsqlIdを足す時は `tests/Fake/FakeSqlQuery.php::getRow()` のmatch分岐にも追加する。
 
 ## Source
 

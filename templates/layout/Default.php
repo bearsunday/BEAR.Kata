@@ -18,10 +18,10 @@
   <nav class="SiteNav">
     <a class="goIndex brand" href="/">BEAR.Kata</a>
     <ul class="browse">
-      <li><a class="goArticleList" href="/articlelist">Articles</a></li>
-      <li><a class="goAuthorList" href="/authorlist">Authors</a></li>
-      <li><a class="goCategoryList" href="/categorylist">Categories</a></li>
-      <li><a class="goTagList" href="/taglist">Tags</a></li>
+      <li><a class="goArticleList" href="/articles">Articles</a></li>
+      <li><a class="goAuthorList" href="/authors">Authors</a></li>
+      <li><a class="goCategoryList" href="/categories">Categories</a></li>
+      <li><a class="goTagList" href="/tags">Tags</a></li>
       <li><a class="goLogin" href="/login">Your account</a></li>
     </ul>
     <?php if ($user instanceof \BEAR\Kata\Service\Auth\AdminUserInterface): ?>

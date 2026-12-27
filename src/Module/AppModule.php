@@ -52,6 +52,7 @@ use Ray\MediaQuery\MediaQuerySqlModule;
 use function dirname;
 use function getenv;
 use function in_array;
+use function str_starts_with;
 use function strtolower;
 use function trim;
 
@@ -78,7 +79,9 @@ final class AppModule extends AbstractAppModule
         $dsn = (string) (getenv('DB_DSN') ?: 'mysql:host=127.0.0.1;dbname=bear_cms;charset=utf8mb4');
         $user = (string) (getenv('DB_USER') ?: 'root');
         $password = (string) getenv('DB_PASSWORD');
-        $this->install(new AuraSqlModule($dsn, $user, $password));
+        // MySQL always checks foreign keys; SQLite only when the connection asks for it.
+        $queries = str_starts_with($dsn, 'sqlite:') ? ['PRAGMA foreign_keys = ON'] : [];
+        $this->install(new AuraSqlModule($dsn, $user, $password, queries: $queries));
 
         // Read (QueryInterface) and Write (CommandInterface) live side-by-side
         // in src/Query so MediaQuerySqlModule scans a single directory.

@@ -20,6 +20,7 @@ use function basename;
 use function bin2hex;
 use function dirname;
 use function getenv;
+use function getimagesize;
 use function in_array;
 use function is_dir;
 use function is_file;
@@ -32,9 +33,9 @@ use function unlink;
 #[Alps('Media')]
 class MediaUpload extends ResourceObject
 {
-    private const int MAX_UPLOAD_BYTES = 5_242_880;
-    private const array ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-    private const array ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+    public const int MAX_UPLOAD_BYTES = 5_242_880;
+    public const array ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    public const array ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
     public function __construct(
         private readonly MediaQueryInterface $media,
@@ -104,14 +105,16 @@ class MediaUpload extends ResourceObject
 
     private function registerMedia(FileUpload $file, string $filename, string $path, string|null $alt): static
     {
+        // 0 x 0 when the size cannot be read, the default of `app://self/media`.
+        [$width, $height] = getimagesize($path) ?: [0, 0];
         try {
             $this->mediaCmd->add(
                 $filename,
                 $file->type,
                 $this->baseUrl() . '/' . $filename,
                 $alt,
-                0,
-                0,
+                $width,
+                $height,
             );
             $created = $this->media->byFilename($filename);
         } catch (Throwable) {

@@ -46,6 +46,6 @@ if (! isset($category) || $category === null) {
 </main>
 <nav class="Related">
   <ul>
-    <li><a href="/articlelist?categoryId={{h $category->id }}" class="goArticleList">All articles in {{h $category->name }}</a></li>
+    <li><a href="/articles?categoryId={{h $category->id }}" class="goArticleList">All articles in {{h $category->name }}</a></li>
   </ul>
 </nav>

@@ -95,11 +95,11 @@ pagerリンクは `$page` / `$hasNext` で出し分ける。filter状態を引�
 
 ### 最小形（filter / pagerなし）
 
-`CategoryList` / `TagList` は `list()` の結果をbodyに入れるだけの下限例:
+`Categories` / `Tags` は `list()` の結果をbodyに入れるだけの下限例:
 
 ```php
 /** @property array{categories: list<Category>} $body */
-class CategoryList extends ResourceObject
+class Categories extends ResourceObject
 {
     public function __construct(
         private readonly CategoryQueryInterface $category,
@@ -121,40 +121,40 @@ Page Resource と template は同名で対にする:
 
 | 対象 | 命名 | 例 |
 |---|---|---|
-| Page Resource | `src/Resource/Page/<Name>.php`（URIは小文字） | `ArticleList` → `page://self/articlelist` |
-| Template | `templates/Page/<Name>.php`（Resourceと同名） | `templates/Page/ArticleList.php` |
+| Page Resource | `src/Resource/Page/<Name>.php`（一覧は複数形。Appと同じ名前） | `Articles` → `page://self/articles` |
+| Template | `templates/Page/<Name>.php`（Resourceと同名） | `templates/Page/Articles.php` |
 | 一覧 query method | `list()` / `list<Variant>()` | `article_list.sql` |
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
 
 ## 着手前チェック（Before）
 
-- [ ] list query・filter状態・pager表示用の値を Page Resource 側で準備すると決めたか。
-- [ ] template側でDB fetchやfilter解決をしないと理解したか。
-- [ ] `page` / `perPage` の範囲外入力をResource側でclampすると決めたか。
+- list query・filter状態・pager表示用の値を Page Resource 側で準備する。
+- template側でDB fetchやfilter解決をしない。
+- `page` / `perPage` の範囲外入力をResource側でclampする。
 
 ## Source
 
-- [`src/Resource/Page/ArticleList.php::onGet()`](../src/Resource/Page/ArticleList.php)
-- [`templates/Page/ArticleList.php`](../templates/Page/ArticleList.php)
-- [`src/Resource/Page/CategoryList.php::onGet()`](../src/Resource/Page/CategoryList.php)
-- [`src/Resource/Page/TagList.php::onGet()`](../src/Resource/Page/TagList.php)
+- [`src/Resource/Page/Articles.php::onGet()`](../src/Resource/Page/Articles.php)
+- [`templates/Page/Articles.php`](../templates/Page/Articles.php)
+- [`src/Resource/Page/Categories.php::onGet()`](../src/Resource/Page/Categories.php)
+- [`src/Resource/Page/Tags.php::onGet()`](../src/Resource/Page/Tags.php)
 
 ## Tests
 
-- [`tests/Resource/Page/ArticleListTest.php`](../tests/Resource/Page/ArticleListTest.php)
-- [`tests/Resource/Page/CategoryListTest.php`](../tests/Resource/Page/CategoryListTest.php)
-- [`tests/Resource/Page/TagListTest.php`](../tests/Resource/Page/TagListTest.php)
+- [`tests/Resource/Page/ArticlesTest.php`](../tests/Resource/Page/ArticlesTest.php)
+- [`tests/Resource/Page/CategoriesTest.php`](../tests/Resource/Page/CategoriesTest.php)
+- [`tests/Resource/Page/TagsTest.php`](../tests/Resource/Page/TagsTest.php)
 
 ## Key points
 
-list query、filter状態、pager表示用値をPage Resourceで準備する。public一覧はuser入力の `status` を無視してserver側でpublishedを強制する（`ArticleList::onGet()` は常に `status: ArticleStatus::Published->value` で `list()` を呼ぶ）。pager表示値は `Page` の `current` / `maxPerPage` / `hasNext` から作る。`CategoryList` / `TagList` はfilter/pagerなしの最小形（一覧Kataの下限例）。
+list query、filter状態、pager表示用値をPage Resourceで準備する。public一覧はuser入力の `status` を無視してserver側でpublishedを強制する（`Articles::onGet()` は常に `status: ArticleStatus::Published->value` で `list()` を呼ぶ）。pager表示値は `Page` の `current` / `maxPerPage` / `hasNext` から作る。`Categories` / `Tags` はfilter/pagerなしの最小形（一覧Kataの下限例）。
 
 ## マスター確認（After）
 
 - [ ] template に DB fetch / filter解決ロジックが無い。
-- [ ] public一覧は published のみに制限され、status filter入力でdraftを露出できないことを `ArticleListTest.php` 相当で green。
-- [ ] filter適用の一覧を `ArticleListTest.php` 相当で green。
+- [ ] public一覧は published のみに制限され、status filter入力でdraftを露出できないことを `ArticlesTest.php` 相当で green。
+- [ ] filter適用の一覧を `ArticlesTest.php` 相当で green。
 
 ## See also
 

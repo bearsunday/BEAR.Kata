@@ -8,12 +8,12 @@ use BEAR\Kata\AbstractPageTestCase;
 
 use function assert;
 
-final class TagListTest extends AbstractPageTestCase
+final class TagsTest extends AbstractPageTestCase
 {
     public function testOnGetReturnsTagList(): void
     {
-        $ro = $this->resource->get('page://self/taglist');
-        assert($ro instanceof TagList);
+        $ro = $this->resource->get('page://self/tags');
+        assert($ro instanceof Tags);
 
         $this->assertSame(200, $ro->code);
 

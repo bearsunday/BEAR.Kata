@@ -16,12 +16,12 @@ interface RequestQueryInterface
     public function item(string $requestId): Request|null;
 
     /** The applicant's own requests, newest first. */
-    #[DbQuery('request_mine')]
+    #[DbQuery('request_list_by_applicant')]
     #[Pager(perPage: 'perPage')]
-    public function mine(int $applicantId, int $perPage = 20): PagesInterface;
+    public function listByApplicant(int $applicantId, int $perPage = 20): PagesInterface;
 
     /** The submitted requests of other people, oldest submission first. */
-    #[DbQuery('request_pending')]
+    #[DbQuery('request_list_pending')]
     #[Pager(perPage: 'perPage')]
-    public function pending(int $approverId, int $perPage = 20): PagesInterface;
+    public function listPending(int $approverId, int $perPage = 20): PagesInterface;
 }

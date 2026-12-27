@@ -118,10 +118,10 @@ public function onPost(): static
 
 ## 着手前チェック（Before）
 
-- [ ] `#[Defer(['rel1', 'rel2'])]` で `#[Link]` relを指定し、hardcoded URIを使わないと決めたか。
-- [ ] follow-up Resourceは通常のResourceであり、deferを意識しないと理解したか。
-- [ ] enqueue実行戦略（sync/queue等）は `DeferInterface` binding、SAPI別の接続解放は `ConnectionCloserInterface` binding（Swooleは丸ごと差し替え）で切り替え、Resource codeは変えないと理解したか。
-- [ ] 早期返却が保証されるのはPHP-FPM / LiteSpeedのみで、Apache mod_phpはbest-effort（BEAR.DeferはmanualでAlpha表記）と理解したか。
+- `#[Defer(['rel1', 'rel2'])]` で `#[Link]` relを指定し、hardcoded URIを使わない。
+- follow-up Resourceは通常のResourceであり、deferを意識しない。
+- enqueue実行戦略（sync/queue等）は `DeferInterface` binding、SAPI別の接続解放は `ConnectionCloserInterface` binding（Swooleは丸ごと差し替え）で切り替え、Resource codeは変えない。
+- 早期返却が保証されるのはPHP-FPM / LiteSpeedのみで、Apache mod_phpはbest-effort（BEAR.DeferはmanualでAlpha表記）。
 
 ## Source
 

@@ -135,8 +135,8 @@ create 側（`article_create.json`）は `"type": "array"` で `null` 不可:
 ## 着手前チェック（Before）
 
 - [ ] 「省略（維持）/ 空（全削除）/ 非空（置換）」の3状態を区別する必要があるか確認したか。
-- [ ] `null` と `[]` を同一視しないと決めたか。DTOはnativeな `array|null` typed parameterで受けると決めたか。
-- [ ] 3状態がスカラー（HTML formの任意項目など）なら、`string|null $x = null` で受け、`null`（送られない）は維持、`''`（空で送られた）は削除、値は置換とすると決めたか。validation schemaの空文字の枝は `{"enum": [""]}` で書く（justinrainbow/json-schema 5.xは `const` を検査せず、その枝が何でも通す）。
+- `null` と `[]` を同一視しない。DTOはnativeな `array|null` typed parameterで受ける。
+- 3状態がスカラー（HTML formの任意項目など）なら、`string|null $x = null` で受け、`null`（送られない）は維持、`''`（空で送られた）は削除、値は置換とする。validation schemaの空文字の枝は `{"enum": [""]}` で書く（justinrainbow/json-schema 5.xは `const` を検査せず、その枝が何でも通す）。
 
 ## Source
 

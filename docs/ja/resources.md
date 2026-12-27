@@ -99,7 +99,7 @@ GET。Query params: `page`、`perPage` (1..100 にクランプ、デフォルト
 {"items": [...article summaries...], "page": 1, "perPage": 20, "count": 20, "totalCount": 50}
 ```
 
-Reader-facing Page list の `/articlelist` はより厳しく、常に published article に
+Reader-facing Page list の `/articles` はより厳しく、常に published article に
 制限します。Admin list は author-owned article の all / draft / published を表示できます。
 
 ## `app://self/category` / `categories`
@@ -118,6 +118,10 @@ Reader-facing Page list の `/articlelist` はより厳しく、常に published
 - POST — `name`、`email`、optional `bio`。
 - PUT `{id}`。
 
+## `app://self/authors`
+
+- GET — 著者の一覧。
+
 ## `app://self/media`
 
 - GET `{id}`。
@@ -129,7 +133,9 @@ Reader-facing Page list の `/articlelist` はより厳しく、常に published
 - POST — `#[InputFile] FileUpload|ErrorFileUpload $file`、optional `alt`。
 - `image/jpeg`、`image/png`、`image/webp` を 5 MiB まで受け付けます。
 - ファイル本体は `CMS_UPLOAD_DIR` (default `var/tmp/uploads`) に保存し、既存の
-  `MediaCommandInterface` で metadata を登録します。
+  `MediaCommandInterface` で、幅と高さを含む metadata を登録します。
+- `composer serve` と `serve:api` は `public/uploads` に保存するので、登録した URL
+  (`CMS_UPLOAD_BASE_URL`、default `/uploads`) でそのまま表示できます。
 - `app://self/media` は scalar metadata write の対比例として残します。
 
 ## Crawl/DataLoader companion resources (`app://self/crawl/*`)

@@ -6,6 +6,23 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/account": {
+            "get": {
+                "summary": "The member who is logged in now. It takes no member id, so nobody can read another member.",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Account"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/article": {
             "get": {
                 "operationId": "goArticle",
@@ -1564,6 +1581,39 @@
     },
     "components": {
         "schemas": {
+            "Account": {
+                "title": "Account",
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "linked"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Member id",
+                        "minLength": 1,
+                        "maxLength": 32
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Name the member registered with",
+                        "maxLength": 100
+                    },
+                    "linked": {
+                        "type": "array",
+                        "description": "Services the member can log in with",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "google",
+                                "facebook"
+                            ]
+                        }
+                    }
+                }
+            },
             "Article": {
                 "title": "Article",
                 "description": "ALPS Article state. Single article with embedded Author, Category and Tags.",

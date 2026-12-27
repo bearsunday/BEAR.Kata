@@ -180,9 +180,9 @@ public function handleRequestException(
 
 ## 着手前チェック（Before）
 
-- [ ] ドメイン例外を `ExceptionStatusMapper` でHTTPステータスにマッピングすると決めたか。
-- [ ] APIとHTMLで別のハンドラ（`AppThrowableHandler` / `HtmlThrowableHandler`）を使うと理解したか。
-- [ ] JSON Schema validationエラーを `JsonSchemaRequestExceptionHandler` で `ValidationException` に変換すると決めたか。
+- ドメイン例外を `ExceptionStatusMapper` でHTTPステータスにマッピングする。
+- APIとHTMLで別のハンドラ（`AppThrowableHandler` / `HtmlThrowableHandler`）を使う。
+- JSON Schema validationエラーを `JsonSchemaRequestExceptionHandler` で `ValidationException` に変換する。
 
 ## Source
 

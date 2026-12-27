@@ -142,9 +142,9 @@ Event Sourcing まわりの命名（BEAR.EventSourcing パッケージ準拠）:
 
 ## 着手前チェック（Before）
 
-- [ ] Semantic Loggerのopen/close観察ツリーからEventを抽出し、ドメインにevent-dispatchコードを追加しないと理解したか。
-- [ ] `RecordedMethods` で記録対象method（デフォルト: POST/PUT/PATCH/DELETE、GETは除外）を制御すると決めたか。
-- [ ] Eventは `uri`, `method`, `params`, `timestamp`, `result` の事実のみを持つと理解したか。
+- Semantic Loggerのopen/close観察ツリーからEventを抽出し、ドメインにevent-dispatchコードを追加しない。
+- `RecordedMethods` で記録対象method（デフォルト: POST/PUT/PATCH/DELETE、GETは除外）を制御する。
+- Eventは `uri`, `method`, `params`, `timestamp`, `result` の事実のみを持つ。
 
 ## Source
 

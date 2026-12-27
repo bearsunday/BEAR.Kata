@@ -2,10 +2,11 @@
 
 API Document
 
-## Routes (24)
+## Routes (25)
 
 | HTTP Route | Methods | Resource |
 |------------|---------|----------|
+| /account | GET | App/Account |
 | /article | GET, POST, PUT, DELETE | App/Article |
 | /article-publish | POST | App/ArticlePublish |
 | /articles | GET | App/Articles |
@@ -31,7 +32,14 @@ API Document
 | /variations/article-sql-query | GET | App/Variations/ArticleSqlQuery |
 | /variations/media-stream | GET | App/Variations/MediaStream |
 
-## ResourceObjects (24)
+## ResourceObjects (25)
+
+### App/Account
+`/account`
+
+| Method | Parameters | Links |
+|--------|------------|-------|
+| GET | - | - |
 
 ### App/Article
 `/article`
@@ -217,10 +225,11 @@ API Document
 |--------|------------|-------|
 | GET | id* | - |
 
-## Responses (18)
+## Responses (19)
 
 | Response | Schema | Properties |
 |----------|--------|------------|
+| Account | account.json | id, name, linked |
 | Article | article.json | id, slug, title, body, excerpt, status, publishedAt, authorId, categoryId |
 | Write_response | write_response.json | id, slug, email, filename, status, publishedAt, message |
 | ArticleList | articleList.json | items, page, perPage, count, totalCount |
@@ -240,7 +249,7 @@ API Document
 | Crawl_author | crawl_author.json | id, name, email, bio, articleList |
 | Crawl_tag_list | crawl_tag_list.json | (array) |
 
-## Query Interfaces (14)
+## Query Interfaces (18)
 
 | Interface | Methods |
 |-----------|---------|
@@ -256,10 +265,14 @@ API Document
 | CategoryQueryInterface | item(id):Category, bySlug(slug):Category, list():array |
 | MediaCommandInterface | add(filename, mimeType, url, alt, width, height):void, delete(id):void |
 | MediaQueryInterface | item(id):Media, byFilename(filename):Media |
+| MemberCommandInterface | add(id, name):void |
+| MemberIdentityCommandInterface | add(provider, subject, memberId):void |
+| MemberIdentityQueryInterface | listByMember(memberId):array |
+| MemberQueryInterface | item(id):Member, byIdentity(provider, subject):Member |
 | TagCommandInterface | add(slug, name):void, update(id, slug, name):void, delete(id):void |
 | TagQueryInterface | item(id):Tag, bySlug(slug):Tag, list():array, listByArticle(articleId):array, listByArticles(articleIds):array |
 
-## SQL (39)
+## SQL (44)
 
 | File | Query |
 |------|-------|
@@ -392,6 +405,20 @@ VALUES (:fil...` |
     alt,
     width,
     ...` |
+| member_add.sql | `INSERT INTO members (id, name)
+VALUES (:id, :name)` |
+| member_by_identity.sql | `SELECT m.id, m.name
+FROM member_identities i
+JOIN members m ON m.id = i.membe...` |
+| member_identity_add.sql | `INSERT INTO member_identities (provider, subject, member_id)
+VALUES (:provide...` |
+| member_identity_list_by_member.sql | `SELECT provider, subject, member_id
+FROM member_identities
+WHERE member_id = ...` |
+| member_item.sql | `SELECT id, name
+FROM members
+WHERE id = :id
+LIMIT 1` |
 | tag_add.sql | `INSERT INTO tags (slug, name) VALUES (:slug, :name)` |
 | tag_by_slug.sql | `SELECT id, slug, name FROM tags WHERE slug = :slug LIMIT 1` |
 | tag_delete.sql | `DELETE FROM tags WHERE id = :id` |
@@ -422,7 +449,7 @@ JOIN article_tags at ON a...` |
 FROM ...` |
 | tag_update.sql | `UPDATE tags SET slug = :slug, name = :name WHERE id = :id` |
 
-## Entities (6)
+## Entities (8)
 
 | Entity | Properties |
 |--------|------------|
@@ -431,4 +458,6 @@ FROM ...` |
 | Author | id, name, email, bio |
 | Category | id, slug, name |
 | Media | id, filename, mimeType, url, width, height |
+| Member | id, name |
+| MemberIdentity | provider, subject, memberId |
 | Tag | id, slug, name |

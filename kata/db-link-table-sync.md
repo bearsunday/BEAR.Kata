@@ -110,11 +110,11 @@ link tableのCommandは親子ペアで命名する:
 
 ## 着手前チェック（Before）
 
-- [ ] 多対多の更新を「全削除→再リンク」の置換戦略で行うと決めたか。
-- [ ] link用Commandに `clear($parentId)` と `link($parentId, $childId)` を用意すると決めたか。
-- [ ] 親の書き込み・`clear()`・`link()` を1つのトランザクションに入れると決めたか。
-- [ ] link tableのSQLをResourceに書かず `<rel>_clear.sql` / `<rel>_link.sql` に置くと決めたか。
-- [ ] 新しいwrite SQL id（`<rel>_clear` / `<rel>_link`）を `tests/Fake/FakeSqlQuery.php` の `WRITE_SQL_IDS` allowlistへ登録すると理解したか（`DbQueryInterceptor` はwriteもgetRow/getRowList経由で呼ぶ）。
+- 多対多の更新を「全削除→再リンク」の置換戦略で行う。
+- link用Commandに `clear($parentId)` と `link($parentId, $childId)` を用意する。
+- 親の書き込み・`clear()`・`link()` を1つのトランザクションに入れる。
+- link tableのSQLをResourceに書かず `<rel>_clear.sql` / `<rel>_link.sql` に置く。
+- 新しいwrite SQL id（`<rel>_clear` / `<rel>_link`）を `tests/Fake/FakeSqlQuery.php` の `WRITE_SQL_IDS` allowlistへ登録する（`DbQueryInterceptor` はwriteもgetRow/getRowList経由で呼ぶ）。
 
 ## Source
 

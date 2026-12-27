@@ -133,10 +133,10 @@ $events = (new SemanticLogExtractor(
 
 ## 着手前チェック（Before）
 
-- [ ] `ResourceObservationModule` で `InvokerInterface` をdecorateし、`LoggerInterface` はdecorateしないと理解したか。
-- [ ] `BodyStoreInterface` でrendered bodyを外部化し、`body_ref` で参照すると決めたか（未指定時のデフォルトは `NullBodyStore` = body外部化なし）。
-- [ ] 開発時は `DevLogModule` でbodyファイルを自動クリア＋全method記録すると理解したか。
-- [ ] 観察側も `RecordedMethods` で対象を絞る（デフォルトはwrite系のみ。GET観察は `WITH_READS`）と理解したか。
+- `ResourceObservationModule` で `InvokerInterface` をdecorateし、`LoggerInterface` はdecorateしない。
+- `BodyStoreInterface` でrendered bodyを外部化し、`body_ref` で参照する（未指定時のデフォルトは `NullBodyStore` = body外部化なし）。
+- 開発時は `DevLogModule` でbodyファイルを自動クリア＋全method記録する。
+- 観察側も `RecordedMethods` で対象を絞る（デフォルトはwrite系のみ。GET観察は `WITH_READS`）。
 
 ## Source
 

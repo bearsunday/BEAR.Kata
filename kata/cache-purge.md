@@ -65,9 +65,9 @@ Purge対象のURIは複数形のcollection resource — `item` ↔ `list` の語
 
 ## 着手前チェック（Before）
 
-- [ ] `#[Purge(uri: 'app://self/<collection>')]` をwrite methodに付け、該当collection cacheを無効化すると決めたか。
-- [ ] Purge対象はcollection URI（`articles`, `categories`）で、item URIでないことを確認したか。
-- [ ] purgeされるのは指定したcanonical URIのエントリのみで、query-string variant（`?categoryId=3` 等）は残ると理解したか（`docs/scope.md` D1）。
+- `#[Purge(uri: 'app://self/<collection>')]` をwrite methodに付け、該当collection cacheを無効化する。
+- Purge対象はcollection URI（`articles`, `categories`）で、item URIではない。
+- purgeされるのは指定したcanonical URIのエントリのみで、query-string variant（`?categoryId=3` 等）は残る（`docs/scope.md` D1）。
 
 ## Source
 

@@ -680,26 +680,26 @@ body.admin button[type="submit"]:hover {
 }
 
 /* Primary action — solid */
-body.admin .AdminActions .doCreateArticle,
-body.admin form.ArticleForm button[type="submit"] {
+body.admin .AdminActions :is(.doCreateArticle, .doCreateCategory, .doCreateTag, .doCreateAuthor),
+body.admin.admin-form main > form button[type="submit"] {
   background: var(--accent);
   color: oklch(0.99 0 0);
   border-color: var(--accent);
 }
-body.admin .AdminActions .doCreateArticle:hover,
-body.admin form.ArticleForm button[type="submit"]:hover {
+body.admin .AdminActions :is(.doCreateArticle, .doCreateCategory, .doCreateTag, .doCreateAuthor):hover,
+body.admin.admin-form main > form button[type="submit"]:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
   color: oklch(0.99 0 0);
 }
 
 /* Destructive action — outline only */
-body.admin .AdminActions .doDeleteArticle,
+body.admin .AdminActions :is(.doDeleteArticle, .doDeleteCategory, .doDeleteTag),
 body.admin form.DeleteForm button[type="submit"] {
   border-color: color-mix(in oklab, var(--danger) 50%, transparent);
   color: var(--danger);
 }
-body.admin .AdminActions .doDeleteArticle:hover,
+body.admin .AdminActions :is(.doDeleteArticle, .doDeleteCategory, .doDeleteTag):hover,
 body.admin form.DeleteForm button[type="submit"]:hover {
   background: var(--danger-soft);
   border-color: var(--danger);
@@ -802,14 +802,14 @@ body.admin-index .AdminIndex a:hover::after {
 }
 
 /* 12. Admin — article list ------------------------------------------ */
-body.admin-list .ArticleList {
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) {
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--rule);
   margin-top: var(--space-5);
 }
 
-body.admin-list .ArticleList .Article {
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) :is(.Article, .Category, .Tag, .Author) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: var(--space-2) var(--space-5);
@@ -818,17 +818,17 @@ body.admin-list .ArticleList .Article {
   border-bottom: 1px solid var(--rule);
 }
 
-body.admin-list .ArticleList .Article .title {
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) :is(.Article, .Category, .Tag, .Author) :is(.title, .name) {
   grid-column: 1;
   font-family: var(--font-sans);
   font-size: var(--step-0);
   font-weight: 500;
   margin: 0;
 }
-body.admin-list .ArticleList .Article .title a { color: var(--ink); }
-body.admin-list .ArticleList .Article .title a:hover { color: var(--accent); }
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) :is(.Article, .Category, .Tag, .Author) :is(.title, .name) a { color: var(--ink); }
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) :is(.Article, .Category, .Tag, .Author) :is(.title, .name) a:hover { color: var(--accent); }
 
-body.admin-list .ArticleList .Article .slug {
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) :is(.Article, .Category, .Tag, .Author) :is(.slug, .email) {
   grid-row: 2;
   grid-column: 1;
   font-family: var(--font-mono);
@@ -836,32 +836,32 @@ body.admin-list .ArticleList .Article .slug {
   color: var(--ink-muted);
 }
 
-body.admin-list .ArticleList .Article .status {
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) :is(.Article, .Category, .Tag, .Author) .status {
   grid-column: 2;
   grid-row: 1 / span 2;
 }
 
-body.admin-list .ArticleList .Article .AdminActions {
+body.admin-list :is(.ArticleList, .CategoryList, .TagList, .AuthorList) :is(.Article, .Category, .Tag, .Author) .AdminActions {
   grid-column: 3;
   grid-row: 1 / span 2;
 }
 
 /* 13. Admin — form -------------------------------------------------- */
 /* Form structure is flat: <label><input><label><select>...<button> as
- * direct children of <form class="ArticleForm">. We use a single-column
+ * direct children of <form>. We use a single-column
  * grid and rely on margin between siblings to create rhythm. */
 body.admin-form main { max-width: 48rem; }
 
-body.admin form.ArticleForm {
+body.admin.admin-form main > form {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0;
   margin-block: var(--space-5);
 }
 
-body.admin form.ArticleForm > * { width: 100%; min-width: 0; }
+body.admin.admin-form main > form > * { width: 100%; min-width: 0; }
 
-body.admin form.ArticleForm > label {
+body.admin.admin-form main > form > label {
   display: block;
   margin-top: var(--space-5);
   margin-bottom: var(--space-2);
@@ -872,15 +872,16 @@ body.admin form.ArticleForm > label {
   text-transform: uppercase;
 }
 /* First label flush with top — but skip the hidden id input in edit mode */
-body.admin form.ArticleForm > label:first-of-type { margin-top: 0; }
+body.admin.admin-form main > form > label:first-of-type { margin-top: 0; }
 
-body.admin form.ArticleForm > input[type="text"],
-body.admin form.ArticleForm > input[type="number"],
-body.admin form.ArticleForm > input[type="email"],
-body.admin form.ArticleForm > input[type="url"],
-body.admin form.ArticleForm > input[type="datetime-local"],
-body.admin form.ArticleForm > select,
-body.admin form.ArticleForm > textarea {
+body.admin.admin-form main > form > input[type="text"],
+body.admin.admin-form main > form > input[type="number"],
+body.admin.admin-form main > form > input[type="email"],
+body.admin.admin-form main > form > input[type="url"],
+body.admin.admin-form main > form > input[type="file"],
+body.admin.admin-form main > form > input[type="datetime-local"],
+body.admin.admin-form main > form > select,
+body.admin.admin-form main > form > textarea {
   display: block;
   background: var(--surface-sunk);
   color: var(--ink);
@@ -890,38 +891,38 @@ body.admin form.ArticleForm > textarea {
   padding: var(--space-2) var(--space-3);
   transition: border-color var(--duration-quick) var(--ease);
 }
-body.admin form.ArticleForm > textarea {
+body.admin.admin-form main > form > textarea {
   font-family: var(--font-mono);
   font-size: var(--step--1);
   line-height: 1.6;
   min-height: 8rem;
   resize: vertical;
 }
-body.admin form.ArticleForm > textarea[name="body"] { min-height: 18rem; }
+body.admin.admin-form main > form > textarea[name="body"] { min-height: 18rem; }
 
-body.admin form.ArticleForm > select[multiple] {
+body.admin.admin-form main > form > select[multiple] {
   min-height: 9rem;
   font-family: inherit;
   font-size: var(--step--1);
   padding: var(--space-2);
 }
-body.admin form.ArticleForm > select[multiple] option {
+body.admin.admin-form main > form > select[multiple] option {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-1);
 }
 
-body.admin form.ArticleForm > input:focus,
-body.admin form.ArticleForm > select:focus,
-body.admin form.ArticleForm > textarea:focus {
+body.admin.admin-form main > form > input:focus,
+body.admin.admin-form main > form > select:focus,
+body.admin.admin-form main > form > textarea:focus {
   border-color: var(--accent);
   outline: 2px solid color-mix(in oklab, var(--accent) 50%, transparent);
   outline-offset: 0;
 }
 
 /* Read-only metadata rows shown in edit mode */
-body.admin form.ArticleForm > p.slug,
-body.admin form.ArticleForm > p.Author,
-body.admin form.ArticleForm > p.Category {
+body.admin.admin-form main > form > p.slug,
+body.admin.admin-form main > form > p.Author,
+body.admin.admin-form main > form > p.Category {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
@@ -931,7 +932,7 @@ body.admin form.ArticleForm > p.Category {
   font-size: var(--step--1);
   color: var(--ink-muted);
 }
-body.admin form.ArticleForm > p.slug code {
+body.admin.admin-form main > form > p.slug code {
   font-family: var(--font-mono);
   color: var(--ink);
   background: var(--surface-sunk);
@@ -939,12 +940,12 @@ body.admin form.ArticleForm > p.slug code {
   padding: 0.1em 0.4em;
   border-radius: var(--radius-1);
 }
-body.admin form.ArticleForm > p .name {
+body.admin.admin-form main > form > p .name {
   color: var(--ink);
   font-weight: 500;
 }
 
-body.admin form.ArticleForm > button[type="submit"] {
+body.admin.admin-form main > form > button[type="submit"] {
   margin-top: var(--space-7);
   justify-self: start;
   height: 2.4rem;
@@ -970,20 +971,25 @@ body.admin .ErrorList h2 {
 body.admin .ErrorList ul { margin: 0; padding-left: var(--space-5); }
 body.admin .ErrorList li { font-size: var(--step--1); }
 
+/* Media detail */
+body.admin-media .Media img { max-width: 100%; height: auto; margin-block: var(--space-4); }
+body.admin-media .Media dt { font-size: var(--step--1); color: var(--ink-muted); }
+body.admin-media .Media dd { margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
+
 /* 14. Admin — confirm (delete) -------------------------------------- */
 body.admin-confirm main { max-width: 36rem; }
 
-body.admin-confirm .Article {
+body.admin-confirm :is(.Article, .Category, .Tag, .Media) {
   padding: var(--space-5) 0;
   border-bottom: 1px solid var(--rule);
 }
-body.admin-confirm .Article .title {
+body.admin-confirm :is(.Article, .Category, .Tag, .Media) :is(.title, .name, .filename) {
   font-family: var(--font-sans);
   font-size: var(--step-2);
   font-weight: 600;
   margin: 0 0 var(--space-2);
 }
-body.admin-confirm .Article .slug {
+body.admin-confirm :is(.Article, .Category, .Tag, .Media) :is(.slug, .url) {
   font-family: var(--font-mono);
   font-size: var(--step--1);
   color: var(--ink-muted);

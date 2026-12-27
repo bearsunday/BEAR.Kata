@@ -101,7 +101,7 @@ per-field制約（regex・enum・長さ）は `var/json_validate/article_create.
 ## 着手前チェック（Before）
 
 - [ ] 入力が「多数 / tri-state / まとまった名前付きshape」のどれかで、DTO化が妥当か判断したか（短いflat入力なら scalar parameter のままでよい。ただし単一値でも `trim()` 等の正規化をconstructorに閉じたい場合はDTO化してよい）。
-- [ ] DTOを `src/Input/<Entity><Verb>Input.php` に置き、`#[Input]` で受けると決めたか。
+- DTOを `src/Input/<Entity><Verb>Input.php` に置き、`#[Input]` で受ける。
 
 ## Source
 

@@ -1,9 +1,9 @@
 # API Documentation Audit
 
 ## Summary
-- Resources: 24
-- Operations: 40
-- Operations with response schema: 35
+- Resources: 25
+- Operations: 41
+- Operations with response schema: 36
 - Operations with request schema: 14
 - Operations with ALPS attributes: 31
 
@@ -11,6 +11,10 @@
 This report checks the metadata fields used by the BEAR.ApiDoc audit pass. OpenAPI summaries can be derived separately, so a `Missing operation summary` finding can remain even when `docs/openapi.json` has a non-empty `summary`. Treat it as a prompt to add explicit source summaries for the audit pass.
 
 ## Findings
+### GET /account
+- Missing operation summary.
+- Missing ALPS attribute.
+
 ### DELETE /article
 - Missing response schema.
 - Missing resource class summary.

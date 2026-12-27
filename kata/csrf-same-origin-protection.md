@@ -167,11 +167,11 @@ attribute → interceptor → module の対応が名前で追える:
 
 ## 着手前チェック（Before）
 
-- [ ] CSRF の実装ではなく、`bear/csrf` の**組み込み**が主題だと理解したか。token 生成・`hash_equals`・origin 解析は library 側にある。
-- [ ] 門を掛けるのは browser が触る Page/Admin であって、CLI や内部requestから到達する App resource ではないと理解したか。
-- [ ] token 門と same-origin 門は独立で、後者は `withSameOriginCheck()` / `withoutSameOriginCheck()` のどちらを呼ぶかで決まると理解したか。prod での欠落は `ProdModule` が boot時に落とす。
-- [ ] attribute の付け忘れは library が検出できない consumer 側の穴で、application が test で塞ぐと理解したか。
-- [ ] token は session に住むので、login の回転と logout の破棄で token も `clear()` すると理解したか。cookie 属性・回転・破棄そのものは [`session-cookie-hardening`](./session-cookie-hardening.md)。
+- CSRF の実装ではなく、`bear/csrf` の**組み込み**が主題である。token 生成・`hash_equals`・origin 解析は library 側にある。
+- 門を掛けるのは browser が触る Page/Admin であって、CLI や内部requestから到達する App resource ではない。
+- token 門と same-origin 門は独立で、後者は `withSameOriginCheck()` / `withoutSameOriginCheck()` のどちらを呼ぶかで決まる。prod での欠落は `ProdModule` が boot時に落とす。
+- attribute の付け忘れは library が検出できない consumer 側の穴で、application が test で塞ぐ。
+- token は session に住むので、login の回転と logout の破棄で token も `clear()` する。cookie 属性・回転・破棄そのものは [`session-cookie-hardening`](./session-cookie-hardening.md)。
 - [ ] 同梱 store が前提とする host (request が process を所有する) を確認したか。
 
 ## Source

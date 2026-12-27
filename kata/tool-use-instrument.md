@@ -30,9 +30,9 @@ tool定義は生成物なので、tool名・parameter名には既存のURI・met
 
 ## 着手前チェック（Before）
 
-- [ ] tool定義はResource classから自動生成され、parameter説明はJSON Schema・ALPS profile・PHPDocから引かれると理解したか（説明を別途手書きしない）。
-- [ ] 公開範囲は `#[Tool(description: ...)]` / `#[Exclude]` で制御すると決めたか。
-- [ ] LLM側は `LlmClientInterface` 実装で差し替え（LLM-agnostic）と理解したか。
+- tool定義はResource classから自動生成され、parameter説明はJSON Schema・ALPS profile・PHPDocから引かれる（説明を別途手書きしない）。
+- 公開範囲は `#[Tool(description: ...)]` / `#[Exclude]` で制御する。
+- LLM側は `LlmClientInterface` 実装で差し替え（LLM-agnostic）。
 
 ## Key points
 

@@ -131,8 +131,8 @@ public function fromRow(array $row): Article
 ## 着手前チェック（Before）
 
 - [ ] Entityがenum（`ArticleStatus::from()`）や日付正規化などDB行に無い変換を必要とするか確認したか（不要なら素の `#[DbQuery]` — [`db-read-one-entity`](./db-read-one-entity.md) の型）。
-- [ ] 変換をResourceやEntityではなく `src/Factory/<Entity>Factory.php` に置くと決めたか。
-- [ ] `factory()` メソッドの引数順をSELECTカラム順に合わせる前提を理解したか（素のfetchのconstructor引数順ルールがfactoryメソッドに移る）。
+- 変換をResourceやEntityではなく `src/Factory/<Entity>Factory.php` に置く。
+- `factory()` メソッドの引数順をSELECTカラム順に合わせる（素のfetchのconstructor引数順ルールがfactoryメソッドに移る）。
 - [ ] Pager経由のlist（snake_caseキーの連想配列row）用に `fromRow()` / `fromRows()` を用意するか決めたか。
 
 ## Source

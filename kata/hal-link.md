@@ -74,9 +74,9 @@ HAL relはALPSの層で分ける — `_links` と `_embedded` は別の命名空
 
 ## 着手前チェック（Before）
 
-- [ ] link rel に ALPS Choreography 名（`goArticleList` 等の遷移名）を使うと決めたか。
-- [ ] link（遷移名）と embed（Taxonomy名詞）の命名層を混ぜないと理解したか。
-- [ ] `#[Link]` の `href` URI templateは **`$this->body` の値**で展開されると理解したか（`#[Embed]` の `src` がrequest引数で束縛されるのと対照的）。
+- link rel に ALPS Choreography 名（`goArticleList` 等の遷移名）を使う。
+- link（遷移名）と embed（Taxonomy名詞）の命名層を混ぜない。
+- `#[Link]` の `href` URI templateは **`$this->body` の値**で展開される（`#[Embed]` の `src` がrequest引数で束縛されるのと対照的）。
 
 ## Source
 

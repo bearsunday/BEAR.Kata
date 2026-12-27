@@ -133,7 +133,7 @@ final class CacheTest extends TestCase
         $id = $this->createArticle();
         $this->logger->flush();
 
-        $publish = $this->resource->post('app://self/articlepublish', ['id' => $id]);
+        $publish = $this->resource->post('app://self/article-publish', ['id' => $id]);
         $this->assertSame(200, $publish->code);
 
         $this->assertPurgedArticlesList();

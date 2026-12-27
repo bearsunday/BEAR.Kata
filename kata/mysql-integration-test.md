@@ -121,9 +121,9 @@ final class ArticleMySQLTest extends AbstractMySQLTestCase
 
 ## 着手前チェック（Before）
 
-- [ ] default test suite は hermetic に保ち、MySQL integration は接続不可なら skip すると決めたか。
-- [ ] 全開発者にMySQL起動を必須にしないと理解したか。
-- [ ] setUpで書き換えたDB接続envはtearDownで復元し、後続の非MySQL suiteに漏らさない構造を保つと理解したか。
+- default test suite は hermetic に保ち、MySQL integration は接続不可なら skip する。
+- 全開発者にMySQL起動を必須にしない。
+- setUpで書き換えたDB接続envはtearDownで復元し、後続の非MySQL suiteに漏らさない構造を保つ。
 
 ## Source
 

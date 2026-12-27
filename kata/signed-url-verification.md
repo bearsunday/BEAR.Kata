@@ -33,9 +33,9 @@ payloadの暗号化・検証まわりの対応（bear-appの型）:
 
 ## 着手前チェック（Before）
 
-- [ ] 有効期限＋対象（address等）を持つpayloadを暗号化/署名してURLに載せ、平文のserialize文字列を露出させないと決めたか。
-- [ ] 検証失敗を `ExpiredSignatureException` / `InvalidSignatureException` のような型付き例外で投げ分け、ステータスへマッピングすると決めたか。
-- [ ] deserialize時に `unserialize($s, ['allowed_classes' => false])` でオブジェクト注入を防ぐと理解したか（またはJSONを使う）。
+- 有効期限＋対象（address等）を持つpayloadを暗号化/署名してURLに載せ、平文のserialize文字列を露出させない。
+- 検証失敗を `ExpiredSignatureException` / `InvalidSignatureException` のような型付き例外で投げ分け、ステータスへマッピングする。
+- deserialize時に `unserialize($s, ['allowed_classes' => false])` でオブジェクト注入を防ぐ（またはJSONを使う）。
 
 ## Key points
 

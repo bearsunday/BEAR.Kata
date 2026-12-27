@@ -73,9 +73,9 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
 
 ## 着手前チェック（Before）
 
-- [ ] トランザクション境界をResource method（use case境界）に置き、Query/Command interfaceには持ち込まないと決めたか。そのmethodに `#[Purge]`・`#[Refresh]` も付くなら、書き込みをServiceのmethodに出してそこを境界にすると決めたか。
-- [ ] `Ray\AuraSqlModule\Annotation\Transactional` をmethodに付けるとAOPでbegin/commit/rollbackされる（backing classは `vendor/ray/aura-sql-module/src/TransactionalInterceptor.php`、このリポジトリにインストール済み）と理解したか。
-- [ ] 複数接続DBは `#[Transactional(["pdo", "userDb"])]` のようにproperty指定すると理解したか。
+- トランザクション境界をResource method（use case境界）に置き、Query/Command interfaceには持ち込まない。そのmethodに `#[Purge]`・`#[Refresh]` も付くなら、書き込みをServiceのmethodに出してそこを境界にする。
+- `Ray\AuraSqlModule\Annotation\Transactional` をmethodに付けるとAOPでbegin/commit/rollbackされる（backing classは `vendor/ray/aura-sql-module/src/TransactionalInterceptor.php`、このリポジトリにインストール済み）。
+- 複数接続DBは `#[Transactional(["pdo", "userDb"])]` のようにproperty指定する。
 
 ## Source
 

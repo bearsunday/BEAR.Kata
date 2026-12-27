@@ -8,7 +8,7 @@
  */
 ?>
 {{ setLayout('layout/Default') }}
-{{ setBlock('bodyClass') ~}}public public-list public-authorlist{{ endBlock() }}
+{{ setBlock('bodyClass') ~}}public public-list public-authors{{ endBlock() }}
 {{ setBlock('title') ~}}Author List - BEAR.Kata{{ endBlock() }}
 {{ setBlock('header') ~}}<h1 class="AuthorList">Authors</h1>{{ endBlock() }}
 <main>

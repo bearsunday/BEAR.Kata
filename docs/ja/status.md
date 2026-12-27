@@ -32,8 +32,9 @@
   collection filtering/paging、Author、Category、Tag、Media、`#[InputFile]`
   media upload、Auth、cache showcase、`linkCrawl`/DataLoader companion、
   HAL link/embed、JSON Schema request/response validation。
-- **HTML Page surface:** public Qiq pages と、Article admin の create/edit、
-  publish confirm、delete confirm、list、login、callback、logout、PRG redirect。
+- **HTML Page surface:** public Qiq pages と、Article・Category・Tag・Author・
+  Media の admin（create/edit、publish confirm、delete confirm、list、upload）、
+  login、callback、logout、PRG redirect。
 - **Auth と browser safety:** Google OAuth provider、Auth0/OIDC provider、
   fake auth provider、`(provider, subject) -> author` identity mapping、
   session-backed current user、admin author ownership、`AdminGuard`、
@@ -70,9 +71,9 @@ credential、CI runtime、upstream behavior、あるいは production slice の�
 
 これらは backlog ではありません。
 
-- full production CMS admin。現在の admin は server-rendered Article slice です。
+- full production CMS admin。現在の admin は、`alps.json` の遷移を server-rendered の画面にしたものです。
 - JavaScript-enhanced editing flow。主題は server-side Resource/Page pattern です。
-- `authors` / `media` collection resource。既存 collection で list pattern は十分示しています。
+- `media` collection resource。`alps.json` に一覧の状態がなく、既存 collection で list pattern は十分示しています。
 - 広い CLI 生成面。`article-show` / `article-list` が `#[Cli]` を示し、DTO-backed write は scalar `#[Option]` と相性がよくありません。
 - 追加の Article variation。3 つの比較 resource が固定の教材セットです。
 - `app://self/` App entry point。public HTML entry は `Page/Index` で、HAL discoverability は具体的な top-level resource から示しています。

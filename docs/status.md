@@ -38,9 +38,9 @@ detailed source of truth.
   `#[InputFile]` media upload, Auth, cache showcase resources,
   `linkCrawl`/DataLoader companion resources, HAL links/embeds, and
   JSON Schema request/response validation.
-- **HTML Page surface:** public Qiq pages plus Article admin create/edit,
-  publish confirmation, delete confirmation, article listing, login,
-  callback, logout, and PRG redirects.
+- **HTML Page surface:** public Qiq pages plus the admin for articles,
+  categories, tags, authors and media (create/edit, publish confirm, delete
+  confirm, lists, upload), login, callback, logout, and PRG redirects.
 - **Auth and browser safety:** Google OAuth provider, Auth0/OIDC provider
   adapter, fake auth provider, `(provider, subject) -> author` identity
   mapping, session-backed current user, admin author ownership,
@@ -82,11 +82,11 @@ runtime work, or a larger production slice.
 
 These are not backlog.
 
-- No full production CMS admin: the admin is a server-rendered Article
-  slice, not a product UI.
+- No full production CMS admin: the admin puts the transitions of
+  `alps.json` on server-rendered pages; it is not a product UI.
 - No JavaScript-enhanced editing flow: server-side Resource/Page patterns
   are the subject.
-- No `authors` or `media` collection resource: existing collections already
+- No `media` collection resource: `alps.json` has no such state, and existing collections already
   show the list pattern.
 - No broad generated CLI surface: `article-show` and `article-list` show
   the `#[Cli]` pattern; DTO-backed writes are not a good fit for scalar

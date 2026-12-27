@@ -43,6 +43,15 @@ Story Docs（手順 10）は、row ごとのページに 2 つのログを並べ
 | 決まりの行 | `  - 決まり: …` | `  - Rule: …` |
 | 数える `grep` | `'^- .*として、.*たい。.*ため。$'`、`'^  - 決まり:'` | `'^- As .*, I want .* so that .*\.$'`、`'^  - Rule:'` |
 
+次の 4 つは、当てはまるときだけ読む。
+
+| 読む時 | 文書 |
+|---|---|
+| 画面のないアプリを作る（手順 4 の前に読む） | [`no-screen.md`](story-driven/no-screen.md) |
+| 利用者が ALPS を分かる（手順 3 の確認） | [`alps-editor.md`](story-driven/alps-editor.md) |
+| 最終報告が済んだ | [`after-completion.md`](story-driven/after-completion.md) |
+| ストーリーや決まりを変える | [`change.md`](story-driven/change.md) |
+
 ストーリーの行の末尾に注釈（「（補った）」など）を付けない。`grep` の `$` で数えられなくなる。補ったストーリーは報告に書く。
 
 ## 進め方の原則
@@ -104,7 +113,7 @@ Story Docs（手順 10）は、row ごとのページに 2 つのログを並べ
 | 手順 5 の終わり | 画面のスクリーンショット（ワイヤーフレーム（手順 4）に Fake データ（手順 5）を入れたもの）と、見本の JSON（JSON が分かる利用者だけ）。利用者がデータを見る最初の機会 |
 | ストーリーに戻ったとき | 変えた決まりと、既に実装した既定 |
 
-画面のないアプリでは、手順 4 で応答の形（`mock/api/`）を、手順 5 で見本のデータを入れた応答を見せる（[手順 4](#step-4)・[手順 5](#step-5) の「画面のないアプリ」）。
+画面のないアプリでは、手順 4 で応答の形（`mock/api/`）を、手順 5 で見本のデータを入れた応答を見せる（[`no-screen.md`](story-driven/no-screen.md)）。
 
 5 回とも、利用者が承認の言葉を返すまで止まり、次の手順に進まない。返事は、いま聞いている確認への答えかを確かめてから承認として扱う。前の確認への返事が遅れて届くことがある。内容が合わないときは、何への承認かを 1 文で聞き直す。「ストーリーに戻ったとき」は、利用者が変更を頼んだとき（[ストーリーを変えるとき](#change)）と、観点 8 の答え（使う人、ログイン、名前を見せる範囲）を変えなければならない欠けが見つかったときである。それ以外の欠け（[途中で見つかった欠け](#gaps)）は止まらない。既定を実装し、最終報告に書く。
 
@@ -300,14 +309,14 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
 1. `alps.json` の `title` と `doc` は、ストーリーの言語で書く。descriptor の `id` は、どの言語でも英語の camelCase にする（mock の `class`、Fake の項目名、スキーマが同じ名前を使う）。
 2. ストーリーが見る画面ごとに状態を 1 つ置く。遷移は `go`（読むだけ）と `do`（書き換え）で名前を付け、`type`（safe / idempotent / unsafe）と `rt`（行き先の状態）を持たせる。遷移の `tag` は空白区切りの 1 つの文字列。
    - アプリの中のどの状態もリンクを出さない遷移（ほかのサイトのページが読む一覧、メールのリンクで開く画面）は、どの状態の `descriptor` にも入れない。番号を入れて読むもの（受付番号で記録を読む、など）は、それを出す状態（API なら入口の状態）に、テンプレートのリンクとして入れる。asd は、どの状態にも入っていない遷移を `UnknownState` から出る矢印で描く。`UnknownState` は「アプリの外」の意味である。利用者に図を見せるときは、どこがアプリの外から入るところかを 1 文で伝える。外から入るところは、`kata.md` の「横断する Kata」の入口の行にも書く。
-3. リソースのパス、メソッド、書き込みの応答の形を決める。
+3. リソースのパス、メソッド、書き込みの応答の形を決める。[conventions.md §4](conventions.md#status-code) の表は CMS の形（PUT 200、DELETE 204、入力の誤りは 422 で再描画）なので使わない。ストーリーから作るアプリは、次の形と、入力の誤りの 400（手順 10）にする。
    - 作成（POST）は 201 + `Location`。
    - 書き換え（PUT・DELETE）と、作成ではない POST（「完了にする」など）は、行き先の状態へ 303 + `Location`。
    - ページが POST する遷移は、専用のパスを持つリソースにする。HTML のフォームは GET と POST しか送れず、DevTools は `_method` で PUT・DELETE に変える POST を `LinkException` で拒む。ページから消す・直す遷移には、最初からページの専用のパス（todo の `/list-delete`）を置く。その遷移の失敗（「使われているものは消せない」など）を row にするなら、App も同じ専用のパスにする。パスが違うと、着いたパスが API と HTML で食い違う。専用のパスには、手順 10 でテンプレートも作る（`templates/Page/ListDelete.php`）。
    - 同じ操作の 2 回目: ALPS の `type` を `idempotent` にし、`doc` で「繰り返しても変わらない」と約束した遷移は、2 回目も 303 で返す（観点 3 の既定）。2 回目を断る決まりがある遷移（「予約済みの枠はもう予約できない」）は `unsafe` にし、409 で断る。
 4. 遷移ごとに kata を選ぶ。[`index.md`](../../index.md) の Use when だけで選ばず、選んだ kata の「着手前チェック」（Before）と Do not を全部読み、答えを `kata.md` の「実装の前に決めたこと」に書く。ぴったりの kata が無い場面は、いちばん近い kata に従い、自分で決めたこと（ページの境目で並びを安定させる最後の鍵、現在時刻の注入など）を `kata.md` に書く。
 5. 手順 1 の「決まり」を、`kata.md` の決めたことの行に写す。決まり 1 つにつき、少なくとも 1 行が、どう実現するかを持つ（例: 「同じ名前のリストは 2 つ作れない」→ 一意索引 `uq_lists_name`、409）。
-6. `kata.md` の「BDR の対応表」に、状態ごとに読む SQL（Query のメソッドと SQL id）と、状態を変える遷移ごとの Command を書く。遷移の行は最初の列に遷移の id をコードの書式（`doCreateList`）で書き、DB が守る不変条件と、繰り返したときの結果も書く。手順 9 は、この表から SQL を書く。
+6. `kata.md` の「BDR の対応表」に、状態ごとに読む SQL（Query のメソッドと SQL id）と、状態を変える遷移ごとの Command を書く。メソッド・SQL id・リソースのクラス名は [conventions.md §3](conventions.md#3-命名) で決め、推測で付けない。§3 に規則が無い名前は、`kata.md` に理由と一緒に書き、最終報告にも書く。遷移の行は最初の列に遷移の id をコードの書式（`doCreateList`）で書き、DB が守る不変条件と、繰り返したときの結果も書く。手順 9 は、この表から SQL を書く。
 7. 「横断する Kata」の表を作る。ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口の 5 つについて、使うか使わないかと、使う日が来たときの Kata を書く。失敗の見せ方は、入力の誤り（400）と無いパス（404）も、`QiqErrorModule` と `templates/Error.php` で 1 文と一覧へのリンクにする（手順 10）。ページが POST するアプリは、ログインの有無にかかわらず、ページの POST を [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) で守り、付け忘れを見つけるテストと、よその origin からの POST が 403 になるテストを入れる。属性が付いていても、許す origin が束縛されていなければ検査は働かず、付け忘れのテストでは見つからない。todo の `kata.md` は教材を短くするために CSRF を省いている。この判断は写さない。
 8. 状態と遷移を書いたあとの決めごとを洗い出す。kata の「着手前チェック」の答えが、ストーリーにも ALPS にも無いなら、それは穴である。利用者に見えることなら → 手順 1、利用者に提案（既定は実装して報告）。見えないことなら `kata.md` に書く。
 9. **利用者に ALPS を見せる**（原則 4）。`asd --label title alps.json` で `alps.json` の隣に作ったドキュメント（`alps.html`）を、パスとリンクで渡し（[報告の書き方](#report)）、書いた言語で良いかも聞く。`--label title` で、図に `title` を出す（付けないと `id` が出る）。利用者が開発機のファイルを開けないときは、図を画像で渡す（`asd -f svg --label title -o var/tmp/alps.svg alps.json` の SVG を添える）。ALPS が分かる利用者には、日本語なら「ALPS ダイアグラムを日本語で作成しました。日本語で良いですか？」と聞く。ALPS が分からない利用者には、ALPS の名前を出す前に、何の図かを 1〜2 文で伝え、公式サイト（ https://alps.io/ ）を添える。例:「アプリにある画面と、どの画面からどの画面へ移れるか、画面に出る項目の意味を、1 枚の図にまとめました。ALPS という書き方で書いています（説明: https://alps.io/ ）。日本語で作りましたが、日本語で良いですか？」別の言語を選ばれたら、`title` と `doc` をその言語で書き直して見せ直す。`alps.json` を直したら（言語、エディタから返ってきた直し、頼まれた直し）、`alps.html` を作り直してから見せ直す。SVG で渡していたなら、SVG も作り直して渡し直す。
@@ -319,32 +328,9 @@ grep -c '<dt id="flow-' tags.html          # 9（ストーリーと同数）
    - つながり: やりたいことが、始めから終わりまでつながっているか。
    - 決まり: 画面を見ても分からない決まり（もう一度押したらどうなるか、消したら戻せるか、どんなときに断るか、誰に見えるか）。`doc` から抜き出して、メッセージにも書く。
 
-   ALPS が分かる利用者には（[見せ方](#audience)）、自分で直せるように、`asd --edit` で ALPS エディタを開き、その URL も渡す。エディタで保存すると `alps.json` に書き戻され、`-o` に渡した `alps.html` も作り直される。開く前に `alps.json` の写しを取る。`asd --edit` は止めるまで終わらないので、バックグラウンドで動かし、出力をファイルに残す。
-   ```bash
-   mkdir -p var/tmp && cp alps.json var/tmp/alps.before-edit.json
-   asd --edit alps.json -o alps.html --label title > var/tmp/asd-edit.log 2>&1 &
-   echo $! > var/tmp/asd-edit.pid
-   sleep 2 && cat var/tmp/asd-edit.log
-   ```
-   ```
-   Editing alps.json at http://127.0.0.1:<ポート>/?token=<token>
-   ```
-   - 渡すのは、表示された URL の末尾に `&label=title` を足した URL（図と表に `title` を出す）。`token` の無い URL は 403（`Open the editor from the URL that asd --edit printed.`）になる。一度開いたブラウザは、cookie で通る。
-   - 渡す前に、渡す URL を自分で開いて確かめる。`curl -s -o /dev/null -w '%{http_code}\n' '<渡す URL>'` が `200` なら開ける。`token` が無いと `403`、エディタが止まっていると `000` になる。`--listen` を付けたときは、利用者に渡す VPN のアドレスの URL で確かめる。
-   - 既定では、同じ機械からしか開けない。利用者がほかの端末から開くときは、`--listen <VPN のアドレス>:<ポート>` を付ける。条件は[開発機のアプリを、利用者の端末から開いてもらう](#remote)と同じで、`0.0.0.0` で待たない。
-   - 利用者には「Preview で開きます。変えたいところがあれば、F8 で編集に切り替えて直し、Save を押してください。変えたいことを言ってもらえれば、こちらで直すこともできます」と伝える。
-   - 保存されると、`var/tmp/asd-edit.log` に `Saved alps.json` が出る。`diff var/tmp/alps.before-edit.json alps.json` で変わった行を読む。遷移や状態が増えたり消えたりしたら、`kata.md` の遷移の表と「BDR の対応表」の行も同じように足し、消してから、完了条件の検査を流す。決まりが変わる直しなら → 手順 1。
-   - 利用者の返事（承認か直し）が来るまで止めない。止めると URL は開けなくなる。返事が来たら `kill "$(cat var/tmp/asd-edit.pid)"` で止める。保存で置き換えた版は、ログの `Backups:` のディレクトリに残る。
-   - 開けないと言われたら、確かめた URL と同じかを聞き、それでも開けなければ、`kill "$(cat var/tmp/asd-edit.pid)"` でエディタを止めてから、下の Share URL の形に切り替える。止める前に保存された直しは、`alps.json` に残っている。
+   ALPS が分かる利用者には（[見せ方](#audience)）、自分で直せるように、ALPS エディタの URL も渡す。開き方、確かめ方、返ってきた直しの受け取り方は [`alps-editor.md`](story-driven/alps-editor.md) にある。
 
-   開発機に届かない利用者には、`alps.json` を圧縮して入れたエディタの URL を渡し、直したら **Share URL** で URL を返してもらう。渡す版の写しを `var/tmp/alps.shared.json` に取り、URL はその写しから作る。返ってきた URL は、`#profile=` のあとを戻して、写しとの差を見る。変わった行を `alps.json` に写し、上と同じく `kata.md` も直す。
-   ```bash
-   mkdir -p var/tmp && cp alps.json var/tmp/alps.shared.json &&
-   php -r 'echo "https://editor.app-state-diagram.com/?view=preview&label=title#profile=", rtrim(strtr(base64_encode(gzdeflate(file_get_contents("var/tmp/alps.shared.json"), 9)), "+/", "-_"), "="), "\n";'
-   php -r 'echo gzinflate(base64_decode(strtr($argv[1], "-_", "+/")));' '<#profile= のあと>' | diff var/tmp/alps.shared.json -
-   ```
-
-   ALPS が分からない利用者には、エディタを渡さない。直したいことを言葉で聞き、エージェントが `alps.json` を直して、上と同じく `kata.md` も直す。
+   ALPS が分からない利用者には、エディタを渡さない。直したいことを言葉で聞き、エージェントが `alps.json` を直して、`kata.md` の遷移の表と「BDR の対応表」も同じように直す。
 
 **完了条件**:
 
@@ -416,13 +402,7 @@ comm -23 <(jq -r '.alps.descriptor[]|select(.type=="safe" or .type=="unsafe" or 
 4. 画面に出る値が、すべて ALPS にあるか確かめる。無ければ ALPS に足す（`lastPage`、空文字で外す扱い、など）。一覧が空のときの文（「ありません」）を出す要素にも descriptor を置き、空の状態の画面も描く。逆に、ALPS にあるものが全部画面に出ているかは、`mock-check` で数える（完了条件）。項目が 1 つ抜けた画面は、見ても気づけない。
 5. **利用者にワイヤーフレームを見せる**（原則 4）。`mock/html/` の全部の画面を、`level2.css` のまま（ALPS の id のラベル付き）`var/tmp/wire/` に撮り、画面ごとの表（画面の名前、スクリーンショットのパス）で渡す（[報告の書き方](#report)）。ラベルは、承認した ALPS のどの項目とリンクが、画面に出るかを示す。聞くことは「要るものが全部あって、大事な順に、ふだんの言葉で並んでいますか」である。画面ごとに、何をいちばん上に置いたかと、数えた結果（ALPS の <N> 項目のうち、抜け 0）を書く。`mock-check` の一覧に出た、隠した項目、入力欄にしか無い項目、画面によって違う項目も、理由を 1 行ずつ添えて書く。書き忘れでも最後の行は `OK` になるので、理由を書けない項目は抜けとして直す。直したいことが出たら、足りない項目は ALPS（手順 3）に戻って直す。ワイヤーフレームは、リンクとボタンを押して画面を移れる（データは変わらない）。利用者がファイルを開けるときは、最初の画面の HTML も渡し、「やりたいことを、画面を押して最後までたどれますか」と聞く。途中で行き止まりになる、戻れない、といったつながりの欠けは、1 枚ずつのスクリーンショットでは見つけにくい。見せる画面はできるだけ多くする。全部の状態に加えて、一覧が空のときや、ページ送りの 2 ページ目など、見え方が変わる場面も撮る。撮り方は手順 5 と同じで、ページの下まで入る高さで撮る。
 
-**画面のないアプリ**（ストーリーに画面が無く、使うのがほかのシステムや AI アシスタントだけのアプリ）では、やること 1〜5 の代わりに、応答の形を `mock/api/` に作る。
-
-- 状態ごとに、HAL+JSON の見本を `mock/api/<状態の id を小文字にした名前>.json` に置く（todo の [`mock/api/`](../../examples/apps/todo/mock/api/) と同じ形）。`html/`・`css/`・`i18n/`・`mock-switch` は作らない。
-- JSON ではない応答（表計算で開く CSV など）は、同じ名前で拡張子を変えたファイルにする。失敗の応答の body は `mock/api/error-<失敗の名前>.json` に置く。一覧が空のときや、探して 0 件のときなど、形や値の変わる場面も 1 ファイルずつ置く。
-- キーは ALPS の id にする。ALPS に無い名前で書いてよいのは、HAL の語（`_links`・`_embedded`・`href`・`templated`）、IANA のリンクの名前（`self`・`next`・`prev`）、失敗の body の `message`、一覧の配列の名前（todo の `lists`）だけである。
-- `mock/README.md` には、画面が無いので `api/` がワイヤーフレームの代わりであることを書く。
-- 利用者には、状態ごとの表（状態の名前、ファイルのパス）と JSON を見せ、キーごとに意味を 1 行添える。意味は `alps.json` の `title` と `doc` から書く。JSON が分からない利用者には、JSON の代わりに、状態ごとに項目の `title` を並べた表を見せる。
+**画面のないアプリ**（ストーリーに画面が無く、使うのがほかのシステムや AI アシスタントだけのアプリ）では、やること 1〜5 の代わりに、応答の形を `mock/api/` に作る（[`no-screen.md`](story-driven/no-screen.md#step-4)）。
 
 **完了条件**:
 
@@ -436,14 +416,7 @@ classes() { for f in mock/html/*.html; do grep -o 'class="[^"]*"' $f; done \
 comm -23 <(classes) <(jq -r '.alps.descriptor[].id' alps.json | sort -u) | wc -l   # 0
 ```
 
-画面のないアプリでは、`mock/api/` のキーが、ALPS の id と上の例外だけであることを確かめる。値が配列のキー（一覧の配列の名前）は除き、ほかは出てくるところごとに見る。
-
-```bash
-jq empty mock/api/*.json || echo 'mock/api に JSON として読めないファイルがある'
-keys() { jq -r '..|objects|to_entries[]|select(.value|type!="array")|.key' mock/api/*.json | sort -u; }
-comm -23 <(keys) <(sort -u <(jq -r '..|objects|.id? // empty' alps.json) \
-  <(printf '%s\n' _links _embedded href templated self next prev message)) | wc -l   # 0
-```
+画面のないアプリの完了条件は [`no-screen.md`](story-driven/no-screen.md#step-4) にある。
 
 利用者がワイヤーフレームを確認し、承認した。
 
@@ -479,12 +452,7 @@ comm -23 <(keys) <(sort -u <(jq -r '..|objects|.id? // empty' alps.json) \
 7. **見本のデータも見せる。** JSON が分かる利用者だけに見せる（[見せ方](#audience)）。ほかの利用者には、画面ごとの表（画面の名前、スクリーンショットのパス）だけで案内し、データは画面の中で見てもらう。JSON が分かる利用者には、画面ごとに 1 行の表（画面の名前、スクリーンショットのパス、見本の JSON `var/fake/<schema 名>.json` のパス）で案内する（[報告の書き方](#report)）。一覧と 1 件の画面など代表の JSON は、メッセージにも載せ、キーごとに意味を 1 行添える。長い一覧は最初の 1 件に縮める。キーは ALPS の id なので、意味は `alps.json` の `title` と `doc` から書く。画面と見え方が違う値（世界標準時の日時など）と、見なくてよいファイル（`.jsonl` など）も書く。
 8. 利用者が承認したら、見せたスクリーンショットを `mock/preview/` から `mock/approved/` に移す。手順 10 と最終報告で、できた画面をこのスクリーンショットと比べる。どちらもコミットしない（アプリの `.gitignore` に `/mock/preview/` と `/mock/approved/` を足す）。見比べが済んだあとの画面の記録は、Story Docs のスクリーンショットが受け持つ。
 
-**画面のないアプリ**では、5〜8 の代わりに次のようにする。
-
-- `mock/api/` の見本の値を、`var/fake/<schema 名>.json` の値にそろえる（5 と同じ）。
-- スクリーンショットは撮らない。`mock/preview/` と `mock/approved/` も作らない。
-- 利用者には、見本の JSON（7 と同じ表とキーの意味）と、JSON ではない応答のファイル（CSV など）を見せる。JSON が分からない利用者には、見本の値を、状態ごとに項目の `title` を見出しにした表で見せる。
-- 承認したあとに見本を変えたら、変えたファイルを最終報告の最初に書く（承認したスクリーンショットから画面を変えたときと同じ）。
+**画面のないアプリ**では、5〜8 の代わりに [`no-screen.md`](story-driven/no-screen.md#step-5) のとおりにする。
 
 **完了条件**:
 
@@ -524,7 +492,7 @@ regen Asia/Tokyo   # diff の出力なし（時間帯を変えても同じ）
 **やること**:
 
 1. Fake を観察して応答スキーマを生成する。`enum`・`format`・null かどうかは生成スクリプトに宣言する。
-2. 入力のスキーマに、手順 1 の決まり（必須・文字数・空にできるか）を写す。決まりが変わるとここが変わる。必須の名前は `"pattern": "\\S"` も付け、空白だけの文字列を断る（`minLength: 1` は通す）。
+2. 入力のスキーマに、手順 1 の決まり（必須・文字数・空にできるか）を写す。決まりが変わるとここが変わる。必須の名前は `"pattern": "\\S"` も付け、空白だけの文字列を断る（`minLength: 1` は通す）。検証器は `u` 修飾子付きで照合するので、全角の空白だけの文字列も断る。
 3. 応答の `minLength` は、入力が許す下限に揃える（観察した最小長をそのまま使わない）。
 4. フォームの空欄は空文字で届く。入力のスキーマでは通し、入力クラスで null に直す。
 5. `#[JsonSchema(params:)]` を使うときは `schema:` を組にする。
@@ -558,7 +526,7 @@ done
 
 **入力**: Fake データ、スキーマ、`kata.md`。
 
-**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`FakeModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeIdGenerator`、`FakePages`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php`、`Types.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
+**出力**: BEAR.Skeleton 1.20 から作ったプロジェクト（`composer.json`、`src/Bootstrap.php`、`src/Module/App.php`、`phpcs.xml`、`phpunit.xml.dist` など）、`src/Module/`（`AppModule`、`FakeModule`）、`src/Query/`（読み書きの interface）、`src/Entity/`、`tests/Fake/`（`FakeSqlQuery`、`FakeIdGenerator`、`FakePages`）、命名テスト（`tests/Architecture/NamingTest.php`）、row の土台（`tests/Story/ResourceStoryTest.php`、`tests/Story/Stories.php`）。`src/` の直下は閉じた一覧（[`src-layout`](../../kata/src-layout.md)）で、`Bootstrap.php`、`Injector.php`、`Types.php` と、`Resource`、`Entity`、`Result`、`Input`、`Query`、`Service`、`Module`、`Provider`、`Factory`、`Attribute`、`Interceptor`、`Provide`、`Exception` のディレクトリだけを置く。
 
 **やること**:
 
@@ -577,19 +545,28 @@ done
    - `composer require` の 3 つは DB とクエリの部品。HTML の部品は手順 10、マイグレーションは手順 9 で足す。
 2. Skeleton の見本を消す。`src/Resource/Page/Index.php`、`tests/Resource/Page/IndexTest.php`、`tests/Story/golden/` の見本、`Stories.php` の見本の row、`tests/Story/HttpStoryTest.php`（手順 9 で作り直す）。
 3. 現在時刻は `DateTimeInterface` を constructor に注入して得る。Ray.MediaQuery が束縛しているので、時計の interface は作らない。`AppModule` で `DateTimeZone` を UTC に束縛する。文字列にするのは保存する側。時刻はオブジェクトを作ったときに決まるので、singleton のクラスには注入しない。ID は interface（`IdGeneratorInterface`）にする。
-4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
+4. リソースが受け取る具象クラス（Factory・Service）は、`AppModule` で `bind(...)->in(Scope::SINGLETON)` と束縛する（todo の `TodoFactory`）。例外は、現在時刻を使うもの（`DateTimeInterface` を受け取るクラスと、それを受け取るクラス）で、`bind(...)` だけにして singleton にしない。`AppModule` のパスは `$this->appMeta->appDir` から組む。`__DIR__` から組まない。
 5. `FakeModule` で Fake（`FakeSqlQuery`、`FakeIdGenerator`）と、固定した現在時刻（`DateTimeInterface` に `DateTimeImmutable` のインスタンス）を束縛し、`ResourceStoryTest` のコンテキストを `fake-hal-api-app` にする。モジュールの名前は束縛の中身で付ける。同じ束縛は、手順 10 で DB なしに画面を開くときにも使う。`Stories.php` に `followable()`（ページが出すリンクだけをたどる row）と `apiOnly()`（API だけの row）の 2 つを置き、`ResourceStoryTest` に `apiOnly()` の data provider を足す（Skeleton は `followable()` だけを読む）。
-6. row を 1 件書く。
+6. 命名テストを写す。`<clone>` は[始める前に](#before)で clone した BEAR.Kata で、`MyVendor\Todo` は自分の namespace にする。
 
-**完了条件**: 最初の row が **red** になる。期待する失敗は `ResourceNotFoundException: app://self/lists`（骨組みだけの時点。完成版の todo で流すと green になる）。
+   ```bash
+   mkdir -p tests/Architecture
+   sed 's/^namespace BEAR\\Kata\\/namespace MyVendor\\Todo\\/' <clone>/tests/Architecture/NamingTest.php > tests/Architecture/NamingTest.php
+   ```
+
+   `phpunit.xml.dist` の `<testsuites>` が `tests` 全体を読まないなら、`tests/Architecture` を足す。落ちたら、テストではなく名前を直す。
+7. row を 1 件書く。
+
+**完了条件**: 命名テストが green で、最初の row が **red** になる。期待する失敗は `ResourceNotFoundException: app://self/lists`（骨組みだけの時点。完成版の todo で流すと green になる）。
 
 ```bash
+php vendor/bin/phpunit --exclude-group sql-files tests/Architecture
 php vendor/bin/phpunit tests/Story/ResourceStoryTest.php
 composer cs
 ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Types\.php|Resource|Entity|Result|Input|Query|Service|Module|Provider|Factory|Attribute|Interceptor|Provide|Exception'
 ```
 
-`composer cs` は終了コード 0。`ls src | grep` は何も出さない。出た名前は一覧に無い項目で、[`src-layout`](../../kata/src-layout.md) の問いで置き場所を決め直す。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
+`--exclude-group sql-files` は、SQL のファイルがまだ無い間（手順 9 まで）だけ付ける。`composer cs` は終了コード 0。`ls src | grep` は何も出さない。出た名前は一覧に無い項目で、[`src-layout`](../../kata/src-layout.md) の問いで置き場所を決め直す。`./vendor/bin/phpcs -v 2>&1 | grep -c Processing` が 0 でないことも確かめる。`phpcs.xml` が `*/tmp/*` を除くので、`/tmp` の下では 0 ファイルを検査して 0 を返す。`-v` の一覧は標準エラーに出るので、`2>&1` が無いと、いつも 0 と数える。
 
 **兆候と戻り先**:
 
@@ -602,7 +579,7 @@ ls src | grep -vxE 'Bootstrap\.php|Injector\.php|Types\.php|Resource|Entity|Resu
 | red が `Ray\Di\Exception\Unbound`（具象クラスの束縛が無い） | 手順 7 のやること 4 |
 | 実 DB で日時の形が混ざる（9 章で見つかる） | 手順 7。日時を `DateTimeInterface` で渡す |
 
-**実例**: `src/`、`tests/Fake/`、[7 章](../../examples/apps/todo/tutorial/07-skeleton.md)。やること 1〜6 は、todo の手順 1〜6 の成果物を空のディレクトリに写し、BEAR.Skeleton 1.20.0 で流して、完了条件の red と `composer cs` まで確かめた。todo は Skeleton 1.20 より前に手で組んだので、`composer.json`・`phpcs.xml`・`phpunit.xml.dist` が Skeleton と違う。`src/Bootstrap.php`・`src/Injector.php`・`src/Module/App.php` は同じである。
+**実例**: `src/`、`tests/Fake/`、[7 章](../../examples/apps/todo/tutorial/07-skeleton.md)。命名テスト（やること 6）を除くやること 1〜7 は、todo の手順 1〜6 の成果物を空のディレクトリに写し、BEAR.Skeleton 1.20.0 で流して、完了条件の red と `composer cs` まで確かめた。todo は Skeleton 1.20 より前に手で組んだので、`composer.json`・`phpcs.xml`・`phpunit.xml.dist` が Skeleton と違う。`src/Bootstrap.php`・`src/Injector.php`・`src/Module/App.php` は同じである。
 
 <a id="step-8"></a>
 ## 手順 8 フローごとに row を書く
@@ -665,7 +642,7 @@ ls tests/Story/golden | wc -l                     # row と同数（17）
 3. 現在時刻と ID だけを固定し、SQL は実物にする束縛（`PersistedModule`）で、同じ row を実 SQLite で流す。
 4. Fake と実 SQL が食い違う所（並び順、連鎖削除、`openCount`）は、実 DB の row で突き合わせる。
 5. 日付で状態が変わるデータ（期日など）は、`bin/seed.php` が開発用の DB（`composer sqlite:up`）に入れるときだけ、「実行した日 − Fake の今日」だけずらす。ずらさないと、`composer serve` で開いたアプリでは、Fake の今日より前の日付がすべて過ぎた日になる（期日のあるものがすべて期限切れに見える）。テスト用の DB（`composer sqlite:test`）はずらさない。row は固定の時計で流す。
-6. 同じ row を HTTP の API で流す（`HttpStoryTest`）。Story Docs の「HTTP Log (API)」は、このテストが書く `tests/Http/log/http/` から作られる。入口（`tests/Http/index.php`）のコンテキストは、row の `uri` が `app://` なら `hal-api-app` にする。DB は row ごとに `var/db/test.sqlite3` のコピーを使う。サーバーは実の時計と ID で動くので、body は比べず、コードとパスだけを見る。
+6. 同じ row を HTTP の API で流す（`HttpStoryTest`）。Story Docs の「HTTP Log (API)」は、このテストが書く `tests/Http/log/http/` から作られる。入口（`tests/Http/index.php`）のコンテキストは、row の `uri` が `app://` なら `hal-api-app` にする。DB は row ごとに `var/db/test.sqlite3` のコピーを使う。サーバーは実の時計と ID で動くので、body は比べず、コードとパスだけを見る。今日に依存する row（「先の日は断る」など）があるなら、入口のコンテキストで現在時刻だけを固定する（束縛の差し替え方は `examples/apps/approval/tests/Http/index.php`）。SQL は実物のままにする。固定しないと、その row は日がたつと落ちる。手順 10 の 8 でも同じ固定を使う。
 
 **完了条件**:
 
@@ -709,7 +686,7 @@ composer test    # 実 DB の row を含めて全部 green（全体の件数は�
 12. `README.md` を英語で書く。節は `Description` / `Setup` / `Usage` / `Documentation` / `Links` の順にする。`Description` には何のアプリかを利用者の言葉で書き、`Setup` と `Usage` にはコマンドを composer のスクリプト名で書く。数とコマンドの出力は書かない。ストーリー・ALPS・Story Docs は写さず、リンクにする。各スクリプトの説明は `composer.json` の `scripts-descriptions` に置く（[`app-readme`](../../kata/app-readme.md)）。
 13. `composer.json` の `story:docs` を、`story-screens` で画面を撮ってから `story-docs --alps=.` を流す形にする（todo の `composer.json`）。`story-docs` は前に撮った画像をそのまま使うので、別々に流すと、文は新しいのに画面が古い Story Docs になる。画面が多いと 5 分を超えることがあるので、composer の時間の上限（300 秒）を外す。Chrome が無ければ、何も撮らずに先へ進む。
 
-**画面のないアプリ**では、ページ、テンプレート、`HtmlModule`、`tests/Http/html-index.php`、`HtmlStoryTest` を作らない。README（12）は作る。`story:docs` は `story-docs --alps=.` だけにする（HTML のログが無いと `story-screens` は失敗する）。row は、入口から応答が返すリンクだけをたどるものを `followable()` に、使う側のシステムが自分で組み立てる要求（知らない番号、形の違う値）を `apiOnly()` に置く。入口の `/` は 303 で移さず、入口の状態（できることへのリンクの一覧）を返す。完了条件のうち、4xx の画面の `probe`、テンプレートの `class` の検査、`mock/approved/` との見比べは流さない。`mock/api/` の見本と、できた応答を比べる手順は、まだ無い（[確かめていないこと](#not-covered)）。
+**画面のないアプリ**では、ページもテンプレートも作らず、完了条件の一部を流さない（[`no-screen.md`](story-driven/no-screen.md#step-10)）。
 
 **完了条件**:
 
@@ -832,49 +809,7 @@ mock/mock-check alps.json var/tmp/app/*.html   # OK。開けない画面があ�
 <a id="demo"></a>
 ## 完成後: 試してもらい、終わり方を選んでもらう
 
-最終報告のあと、できたアプリを利用者に触ってもらう。原則 4 の 5 回の確認には数えない。
-
-1. 利用者の端末から開発機に届くなら（VPN など）、開発機で動かしたアプリを開いてもらう（[開発機のアプリを、利用者の端末から開いてもらう](#remote)）。届かなければ、この 1 は飛ばす。
-2. 次のどちらにするかを、利用者に選んでもらう。ボタンを出せるクライアントでは、ボタンにする。
-   - **終了**: 開発機のサーバーを止める。
-   - **ブラウザで動く形にして公開する**: 下のデモを作り、[公開するサイトの形](#site)で公開する。
-
-ブラウザで動く形は、アプリを 1 つの phar にまとめ、PHP WebAssembly で利用者のブラウザの中で動かす。手順 1〜10 には入らない。データはそのブラウザに残り、`play/?reset` を開くと初めのデータに戻る。作り方と確かめ方は [`wasm-demo`](../../kata/wasm-demo.md) にある。
-
-- 使えるのは SQLite と一部の拡張だけである。外のサービスと、ブラウザの中に無いもの（cron、メール）は、デモで何に代えるかを既定で決め、最終報告に書く。
-- 報告には、デモとリセットの 2 つの URL を並べて書く。
-- 公開する（GitHub Pages などに置く）のは、利用者が選んだときだけにする。
-
-<a id="site"></a>
-### 公開するサイトの形
-
-GitHub Pages などに公開するときは、次の 4 つの場所を持つサイトにする。どれも 1 つの workflow で作り、生成物はコミットしない。
-
-| パス | 中身 | 作り方 |
-|---|---|---|
-| `/` | 何のアプリかの 1 段落と、ほかの 3 つ・ALPS の図・リポジトリへのリンク | `docs/index.md`（手書き、英語）を Jekyll で `index.html` にする |
-| `/play/` | ブラウザで動くデモ。隣に `/play/?reset` のリンクを置く | [`wasm-demo`](../../kata/wasm-demo.md) の `wasm/dist/` を写す |
-| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require に入れ（`src/` の `#[Alps]` がこのパッケージの属性なので、require-dev では、dev の依存を外した phar で要求が失敗する）、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
-| `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg alps.json` で作る |
-
-ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下に置く。Story Docs のページは、図を `../alps.html` で指す。
-
-- BEAR.ApiDoc の再利用 workflow は、自分で Pages に deploy する。ほかの場所と同じサイトにするので、その workflow は使わず、同じ手順を自分の workflow の中で流す。
-- スクリーンショットの日本語のために、CI でフォント（`fonts-noto-cjk`）を入れる。
-- README の `Links` に、サイトのトップと 4 つの場所を並べる（[`app-readme`](../../kata/app-readme.md)）。
-- 場所を移したときは、前のパス（`/stories/` など）に、移った先へ送るページ（`<meta http-equiv="refresh">`）を置く。
-
-実例は [MyVendor.StreetNotices](https://github.com/bearsunday/MyVendor.StreetNotices) の [`pages.yml`](https://github.com/bearsunday/MyVendor.StreetNotices/blob/1.x/.github/workflows/pages.yml) と、公開した[サイト](https://bearsunday.github.io/MyVendor.StreetNotices/)である。このリポジトリの例（todo・approval）は、1 つのサイトに複数のアプリを並べているので、この形ではない。
-
-<a id="remote"></a>
-### 開発機のアプリを、利用者の端末から開いてもらう
-
-利用者の端末から開発機に VPN（Tailscale など）で届くときは、phar にせず、開発機で動かしたアプリを開いてもらってもよい。VPN の中の端末なら誰でも開けるので、VPN に利用者のほかの人がいるときは、VPN の設定で届く端末を限るか、この方法を使わない。
-
-- `composer.json` の `serve` のコマンドを、待つアドレスだけ VPN のアドレスに替えて流す（`php -S 127.0.0.1:8080 -t public` なら `php -S <VPN のアドレス>:<ポート> -t public`）。router の引数（`public/page.php` など）があれば、そのまま残す。`0.0.0.0` で待たない。通信は暗号化されない HTTP である。
-- ページの POST を同じ origin に限っているアプリ（[`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md)）では、許す origin の環境変数を、渡す URL の origin（`http://<VPN のアドレス>:<ポート>`）にする。同じ機械でも、IP と名前は別の origin である。渡したのと違う形の URL で開くと、画面は出るが、書き込みは 403 で断られる。渡す URL は 1 つにする。
-- 開いてもらう前に、開発用の DB の写しを `var/tmp/` に取る（`sqlite3 <DB> ".backup <写し>"`）。初めのデータに戻してほしいと言われたら、サーバーを止めてから `sqlite3 <DB> ".restore <写し>"` で戻す。写しをファイルの `cp` で上書きしない。DB の隣に `-wal` のファイルが残っていると、写しを取ったあとの書き込みが、戻した DB に入り直す。
-- 終わったらサーバーを止める。
+最終報告のあとに [`after-completion.md`](story-driven/after-completion.md) を読む。利用者にアプリを触ってもらい、「終了」か「ブラウザで動く形にして公開する」かを選んでもらう。公開するのは、利用者が選んだときだけにする。
 
 <a id="gaps"></a>
 ## 途中で見つかった欠け
@@ -905,72 +840,7 @@ ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下�
 <a id="change"></a>
 ## ストーリーを変えるとき
 
-利用者がストーリーや決まりを変えたら、変更の種類に応じて、影響を受ける一番前の成果物から順に直す。直したら、そこから下流の生成物を作り直す。`stories.md` を直したら、利用者の承認まで止まる（原則 4）。
-
-手書きの成果物（`alps.json`、`tags.html`、`stories.md`、`kata.md`）は、変える行だけを手で書き換える。`jq` や `json_encode` で読み直して書き出さない。書式（字下げ、キーの並び、1 行に書いた配列）が変わり、承認する差分が読めなくなる。直す前に `var/tmp/` へ写しを取り、直したら `diff` で、変えた行だけが変わったことを確かめる。
-
-### 成果物が生成か手書きか
-
-| 成果物 | 生成か手書きか | 生成するコマンド |
-|---|---|---|
-| `stories.md` | 手書き（利用者の承認が要る） | なし |
-| `tags.html` | 手書き | なし |
-| `alps.json` | 手書き | なし。検査は `asd --validate alps.json` |
-| `alps.html` | 生成（コミットしない。アプリの `.gitignore` に `/alps.html` を足す） | `asd --label title alps.json` |
-| `kata.md` | 手書き | なし |
-| `mock/` | スキル `alps-to-mock` で生成、手で直せる | スキルに依頼 |
-| `mock/approved/` | 利用者が承認したスクリーンショット（コミットしない。`.gitignore` に `/mock/preview/` と `/mock/approved/` を足す） | なし。承認したときに `mock/preview/` から移す |
-| `var/fake/*.jsonl`、`var/fake/*.json` | 生成（`bin/gen-fake.php` は手書き） | `composer fake` |
-| `var/json_schema/{listIndex,todoList,todo}.json`、`var/fake/observations.md` | 生成（`bin/gen-schemas.php` は手書き） | `composer schema` |
-| `var/json_schema/{list,todoRef}.json`、`var/json_validate/*.json` | 手書き | なし |
-| `tests/Story/Stories.php`（row） | 手書き | なし |
-| `tests/Story/golden/*.stree.txt` | 生成（人かエージェントが読んで承認する） | `./vendor/bin/phpunit` → `composer story:accept`（`story-accept [filter]`） |
-| `tests/Fake/FakeSqlQuery.php` | 手書き。SQL から生成されないので、並び順・件数の決まりは SQL と二重に持つ | なし |
-| `var/db/sql/*.sql`、マイグレーション | 手書き | なし。seed は `bin/seed.php`（`composer sqlite:up` が流す） |
-| `src/Resource/`、`templates/` | 手書き | なし |
-| `README.md` | 手書き | なし |
-| `docs/stories/` とそのスクリーンショット | 生成（コミットしない） | `composer test` のあとに `composer story:docs` |
-
-### 変更の種類 × 影響する成果物
-
-行は変更の種類、列は成果物。表の外にも、決まりの語句を `tutorial/*.md` と `stories.md` の「作らないもの」に書いていることがある（並び順なら「nearest due date」「The priority is not used for the order」）。語句で `grep` して直す。
-
-「直」は手で直す、「作」は生成コマンドで作り直す、「確」は直す必要がないかを確かめる、空欄は影響しない。
-
-行の選び方: 新しい目的（フロー）が増えるなら「ストーリーを足す」。目的は同じで、ボタンやフォーム（遷移）が増えるなら「既存のストーリーに操作を足す」（「完了した ToDo を未完了に戻す」）。遷移は増えず、見せる値や入れる値だけが増えるなら「項目を足す」。2 つに当たるときは、上の行を選ぶ。
-
-| 変更の種類 | stories.md | tags.html | alps.json | kata.md | mock | Fake | スキーマ | row | golden | SQL | テンプレート |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ストーリーを足す | 直 | 直（フロー 1 つ） | 直（遷移・タグ） | 直 | 直（画面を足す） | 作 | 確 | 直 | 作 | 直 | 直 |
-| 決まりを足す・変える（値の制約） | 直 | 確（根拠） | 確（説明） | 直 | 確 | 確 | 直（入力） | 直 | 作 | 直（一意索引など） | 確（`maxlength` など） |
-| 並び順・件数を変える | 直 | 直（根拠の文） | 確 | 直 | 確 | 直→作（`gen-fake.php` と `FakeSqlQuery.php`） | 確 | 直（新 row） | 作 | 直（`ORDER BY`・件数） | 確 |
-| 既存のストーリーに操作を足す（項目も増える） | 直（ストーリーと決まり） | 直（フロー 1 つ） | 直（遷移・descriptor・タグ） | 直 | 直（ボタン・フォーム） | 直→作 | 直→作 | 直（新 row、既存 row の期待値） | 作 | 直（マイグレーションを足す・SQL） | 直 |
-| 項目を足す | 直（決まりも） | 確 | 直（descriptor） | 確 | 直（値の欄） | 直→作 | 直→作 | 直（一覧の body を配列で比べる row も） | 作 | 直（マイグレーションを足す・SQL） | 直 |
-| 機能を外す | 直（「作らないもの」へ） | 直（フローを外す） | 直（遷移を外す） | 直 | 直（画面・ボタンを外す） | 確 | 確 | 直（row を消す） | 消す | 直 | 直 |
-
-mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面が変わる変更は、直した画面のスクリーンショットを最終報告に添え、利用者が承認したら `mock/approved/` のスクリーンショットを差し替える。`mock/approved/` はコミットしないので、別の場所で変更を始めると手元に無い。そのときは、変える画面の承認したスクリーンショットだけを `mock/approved/` に置いて見比べ、変えない画面は、公開している Story Docs の画面と変わっていないことを確かめる。置いた画面が全部撮れたかは、`comm -23 <(ls mock/approved) <(ls var/tmp/screens)` が何も出さないことで確かめる（手順 10 の `comm -3` は、承認した全部の画面がそろっているときに使う）。
-
-画面のないアプリには `mock/html/` も `mock/approved/` も無い。`mock-check` の代わりに、手順 4 の `mock/api/` の確かめを流す。スクリーンショットの代わりに、直した `mock/api/` の見本を最終報告で見せ、利用者の承認を取る。
-
-### 直す順
-
-1. **`stories.md`**: 利用者に見せて承認を得る（原則 4）。変えた行を先に見せる。操作を足すときは、誰が、どの状態のときにその操作をできるかの既定を決まりに書いて、一緒に承認を取る。新しい決まりが古い決まりと食い違うときは、古い決まりを書き換える（足さない）。先に、古い語句を `stories.md`・`kata.md`・`tags.html` で `grep` する。決まりの数（手順 1 の `grep -c`）は、既存の行を直しただけでは変わらない。
-2. **`tags.html`**: フローの目的と根拠を直す。ストーリーの数とフローの数を合わせる。
-3. **`alps.json`**: 状態・遷移・descriptor・タグを直す。`asd --validate alps.json`。
-4. **`mock/`**: 変わった画面の HTML を直し、手順 4 の `mock-check` と `comm` を流す。画面のないアプリでは、変わった状態の `mock/api/` の見本を直し、手順 4 の `mock/api/` の確かめを流す。
-5. **`kata.md`**: 決めたことと、BDR の対応表を直す。
-6. **Fake**: `bin/gen-fake.php` を直し、`composer fake`。並び順は `tests/Fake/FakeSqlQuery.php`（手書き）にも同じ並びがあるので、両方を直す。
-7. **スキーマ**: `bin/gen-schemas.php` と手書きのスキーマを直し、`composer schema`。項目が 1 件の応答だけにあるときは、共通の項目の定義を一覧と 1 件で共有し、1 件のスキーマにだけ足す。
-8. **row**: `Stories.php` を直す。`phpunit`（red を確かめる）。並び順の変更は、同順位を作る row を足す。古い並びの鍵で同順位になり、新しい鍵で違いが出る ToDo を作って一覧を取り、その位置を確かめる。`ResourceStoryTest`（Fake）と `PersistedStoryTest`（実 SQLite）の両方で red になること。ID は、Fake は先頭に並ぶ値、実 DB は乱数なので、新しい ToDo が古い並びで最後になる例（優先度の低いもの）を選ぶか、2 回流す。古い SQL に戻して red を確かめてから受け入れる。
-9. **リソース・SQL・テンプレート**: 実装して green にする。`composer test`。列を足すときは新しいマイグレーションを足し、既存のマイグレーションは書き換えない。項目を足すと、一覧の `body` を配列で比べている row も落ちる。落ちた row の期待値に項目を足す。SQLite の真偽値は int で届く。Fake と実 SQL で型が合うよう、受ける側で bool に直す。
-10. **golden**: `var/tmp/story-received` を消してから `phpunit` を流し、作られた木を**読んで**から `composer story:accept`（引数なしは、前の試行で残った木も全部承認する。`composer story:accept -- <slug>` で絞るか、`ls tests/Story/golden | wc -l` が row と同数かを見る）。row を消したら、その golden も消す。golden は ToDo の並びを映さないので、並びを確かめるのは row の本体だけである。
-11. **Story Docs**: `composer story:docs`（画面も撮り直す）。変えた画面は、手順 10 の 4xx の確かめと `mock/approved/` との見比べも流し直す。変える画面だけを `mock/approved/` に置いたときは、上の `comm -23` で確かめる。
-
-### 変更の影響が大きいもの
-
-- **ストーリーを足す**: 手順 2 以降をそのフローの分だけ、もう一度行う。todo の「リストの名前を直したい」「要らなくなったリストを消したい」の 2 本がこの例である。
-- **使う人が変わる**（1 人から複数人へ）: ほぼ全部の成果物に響く。`kata.md` の「横断する Kata」から決め直す。手順 1 の観点 8 を、利用者に聞き直す。
-- **決まりを変える**: 手順 1 の決まりを直したら、その決まりを持つ row と、SQL（一意索引・並び）と、スキーマの 3 か所（並びは Fake の `tests/Fake/` と `bin/` にもある）を、機械的には探せない（[同期の検査](#sync)）。決まりの語句で `grep` する。状態で操作を断る条件（「延長は 1 回だけ」）は、リソース・SQL・`tests/Fake/FakeSqlQuery.php` の 3 か所にある。
+完成したあとや途中で、ストーリーや決まりを変えるときに [`change.md`](story-driven/change.md) を読む。成果物ごとの影響の表と、直す順がある。先に `stories.md` を直し、利用者の承認を得てから、ほかを直す（原則 4）。
 
 <a id="sync"></a>
 ## 同期の検査
@@ -984,12 +854,13 @@ mock を直したら、手順 4 の `mock-check` と `comm` を流す。画面�
 | `golden`（`tests/Story/golden/*.stree.txt`） | リソースの呼び出しとリンクの鎖が、承認した木と同じか（`phpunit` の一部） | 承認した木が正しいか（承認する人かエージェントが読む） |
 | `composer story:docs` | `Stories.php` のメタデータ形式の誤り（`flow` が文字列か、`description` が文字列か（無くても通る）、row 名の重複）。index の `## Unfollowed Transitions (N)`（`alps.json` の遷移のうち、400 未満で終わる row がたどっていないもの）。index の「Untagged」（`flow` の無い row） | `flow` の値が `tags.html` にあるか |
 | `./vendor/bin/phpcs`（`composer cs`） | コーディング規約 | 振る舞い |
+| `NamingTest`（手順 7 で写す） | [命名](conventions.md#3-命名)のうち、SQL id とメソッドの対応、読みと書きの形、依存のプロパティ名、一覧のクラス名、スキーマ名。SQL のファイルがあるか | 動詞が ALPS の遷移と合っているか、`kata.md` の表の名前 |
 | 手順 3 の BDR の `comm` | 状態を変える遷移が、すべて `kata.md` の「BDR の対応表」にあるか | 表の SQL id が実在するか |
 | `mock-check`（手順 4・5・10） | ALPS にある項目、遷移、入力欄が、すべて画面に出ているか。横にはみ出していないか | 並びと配置の良しあし。隠した項目や、画面によって違う項目が意図どおりか（一覧を読んで決める） |
 | 手順 4 の `comm` | mock の `class` がすべて ALPS の id か | |
 | 手順 10 のテンプレートの `class` の検査 | テンプレートの `class` がすべて ALPS の id か、allowlist の名前か | 式で組み立てる `class` |
 | 手順 3 の、どの状態にも入っていない遷移の `comm` | アプリの外から入る遷移と、状態に入れ忘れた遷移の一覧 | どちらなのか（自分で見て決める） |
-| 手順 4 の `mock/api/` のキーの `comm`（画面のないアプリ） | 応答の見本のキーが、ALPS の id か決めた例外か | 一覧の配列の名前の綴り（例外として通す） |
+| [`mock/api/` のキーの `comm`](story-driven/no-screen.md#step-4)（画面のないアプリ） | 応答の見本のキーが、ALPS の id か決めた例外か | 一覧の配列の名前の綴り（例外として通す） |
 | 手順 5・6 の `php bin/gen-fake.php`・`php bin/gen-schemas.php` と `diff -r` | 生成物が再生成で変わらないか | |
 
 ### 数を突き合わせるコマンド（手で流す）
@@ -1022,7 +893,7 @@ todo では 4 つとも 9 になる。ずれたら、どれかが欠けている
 ## 作らないもの・確かめていないこと
 
 - **完成した例は 1 つだけ。** todo アプリの 1 例で組み立てた手順である。別の題材で、手順 1〜10 と、決まりの変更 1 回を 3 度試し、見つかった欠けをこの文書に足した（入力の誤りの画面、専用のパスのテンプレート、HTML の時計、入口、承認したスクリーンショットからのずれ、など）。その試行のアプリはリポジトリに無い。todo は、入口（`/`）をこの文書の既定に合わせていない。認証のあるアプリ、外部サービスと連携するアプリ、複数の人が同じデータを触るアプリでは、確かめていない。
-- **画面のないアプリは 1 つだけ。** 「画面のないアプリ」の段は、画面のない API のアプリを 1 つ、手順 1〜10 まで作って確かめた（`composer tests` が通り、Story Docs の Unfollowed Transitions が 0）。`mock/api/` の見本と、できた応答の見比べは、まだ手順が無い。
+- **画面のないアプリは 1 つだけ。** [`no-screen.md`](story-driven/no-screen.md) の内容は、画面のない API のアプリを 1 つ、手順 1〜10 まで作って確かめた（`composer tests` が通り、Story Docs の Unfollowed Transitions が 0）。`mock/api/` の見本と、できた応答の見比べは、まだ手順が無い。
 - **DB は SQLite だけ。** MySQL では動かしていない。SQL の式（`ORDER BY completed_at IS NOT NULL, due_date IS NULL`）は SQLite で確かめた。
 - **非機能の範囲は「横断する Kata」の表まで。** ログイン・権限、CSRF、キャッシュ、失敗の見せ方、入口、時刻について、使うか使わないかを決めている。性能、監視、デプロイ、バックアップ、アクセシビリティは扱っていない。
 - **「聞く」ものは使う人とデータの持ち主だけ。** お金・法律・個人情報は、答えが「ある」ならこの文書の範囲を超える。
@@ -1049,7 +920,7 @@ todo では 4 つとも 9 になる。ずれたら、どれかが欠けている
 | ALPS | アプリの状態（画面）と遷移（操作）を記述する形式。`alps.json` |
 | 状態・遷移 | 画面と、画面から画面への操作。遷移の id は `go〜`（読む）と `do〜`（書き換え） |
 | kata | BEAR.Sunday の実装の型。[`index.md`](../../index.md) にある |
-| 着手前チェック（Before） | kata が、書き始める前に答えさせる問い |
+| 着手前チェック（Before） | kata が、書き始める前に示す前提の規則と、答えさせる問い（`- [ ]` の行） |
 | BDR | Ray.MediaQuery の、読み取りと書き込みを分けるパターン |
 | Fake | 何度作っても同じ代表データ、または DB の代わりに動く実装 |
 | スキーマ | JSON Schema。普通名詞では「スキーマ」と書く |

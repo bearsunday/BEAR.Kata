@@ -75,7 +75,7 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 | 1件詳細ページを描画する | [`page-resource-qiq-detail`](kata/page-resource-qiq-detail.md) | canonical |
 | 一覧ページを描画する（pager・filter付き） | [`page-resource-list`](kata/page-resource-list.md) | canonical |
 | Markdown本文をHTMLへ変換する | [`markdown-to-html`](kata/markdown-to-html.md) | canonical |
-| 管理フォームでPRG（成功時303 / 失敗時422再描画） | [`admin-prg-form`](kata/admin-prg-form.md) | showcase |
+| 管理画面の一覧・作成・編集・削除をPRGのformで作る（成功時303 / 失敗時422・409で再描画） | [`admin-prg-form`](kata/admin-prg-form.md) | showcase |
 | 確認画面を挟んで状態遷移を実行する | [`admin-confirm-page`](kata/admin-confirm-page.md) | showcase |
 | form classにフィールド定義と検証を集約する | [`form-validation-webform`](kata/form-validation-webform.md) | manual-only |
 

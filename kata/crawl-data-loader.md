@@ -102,8 +102,8 @@ DataLoader class は `<親><子コレクション>DataLoader`（`ArticleTagsData
 
 ## 着手前チェック（Before）
 
-- [ ] `#[Link(crawl: ...)]` でcrawl名を指定し、リソースグラフを宣言的に構築すると決めたか。
-- [ ] N+1が起きる子リソースに `dataLoader: DataLoaderClass::class` を指定し、`DataLoaderInterface::__invoke()` でバッチクエリを実装すると決めたか。
+- `#[Link(crawl: ...)]` でcrawl名を指定し、リソースグラフを宣言的に構築する。
+- N+1が起きる子リソースに `dataLoader: DataLoaderClass::class` を指定し、`DataLoaderInterface::__invoke()` でバッチクエリを実装する。
 - [ ] DataLoaderはマニュアルでBetaとされている。`bear/resource` が1.31.0以上か（DataLoaderは1.30.0から入っているが、上の `ResourceInterface::crawl()` は1.31.0から）。
 
 ## Source

@@ -90,8 +90,8 @@ item ↔ collection はclass名の単複で対にする — Query methodの `ite
 
 ## 着手前チェック（Before）
 
-- [ ] `#[CacheableResponse]` は全体コンテンツキャッシュ（embed子も含む）で、`#[Cacheable]` は個別Resourceのキャッシュだと理解したか。
-- [ ] Donut cacheと違い、embed子もキャッシュ対象になることを理解したか。
+- `#[CacheableResponse]` は全体コンテンツキャッシュ（embed子も含む）で、`#[Cacheable]` は個別Resourceのキャッシュである。
+- Donut cacheと違い、embed子もキャッシュ対象になる。
 
 ## Source
 

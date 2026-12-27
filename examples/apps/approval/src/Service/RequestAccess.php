@@ -13,7 +13,7 @@ use Override;
 final readonly class RequestAccess implements RequestAccessInterface
 {
     public function __construct(
-        private RequestQueryInterface $requests,
+        private RequestQueryInterface $request,
     ) {
     }
 
@@ -26,7 +26,7 @@ final readonly class RequestAccess implements RequestAccessInterface
     #[Override]
     public function owned(Member $member, string $requestId): Request|null
     {
-        $request = $this->requests->item($requestId);
+        $request = $this->request->item($requestId);
 
         return $request !== null && $member->owns($request->applicantId) ? $request : null;
     }
@@ -34,7 +34,7 @@ final readonly class RequestAccess implements RequestAccessInterface
     #[Override]
     public function decidable(Member $member, string $requestId): Request|null
     {
-        $request = $this->requests->item($requestId);
+        $request = $this->request->item($requestId);
 
         return $request !== null && $request->status === RequestStatus::Submitted && ! $member->owns($request->applicantId) ? $request : null;
     }
