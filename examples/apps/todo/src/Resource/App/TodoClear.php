@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyVendor\Todo\Resource\App;
 
 use BEAR\ApiDoc\Annotation\Alps;
+use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;
@@ -20,6 +21,7 @@ class TodoClear extends ResourceObject
     }
 
     #[Alps('doClearCompleted')]
+    #[Purge(uri: 'app://self/todos?listId={listId}')]
     public function onDelete(int $listId): static
     {
         if ($this->list->item($listId) === null) {
@@ -32,7 +34,7 @@ class TodoClear extends ResourceObject
         $this->todoCmd->clear($listId);
         $this->code = Code::SEE_OTHER;
         $this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $listId;
-        $this->body = [];
+        $this->body = ['listId' => $listId];
 
         return $this;
     }

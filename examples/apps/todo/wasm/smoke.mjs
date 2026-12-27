@@ -69,6 +69,21 @@ r = await request('GET', todos);
 expect(r.html.includes('Buy milk'), 'the new todo is not listed');
 expect(r.html.includes(listName), 'the list name is not shown as written');
 
+// The todo page is stored without expiry; a write must make the next GET show the new state.
+const todoId = /<span class="todoId" hidden>([^<]+)</.exec(r.html)?.[1];
+expect(todoId, 'the new todo has no id on its list');
+const todoPath = `/todo?todoId=${todoId}`;
+r = await request('GET', todoPath);
+expect(r.html.includes('>open<'), 'the new todo is not open');
+r = await request('GET', todoPath);
+expect(r.html.includes('>open<'), 'the stored todo page differs from the first');
+await request('POST', '/todo-complete', { todoId });
+r = await request('GET', todoPath);
+expect(r.html.includes('>done<'), 'the todo page is stale after completing the todo');
+await request('POST', '/todo-reopen', { todoId });
+r = await request('GET', todoPath);
+expect(r.html.includes('>open<'), 'the todo page is stale after reopening the todo');
+
 // An error page ends PHP with a non-zero exit; the next request must still find the app and the data.
 r = await request('GET', '/no-such-page');
 expect(r.status === 404, 'an unknown page is not 404');
@@ -77,10 +92,14 @@ r = await request('GET', todos);
 expect(r.status === 200 && r.html.includes('Buy milk'), 'the todo is gone after an error page');
 expect(r.html.includes('/css/level2.css'), 'the chosen look is lost after an error page');
 
+r = await request('GET', todoPath);
+expect(r.status === 200, 'the todo page does not open before a reset');
 r = await request('GET', '/?reset');
 expect(r.status === 200 && r.html.includes('The demo data has been reset.'), 'a reset does not say so');
 r = await request('GET', '/lists');
 expect(r.status === 200 && !r.html.includes('Smoke'), 'the new list is still there after a reset');
+r = await request('GET', todoPath);
+expect(r.status === 404, 'the stored todo page is still there after a reset');
 
 // A reset recovers a broken database.
 writeFileSync('persist/todo.sqlite3', '');

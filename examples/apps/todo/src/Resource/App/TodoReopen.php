@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyVendor\Todo\Resource\App;
 
 use BEAR\ApiDoc\Annotation\Alps;
+use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use Koriym\HttpConstants\ResponseHeader;
@@ -20,6 +21,7 @@ class TodoReopen extends ResourceObject
     }
 
     #[Alps('doReopenTodo')]
+    #[Purge(uri: 'app://self/todo?todoId={todoId}')]
     public function onPut(string $todoId): static
     {
         $todo = $this->todo->item($todoId);
@@ -33,7 +35,7 @@ class TodoReopen extends ResourceObject
         $this->todoCmd->reopen($todoId);
         $this->code = Code::SEE_OTHER;
         $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
-        $this->body = [];
+        $this->body = ['todoId' => $todoId];
 
         return $this;
     }

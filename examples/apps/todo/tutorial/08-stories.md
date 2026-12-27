@@ -173,7 +173,7 @@ href に URI テンプレートを書く（`{?listId}`）。URI テンプレー�
 $this->todoCmd->complete($todoId, $this->now);
 $this->code = Code::SEE_OTHER;
 $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
-$this->body = [];
+$this->body = ['todoId' => $todoId];
 ```
 
 [`Lists::onPost`](../src/Resource/App/Lists.php) は 201 で答える。
