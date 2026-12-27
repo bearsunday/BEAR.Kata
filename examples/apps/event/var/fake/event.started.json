@@ -1,0 +1,11 @@
+{
+    "eventId": "e0000000-0000-4000-8000-000000000007",
+    "title": "年末の餅つき",
+    "startsAt": "2026-12-26T00:00:00Z",
+    "endsAt": "2026-12-26T03:00:00Z",
+    "place": "河川敷グラウンド",
+    "description": "つきたてのお餅を配ります。",
+    "capacity": 50,
+    "remainingSeats": 44,
+    "availability": "started"
+}

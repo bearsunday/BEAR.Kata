@@ -1,0 +1,105 @@
+{
+  "name": "my-vendor/event",
+  "type": "project",
+  "license": "MIT",
+  "description": "Announces events and takes applications, built from user stories",
+  "require": {
+    "php": "^8.5.0",
+    "bear/api-doc": "^1.12",
+    "bear/app-meta": "^1.14",
+    "bear/package": "^1.26",
+    "bear/query-repository": "^1.20",
+    "bear/resource": "^1.34",
+    "bear/sunday": "^1.9",
+    "koriym/http-constants": "^1.2",
+    "ray/aop": "^2.20",
+    "ray/aura-sql-module": "^1.19",
+    "ray/di": "^2.23",
+    "ray/input-query": "^1.2",
+    "ray/media-query": "^1.2",
+    "bear/streamer": "^1.2"
+  },
+  "require-dev": {
+    "bear/coding-standard": "^0.2",
+    "bear/devtools": "^1.12",
+    "bear/security": "^0.4",
+    "doctrine/migrations": "^3.10",
+    "phpstan/phpstan": "^2.3",
+    "phpunit/phpunit": "^12.5 || ^13.4",
+    "vimeo/psalm": "^7.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "MyVendor\\Event\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "MyVendor\\Event\\": "tests/"
+    }
+  },
+  "scripts": {
+    "post-install-cmd": [
+      "@setup"
+    ],
+    "setup": "php bin/setup.php",
+    "fake": "php bin/gen-fake.php",
+    "schema": "php bin/gen-schemas.php",
+    "sqlite:up": [
+      "mkdir -p var/db",
+      "rm -f var/db/event.sqlite3",
+      "EVENT_DB_DSN=sqlite:var/db/event.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+      "EVENT_DB_DSN=sqlite:var/db/event.sqlite3 php bin/seed.php --from-today"
+    ],
+    "sqlite:test": [
+      "mkdir -p var/db",
+      "rm -f var/db/test.sqlite3",
+      "EVENT_DB_DSN=sqlite:var/db/test.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+      "EVENT_DB_DSN=sqlite:var/db/test.sqlite3 php bin/seed.php"
+    ],
+    "doc": [
+      "./vendor/bin/apidoc",
+      "asd --label title -o docs/alps.html alps.json"
+    ],
+    "test": [
+      "@sqlite:test",
+      "./vendor/bin/phpunit"
+    ],
+    "tests": [
+      "@cs",
+      "@test"
+    ],
+    "serve": [
+      "Composer\\Config::disableProcessTimeout",
+      "EVENT_TOKEN_KEY=${EVENT_TOKEN_KEY:-for-trying-the-app-only-0123456789} php -S 127.0.0.1:8080 -t public"
+    ],
+    "story:accept": "./vendor/bin/story-accept",
+    "cs": "./vendor/bin/phpcs",
+    "cs-fix": "./vendor/bin/phpcbf src tests",
+    "sa": [
+      "./vendor/bin/psalm --show-info=true",
+      "./vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M"
+    ]
+  },
+  "scripts-descriptions": {
+    "setup": "Setup the project",
+    "fake": "Generate the fake tables and response samples in var/fake",
+    "schema": "Generate the response and input JSON Schemas in var/json_schema and var/json_validate",
+    "sqlite:up": "Recreate the development database var/db/event.sqlite3 with sample data dated from today",
+    "sqlite:test": "Recreate the test database var/db/test.sqlite3 with sample data",
+    "doc": "Generate the API document and the state diagram it links to in docs/",
+    "test": "Recreate the test database and run the tests",
+    "tests": "Check the coding standard and run the tests",
+    "serve": "Start the built-in server at http://127.0.0.1:8080 with a token key for trials",
+    "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
+    "cs": "Check the coding standard",
+    "cs-fix": "Fix the coding standard",
+    "sa": "Run static analysis"
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  }
+}

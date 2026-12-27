@@ -1,0 +1,31 @@
+link_request get 'app://self/application#link=self:doCancelApplication'
+├── uri: app://self/application
+├── method: GET
+├── links[0]: self:doCancelApplication
+├── resource_request get 'app://self/application?applicationToken=%5BFILTERED%5D' [not replayable]
+│   ├── uri: app://self/application
+│   ├── method: GET
+│   ├── params.applicationToken: [FILTERED]
+│   ├── replayable: false
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request delete 'app://self/application-cancel?applicationToken=%5BFILTERED%5D' [not replayable]
+│   ├── uri: app://self/application-cancel
+│   ├── method: DELETE
+│   ├── params.applicationToken: [FILTERED]
+│   ├── replayable: false
+│   └── close resource_response
+│       ├── code: 303
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/event?eventId=e0000000-0000-4000-8000-000000000003'
+│   ├── uri: app://self/event
+│   ├── method: GET
+│   ├── params.eventId: e0000000-0000-4000-8000-000000000003
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]

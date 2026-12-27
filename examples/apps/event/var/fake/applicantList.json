@@ -1,0 +1,51 @@
+{
+    "eventId": "e0000000-0000-4000-8000-000000000004",
+    "title": "そば打ち体験",
+    "applicants": [
+        {
+            "attendeeName": "山田花子",
+            "email": "hanako@example.com",
+            "appliedAt": "2026-12-23T01:00:00Z"
+        },
+        {
+            "attendeeName": "佐藤太郎",
+            "email": "taro@example.com",
+            "appliedAt": "2026-12-23T02:01:11Z"
+        },
+        {
+            "attendeeName": "鈴木一郎",
+            "email": "ichiro@example.com",
+            "appliedAt": "2026-12-23T03:02:22Z"
+        },
+        {
+            "attendeeName": "高橋健",
+            "email": "ken@example.com",
+            "appliedAt": "2026-12-23T04:03:33Z"
+        },
+        {
+            "attendeeName": "渡辺真由",
+            "email": "mayu@example.com",
+            "appliedAt": "2026-12-23T05:04:44Z"
+        },
+        {
+            "attendeeName": "伊藤美咲",
+            "email": "misaki@example.com",
+            "appliedAt": "2026-12-23T06:05:55Z"
+        },
+        {
+            "attendeeName": "=1+1",
+            "email": "formula@example.com",
+            "appliedAt": "2026-12-23T07:07:06Z"
+        },
+        {
+            "attendeeName": "@SUM(A1)",
+            "email": "at@example.com",
+            "appliedAt": "2026-12-23T08:08:17Z"
+        },
+        {
+            "attendeeName": "Ann \"Annie\" Lee",
+            "email": "ann@example.com",
+            "appliedAt": "2026-12-23T08:08:17Z"
+        }
+    ]
+}

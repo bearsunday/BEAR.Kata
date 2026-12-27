@@ -1,0 +1,13 @@
+{
+    "eventId": "e0000000-0000-4000-8000-000000000008",
+    "title": "春の花の寄せ植え",
+    "startsAt": "2027-03-06T01:00:00Z",
+    "endsAt": "2027-03-06T03:00:00Z",
+    "place": "中央公民館 中庭",
+    "description": "パンジーとビオラを植えます。",
+    "capacity": 15,
+    "remainingSeats": 15,
+    "status": "draft",
+    "started": false,
+    "applicationCount": 0
+}

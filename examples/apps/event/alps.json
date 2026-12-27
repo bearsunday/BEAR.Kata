@@ -16,12 +16,15 @@
       {"id": "applicationCount", "title": "Application Count"},
       {"id": "status", "title": "Event Status", "doc": {"value": "draft, published, closed or cancelled. Whether the event has started follows from startsAt."}},
       {"id": "availability", "title": "Availability", "doc": {"value": "What an attendee sees: open, full, closed, started or cancelled."}},
-      {"id": "applicationToken", "title": "Application Token", "doc": {"value": "Opaque token in the link to an application. It expires when the event starts."}},
+      {"id": "applicationToken", "title": "Application Token", "doc": {"value": "Signed token in the link to an application. It expires when the event starts."}},
       {"id": "attendeeName", "title": "Attendee Name", "def": "https://schema.org/name", "doc": {"value": "Up to 50 characters."}},
       {"id": "email", "title": "Email", "def": "https://schema.org/email"},
       {"id": "appliedAt", "title": "Applied At"},
       {"id": "applicantCsv", "title": "Applicant CSV", "doc": {"value": "UTF-8 CSV with a BOM: name, email and applied time, in application order."}},
+      {"id": "started", "title": "Started", "doc": {"value": "Whether the event has started. After that an organizer can only read it, or delete it while draft."}},
       {"id": "page", "title": "Page Number"},
+      {"id": "lastPage", "title": "Last Page Number"},
+      {"id": "empty", "title": "Empty List Message", "doc": {"value": "The sentence shown in place of an empty list."}},
 
       {"id": "EventList", "title": "Upcoming Events", "doc": {"value": "Published events that have not started, nearest start first, all on one page."}, "descriptor": [
         {"href": "#eventId"},
@@ -29,6 +32,7 @@
         {"href": "#startsAt"},
         {"href": "#place"},
         {"href": "#availability"},
+        {"href": "#empty"},
         {"href": "#goEvent"}
       ]},
       {"id": "Event", "title": "Event", "doc": {"value": "One event as attendees see it. A draft is not found."}, "descriptor": [
@@ -66,6 +70,8 @@
         {"href": "#status"},
         {"href": "#applicationCount"},
         {"href": "#page"},
+        {"href": "#lastPage"},
+        {"href": "#empty"},
         {"href": "#goOrganizerEvent"},
         {"href": "#doCreateEvent"},
         {"href": "#goOrganizerEventList"}
@@ -80,6 +86,7 @@
         {"href": "#capacity"},
         {"href": "#remainingSeats"},
         {"href": "#status"},
+        {"href": "#started"},
         {"href": "#applicationCount"},
         {"href": "#doUpdateEvent"},
         {"href": "#doDeleteEvent"},
@@ -95,6 +102,7 @@
         {"href": "#attendeeName"},
         {"href": "#email"},
         {"href": "#appliedAt"},
+        {"href": "#empty"},
         {"href": "#goApplicantCsv"},
         {"href": "#goOrganizerEvent"}
       ]},

@@ -1,0 +1,11 @@
+{
+    "eventId": "e0000000-0000-4000-8000-000000000001",
+    "title": "はじめての味噌づくり",
+    "startsAt": "2027-01-16T01:00:00Z",
+    "endsAt": "2027-01-16T03:30:00Z",
+    "place": "中央公民館 調理室",
+    "description": "## 内容\n\n大豆と麹で、2 kg の味噌を仕込みます。はじめての方も参加できます。\n\n- 持ち物: エプロン、手ぬぐい\n- 仕込んだ味噌は持ち帰れます\n\nくわしい場所は [公民館の案内](https://example.com/access) を見てください。",
+    "capacity": 20,
+    "remainingSeats": 8,
+    "availability": "open"
+}

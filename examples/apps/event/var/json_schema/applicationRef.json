@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ApplicationRef",
+    "description": "The token of a new application.",
+    "type": "object",
+    "required": [
+        "applicationToken"
+    ],
+    "properties": {
+        "applicationToken": {
+            "type": "string",
+            "description": "The token in the link to the application",
+            "minLength": 1
+        }
+    }
+}
