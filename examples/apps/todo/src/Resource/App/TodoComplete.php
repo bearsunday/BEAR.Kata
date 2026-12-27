@@ -37,7 +37,7 @@ class TodoComplete extends ResourceObject
         $this->todoCmd->complete($todoId, $this->now);
         $this->code = Code::SEE_OTHER;
         $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
-        $this->body = [];
+        $this->body = ['todoId' => $todoId];
 
         return $this;
     }

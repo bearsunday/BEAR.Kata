@@ -35,7 +35,7 @@ class TodoReopen extends ResourceObject
         $this->todoCmd->reopen($todoId);
         $this->code = Code::SEE_OTHER;
         $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
-        $this->body = [];
+        $this->body = ['todoId' => $todoId];
 
         return $this;
     }

@@ -34,7 +34,7 @@ class TodoClear extends ResourceObject
         $this->todoCmd->clear($listId);
         $this->code = Code::SEE_OTHER;
         $this->headers[ResponseHeader::LOCATION] = '/todos?listId=' . $listId;
-        $this->body = [];
+        $this->body = ['listId' => $listId];
 
         return $this;
     }

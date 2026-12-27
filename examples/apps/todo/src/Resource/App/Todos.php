@@ -118,7 +118,7 @@ class Todos extends ResourceObject
         $this->listCmd->delete($listId);
         $this->code = Code::SEE_OTHER;
         $this->headers[ResponseHeader::LOCATION] = '/lists';
-        $this->body = [];
+        $this->body = ['listId' => $listId];
 
         return $this;
     }

@@ -135,6 +135,27 @@ final class CacheFreshnessTest extends TestCase
         $this->assertTrue($this->isCached($uri, $this->otherListTodo));
     }
 
+    /** BEAR.Resource binds todo_id to $todoId, so such a write must purge too. */
+    #[DataProvider('todoUris')]
+    public function testAWriteWithSnakeCaseKeysShowsOnTheTodo(string $uri): void
+    {
+        $this->cache($uri, $this->openTodo);
+        $this->assertSame(303, $this->resource->put('app://self/todo-complete', ['todo_id' => $this->openTodo])->code);
+        $this->assertTrue($this->read($uri, $this->openTodo)['done']);
+
+        $this->cache($uri, $this->openTodo);
+        $this->assertSame(303, $this->resource->put('app://self/todo-reopen', ['todo_id' => $this->openTodo])->code);
+        $this->assertFalse($this->read($uri, $this->openTodo)['done']);
+
+        $this->cache($uri, $this->doneTodo);
+        $this->assertSame(303, $this->resource->delete('app://self/todo-clear', ['list_id' => self::LIST_ID])->code);
+        $this->assertSame(404, $this->code($uri, $this->doneTodo));
+
+        $this->cache($uri, $this->openTodo);
+        $this->assertSame(303, $this->resource->delete('app://self/todos', ['list_id' => self::LIST_ID])->code);
+        $this->assertSame(404, $this->code($uri, $this->openTodo));
+    }
+
     private function todoId(string $where): string
     {
         return (string) $this->pdo->fetchValue('SELECT id FROM todos WHERE ' . $where . ' ORDER BY id LIMIT 1');
