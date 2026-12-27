@@ -33,7 +33,7 @@
 | 日時 | ページは日本の時刻（`datetime-local`）で受け取り、App には RFC 3339 で渡す。保存は UTC。「同じ日」は日本の時刻で比べる。今の時刻は注入した `DateTimeInterface` を使い、テストでは固定した時刻を束縛する。 |
 | 状態 | `status` は `draft`・`published`・`closed`・`cancelled` の enum（`EventStatus`）。始まったかどうかは状態に持たず、`starts_at` と今の時刻で決める。 |
 | 受付の状態 | `availability`（`open`・`full`・`closed`・`started`・`cancelled`）は保存せず、`status`・`starts_at`・`taken`・`capacity`・今の時刻から作る。いくつも当たるときは、中止 > 始まった > 締切 > 満席 > 受付中 の順で 1 つを出す。 |
-| 状態の遷移 | フィールドの直し（`event-edit`）と分け、遷移ごとのリソースにする。SQL の `WHERE` で今の状態を確かめ、そのあと読み直す。すでに行き先の状態なら `Location` へ 303（ALPS が idempotent。Kata は 409）、ほかの状態なら 409、無ければ 404。直しで日時の片方だけを送られたら、もう片方と組で書く（別々に書くと、同時の直しで終わりが始まりより前になる）。 |
+| 状態の遷移 | フィールドの直し（`event-edit`）と分け、遷移ごとのリソースにする。SQL の `WHERE` で今の状態を確かめ、そのあと読み直す。すでに行き先の状態なら `Location` へ 303（ALPS が idempotent。Kata は 409）、ほかの状態なら 409、無ければ 404。直しで日時の片方だけを送られたら、もう片方が読んだときのままであることも `WHERE` で確かめ、変わっていたら 409（同時の直しで、終わりが始まりより前になったり、ほかの人の直しが消えたりしない）。 |
 | 直せる状態 | 下書きと、受付中・締切で始まる前のもの。公開したあと（下書きでないとき）に日時を変える入力は 409。定員を、今の申込の数より少なくする入力は 409 と、今の申込の数。 |
 | 定員と同時の申込 | `events.taken`（受け付けた申込の数）を持つ。申込は `#[Transactional]` の中で、まず `event_take`（`taken < capacity` のときだけ 1 増やす）、1 行増えたときだけ `application_add`。0 行なら読み直して、無ければ 404、あれば 409 と理由（読み直すまでに席が空いて受付中に戻っていたら、理由は満席）。`CHECK (taken BETWEEN 0 AND capacity)` が最後の守り。 |
 | 同じメールアドレス | 小文字にしてから保存して比べる。前後に空白のある値は、入力の誤りとして 400。先に `application_by_event_email` で探し、あれば 409。同時に来た 2 件目は、一意の索引 `uq_applications_event_email (event_id, email)` が止め、トランザクションが取り消されたあと（`RollbackException`）に読み直して、あれば 409 にする。 |
@@ -49,9 +49,9 @@
 | 参加者の一覧 | `status IN ('published', 'closed') AND starts_at > :now`。始まる日時の近い順、次に `eventId`。全部を 1 ページに出す（ページングしない）。 |
 | 主催者の一覧 | すべての状態。始まる日時の新しい順、次に `eventId`。1 ページ 20 件で固定。範囲外の `page` は最初か最後のページに丸める。 |
 | 申込者の一覧と CSV | 申し込んだ日時（マイクロ秒まで持つ）の古い順、次に申込の id。全員を 1 ページに出す。CSV は同じ SQL を読む。 |
-| CSV | `text/csv; charset=UTF-8` と `Content-Disposition: attachment`。先頭に UTF-8 の BOM、改行は CRLF、すべての項目を `"` で囲む。`=`・`+`・`-`・`@`・タブ・CR で始まる値は、先頭に `'` を足す。JSON Schema は付けない。 |
+| CSV | `text/csv; charset=UTF-8` と `Content-Disposition: attachment`。先頭に UTF-8 の BOM、改行は CRLF、すべての項目を `"` で囲む。`=`・`+`・`-`・`@`（全角も）・タブ・CR・LF で始まる値は、先頭に `'` を足す。JSON Schema は付けない。 |
 | 参加者が下書きを開いたとき | `event` は下書きで 404 と、見つからないときと同じ `message`。主催者は `organizer-event` で開く。 |
-| 主催者だけの操作 | 主催者の遷移のメソッドに `#[OrganizerOnly]` を付ける。ログインしていなければ、入力を確かめる前に 401。付け忘れは、ALPS の `actor-organizer` と比べるテスト（`OrganizerOnlyTest`）が見つける。ページはログインへ送る。どの主催者もすべてのイベントを扱えるので、持ち主は比べない。 |
+| 主催者だけの操作 | 主催者の遷移のメソッドに `#[OrganizerOnly]` を付ける。ログインしていなければ、入力の中身を確かめる前に 401（必須の引数が無いときだけは、引数を渡す前の 400 が先）。付け忘れは、ALPS の `actor-organizer` と比べるテスト（`OrganizerOnlyTest`）が見つける。ページはログインへ送る。どの主催者もすべてのイベントを扱えるので、持ち主は比べない。 |
 | 入口 | `/` は `/events` へ 303。主催者がログインしたあとは `/organizer-events` へ移す。 |
 | 控えの画面 | 外へのリンクを置かない。`applicationToken` が `Referer` で外に漏れないようにする。 |
 | リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` ですべて宣言し、どれを見せるかは状態でテンプレートが決める（受付中でなければ申込の form を出さない、下書きにだけ公開と捨てるを出す）。 |

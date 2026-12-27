@@ -21,6 +21,7 @@ class EventPublish extends ResourceObject
 {
     private const string LATEST_START = '+1 year';
     private const string TOO_FAR = 'このイベントは、今の状態ではできません（始まる日時が 1 年より先なので公開できません）';
+    private const string CROSSED = 'ほかの操作と重なったため、公開できませんでした。もう一度お試しください';
 
     public function __construct(
         private readonly EventQueryInterface $event,
@@ -50,8 +51,10 @@ class EventPublish extends ResourceObject
 
     private function reason(EventEntity $event, DateTimeInterface $latestStart): string
     {
-        return $event->status === EventStatus::Draft && $event->startsAt > $latestStart
-            ? self::TOO_FAR
-            : $event->refusal($this->now, '公開できません');
+        return match (true) {
+            $event->status !== EventStatus::Draft, $event->hasStarted($this->now) => $event->refusal($this->now, '公開できません'),
+            $event->startsAt > $latestStart => self::TOO_FAR,
+            default => self::CROSSED,
+        };
     }
 }
