@@ -72,8 +72,8 @@ final class TestDb
 
     private function database(string $dsn): string
     {
-        if (preg_match('/^mysql:.*\bdbname=(\w+)/', $dsn, $matches) !== 1) {
-            throw new RuntimeException('EVENT_TEST_DSN needs to be a DSN of MySQL with a dbname.');
+        if (preg_match('/\Amysql:(?:.*;)?dbname=(\w+)(?:;|\z)/', $dsn, $matches) !== 1) {
+            throw new RuntimeException('EVENT_TEST_DSN needs to be a DSN of MySQL whose dbname is letters, digits and underscores.');
         }
 
         return $matches[1];
