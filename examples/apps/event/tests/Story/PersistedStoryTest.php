@@ -15,7 +15,7 @@ use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 
 /**
- * Follows every story on the SQL of var/db/sql, each on a fresh copy of var/db/test.sqlite3 (`composer sqlite:test`).
+ * Follows every story on the SQL of var/db/sql, each on a fresh copy of the test database.
  *
  * The tree is compared with tests/Story/golden too: the SQL and the Fake give the same resource requests.
  */
@@ -26,7 +26,7 @@ final class PersistedStoryTest extends AbstractStoryTest
     #[Override]
     protected function newResource(): ResourceInterface
     {
-        $module = new PersistedModule((new TestDb())->copy('persisted.sqlite3'));
+        $module = new PersistedModule((new TestDb())->copy('persisted'));
         $module->override(new class extends AbstractModule {
             #[Override]
             protected function configure(): void

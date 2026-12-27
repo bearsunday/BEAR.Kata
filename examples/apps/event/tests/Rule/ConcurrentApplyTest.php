@@ -31,12 +31,12 @@ final class ConcurrentApplyTest extends TestCase
     private const string MISO = 'e0000000-0000-4000-8000-000000000001';
     private const int PROCESSES = 8;
 
-    private string $db;
+    private string $dsn;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->db = (new TestDb())->copy('concurrent.sqlite3');
+        $this->dsn = (new TestDb())->copy('concurrent');
     }
 
     public function testOneSeatGoesToOneAttendee(): void
@@ -62,7 +62,7 @@ final class ConcurrentApplyTest extends TestCase
         $this->assertSame([], array_diff($codes, ['201', '409', '429']));
         $passed = count(array_diff($codes, ['429']));
         $this->assertLessThanOrEqual(10, $passed);
-        $attempts = (new PDO('sqlite:' . $this->db))->query('SELECT COUNT(*) FROM attempts');
+        $attempts = (new TestDb())->connect($this->dsn)->query('SELECT COUNT(*) FROM attempts');
         $this->assertNotFalse($attempts);
         $this->assertSame($passed, (int) $attempts->fetchColumn());
     }
@@ -76,7 +76,7 @@ final class ConcurrentApplyTest extends TestCase
     {
         $processes = [];
         foreach ($emails as $email) {
-            $process = proc_open([PHP_BINARY, __DIR__ . '/apply.php', $this->db, $eventId, $email], [['pipe', 'r'], ['pipe', 'w']], $pipes);
+            $process = proc_open([PHP_BINARY, __DIR__ . '/apply.php', $this->dsn, $eventId, $email], [['pipe', 'r'], ['pipe', 'w']], $pipes);
             $this->assertNotFalse($process);
             $processes[] = [$process, $pipes];
         }
@@ -103,7 +103,7 @@ final class ConcurrentApplyTest extends TestCase
     /** @return list<int> The seats taken and the applications */
     private function seats(string $eventId): array
     {
-        $statement = (new PDO('sqlite:' . $this->db))->prepare('SELECT taken, (SELECT COUNT(*) FROM applications WHERE event_id = events.id) FROM events WHERE id = ?');
+        $statement = (new TestDb())->connect($this->dsn)->prepare('SELECT taken, (SELECT COUNT(*) FROM applications WHERE event_id = events.id) FROM events WHERE id = ?');
         $statement->execute([$eventId]);
 
         return array_map(intval(...), (array) $statement->fetch(PDO::FETCH_NUM));

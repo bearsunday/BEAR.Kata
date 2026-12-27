@@ -10,8 +10,8 @@ use BEAR\Resource\ResourceInterface;
 use MyVendor\Event\Query\EventQueryInterface;
 use MyVendor\Event\Service\SeatKeeperInterface;
 use MyVendor\Event\Story\PersistedModule;
+use MyVendor\Event\Story\TestDb;
 use Override;
-use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Ray\AuraSqlModule\Exception\RollbackException;
 use Ray\Di\AbstractModule;
@@ -65,7 +65,7 @@ final class ApplicationRulesTest extends RuleTestCase
         $opened = $this->resource->get('app://self/application', ['applicationToken' => $applicationToken]);
         $this->assertSame(self::GONE, $opened->code);
         $this->assertSame(['message' => 'この申込は取り消されています'], $opened->body);
-        $found = (new PDO('sqlite:' . $this->db))->query("SELECT COUNT(*) FROM applications WHERE email = 'midori@example.com'");
+        $found = (new TestDb())->connect($this->dsn)->query("SELECT COUNT(*) FROM applications WHERE email = 'midori@example.com'");
         $this->assertNotFalse($found);
         $this->assertSame(0, (int) $found->fetchColumn());
     }
@@ -84,7 +84,7 @@ final class ApplicationRulesTest extends RuleTestCase
     {
         $seats = $this->createStub(SeatKeeperInterface::class);
         $seats->method('apply')->willReturn(false);
-        $module = new PersistedModule($this->db);
+        $module = new PersistedModule($this->dsn);
         $module->override(new class ($seats) extends AbstractModule {
             public function __construct(private readonly SeatKeeperInterface $seats)
             {
@@ -136,7 +136,7 @@ final class ApplicationRulesTest extends RuleTestCase
     /** The email got in after the resource looked for it: the unique index refuses the row, and the seat goes back. */
     public function testSeatIsNotTakenWhenTheApplicationCannotBeAdded(): void
     {
-        $injector = $this->injector(new PersistedModule($this->db));
+        $injector = $this->injector(new PersistedModule($this->dsn));
         try {
             $injector->getInstance(SeatKeeperInterface::class)->apply('another-id', self::MISO, '花子', 'hanako@example.com');
             $this->fail('The unique index let the same email in twice.');
@@ -165,14 +165,14 @@ final class ApplicationRulesTest extends RuleTestCase
         $input = ['eventId' => self::MISO, 'attendeeName' => '新井みどり', 'email' => 'midori@example.com'];
         $this->assertSame(self::TOO_MANY_REQUESTS, $this->resourceAt('2026-12-26T01:59:59Z')->post('app://self/applications', $input)->code);
         $this->assertSame(Code::CREATED, $this->resourceAt('2026-12-26T02:00:00Z')->post('app://self/applications', $input)->code);
-        $attempts = (new PDO('sqlite:' . $this->db))->query('SELECT COUNT(*) FROM attempts');
+        $attempts = (new TestDb())->connect($this->dsn)->query('SELECT COUNT(*) FROM attempts');
         $this->assertNotFalse($attempts);
         $this->assertSame(1, (int) $attempts->fetchColumn(), 'The attempts that no longer count are forgotten.');
     }
 
     public function testOneApplicationForgetsOnlyAFewOldAttempts(): void
     {
-        $db = new PDO('sqlite:' . $this->db);
+        $db = (new TestDb())->connect($this->dsn);
         $add = $db->prepare('INSERT INTO attempts (id, throttle_key, expires_at) VALUES (?, ?, ?)');
         for ($i = 1; $i <= 50; $i++) {
             $add->execute(["old-{$i}", 'someone else', '2026-01-01 00:00:00.000000']);

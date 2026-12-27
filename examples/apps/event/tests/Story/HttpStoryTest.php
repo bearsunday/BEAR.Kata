@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProviderExternal;
 
 use function dirname;
 
-/** Follows every story over HTTP on tests/Http/index.php, each on a fresh copy of var/db/test.sqlite3. */
+/** Follows every story over HTTP on tests/Http/index.php, each on a fresh copy of the test database. */
 final class HttpStoryTest extends AbstractStoryTest
 {
     private bool $isOrganizer = false;
@@ -20,7 +20,7 @@ final class HttpStoryTest extends AbstractStoryTest
     #[Override]
     protected function newResource(): ResourceInterface
     {
-        (new TestDb())->copy('http.sqlite3');
+        (new TestDb())->copy('http');
 
         return HttpResource::create(
             dirname(__DIR__) . '/Http/index.php',
