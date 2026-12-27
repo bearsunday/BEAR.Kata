@@ -100,6 +100,6 @@
 | 個人の情報 | 名前とメールアドレスを返すリソース（`application`・主催者の 5 つ）に `#[NoHttpCache]` を付ける（[`guarded-resource-no-http-cache`](../../../kata/guarded-resource-no-http-cache.md)）。取り消した申込の名前とメールアドレスは、行と一緒に消す。 |
 | 回数の制限 | `applications` の POST に `#[RateLimiter(limit: 10, interval: '1 hour')]`（[`rate-limit-interceptor`](../../../kata/rate-limit-interceptor.md)）。キーは URI と `REMOTE_ADDR` を `EVENT_TOKEN_KEY` で HMAC-SHA256 にしたもので、アドレスそのものは残さない。`X-Forwarded-For` は信じない。先に `attempt_add` で記録してから `attempt_list` で数え、超えていれば自分の記録を消して断る。同時に来た申込も互いの記録が見えるので、上限を超えて通さない（重なったときに早めに断ることはある）。期限の過ぎた記録は、次の申込のときに古いものから 20 件まで消す（残っていても数えない）。409 で断った申込も数える（知っているメールアドレスが申し込んだかを、際限なく試させない）。400 の入力の誤りは数えない（`#[JsonSchema]` を `#[RateLimiter]` より前に置く）。超えると 429。 |
 | 失敗の見せ方 | [`error-status-mapping`](../../../kata/error-status-mapping.md) で、入力の誤り（400）も含めて、理由の 1 文と戻るリンクを出す。参加者にはイベントの一覧へ、主催者には主催者の一覧へ戻す。404・409・410・429 は、アプリの body の `message` をページが出す。 |
-| 時刻 | 保存と API は UTC（API は RFC 3339）。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。 |
+| 時刻 | 保存と API は UTC（API は RFC 3339）。時差の付いた日時を受け取り、UTC に直して保存する。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。 |
 | Markdown | 説明は Markdown のまま保存し、ページで HTML にする（[`markdown-to-html`](../../../kata/markdown-to-html.md)。`html_input: escape`、`allow_unsafe_links: false`）。App の `description` は Markdown のまま返す。 |
 | アプリの外への知らせ | 作らない（[stories.md](stories.md) の「作らないもの」）。作る日が来たら [`defer-resource-request`](../../../kata/defer-resource-request.md) で、応答を返したあとに送る。 |

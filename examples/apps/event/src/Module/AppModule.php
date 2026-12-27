@@ -8,14 +8,22 @@ use BEAR\Package\AbstractAppModule;
 use BEAR\Package\PackageModule;
 use BEAR\Resource\Module\JsonSchemaModule;
 use DateTimeZone;
+use MyVendor\Event\Attribute\OrganizerOnly;
 use MyVendor\Event\Attribute\RateLimiter;
 use MyVendor\Event\Factory\ApplicationFactory;
 use MyVendor\Event\Factory\EventFactory;
+use MyVendor\Event\Interceptor\OrganizerOnlyInterceptor;
 use MyVendor\Event\Interceptor\RateLimiterInterceptor;
 use MyVendor\Event\Provider\TokenKeyProvider;
+use MyVendor\Event\Service\ApplicantCsv;
+use MyVendor\Event\Service\ApplicantCsvInterface;
 use MyVendor\Event\Service\ApplicationTokenInterface;
 use MyVendor\Event\Service\AppResponse;
 use MyVendor\Event\Service\AppResponseInterface;
+use MyVendor\Event\Service\Auth\UserInterface;
+use MyVendor\Event\Service\Auth\Visitor;
+use MyVendor\Event\Service\EventTimes;
+use MyVendor\Event\Service\EventTimesInterface;
 use MyVendor\Event\Service\IdGeneratorInterface;
 use MyVendor\Event\Service\SeatKeeper;
 use MyVendor\Event\Service\SeatKeeperInterface;
@@ -43,12 +51,17 @@ final class AppModule extends AbstractAppModule
         $this->install(new JsonSchemaModule($appDir . '/var/json_schema', $appDir . '/var/json_validate'));
         $this->bind(ThrottleInterface::class)->to(Throttle::class);
         $this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith(RateLimiter::class), [RateLimiterInterceptor::class]);
+        // Nobody can sign in over the API alone.
+        $this->bind(UserInterface::class)->to(Visitor::class);
+        $this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith(OrganizerOnly::class), [OrganizerOnlyInterceptor::class]);
         // The current time (DateTimeInterface) that Ray.MediaQuery binds is created in this timezone.
         $this->bind(DateTimeZone::class)->toInstance(new DateTimeZone('UTC'));
         $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
         $this->bind(EventFactory::class)->in(Scope::SINGLETON);
         $this->bind(ApplicationFactory::class)->in(Scope::SINGLETON);
         $this->bind(AppResponseInterface::class)->to(AppResponse::class)->in(Scope::SINGLETON);
+        $this->bind(EventTimesInterface::class)->to(EventTimes::class)->in(Scope::SINGLETON);
+        $this->bind(ApplicantCsvInterface::class)->to(ApplicantCsv::class)->in(Scope::SINGLETON);
         // Not singletons: they hold the current time.
         $this->bind(SeatKeeperInterface::class)->to(SeatKeeper::class);
         $this->bind(ApplicationTokenInterface::class)->to(SignedApplicationToken::class);

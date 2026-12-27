@@ -21,6 +21,8 @@ use Ray\Di\Scope;
  */
 final class PersistedStoryTest extends AbstractStoryTest
 {
+    private bool $isOrganizer = false;
+
     #[Override]
     protected function newResource(): ResourceInterface
     {
@@ -33,6 +35,8 @@ final class PersistedStoryTest extends AbstractStoryTest
             }
         });
 
+        $module->override(new SignedInModule($this->isOrganizer));
+
         return StoryResource::create('MyVendor\Event', 'hal-api-app', [], $module);
     }
 
@@ -41,6 +45,8 @@ final class PersistedStoryTest extends AbstractStoryTest
     #[DataProviderExternal(Stories::class, 'apiOnly')]
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
+        $this->isOrganizer = Stories::isOrganizers($this->dataName());
+        $this->resetResource();
         $this->assertStory($uri, $code, $path, $body);
     }
 }

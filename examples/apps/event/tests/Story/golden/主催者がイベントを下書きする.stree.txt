@@ -1,0 +1,35 @@
+link_request get 'app://self/organizer-events#link=self:doCreateEvent'
+├── uri: app://self/organizer-events
+├── method: GET
+├── links[0]: self:doCreateEvent
+├── resource_request get 'app://self/organizer-events'
+│   ├── uri: app://self/organizer-events
+│   ├── method: GET
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request post 'app://self/organizer-events?title=%E6%8A%98%E3%82%8A%E7%B4%99%E3%81%AE%E4%BC%9A&startsAt=2027-02-20T10%3A00%3A00%2B09%3A00&endsAt=2027-02-20T12%3A00%3A00%2B09%3A00&place=%E5%9B%B3%E6%9B%B8%E9%A4%A8+%E4%BC%9A%E8%AD%B0%E5%AE%A4&capacity=10&description=%E5%AD%A3%E7%AF%80%E3%81%AE%E8%8A%B1%E3%82%92%E6%8A%98%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82'
+│   ├── uri: app://self/organizer-events
+│   ├── method: POST
+│   ├── params.title: 折り紙の会
+│   ├── params.startsAt: 2027-02-20T10:00:00+09:00
+│   ├── params.endsAt: 2027-02-20T12:00:00+09:00
+│   ├── params.place: 図書館 会議室
+│   ├── params.capacity: 10
+│   ├── params.description: 季節の花を折ります。
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 201
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/organizer-event?eventId=00000000-0000-4000-8000-000000000001'
+│   ├── uri: app://self/organizer-event
+│   ├── method: GET
+│   ├── params.eventId: 00000000-0000-4000-8000-000000000001
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]
