@@ -158,6 +158,8 @@ final class FakeSqlQuery implements SqlQueryInterface
             'event_update' => $this->updateEvent($v['eventId'], static fn (array $e): bool => $e['status'] !== 'cancelled'
                 && $future($e)
                 && ($e['status'] === 'draft' || (($v['startsAt'] ?? $e['starts_at']) === $e['starts_at'] && ($v['endsAt'] ?? $e['ends_at']) === $e['ends_at']))
+                && $e['starts_at'] === ($v['readStartsAt'] ?? $e['starts_at'])
+                && $e['ends_at'] === ($v['readEndsAt'] ?? $e['ends_at'])
                 && $e['taken'] <= ($v['capacity'] ?? $e['capacity']), static fn (array $e): array => [
                     'title' => $v['title'] ?? $e['title'],
                     'starts_at' => $v['startsAt'] ?? $e['starts_at'],

@@ -31,6 +31,9 @@
             </errorLevel>
         </ClassMustBeFinal>
     </issueHandlers>
+    <classesComparedByValue>
+        <class name="MyVendor\Event\Entity\Event"/>
+    </classesComparedByValue>
     <stubs>
         <file name="vendor/bear/security/stubs/AuraSql.phpstub"/>
         <file name="vendor/bear/security/stubs/PDO.phpstub"/>

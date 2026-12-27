@@ -16,6 +16,12 @@ final readonly class AppResponse implements AppResponseInterface
     private const int GONE = 410;
 
     #[Override]
+    public function badRequest(ResourceObject $ro, string $message): ResourceObject
+    {
+        return $this->refuse($ro, Code::BAD_REQUEST, $message);
+    }
+
+    #[Override]
     public function eventNotFound(ResourceObject $ro): ResourceObject
     {
         return $this->refuse($ro, Code::NOT_FOUND, 'そのイベントは見つかりません');

@@ -39,4 +39,18 @@ final readonly class Event
             default => Availability::Open,
         };
     }
+
+    /** Why an organizer cannot do something to the event as it is now, such as `直せません`. */
+    public function refusal(DateTimeInterface $now, string $cannot): string
+    {
+        $state = match (true) {
+            $this->status === EventStatus::Cancelled => '中止した',
+            $this->hasStarted($now) => '始まる日時が過ぎた',
+            $this->status === EventStatus::Closed => '締め切った',
+            $this->status === EventStatus::Published => '受付中な',
+            $this->status === EventStatus::Draft => '下書きな',
+        };
+
+        return "このイベントは、今の状態ではできません（{$state}ので{$cannot}）";
+    }
 }

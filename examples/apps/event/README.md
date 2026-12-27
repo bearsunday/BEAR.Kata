@@ -4,7 +4,7 @@
 
 Announce an event, and people apply for a seat without signing in. Seats never fill beyond the capacity, however many apply at the same time. The answer to an application is a link: whoever holds it can see the application and cancel it, until the event starts. Organizers draft, publish, close and cancel events, and take the list of applicants as a CSV file.
 
-This is the HAL+JSON API for attendees. The resources of organizers are not here yet; `composer sqlite:up` puts in events in every status.
+This is the HAL+JSON API. Signing in is not here yet, so over HTTP the resources of organizers answer 401; `composer sqlite:up` puts in events in every status.
 
 ## Setup
 

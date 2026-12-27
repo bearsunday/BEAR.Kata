@@ -17,6 +17,15 @@ interface AppResponseInterface
      *
      * @template T of ResourceObject
      */
+    public function badRequest(ResourceObject $ro, string $message): ResourceObject;
+
+    /**
+     * @param T $ro
+     *
+     * @return T
+     *
+     * @template T of ResourceObject
+     */
     public function eventNotFound(ResourceObject $ro): ResourceObject;
 
     /**

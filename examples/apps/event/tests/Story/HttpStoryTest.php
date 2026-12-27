@@ -15,6 +15,8 @@ use function dirname;
 /** Follows every story over HTTP on tests/Http/index.php, each on a fresh copy of var/db/test.sqlite3. */
 final class HttpStoryTest extends AbstractStoryTest
 {
+    private bool $isOrganizer = false;
+
     #[Override]
     protected function newResource(): ResourceInterface
     {
@@ -23,6 +25,7 @@ final class HttpStoryTest extends AbstractStoryTest
         return HttpResource::create(
             dirname(__DIR__) . '/Http/index.php',
             $this->storyLog(dirname(__DIR__) . '/Http/log/http'),
+            $this->isOrganizer ? ['X-Test-Organizer' => '1'] : [],
         );
     }
 
@@ -32,6 +35,8 @@ final class HttpStoryTest extends AbstractStoryTest
     public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
     {
         unset($body);
+        $this->isOrganizer = Stories::isOrganizers($this->dataName());
+        $this->resetResource();
         $this->assertStory($uri, $code, $path);
     }
 }
