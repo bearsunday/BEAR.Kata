@@ -22,6 +22,7 @@ class Todo extends ResourceObject
     ) {
     }
 
+    #[DependsOn(uri: 'app://self/todo?todoId={todoId}')]
     #[DependsOn(uri: 'app://self/todos?listId={listId}')]
     #[Embed(rel: '_self', src: 'app://self/todo{?todoId}')]
     public function onGet(string $todoId): static

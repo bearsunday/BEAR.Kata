@@ -203,7 +203,7 @@ create title="" => BEAR\Resource\Exception\JsonSchemaRequestException: [title] M
 
 状態でない応答にもスキーマが要る。作成の 201 の body がそれである。
 
-このアプリの書き込みは、遷移先の状態へ 303 と `Location` で答える（3 章）。作成だけが 201 と `Location` で答え、body に作ったものの ID を返す。この body は ALPS の状態ではないので、生成の対象にならない。手で書く。
+このアプリの書き込みは、遷移先の状態へ 303 と `Location` で答える（3 章）。作成は 201 と `Location` で答え、body に作ったものの ID を返す。この body は ALPS の状態ではないので、生成の対象にならない。手で書く。
 
 この 2 本は、作成の 201 だけに付くわけではない。同じスキーマを、303 で答える PUT にも付ける。[`ListRename`](../src/Resource/App/ListRename.php) は `list.json`、[`Todo`](../src/Resource/App/Todo.php) の `onPut` は `todoRef.json` を使う。303 の body は検査されない（7 節）が、書く操作が返す形の宣言として揃えてある。
 

@@ -28,6 +28,7 @@ class Todo extends ResourceObject
     }
 
     #[Alps('goTodo')]
+    #[DependsOn(uri: 'app://self/todo?todoId={todoId}')]
     #[DependsOn(uri: 'app://self/todos?listId={listId}')]
     #[Link(rel: 'goTodoList', href: 'app://self/todos{?listId}')]
     #[Link(rel: 'doUpdateTodo', href: 'app://self/todo{?todoId}', method: 'put')]

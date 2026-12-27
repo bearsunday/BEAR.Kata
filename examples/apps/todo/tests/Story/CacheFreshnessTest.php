@@ -156,6 +156,18 @@ final class CacheFreshnessTest extends TestCase
         $this->assertSame(404, $this->code($uri, $this->openTodo));
     }
 
+    /** A GET by todo_id is stored under a URI of its own. */
+    #[DataProvider('todoUris')]
+    public function testAWriteShowsOnATodoReadByItsSnakeCaseKey(string $uri): void
+    {
+        $query = ['todo_id' => $this->openTodo];
+        $this->assertFalse($this->resource->get($uri, $query)->body['done']);
+
+        $this->assertSame(303, $this->resource->put('app://self/todo-complete', ['todoId' => $this->openTodo])->code);
+
+        $this->assertTrue($this->resource->get($uri, $query)->body['done']);
+    }
+
     private function todoId(string $where): string
     {
         return (string) $this->pdo->fetchValue('SELECT id FROM todos WHERE ' . $where . ' ORDER BY id LIMIT 1');

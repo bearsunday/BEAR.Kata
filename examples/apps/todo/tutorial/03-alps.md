@@ -190,7 +190,7 @@ ALPS からリソースを決める。決める順は、状態、遷移、書き
 
 ### 6.3 書き込みは 303 + Location で行き先を示す
 
-PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `Location` で答える。PUT と DELETE は body が空。作成（POST）は `201 Created` と `Location` で、body は作った資源の id と、その親か名前を持つ（リストは `listId` と `listName`、ToDo は `todoId` と `listId`）。
+PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `Location` で答える。PUT と DELETE は body が空。`#[Purge]` を付けたものだけ、消す URI の変数になる id（`todoId` か `listId`）を body に持つ。作成（POST）は `201 Created` と `Location` で、body は作った資源の id と、その親か名前を持つ（リストは `listId` と `listName`、ToDo は `todoId` と `listId`）。
 
 [`TodoComplete::onPut()`](../src/Resource/App/TodoComplete.php) の成功側を示す。
 
@@ -198,7 +198,7 @@ PUT と DELETE は、遷移の `rt` にあたる状態へ `303 See Other` と `L
 $this->todoCmd->complete($todoId, $this->now);
 $this->code = Code::SEE_OTHER;
 $this->headers[ResponseHeader::LOCATION] = '/todo?todoId=' . $todo->todoId;
-$this->body = [];
+$this->body = ['todoId' => $todoId];
 ```
 
 作成は [`Lists::onPost()`](../src/Resource/App/Lists.php)。
@@ -322,7 +322,7 @@ ALPS の `type` と `doc` はアプリの約束で、kata は実装の型にす�
 |---|---|
 | ログインと権限 | 作らない。使うのは 1 人（[stories.md](../stories.md) の「Out of scope」）。人ごとに分けるなら [`admin-session-login`](../../../../kata/admin-session-login.md) と [`resource-permission-authorization`](../../../../kata/resource-permission-authorization.md)。 |
 | CSRF | 教材を短くするため、入れていない。手元の `127.0.0.1` で動かしても、同じブラウザで開いた別のサイトからフォームを送信できる。ページが POST するアプリでは、ページの POST を [`csrf-same-origin-protection`](../../../../kata/csrf-same-origin-protection.md) で守る。 |
-| キャッシュ | ToDo 1 件（App の `todo` とそのページ）を [`cacheable-leaf`](../../../../kata/cacheable-leaf.md) で期限なしに保存する。一覧とリストは書き込みのたびに変わるので保存しない。完了・再開は、その ToDo を [`cache-purge`](../../../../kata/cache-purge.md) で消す。一括削除とリストの削除は `todos?listId=` を消し、`#[DependsOn]` でそれに依存する、そのリストの ToDo がまとめて消える。`#[Embed]` の `_self` は依存を引き継がないので、`#[DependsOn]` はページにも宣言する。書き込みのあとに新しくなることは [`CacheFreshnessTest`](../tests/Story/CacheFreshnessTest.php) で確かめる。 ただし、書き込みの前に DB を読んだ GET が、消したあとで古い ToDo を保存することがある（BEAR.QueryRepository 1.22.0 の限界）。その ToDo は、次に消されるまで古いまま残る。 |
+| キャッシュ | ToDo 1 件（App の `todo` とそのページ）を [`cacheable-leaf`](../../../../kata/cacheable-leaf.md) で期限なしに保存する。一覧とリストは書き込みのたびに変わるので保存しない。完了・再開は、その ToDo を [`cache-purge`](../../../../kata/cache-purge.md) で消す。一括削除とリストの削除は `todos?listId=` を消し、`#[DependsOn]` でそれに依存する、そのリストの ToDo がまとめて消える。`#[Embed]` の `_self` は依存を引き継がないので、`#[DependsOn]` はページにも宣言する。`todo_id` と書いた GET は別の URI として保存されるので、`todo?todoId=` への `#[DependsOn]` で一緒に消す。書き込みのあとに新しくなることは [`CacheFreshnessTest`](../tests/Story/CacheFreshnessTest.php) で確かめる。ただし、書き込みの前に DB を読んだ GET が、消したあとで古い ToDo を保存することがある（BEAR.QueryRepository 1.22.0 の限界）。その ToDo は、次に消されるまで古いまま残る。 |
 | 失敗の見せ方 | ToDo やリストが見つからない 404 と、名前が使われている 409 は、アプリの body の `message` を、ページが `partial/Message` でリストの一覧へのリンクと一緒に出す。入力の誤り（空の名前、空白だけの名前、必須の引数が無い POST、番号に文字）は 400、無いパスは 404 で、`QiqErrorModule` が `templates/Error.php` を描く。どちらも決まりの 1 文とリストの一覧へのリンクを出し、エラーの JSON とサーバのパスは出さない。空白だけの名前は JSON Schema の `pattern` で断る。 |
 | 入口 | `/` のページは作らない（404）。最初に開くのは `/lists`。 |
 | 時刻 | 保存と API は UTC（API は RFC 3339）。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。期日は日付だけなので変換しない。 |
