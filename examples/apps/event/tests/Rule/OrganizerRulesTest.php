@@ -179,17 +179,28 @@ final class OrganizerRulesTest extends RuleTestCase
         $this->assertSame(['2027-03-06T01:30:00Z', '2027-03-06T14:45:00Z'], [$edited['startsAt'], $edited['endsAt']]);
     }
 
-    /** Another organizer moves a draft of more than a year ahead closer, between the refusal and the reading of its reason. */
-    public function testPublishThatCrossedAnEditSaysSo(): void
+    /** Another organizer makes the change possible, between the refusal and the reading of its reason. */
+    #[DataProvider('crossedTransitions')]
+    public function testTransitionThatCrossedAnotherSaysSo(string $path, string $command, string $eventId, string $message): void
     {
         $eventCmd = $this->createStub(EventCommandInterface::class);
-        $eventCmd->method('publish')->willReturn(new AffectedRows(0));
+        $eventCmd->method($command)->willReturn(new AffectedRows(0));
         $this->resource = $this->resourceWith(EventCommandInterface::class, $eventCmd);
 
-        $crossed = $this->put('event-publish', self::DRAFT);
+        $crossed = $this->put($path, $eventId);
 
         $this->assertSame(self::CONFLICT, $crossed->code);
-        $this->assertSame(['message' => 'ほかの操作と重なったため、公開できませんでした。もう一度お試しください'], $crossed->body);
+        $this->assertSame(['message' => "ほかの操作と重なったため、{$message}。もう一度お試しください"], $crossed->body);
+    }
+
+    /** @return array<string, array{string, string, string, string}> */
+    public static function crossedTransitions(): array
+    {
+        return [
+            '公開' => ['event-publish', 'publish', self::DRAFT, '公開できませんでした'],
+            '締切' => ['event-close', 'close', self::MISO, '締め切れませんでした'],
+            '中止' => ['event-cancel', 'cancel', self::MISO, '中止できませんでした'],
+        ];
     }
 
     public function testDatesOfAPublishedEventAreFixed(): void
