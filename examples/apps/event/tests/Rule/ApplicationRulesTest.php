@@ -169,4 +169,19 @@ final class ApplicationRulesTest extends RuleTestCase
         $this->assertNotFalse($attempts);
         $this->assertSame(1, (int) $attempts->fetchColumn(), 'The attempts that no longer count are forgotten.');
     }
+
+    public function testOneApplicationForgetsOnlyAFewOldAttempts(): void
+    {
+        $db = new PDO('sqlite:' . $this->db);
+        $add = $db->prepare('INSERT INTO attempts (id, throttle_key, expires_at) VALUES (?, ?, ?)');
+        for ($i = 1; $i <= 50; $i++) {
+            $add->execute(["old-{$i}", 'someone else', '2026-01-01 00:00:00.000000']);
+        }
+
+        $this->assertSame(Code::CREATED, $this->apply(self::MISO, 'midori@example.com')->code);
+
+        $old = $db->query("SELECT COUNT(*) FROM attempts WHERE throttle_key = 'someone else'");
+        $this->assertNotFalse($old);
+        $this->assertSame(30, (int) $old->fetchColumn());
+    }
 }

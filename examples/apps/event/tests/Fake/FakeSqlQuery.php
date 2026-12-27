@@ -19,6 +19,7 @@ use Ray\MediaQuery\ToScalarInterface;
 
 use function array_filter;
 use function array_map;
+use function array_slice;
 use function array_values;
 use function count;
 use function dirname;
@@ -203,7 +204,7 @@ final class FakeSqlQuery implements SqlQueryInterface
         return match ($sqlId) {
             'event_list_upcoming' => $this->eventFactory->fromRows($this->upcoming((string) $this->scalar($values['now']))),
             'application_list' => $this->applicationEntities($this->sorted($this->where($this->applications, ['event_id' => $values['eventId']]), 'applied_at')),
-            'attempt_list_expired' => array_values(array_filter($this->attempts, fn (array $a): bool => $a['expires_at'] <= $this->scalar($values['now']))),
+            'attempt_list_expired' => array_slice($this->sorted(array_values(array_filter($this->attempts, fn (array $a): bool => $a['expires_at'] <= $this->scalar($values['now']))), 'expires_at'), 0, 20),
             'attempt_list' => array_values(array_filter(
                 $this->where($this->attempts, ['throttle_key' => $values['throttleKey']]),
                 fn (array $a): bool => $a['expires_at'] > $this->scalar($values['now']),

@@ -21,6 +21,7 @@ $conn = require dirname(__DIR__) . '/migrations-db.php';
 assert($conn instanceof Connection);
 
 $japan = new DateTimeZone('Asia/Tokyo');
+$utc = new DateTimeZone('UTC');
 $days = in_array('--from-today', $argv, true)
     ? (int) (new DateTimeImmutable(TODAY, $japan))->diff(new DateTimeImmutable('today', $japan))->format('%r%a')
     : 0;
@@ -36,7 +37,7 @@ foreach (['organizer', 'event', 'application'] as $table) {
                 continue;
             }
 
-            $row[$column] = (new DateTimeImmutable((string) $value))->modify("{$days} days")->format(strlen((string) $value) > 19 ? 'Y-m-d H:i:s.u' : 'Y-m-d H:i:s');
+            $row[$column] = (new DateTimeImmutable((string) $value, $utc))->modify("{$days} days")->format(strlen((string) $value) > 19 ? 'Y-m-d H:i:s.u' : 'Y-m-d H:i:s');
         }
 
         $conn->insert("{$table}s", $row);

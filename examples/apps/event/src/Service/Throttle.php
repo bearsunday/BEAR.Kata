@@ -47,6 +47,7 @@ final readonly class Throttle implements ThrottleInterface
         $throttleKey = hash_hmac('sha256', $action . '|' . ($_SERVER['REMOTE_ADDR'] ?? self::NO_ADDRESS), $this->key);
         $now = new Timestamp($this->now);
         $expiresAt = new Timestamp(DateTimeImmutable::createFromInterface($this->now)->modify('+' . $interval));
+        // A few at a time, so that no one application pays for a long backlog; the rest do not count anyway.
         // One by one: in MySQL, a DELETE over a range of expiries deadlocks with the tries that arrive together.
         foreach ($this->attempt->listExpired($now) as $expired) {
             $this->attemptCmd->delete($expired['id']);

@@ -13,7 +13,7 @@ interface AttemptQueryInterface
     #[DbQuery('attempt_list')]
     public function list(string $throttleKey, Timestamp $now): array;
 
-    /** @return list<array{id: string}> The attempts of every key that no longer count */
+    /** @return list<array{id: string}> The oldest attempts, of any key, that no longer count: 20 at most */
     #[DbQuery('attempt_list_expired')]
     public function listExpired(Timestamp $now): array;
 }
