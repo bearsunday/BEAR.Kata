@@ -25,7 +25,7 @@ GitHub Pages などに公開するときは、次の 4 つの場所を持つサ�
 |---|---|---|
 | `/` | 何のアプリかの 1 段落と、ほかの 3 つ・ALPS の図・リポジトリへのリンク | `docs/index.md`（手書き、英語）を Jekyll で `index.html` にする |
 | `/play/` | ブラウザで動くデモ。隣に `/play/?reset` のリンクを置く | [`wasm-demo`](../../../kata/wasm-demo.md) の `wasm/dist/` を写す |
-| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require に入れ（`src/` の `#[Alps]` がこのパッケージの属性なので、require-dev では、dev の依存を外した phar で要求が失敗する）、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
+| `/apidoc/` | リソース・引数・応答の文書と OpenAPI | BEAR.ApiDoc。`bear/api-doc` を require-dev に、`ray/aop` の `^2.21.1` を require に入れ（`src/` の `#[Alps]` は `bear/api-doc` の属性で、dev の依存を外した phar では、この版の Ray.Aop が読み飛ばす）、BEAR.Skeleton と同じ形の `apidoc.xml`（`format` は `html,openapi,llms,bindings`、`alps` は `alps.json`）を置く。`./vendor/bin/apidoc`（`composer doc`）のあと、Redocly で `openapi.html` を作り、ALPS の図を `alps.html` として隣に写す（API の文書が `alps.html#…` を指す） |
 | `/storydoc/` | Story Docs。row ごとの 2 つのログ、画面のスクリーンショット、フローの図 | `story-screens` で撮り、`story-docs --alps=docs --out=docs/storydoc` で作る。フローの図は `flow-` のタグごとに `asd -f svg --label title --tag <フロー> -o docs/alps.<フロー>.svg alps.json` で作る |
 
 ALPS の図（`alps.html`）、`alps.json`、`tags.html` はサイトの直下に置く。Story Docs のページは、図を `../alps.html` で指す。
