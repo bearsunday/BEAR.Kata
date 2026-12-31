@@ -1,0 +1,12 @@
+{
+    "bookId": 4,
+    "title": "銀河鉄道の夜",
+    "author": "宮沢 賢治",
+    "availability": "held",
+    "dueOn": null,
+    "overdue": false,
+    "waitingCount": 2,
+    "borrowedByMe": false,
+    "position": 1,
+    "holdUntil": "2027-01-25"
+}

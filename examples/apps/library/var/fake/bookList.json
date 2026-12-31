@@ -1,0 +1,127 @@
+{
+    "keyword": "",
+    "page": 1,
+    "lastPage": 2,
+    "books": [
+        {
+            "bookId": 15,
+            "title": "100% 楽しむ家庭菜園",
+            "author": "自治会 園芸部",
+            "availability": "available"
+        },
+        {
+            "bookId": 14,
+            "title": "The Old Man and the Sea",
+            "author": "Ernest Hemingway",
+            "availability": "available"
+        },
+        {
+            "bookId": 1,
+            "title": "こころ",
+            "author": "夏目 漱石",
+            "availability": "available"
+        },
+        {
+            "bookId": 2,
+            "title": "こころ",
+            "author": "夏目 漱石",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 26,
+            "title": "ごんぎつね",
+            "author": "新美 南吉",
+            "availability": "available"
+        },
+        {
+            "bookId": 22,
+            "title": "それから",
+            "author": "夏目 漱石",
+            "availability": "available"
+        },
+        {
+            "bookId": 19,
+            "title": "たけくらべ",
+            "author": "樋口 一葉",
+            "availability": "available"
+        },
+        {
+            "bookId": 21,
+            "title": "三四郎",
+            "author": "夏目 漱石",
+            "availability": "available"
+        },
+        {
+            "bookId": 8,
+            "title": "人間失格",
+            "author": "太宰 治",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 11,
+            "title": "伊豆の踊子",
+            "author": "川端 康成",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 12,
+            "title": "吾輩は猫である",
+            "author": "夏目 漱石",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 3,
+            "title": "坊っちゃん",
+            "author": "夏目 漱石",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 23,
+            "title": "山月記",
+            "author": "中島 敦",
+            "availability": "available"
+        },
+        {
+            "bookId": 25,
+            "title": "手袋を買いに",
+            "author": "新美 南吉",
+            "availability": "available"
+        },
+        {
+            "bookId": 9,
+            "title": "斜陽",
+            "author": "太宰 治",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 24,
+            "title": "檸檬",
+            "author": "梶井 基次郎",
+            "availability": "available"
+        },
+        {
+            "bookId": 5,
+            "title": "注文の多い料理店",
+            "author": "宮沢 賢治",
+            "availability": "held"
+        },
+        {
+            "bookId": 20,
+            "title": "破戒",
+            "author": "島崎 藤村",
+            "availability": "available"
+        },
+        {
+            "bookId": 6,
+            "title": "羅生門",
+            "author": "芥川 龍之介",
+            "availability": "available"
+        },
+        {
+            "bookId": 17,
+            "title": "舞姫",
+            "author": "森 鷗外",
+            "availability": "available"
+        }
+    ]
+}

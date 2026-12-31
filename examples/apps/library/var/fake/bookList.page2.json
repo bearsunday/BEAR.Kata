@@ -1,0 +1,43 @@
+{
+    "keyword": "",
+    "page": 2,
+    "lastPage": 2,
+    "books": [
+        {
+            "bookId": 16,
+            "title": "蜘蛛の糸",
+            "author": "芥川 龍之介",
+            "availability": "available"
+        },
+        {
+            "bookId": 7,
+            "title": "走れメロス",
+            "author": "太宰 治",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 4,
+            "title": "銀河鉄道の夜",
+            "author": "宮沢 賢治",
+            "availability": "held"
+        },
+        {
+            "bookId": 10,
+            "title": "雪国",
+            "author": "川端 康成",
+            "availability": "onLoan"
+        },
+        {
+            "bookId": 13,
+            "title": "風の又三郎",
+            "author": "宮沢 賢治",
+            "availability": "available"
+        },
+        {
+            "bookId": 18,
+            "title": "高瀬舟",
+            "author": "森 鷗外",
+            "availability": "available"
+        }
+    ]
+}

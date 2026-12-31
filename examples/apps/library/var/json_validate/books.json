@@ -1,0 +1,14 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Books",
+    "description": "The search.",
+    "type": "object",
+    "required": [],
+    "properties": {
+        "keyword": {
+            "type": "string",
+            "description": "Part of a title or of an author's name",
+            "maxLength": 100
+        }
+    }
+}

@@ -1,0 +1,84 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Book",
+    "description": "One copy as residents see it.",
+    "type": "object",
+    "required": [
+        "bookId",
+        "title",
+        "author",
+        "availability",
+        "dueOn",
+        "overdue",
+        "waitingCount",
+        "borrowedByMe",
+        "position",
+        "holdUntil"
+    ],
+    "properties": {
+        "bookId": {
+            "type": "integer",
+            "description": "Number on the label of the copy",
+            "minimum": 1
+        },
+        "title": {
+            "type": "string",
+            "description": "Book title",
+            "minLength": 1,
+            "maxLength": 200
+        },
+        "author": {
+            "type": "string",
+            "description": "Author",
+            "minLength": 1,
+            "maxLength": 100
+        },
+        "availability": {
+            "type": "string",
+            "description": "Whether the copy can be borrowed",
+            "enum": [
+                "available",
+                "onLoan",
+                "held"
+            ]
+        },
+        "dueOn": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Due date in Japan",
+            "format": "date"
+        },
+        "overdue": {
+            "type": "boolean",
+            "description": "Whether the due date has passed"
+        },
+        "waitingCount": {
+            "type": "integer",
+            "description": "Number of people in the queue",
+            "minimum": 0
+        },
+        "borrowedByMe": {
+            "type": "boolean",
+            "description": "Whether the person signed in has the copy"
+        },
+        "position": {
+            "type": [
+                "integer",
+                "null"
+            ],
+            "description": "Place in the queue; 1 is the next to borrow",
+            "minimum": 1
+        },
+        "holdUntil": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Last day in Japan the copy is held for the person",
+            "format": "date"
+        }
+    },
+    "additionalProperties": false
+}

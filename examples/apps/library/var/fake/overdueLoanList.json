@@ -1,0 +1,24 @@
+{
+    "loans": [
+        {
+            "loanId": "a0000000-0000-4000-8000-000000000006",
+            "bookId": 10,
+            "title": "雪国",
+            "memberId": 1004,
+            "memberName": "高橋健",
+            "phone": "000-0000-1004",
+            "dueOn": "2027-01-05",
+            "daysOverdue": 15
+        },
+        {
+            "loanId": "a0000000-0000-4000-8000-000000000007",
+            "bookId": 11,
+            "title": "伊豆の踊子",
+            "memberId": 1006,
+            "memberName": "伊藤美咲",
+            "phone": "000-0000-1006",
+            "dueOn": "2027-01-19",
+            "daysOverdue": 1
+        }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "bookId": 1,
+    "title": "こころ",
+    "author": "夏目 漱石",
+    "availability": "available",
+    "dueOn": null,
+    "overdue": false,
+    "waitingCount": 0,
+    "borrowedByMe": false,
+    "position": null,
+    "holdUntil": null
+}

@@ -1,0 +1,12 @@
+{
+    "bookId": 3,
+    "title": "坊っちゃん",
+    "author": "夏目 漱石",
+    "availability": "onLoan",
+    "dueOn": "2027-01-26",
+    "overdue": false,
+    "waitingCount": 2,
+    "borrowedByMe": false,
+    "position": 1,
+    "holdUntil": null
+}

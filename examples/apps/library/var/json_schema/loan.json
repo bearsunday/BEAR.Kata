@@ -1,0 +1,104 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Loan",
+    "description": "One loan, and who to hold the copy for after the return.",
+    "type": "object",
+    "required": [
+        "loanId",
+        "bookId",
+        "title",
+        "author",
+        "memberId",
+        "memberName",
+        "lentOn",
+        "dueOn",
+        "returnedOn",
+        "hold"
+    ],
+    "properties": {
+        "loanId": {
+            "type": "string",
+            "description": "Loan ID",
+            "minLength": 1,
+            "maxLength": 36
+        },
+        "bookId": {
+            "type": "integer",
+            "description": "Number on the label of the copy",
+            "minimum": 1
+        },
+        "title": {
+            "type": "string",
+            "description": "Book title",
+            "minLength": 1,
+            "maxLength": 200
+        },
+        "author": {
+            "type": "string",
+            "description": "Author",
+            "minLength": 1,
+            "maxLength": 100
+        },
+        "memberId": {
+            "type": "integer",
+            "description": "Number on the library card",
+            "minimum": 1
+        },
+        "memberName": {
+            "type": "string",
+            "description": "Member name",
+            "minLength": 1,
+            "maxLength": 50
+        },
+        "lentOn": {
+            "type": "string",
+            "description": "Date of the loan in Japan",
+            "format": "date"
+        },
+        "dueOn": {
+            "type": "string",
+            "description": "Due date in Japan",
+            "format": "date"
+        },
+        "returnedOn": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Date of the return in Japan",
+            "format": "date"
+        },
+        "hold": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "description": "Who the copy is held for now",
+            "required": [
+                "memberId",
+                "memberName",
+                "holdUntil"
+            ],
+            "properties": {
+                "memberId": {
+                    "type": "integer",
+                    "description": "Number on the library card",
+                    "minimum": 1
+                },
+                "memberName": {
+                    "type": "string",
+                    "description": "Member name",
+                    "minLength": 1,
+                    "maxLength": 50
+                },
+                "holdUntil": {
+                    "type": "string",
+                    "description": "Last day in Japan the copy is held for the person",
+                    "format": "date"
+                }
+            },
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

@@ -1,0 +1,108 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "MyShelf",
+    "description": "The loans and reservations of the person signed in.",
+    "type": "object",
+    "required": [
+        "loans",
+        "reservations"
+    ],
+    "properties": {
+        "loans": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "bookId",
+                    "title",
+                    "author",
+                    "dueOn",
+                    "overdue"
+                ],
+                "properties": {
+                    "bookId": {
+                        "type": "integer",
+                        "description": "Number on the label of the copy",
+                        "minimum": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Book title",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "author": {
+                        "type": "string",
+                        "description": "Author",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "dueOn": {
+                        "type": "string",
+                        "description": "Due date in Japan",
+                        "format": "date"
+                    },
+                    "overdue": {
+                        "type": "boolean",
+                        "description": "Whether the due date has passed"
+                    }
+                },
+                "additionalProperties": false
+            }
+        },
+        "reservations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "reservationId",
+                    "bookId",
+                    "title",
+                    "author",
+                    "position",
+                    "holdUntil"
+                ],
+                "properties": {
+                    "reservationId": {
+                        "type": "string",
+                        "description": "Reservation ID",
+                        "minLength": 1,
+                        "maxLength": 36
+                    },
+                    "bookId": {
+                        "type": "integer",
+                        "description": "Number on the label of the copy",
+                        "minimum": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Book title",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "author": {
+                        "type": "string",
+                        "description": "Author",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "position": {
+                        "type": "integer",
+                        "description": "Place in the queue; 1 is the next to borrow",
+                        "minimum": 1
+                    },
+                    "holdUntil": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Last day in Japan the copy is held for the person",
+                        "format": "date"
+                    }
+                },
+                "additionalProperties": false
+            }
+        }
+    },
+    "additionalProperties": false
+}

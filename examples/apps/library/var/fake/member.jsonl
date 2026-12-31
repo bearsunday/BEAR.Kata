@@ -1,0 +1,8 @@
+{"id":1001,"name":"山田花子","phone":"000-0000-1001","is_staff":0,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}
+{"id":1002,"name":"佐藤太郎","phone":"000-0000-1002","is_staff":0,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}
+{"id":1003,"name":"鈴木一郎","phone":"000-0000-1003","is_staff":0,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}
+{"id":1004,"name":"高橋健","phone":"000-0000-1004","is_staff":0,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}
+{"id":1005,"name":"渡辺真由","phone":"000-0000-1005","is_staff":0,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}
+{"id":1006,"name":"伊藤美咲","phone":"000-0000-1006","is_staff":0,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}
+{"id":9001,"name":"中村由紀","phone":"000-0000-9001","is_staff":1,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}
+{"id":9002,"name":"小林誠","phone":"000-0000-9002","is_staff":1,"password_hash":"$2y$12$78.wT7Sj8S5/MYQGRbgnTeFaAB.E9/2tj0Qc31B7JjTw0VklcUUx2"}

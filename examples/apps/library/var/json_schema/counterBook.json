@@ -1,0 +1,129 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "CounterBook",
+    "description": "One copy as staff see it.",
+    "type": "object",
+    "required": [
+        "bookId",
+        "title",
+        "author",
+        "availability",
+        "waitingCount",
+        "loan",
+        "hold"
+    ],
+    "properties": {
+        "bookId": {
+            "type": "integer",
+            "description": "Number on the label of the copy",
+            "minimum": 1
+        },
+        "title": {
+            "type": "string",
+            "description": "Book title",
+            "minLength": 1,
+            "maxLength": 200
+        },
+        "author": {
+            "type": "string",
+            "description": "Author",
+            "minLength": 1,
+            "maxLength": 100
+        },
+        "availability": {
+            "type": "string",
+            "description": "Whether the copy can be borrowed",
+            "enum": [
+                "available",
+                "onLoan",
+                "held"
+            ]
+        },
+        "waitingCount": {
+            "type": "integer",
+            "description": "Number of people in the queue",
+            "minimum": 0
+        },
+        "loan": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "description": "The open loan",
+            "required": [
+                "loanId",
+                "memberId",
+                "memberName",
+                "lentOn",
+                "dueOn",
+                "overdue"
+            ],
+            "properties": {
+                "loanId": {
+                    "type": "string",
+                    "description": "Loan ID",
+                    "minLength": 1,
+                    "maxLength": 36
+                },
+                "memberId": {
+                    "type": "integer",
+                    "description": "Number on the library card",
+                    "minimum": 1
+                },
+                "memberName": {
+                    "type": "string",
+                    "description": "Member name",
+                    "minLength": 1,
+                    "maxLength": 50
+                },
+                "lentOn": {
+                    "type": "string",
+                    "description": "Date of the loan in Japan",
+                    "format": "date"
+                },
+                "dueOn": {
+                    "type": "string",
+                    "description": "Due date in Japan",
+                    "format": "date"
+                },
+                "overdue": {
+                    "type": "boolean",
+                    "description": "Whether the due date has passed"
+                }
+            },
+            "additionalProperties": false
+        },
+        "hold": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "description": "Who the copy is held for now",
+            "required": [
+                "memberId",
+                "memberName",
+                "holdUntil"
+            ],
+            "properties": {
+                "memberId": {
+                    "type": "integer",
+                    "description": "Number on the library card",
+                    "minimum": 1
+                },
+                "memberName": {
+                    "type": "string",
+                    "description": "Member name",
+                    "minLength": 1,
+                    "maxLength": 50
+                },
+                "holdUntil": {
+                    "type": "string",
+                    "description": "Last day in Japan the copy is held for the person",
+                    "format": "date"
+                }
+            },
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

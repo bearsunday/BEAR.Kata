@@ -1,0 +1,16 @@
+{
+    "loanId": "a0000000-0000-4000-8000-000000000009",
+    "bookId": 4,
+    "title": "銀河鉄道の夜",
+    "author": "宮沢 賢治",
+    "memberId": 1003,
+    "memberName": "鈴木一郎",
+    "lentOn": "2027-01-04",
+    "dueOn": "2027-01-18",
+    "returnedOn": "2027-01-18",
+    "hold": {
+        "memberId": 1001,
+        "memberName": "山田花子",
+        "holdUntil": "2027-01-25"
+    }
+}

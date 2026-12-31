@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "BookLend",
+    "description": "Which copy to whom.",
+    "type": "object",
+    "required": [
+        "bookId",
+        "memberId"
+    ],
+    "properties": {
+        "bookId": {
+            "type": "integer",
+            "description": "Number on the label of the copy",
+            "minimum": 1
+        },
+        "memberId": {
+            "type": "integer",
+            "description": "Number on the library card",
+            "minimum": 1
+        }
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "loans": [
+        {
+            "bookId": 12,
+            "title": "吾輩は猫である",
+            "author": "夏目 漱石",
+            "dueOn": "2027-01-28",
+            "overdue": false
+        }
+    ],
+    "reservations": [
+        {
+            "reservationId": "b0000000-0000-4000-8000-000000000003",
+            "bookId": 4,
+            "title": "銀河鉄道の夜",
+            "author": "宮沢 賢治",
+            "position": 1,
+            "holdUntil": "2027-01-25"
+        },
+        {
+            "reservationId": "b0000000-0000-4000-8000-000000000001",
+            "bookId": 3,
+            "title": "坊っちゃん",
+            "author": "夏目 漱石",
+            "position": 1,
+            "holdUntil": null
+        }
+    ]
+}

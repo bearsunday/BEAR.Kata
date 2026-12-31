@@ -1,0 +1,75 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "OverdueLoanList",
+    "description": "Overdue loans, longest overdue first.",
+    "type": "object",
+    "required": [
+        "loans"
+    ],
+    "properties": {
+        "loans": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "loanId",
+                    "bookId",
+                    "title",
+                    "memberId",
+                    "memberName",
+                    "phone",
+                    "dueOn",
+                    "daysOverdue"
+                ],
+                "properties": {
+                    "loanId": {
+                        "type": "string",
+                        "description": "Loan ID",
+                        "minLength": 1,
+                        "maxLength": 36
+                    },
+                    "bookId": {
+                        "type": "integer",
+                        "description": "Number on the label of the copy",
+                        "minimum": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Book title",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "memberId": {
+                        "type": "integer",
+                        "description": "Number on the library card",
+                        "minimum": 1
+                    },
+                    "memberName": {
+                        "type": "string",
+                        "description": "Member name",
+                        "minLength": 1,
+                        "maxLength": 50
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Phone number",
+                        "minLength": 1,
+                        "maxLength": 20
+                    },
+                    "dueOn": {
+                        "type": "string",
+                        "description": "Due date in Japan",
+                        "format": "date"
+                    },
+                    "daysOverdue": {
+                        "type": "integer",
+                        "description": "Days since the due date",
+                        "minimum": 1
+                    }
+                },
+                "additionalProperties": false
+            }
+        }
+    },
+    "additionalProperties": false
+}

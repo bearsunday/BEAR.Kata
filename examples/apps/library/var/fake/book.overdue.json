@@ -1,0 +1,12 @@
+{
+    "bookId": 10,
+    "title": "雪国",
+    "author": "川端 康成",
+    "availability": "onLoan",
+    "dueOn": "2027-01-05",
+    "overdue": true,
+    "waitingCount": 0,
+    "borrowedByMe": false,
+    "position": null,
+    "holdUntil": null
+}

@@ -1,0 +1,55 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Counter",
+    "description": "The copies being held now.",
+    "type": "object",
+    "required": [
+        "holds"
+    ],
+    "properties": {
+        "holds": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "bookId",
+                    "title",
+                    "memberId",
+                    "memberName",
+                    "holdUntil"
+                ],
+                "properties": {
+                    "bookId": {
+                        "type": "integer",
+                        "description": "Number on the label of the copy",
+                        "minimum": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Book title",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "memberId": {
+                        "type": "integer",
+                        "description": "Number on the library card",
+                        "minimum": 1
+                    },
+                    "memberName": {
+                        "type": "string",
+                        "description": "Member name",
+                        "minLength": 1,
+                        "maxLength": 50
+                    },
+                    "holdUntil": {
+                        "type": "string",
+                        "description": "Last day in Japan the copy is held for the person",
+                        "format": "date"
+                    }
+                },
+                "additionalProperties": false
+            }
+        }
+    },
+    "additionalProperties": false
+}

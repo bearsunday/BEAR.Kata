@@ -1,0 +1,9 @@
+SELECT r.id, r.book_id, b.title, b.author, r.member_id, m.name,
+       (SELECT COUNT(*) FROM reservations q WHERE q.book_id = r.book_id AND q.queue_no <= r.queue_no AND (q.hold_until IS NULL OR q.hold_until >= :today)),
+       r.hold_from, r.hold_until
+  FROM reservations r
+  JOIN books b ON b.id = r.book_id
+  JOIN members m ON m.id = r.member_id
+ WHERE r.book_id = :bookId
+   AND r.member_id = :memberId
+   AND (r.hold_until IS NULL OR r.hold_until >= :today);

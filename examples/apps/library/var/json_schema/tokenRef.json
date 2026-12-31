@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "TokenRef",
+    "description": "A new token of the API.",
+    "type": "object",
+    "required": [
+        "token",
+        "expiresAt"
+    ],
+    "properties": {
+        "token": {
+            "type": "string",
+            "description": "Send it as `Authorization: Bearer <token>`",
+            "pattern": "^[0-9a-f]{64}$"
+        },
+        "expiresAt": {
+            "type": "string",
+            "description": "When the token ends",
+            "format": "date-time"
+        }
+    },
+    "additionalProperties": false
+}

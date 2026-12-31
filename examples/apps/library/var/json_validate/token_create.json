@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "TokenCreate",
+    "description": "Signing in to the API.",
+    "type": "object",
+    "required": [
+        "memberId",
+        "password"
+    ],
+    "properties": {
+        "memberId": {
+            "type": "integer",
+            "description": "Number on the library card",
+            "minimum": 1
+        },
+        "password": {
+            "type": "string",
+            "description": "Password",
+            "minLength": 1,
+            "maxLength": 200
+        }
+    }
+}
