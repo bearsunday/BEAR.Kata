@@ -1,0 +1,1 @@
+{{ setLayout('layout/Default') }}

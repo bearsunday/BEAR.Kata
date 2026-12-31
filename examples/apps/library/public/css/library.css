@@ -1,0 +1,99 @@
+/* Selectors are elements and the ALPS ids of alps.json. */
+:root {
+  --ink: #22302b;
+  --muted: #55645d;
+  --paper: #f6f4ee;
+  --card: #fff;
+  --line: #d8d5ca;
+  --brand: #1f5c4a;
+  --open: #1f6b3a;
+  --busy: #9a3a1c;
+  --hold: #7a5600;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.7 system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+[hidden] { display: none !important; }
+a { color: var(--brand); }
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--brand);
+  color: #fff;
+}
+header a { color: #fff; text-decoration: none; }
+header > a { font-size: 1.125rem; font-weight: 700; }
+header nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+header nav a { padding: 0.5rem 0; }
+header nav a:hover { text-decoration: underline; }
+header form { display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
+header button { padding: 0.375rem 0.75rem; border-color: #fff; background: transparent; font-size: 0.875rem; }
+
+main { max-width: 48rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+h1 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.4; }
+h2 { margin: 2rem 0 0.75rem; font-size: 1.125rem; }
+small, .author, .empty { color: var(--muted); }
+
+main form { display: grid; gap: 0.5rem; margin: 1.5rem 0; }
+main form.goBookList, main form.goCounterBook, main form.doLendBook { grid-template-columns: 1fr auto; }
+main form.goBookList label, main form.goCounterBook label, main form.doLendBook label { grid-column: 1 / -1; }
+label { font-weight: 600; }
+input { width: 100%; min-height: 3rem; padding: 0.5rem 0.75rem; border: 1px solid #8a948f; border-radius: 0.375rem; background: #fff; color: inherit; font: inherit; }
+button { min-height: 2.75rem; padding: 0.5rem 1.25rem; border: 1px solid var(--brand); border-radius: 0.375rem; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { filter: brightness(1.15); }
+main form.doReserveBook button, main form.doReturnBook button { justify-self: start; }
+main section > form:not([class]) { max-width: 22rem; }
+
+main ul { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+main li { display: grid; gap: 0.125rem; justify-items: start; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); }
+main li .title { font-weight: 600; }
+
+.BookList li { grid-template-columns: 1fr auto; column-gap: 1rem; }
+.BookList li > * { grid-column: 1; }
+.BookList li > .availability { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+
+.availability { display: inline-block; padding: 0.125rem 0.75rem; border: 1px solid; border-radius: 1rem; background: #fff; color: var(--busy); font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
+.availability[data-state="available"] { color: var(--open); }
+.availability[data-state="held"] { color: var(--hold); }
+.overdue { color: #a11a1a; }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.375rem 1.5rem; margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); }
+dt { color: var(--muted); }
+dd { margin: 0; }
+
+[role="alert"], [role="status"] { margin: 1rem 0; padding: 0.875rem 1rem; border-left: 0.375rem solid var(--brand); background: #e6efe9; }
+[role="alert"] { border-color: #a11a1a; background: #f8e7e4; }
+main ul.problems { display: block; padding: 0.875rem 1rem; }
+main ul.problems li { padding: 0; border: 0; background: none; }
+
+details { margin-top: 0.375rem; }
+summary { padding: 0.5rem 0; color: var(--muted); cursor: pointer; }
+details p { margin: 0; }
+details form { margin: 0.5rem 0; }
+details button { border-color: #a11a1a; background: #fff; color: #a11a1a; }
+
+main nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 1.5rem 0; }
+main nav a { padding: 0.5rem 0; }
+
+@media (max-width: 40rem) {
+  header { padding: 0.5rem 1rem; }
+  header nav { order: 3; width: 100%; font-size: 0.9375rem; }
+  header form { gap: 0.5rem; font-size: 0.875rem; }
+  main { padding: 1rem 1rem 3rem; }
+  h1 { font-size: 1.25rem; }
+  dl { grid-template-columns: 1fr; gap: 0; }
+  dd + dt { margin-top: 0.625rem; }
+}
