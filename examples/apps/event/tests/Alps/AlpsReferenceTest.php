@@ -172,7 +172,7 @@ final class AlpsReferenceTest extends TestCase
                     [$target, $targetMethod] = $places[$link->rel];
                     $path = strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', $target->getShortName()));
                     $expected = sprintf('%s app://self/%s', strtolower(substr($targetMethod, 2)), $path);
-                    $actual = sprintf('%s %s', strtolower($link->method), (string) preg_replace('/\{.*$/', '', $link->href));
+                    $actual = sprintf('%s %s', strtolower($link->method), (string) preg_replace('/\{\?[^}]*\}$/', '', $link->href));
                     if ($actual === $expected) {
                         continue;
                     }
