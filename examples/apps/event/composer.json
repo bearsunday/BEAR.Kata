@@ -5,18 +5,25 @@
   "description": "Announces events and takes applications, built from user stories",
   "require": {
     "php": "^8.5.0",
+    "ext-filter": "*",
+    "ext-session": "*",
     "bear/app-meta": "^1.14",
+    "bear/csrf": "^0.3.0",
     "bear/package": "^1.26",
+    "bear/qiq-module": "^2.2",
     "bear/query-repository": "^1.20",
     "bear/resource": "^1.34",
+    "bear/streamer": "^1.2",
     "bear/sunday": "^1.9",
     "koriym/http-constants": "^1.2",
+    "league/commonmark": "^2.8",
+    "league/oauth2-client": "^2.9",
+    "league/oauth2-google": "^5.0",
     "ray/aop": "^2.21.1",
     "ray/aura-sql-module": "^1.19",
     "ray/di": "^2.23",
     "ray/input-query": "^1.2",
-    "ray/media-query": "^1.2",
-    "bear/streamer": "^1.2"
+    "ray/media-query": "^1.2"
   },
   "require-dev": {
     "bear/api-doc": "^1.12",
@@ -76,7 +83,26 @@
     ],
     "serve": [
       "Composer\\Config::disableProcessTimeout",
+      "@putenv BEAR_CONTEXT=dev-html-app",
+      "@putenv EVENT_ALLOWED_ORIGIN=http://127.0.0.1:8080",
       "EVENT_TOKEN_KEY=${EVENT_TOKEN_KEY:-for-trying-the-app-only-0123456789} php -S 127.0.0.1:8080 -t public"
+    ],
+    "serve:api": [
+      "Composer\\Config::disableProcessTimeout",
+      "@putenv BEAR_CONTEXT=hal-api-app",
+      "EVENT_TOKEN_KEY=${EVENT_TOKEN_KEY:-for-trying-the-app-only-0123456789} php -S 127.0.0.1:8081 -t public"
+    ],
+    "serve:fake": [
+      "Composer\\Config::disableProcessTimeout",
+      "@putenv BEAR_CONTEXT=fake-html-app",
+      "@putenv EVENT_ALLOWED_ORIGIN=http://127.0.0.1:8082",
+      "php -S 127.0.0.1:8082 -t public"
+    ],
+    "story:docs": [
+      "Composer\\Config::disableProcessTimeout",
+      "rm -rf tests/Http/log/screen",
+      "./vendor/bin/story-screens",
+      "./vendor/bin/story-docs --alps=."
     ],
     "story:accept": "./vendor/bin/story-accept",
     "cs": "./vendor/bin/phpcs",
@@ -95,8 +121,11 @@
     "doc": "Generate the API document and the state diagram it links to in docs/",
     "test": "Recreate the test database and run the tests",
     "tests": "Check the coding standard and run the tests",
-    "serve": "Start the built-in server at http://127.0.0.1:8080 with a token key for trials",
+    "serve": "Start the built-in server at http://127.0.0.1:8080 with a token key and a sign-in without a password, both for trials",
+    "serve:api": "Start the built-in server of the HAL+JSON API at http://127.0.0.1:8081 with a token key for trials",
+    "serve:fake": "Start the built-in server at http://127.0.0.1:8082 on the data in var/fake, with no database; changes are not kept",
     "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
+    "story:docs": "Take the screenshots of the HTML pages, then generate Story Docs in docs/stories; run composer test first",
     "cs": "Check the coding standard",
     "cs-fix": "Fix the coding standard",
     "sa": "Run static analysis"

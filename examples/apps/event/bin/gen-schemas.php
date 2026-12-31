@@ -79,7 +79,9 @@ $inputs = [
         static fn (array $property): array => ['type' => [$property['type'], 'null']] + $property,
         $editable,
     )),
-    'application_create' => $object('ApplicationCreate', 'An application for one seat.', $notBlank($only('attendeeName', 'email'))),
+    'application_create' => ['required' => ['attendeeName', 'email']] + $object('ApplicationCreate', 'An application for one seat.', $notBlank($only('attendeeName', 'email')) + [
+        'idempotencyKey' => ['type' => ['string', 'null'], 'description' => 'A UUID made for this application; sending it again with the same key gives the same link', 'pattern' => UUID],
+    ]),
 ];
 
 foreach (['json_schema' => $responses, 'json_validate' => $inputs] as $dir => $schemas) {

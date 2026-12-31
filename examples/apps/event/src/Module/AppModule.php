@@ -51,7 +51,7 @@ final class AppModule extends AbstractAppModule
         $this->install(new JsonSchemaModule($appDir . '/var/json_schema', $appDir . '/var/json_validate'));
         $this->bind(ThrottleInterface::class)->to(Throttle::class);
         $this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith(RateLimiter::class), [RateLimiterInterceptor::class]);
-        // Nobody can sign in over the API alone.
+        // Nobody can sign in over the API alone. HtmlModule binds the organizer of the session.
         $this->bind(UserInterface::class)->to(Visitor::class);
         $this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith(OrganizerOnly::class), [OrganizerOnlyInterceptor::class]);
         // The current time (DateTimeInterface) that Ray.MediaQuery binds is created in this timezone.

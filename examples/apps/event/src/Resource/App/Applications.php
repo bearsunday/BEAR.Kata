@@ -11,6 +11,7 @@ use BEAR\Resource\ResourceObject;
 use DateTimeInterface;
 use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Event\Attribute\RateLimiter;
+use MyVendor\Event\Entity\Application as ApplicationEntity;
 use MyVendor\Event\Entity\Availability;
 use MyVendor\Event\Entity\Event as EventEntity;
 use MyVendor\Event\Entity\EventStatus;
@@ -42,12 +43,15 @@ class Applications extends ResourceObject
     /**
      * Location is the link to the application. It is shown only here: the app sends no mail.
      *
+     * An application sent again with the same idempotencyKey, because its answer never arrived, gets the same link.
+     * Without the key the email is refused: knowing an address must not be enough to get its link.
+     *
      * Attributes run in this order: an application with a wrong input is refused before it is counted.
      */
     #[Alps('doApplyEvent')]
     #[JsonSchema(schema: 'applicationRef.json', params: 'application_create.json')]
     #[RateLimiter(limit: 10, interval: '1 hour')]
-    public function onPost(string $eventId, string $attendeeName, string $email): static
+    public function onPost(string $eventId, string $attendeeName, string $email, string|null $idempotencyKey = null): static
     {
         $event = $this->published($eventId);
         if ($event === null) {
@@ -55,25 +59,43 @@ class Applications extends ResourceObject
         }
 
         $email = strtolower($email);
-        if ($this->application->byEventEmail($eventId, $email) !== null) {
-            return $this->response->conflict($this, self::ALREADY_APPLIED);
+        $applicationId = $idempotencyKey === null
+            ? $this->idGenerator->next()
+            : $this->idGenerator->of("{$idempotencyKey}|{$eventId}|{$email}");
+        $known = $this->application->byEventEmail($eventId, $email);
+        if ($known !== null) {
+            return $this->alreadyApplied($known, $applicationId, $event);
         }
 
-        $applicationId = $this->idGenerator->next();
         try {
             $seated = $this->seats->apply($applicationId, $eventId, $attendeeName, $email);
         } catch (RollbackException $e) {
             // The same email got in between the check above and the insert: the unique index refused this one.
-            return $this->application->byEventEmail($eventId, $email) === null
-                ? throw $e
-                : $this->response->conflict($this, self::ALREADY_APPLIED);
+            $known = $this->application->byEventEmail($eventId, $email);
+
+            return $known === null ? throw $e : $this->alreadyApplied($known, $applicationId, $event);
         }
 
         if (! $seated) {
-            return $this->notSeated($eventId);
+            // The same application, sent twice at once, may have taken the last seat itself.
+            $known = $this->application->byEventEmail($eventId, $email);
+
+            return $known === null ? $this->notSeated($eventId) : $this->alreadyApplied($known, $applicationId, $event);
         }
 
-        $applicationToken = $this->token->issue($applicationId, $eventId, $event->startsAt);
+        return $this->created($applicationId, $event);
+    }
+
+    private function alreadyApplied(ApplicationEntity $known, string $applicationId, EventEntity $event): static
+    {
+        return $known->applicationId === $applicationId
+            ? $this->created($applicationId, $event)
+            : $this->response->conflict($this, self::ALREADY_APPLIED);
+    }
+
+    private function created(string $applicationId, EventEntity $event): static
+    {
+        $applicationToken = $this->token->issue($applicationId, $event->eventId, $event->startsAt);
         $this->code = Code::CREATED;
         $this->headers[ResponseHeader::LOCATION] = '/application?applicationToken=' . $applicationToken;
         $this->body = ['applicationToken' => $applicationToken];

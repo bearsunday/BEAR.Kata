@@ -9,10 +9,12 @@ use BEAR\Sunday\Extension\Application\AppInterface;
 use BEAR\Sunday\Extension\Router\NullMatch;
 use BEAR\Sunday\Extension\Router\RouterInterface;
 use MyVendor\Event\Module\App;
+use MyVendor\Event\Service\Auth\SessionCookie;
 use Ray\Di\InjectorInterface;
 use Throwable;
 
 use function assert;
+use function getenv;
 
 /**
  * @psalm-import-type Globals from RouterInterface
@@ -28,6 +30,9 @@ final class Bootstrap
      */
     public function __invoke(string $context, array $globals, array $server): int
     {
+        // Before the injector: it asks who is signed in, which starts the session.
+        (new SessionCookie())->configure((string) getenv('EVENT_ALLOWED_ORIGIN'));
+
         return $this->run(Injector::getInstance($context), $globals, $server);
     }
 

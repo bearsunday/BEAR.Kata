@@ -7,6 +7,7 @@ namespace MyVendor\Event\Fake;
 use DateTimeInterface;
 use MyVendor\Event\Factory\ApplicationFactory;
 use MyVendor\Event\Factory\EventFactory;
+use MyVendor\Event\Service\Auth\Organizer;
 use Override;
 use PDOException;
 use Ray\MediaQuery\Exception\LogicException;
@@ -42,13 +43,16 @@ final class FakeSqlQuery implements SqlQueryInterface
 {
     private const array WRITE_SQL_IDS = [
         'event_add', 'event_update', 'event_delete', 'event_publish', 'event_close', 'event_cancel', 'event_take', 'event_release',
-        'application_add', 'application_delete', 'attempt_add', 'attempt_delete',
+        'application_add', 'application_delete', 'attempt_add', 'attempt_delete', 'organizer_bind',
     ];
 
     /** @var list<Row> */
     private array $events;
     /** @var list<Row> */
     private array $applications;
+    /** @var list<Row> */
+    private array $organizers;
+
     /** @var list<Row> */
     private array $attempts = [];
 
@@ -58,6 +62,7 @@ final class FakeSqlQuery implements SqlQueryInterface
     ) {
         $this->events = $this->load('event.jsonl');
         $this->applications = $this->load('application.jsonl');
+        $this->organizers = $this->load('organizer.jsonl');
     }
 
     /** {@inheritDoc} */
@@ -76,6 +81,8 @@ final class FakeSqlQuery implements SqlQueryInterface
             'application_by_event_email' => $this->applicationEntities(
                 $this->where($this->applications, ['event_id' => $values['eventId'], 'email' => $values['email']]),
             )[0] ?? null,
+            'organizer_by_provider_subject' => $this->organizerEntities($this->where($this->organizers, ['provider' => $values['provider'], 'subject' => $values['subject']]))[0] ?? null,
+            'organizer_by_email' => $this->organizerEntities($this->where($this->organizers, ['email' => $values['email']]))[0] ?? null,
             default => throw new LogicException("FakeSqlQuery: unknown row sqlId '{$sqlId}'"),
         };
     }
@@ -188,6 +195,7 @@ final class FakeSqlQuery implements SqlQueryInterface
             'event_release' => $this->updateEvent($v['eventId'], static fn (): bool => true, static fn (array $e): array => ['taken' => $e['taken'] - 1]),
             'application_add' => $this->addApplication($v),
             'application_delete' => $this->remove($this->applications, static fn (array $a): bool => $a['id'] === $v['applicationId']),
+            'organizer_bind' => $this->bindOrganizer($v),
             'attempt_add' => $this->insert($this->attempts, ['id' => $v['attemptId'], 'throttle_key' => $v['throttleKey'], 'expires_at' => $v['expiresAt']]),
             'attempt_delete' => $this->remove($this->attempts, static fn (array $a): bool => $a['id'] === $v['attemptId']),
             default => throw new LogicException("FakeSqlQuery: unknown write sqlId '{$sqlId}'"),
@@ -205,6 +213,7 @@ final class FakeSqlQuery implements SqlQueryInterface
     {
         return match ($sqlId) {
             'event_list_upcoming' => $this->eventFactory->fromRows($this->upcoming((string) $this->scalar($values['now']))),
+            'organizer_list' => $this->organizerEntities($this->organizers),
             'application_list' => $this->applicationEntities($this->sorted($this->where($this->applications, ['event_id' => $values['eventId']]), 'applied_at')),
             'attempt_list_expired' => array_slice($this->sorted(array_values(array_filter($this->attempts, fn (array $a): bool => $a['expires_at'] <= $this->scalar($values['now']))), 'expires_at'), 0, 20),
             'attempt_list' => array_values(array_filter(
@@ -319,6 +328,30 @@ final class FakeSqlQuery implements SqlQueryInterface
     private function applicationEntities(array $rows): array
     {
         return array_map(fn (array $r): object => $this->applicationFactory->factory($r['id'], $r['event_id'], $r['attendee_name'], $r['email'], $r['applied_at']), $rows);
+    }
+
+    /** @param array<string, mixed> $v */
+    private function bindOrganizer(array $v): int
+    {
+        foreach ($this->organizers as $i => $organizer) {
+            if ($organizer['id'] === $v['organizerId'] && $organizer['provider'] === null) {
+                $this->organizers[$i] = ['provider' => $v['provider'], 'subject' => $v['subject']] + $organizer;
+
+                return 1;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * @param list<Row> $rows
+     *
+     * @return list<Organizer>
+     */
+    private function organizerEntities(array $rows): array
+    {
+        return array_map(static fn (array $r): Organizer => new Organizer($r['id'], $r['name'], $r['email']), $rows);
     }
 
     private function scalar(mixed $value): mixed
