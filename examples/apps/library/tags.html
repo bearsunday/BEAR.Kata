@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>自治会の図書室 タグ語彙</title></head>
+<body>
+  <h1>自治会の図書室 タグ語彙</h1>
+  <p><a href="alps.json"><code>alps.json</code></a> の <code>tag</code> に使うタグの定義。形式は asd の <a href="https://github.com/alps-asd/app-state-diagram/blob/v2.4.0/docs/tag-vocabulary.md">ALPS Tag Vocabulary</a> で、各タグは <code>&lt;dt&gt;</code> の <code>id</code>。</p>
+
+  <section data-facet="actor">
+    <h2>アクター（<code>actor-*</code>）</h2>
+    <dl>
+      <dt><a href="alps.html?tag=actor-resident&amp;tagOnly=1&amp;label=title"><code>actor-resident</code></a></dt>
+      <dt id="actor-resident">住民</dt><dd>本を探し、空き具合を見て、予約し、自分の貸出と予約を見る。</dd>
+      <dt><a href="alps.html?tag=actor-staff&amp;tagOnly=1&amp;label=title"><code>actor-staff</code></a></dt>
+      <dt id="actor-staff">係</dt><dd>カウンターで本を貸し、返却を受け付け、延滞を確かめる。係は住民でもある。</dd>
+    </dl>
+  </section>
+
+  <section data-facet="flow">
+    <h2>ユーザーストーリー（<code>flow-*</code>）</h2>
+    <p>利用者が 1 つの目的を果たそうとして辿る遷移のまとまりで、途中で失敗して終わる所も含む。目的への道筋にない遷移は、状態を変えるものでもストーリーに入れない。</p>
+    <dl>
+      <dt><a href="alps.html?tag=flow-resident-find-book&amp;tagOnly=1&amp;label=title"><code>flow-resident-find-book</code></a></dt>
+      <dt id="flow-resident-find-book" data-actor="resident" data-spans="feature-catalog">読みたい本を探す</dt>
+      <dd>住民が、題名か著者の名前の一部を入れて、本の一覧を絞り込む。
+        <p data-role="goal">読みたい本が図書室にあるか分かる。</p>
+        <p data-role="evidence">題名か著者に言葉を含む本だけが、題名の順に 1 冊ずつ、今借りられるかと一緒に出る。同じ題名の本は 2 冊とも出る。20 冊を超えると次のページがある。合う本が無ければ、無いと出る。</p>
+      </dd>
+      <dt><a href="alps.html?tag=flow-resident-check-book&amp;tagOnly=1&amp;label=title"><code>flow-resident-check-book</code></a></dt>
+      <dt id="flow-resident-check-book" data-actor="resident" data-spans="feature-catalog">本の空き具合を見る</dt>
+      <dd>住民が、一覧から本を開いて、借りられるかを見る。
+        <p data-role="goal">待つかどうかを決められる。</p>
+        <p data-role="evidence">借りられる・貸出中・取り置き中のどれかと、待っている人数が出る。貸出中なら返る予定の日が出て、過ぎていればそう出る。借りている人と待っている人の名前は出ない。</p>
+      </dd>
+      <dt><a href="alps.html?tag=flow-resident-reserve-book&amp;tagOnly=1&amp;label=title"><code>flow-resident-reserve-book</code></a></dt>
+      <dt id="flow-resident-reserve-book" data-actor="resident" data-spans="feature-catalog feature-reservation">貸出中の本を予約する</dt>
+      <dd>住民が、貸出中の本を開いて予約する。
+        <p data-role="goal">返ってきたら借りられる順番を取っている。</p>
+        <p data-role="evidence">待っている人数が 1 人増え、自分が何番目かが出る。もう一度予約しても順番は変わらない。今借りられる本と、自分が借りている本の予約は断られる。</p>
+      </dd>
+      <dt><a href="alps.html?tag=flow-resident-tidy-reservations&amp;tagOnly=1&amp;label=title"><code>flow-resident-tidy-reservations</code></a></dt>
+      <dt id="flow-resident-tidy-reservations" data-actor="resident" data-spans="feature-reservation">自分の貸出と予約を見て、要らない予約を取り消す</dt>
+      <dd>住民が、自分の借りている本と予約を見て、要らない予約を取り消す。
+        <p data-role="goal">要る予約だけが残り、次に待っている人の順番が早まっている。</p>
+        <p data-role="evidence">取り消した予約が一覧から消える。取り置き中の予約を取り消すと、次の人がその日から取り置きになる。ほかの人の予約は消えない。もう一度取り消しても同じ結果になる。</p>
+      </dd>
+      <dt><a href="alps.html?tag=flow-staff-lend-book&amp;tagOnly=1&amp;label=title"><code>flow-staff-lend-book</code></a></dt>
+      <dt id="flow-staff-lend-book" data-actor="staff" data-spans="feature-counter">住民に本を貸す</dt>
+      <dd>係が、カウンターで本の番号を入れて本を開き、利用者番号を入れて貸す。
+        <p data-role="goal">本が住民の手に渡り、返す期限が決まっている。</p>
+        <p data-role="evidence">貸出に、借りた人の名前と、14 日後の期限が出る。4 冊目、延滞している人、貸出中の本、ほかの人に取り置き中の本は断られる。同時に 2 人に貸そうとしても、貸せるのは 1 人だけ。</p>
+      </dd>
+      <dt><a href="alps.html?tag=flow-staff-return-book&amp;tagOnly=1&amp;label=title"><code>flow-staff-return-book</code></a></dt>
+      <dt id="flow-staff-return-book" data-actor="staff" data-spans="feature-counter">返却を受け付けて、次の人に取り置く</dt>
+      <dd>係が、返ってきた本を開いて、返却済みにする。
+        <p data-role="goal">本が返却済みになり、取り置く相手が分かっている。</p>
+        <p data-role="evidence">貸出に返却した日が出て、待っている人がいれば、いちばん先に予約した人の名前と、7 日後の期限が出る。カウンターの取り置きの一覧にも出る。期限を過ぎると次の人に替わる。</p>
+      </dd>
+      <dt><a href="alps.html?tag=flow-staff-chase-overdue&amp;tagOnly=1&amp;label=title"><code>flow-staff-chase-overdue</code></a></dt>
+      <dt id="flow-staff-chase-overdue" data-actor="staff" data-spans="feature-counter">延滞している人に連絡する</dt>
+      <dd>係が、延滞している貸出の一覧を開く。
+        <p data-role="goal">連絡する相手と、連絡先が分かっている。</p>
+        <p data-role="evidence">期限を過ぎて返っていない貸出だけが、遅れが長い順に、名前・電話番号・遅れている日数と一緒に出る。今日が期限の貸出は出ない。住民が開くと断られる。</p>
+      </dd>
+    </dl>
+  </section>
+
+  <section data-facet="feature">
+    <h2>機能領域（<code>feature-*</code>）</h2>
+    <p>図を絞り込むための機能のまとまり。状態を変える遷移は、どれか 1 つの機能領域に入る。</p>
+    <dl>
+      <dt><a href="alps.html?tag=feature-catalog&amp;tagOnly=1&amp;label=title"><code>feature-catalog</code></a></dt>
+      <dt id="feature-catalog">本を探す</dt><dd>本の一覧と、本のページ。</dd>
+      <dt><a href="alps.html?tag=feature-reservation&amp;tagOnly=1&amp;label=title"><code>feature-reservation</code></a></dt>
+      <dt id="feature-reservation">予約</dt><dd>予約する、取り消す、自分の貸出と予約を見る。</dd>
+      <dt><a href="alps.html?tag=feature-counter&amp;tagOnly=1&amp;label=title"><code>feature-counter</code></a></dt>
+      <dt id="feature-counter">カウンター</dt><dd>貸す、返却を受け付ける、延滞を見る。係だけが使う。</dd>
+    </dl>
+  </section>
+</body>
+</html>
