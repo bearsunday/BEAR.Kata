@@ -56,7 +56,7 @@
 | 控えの画面 | 外へのリンクを置かない。`applicationToken` が `Referer` で外に漏れないようにする。 |
 | リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` ですべて宣言し、どれを見せるかは状態でテンプレートが決める（受付中でなければ申込の form を出さない、下書きにだけ公開と捨てるを出す）。 |
 | `#[Embed]` | 使わない。body はリテラルの配列を代入する。 |
-| link rel | ALPS の遷移の id をそのまま使う。 |
+| link rel | ALPS の遷移の id をそのまま使う。`#[Alps]` の id と、リンクの rel・行き先・メソッドが `alps.json` からずれたら、`tests/Alps/AlpsReferenceTest` が落ちる（[`alps-reference-integrity`](../../../kata/alps-reference-integrity.md)）。 |
 
 ## BDR の対応表
 
