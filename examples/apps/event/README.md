@@ -45,6 +45,14 @@ composer sa
 composer run-script --list
 ```
 
+`composer tests` runs on SQLite. To run the tests on MySQL, give them an empty database; they make and drop databases beside it, named after it:
+
+```bash
+export EVENT_TEST_DSN='mysql:host=127.0.0.1;dbname=event_test;charset=utf8mb4' EVENT_DB_USER=root EVENT_DB_PASSWORD=
+composer mysql:test
+vendor/bin/phpunit
+```
+
 ## Documentation
 
 - [User stories](stories.md) — what the app does (Japanese)

@@ -53,16 +53,17 @@ class EventEdit extends ResourceObject
             return $this->response->eventNotFound($this);
         }
 
-        $newStart = $startsAt === null ? $event->startsAt : new DateTimeImmutable($startsAt)->setTimezone($this->utc);
-        $newEnd = $endsAt === null ? $event->endsAt : new DateTimeImmutable($endsAt)->setTimezone($this->utc);
-        $problem = $this->times->problem($newStart, $newEnd);
+        $newStart = $startsAt === null ? null : new DateTimeImmutable($startsAt)->setTimezone($this->utc);
+        $newEnd = $endsAt === null ? null : new DateTimeImmutable($endsAt)->setTimezone($this->utc);
+        $problem = $this->times->problem($newStart ?? $event->startsAt, $newEnd ?? $event->endsAt);
         if ($problem !== null) {
             return $this->response->badRequest($this, $problem);
         }
 
-        // Both times or neither: two edits of one end each could leave an end before its start.
-        [$setStart, $setEnd] = $startsAt === null && $endsAt === null ? [null, null] : [$newStart, $newEnd];
-        if ($this->eventCmd->update($eventId, $title, $setStart, $setEnd, $place, $description, $capacity, $this->now)->isAffected()) {
+        // One new time was checked against the other as read, which must still be so when it is written.
+        $readStart = $newStart === null && $newEnd !== null ? $event->startsAt : null;
+        $readEnd = $newEnd === null && $newStart !== null ? $event->endsAt : null;
+        if ($this->eventCmd->update($eventId, $title, $newStart, $newEnd, $place, $description, $capacity, $readStart, $readEnd, $this->now)->isAffected()) {
             return $this->response->seeOther($this, '/organizer-event?eventId=' . $eventId);
         }
 
@@ -74,8 +75,8 @@ class EventEdit extends ResourceObject
         $asked = new EventEntity(
             $eventId,
             $title ?? $current->title,
-            $setStart ?? $current->startsAt,
-            $setEnd ?? $current->endsAt,
+            $newStart ?? $current->startsAt,
+            $newEnd ?? $current->endsAt,
             $place ?? $current->place,
             $description ?? $current->description,
             $capacity ?? $current->capacity,

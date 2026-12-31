@@ -25,7 +25,7 @@ interface EventCommandInterface
         Timestamp $createdAt,
     ): void;
 
-    /** Before the start and not cancelled; dates only while draft; capacity never below the applications. A null argument keeps the value. */
+    /** Before the start and not cancelled; dates only while draft; capacity never below the applications. A null argument keeps the value; $readStartsAt and $readEndsAt, unless null, are what the times must still be. */
     #[DbQuery('event_update')]
     public function update(
         string $eventId,
@@ -35,6 +35,8 @@ interface EventCommandInterface
         string|null $place,
         string|null $description,
         int|null $capacity,
+        DateTimeInterface|null $readStartsAt,
+        DateTimeInterface|null $readEndsAt,
         DateTimeInterface $now,
     ): AffectedRows;
 

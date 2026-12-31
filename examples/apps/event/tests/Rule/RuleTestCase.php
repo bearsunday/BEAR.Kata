@@ -13,7 +13,7 @@ use Override;
 use PHPUnit\Framework\TestCase;
 use Ray\Di\InjectorInterface;
 
-/** Calls the app resources on a fresh copy of var/db/test.sqlite3. */
+/** Calls the app resources on a fresh copy of the test database. */
 abstract class RuleTestCase extends TestCase
 {
     protected const string MISO = 'e0000000-0000-4000-8000-000000000001';
@@ -22,14 +22,14 @@ abstract class RuleTestCase extends TestCase
     protected const string DRAFT = 'e0000000-0000-4000-8000-000000000008';
     protected const string UNKNOWN = 'e0000000-0000-4000-8000-999999999999';
 
-    protected string $db;
+    protected string $dsn;
     protected ResourceInterface $resource;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->db = (new TestDb())->copy('rule.sqlite3');
-        $this->resource = $this->injector(new PersistedModule($this->db))->getInstance(ResourceInterface::class);
+        $this->dsn = (new TestDb())->copy('rule');
+        $this->resource = $this->injector(new PersistedModule($this->dsn))->getInstance(ResourceInterface::class);
     }
 
     protected function injector(PersistedModule $module): InjectorInterface
@@ -40,7 +40,7 @@ abstract class RuleTestCase extends TestCase
     /** The same database at another time */
     protected function resourceAt(string $now): ResourceInterface
     {
-        return $this->injector(new PersistedModule($this->db, $now))->getInstance(ResourceInterface::class);
+        return $this->injector(new PersistedModule($this->dsn, $now))->getInstance(ResourceInterface::class);
     }
 
     protected function apply(string $eventId, string $email, string $name = '新井みどり'): ResourceObject

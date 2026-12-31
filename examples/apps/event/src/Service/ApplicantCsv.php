@@ -17,7 +17,7 @@ final readonly class ApplicantCsv implements ApplicantCsvInterface
 {
     private const string BOM = "\u{FEFF}";
     private const string TIMEZONE = 'Asia/Tokyo';
-    private const string STARTS_A_FORMULA = '/\A[=+\-@\t\r]/';
+    private const string STARTS_A_FORMULA = '/\A[=+\-@＝＋－＠\t\r\n]/u';
 
     /** {@inheritDoc} */
     #[Override]

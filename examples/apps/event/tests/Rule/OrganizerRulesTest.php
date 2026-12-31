@@ -8,9 +8,12 @@ use BEAR\Resource\Code;
 use BEAR\Resource\Exception\JsonSchemaException;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
+use MyVendor\Event\Entity\Event;
 use MyVendor\Event\Query\EventCommandInterface;
+use MyVendor\Event\Query\EventQueryInterface;
 use MyVendor\Event\Story\PersistedModule;
 use MyVendor\Event\Story\SignedInModule;
+use MyVendor\Event\Story\TestDb;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Ray\Di\AbstractModule;
@@ -93,6 +96,7 @@ final class OrganizerRulesTest extends RuleTestCase
         return [
             '始まりが 15 分刻みでない' => ['2027-02-20T10:10:00+09:00', '2027-02-20T12:00:00+09:00', '日時は 15 分刻みで入れてください'],
             '終わりに秒がある' => ['2027-02-20T10:00:00+09:00', '2027-02-20T12:00:01+09:00', '日時は 15 分刻みで入れてください'],
+            '秒より細かい' => ['2027-02-20T10:00:00+09:00', '2027-02-20T10:00:00.9+09:00', '日時は 15 分刻みで入れてください'],
             '終わりが始まりと同じ' => ['2027-02-20T10:00:00+09:00', '2027-02-20T10:00:00+09:00', '終わる日時は始まる日時より後にしてください'],
             '日本では次の日' => ['2027-02-20T14:00:00Z', '2027-02-20T15:00:00Z', '終わる日時は始まる日時と同じ日にしてください'],
         ];
@@ -139,7 +143,7 @@ final class OrganizerRulesTest extends RuleTestCase
     {
         $eventCmd = $this->createStub(EventCommandInterface::class);
         $eventCmd->method('update')->willReturn(new AffectedRows(0));
-        $this->resource = $this->resourceWith($eventCmd);
+        $this->resource = $this->resourceWith(EventCommandInterface::class, $eventCmd);
 
         $same = $this->edit(self::MISO, ['title' => 'はじめての味噌づくり', 'capacity' => 20]);
         $crossed = $this->edit(self::MISO, ['title' => '味噌づくり']);
@@ -150,21 +154,53 @@ final class OrganizerRulesTest extends RuleTestCase
     }
 
     /** Another organizer moves the start between the reading and the writing. */
-    public function testOneEndOfTheTimesIsWrittenWithTheOther(): void
+    public function testNewEndIsNotWrittenAgainstAStartThatHasMoved(): void
     {
-        $written = [];
-        $eventCmd = $this->createStub(EventCommandInterface::class);
-        $eventCmd->method('update')->willReturnCallback(static function (mixed ...$args) use (&$written): AffectedRows {
-            $written[] = [$args[2]?->format('c'), $args[3]?->format('c')];
+        $stored = $this->injector(new PersistedModule($this->dsn))->getInstance(EventQueryInterface::class);
+        $event = $this->createStub(EventQueryInterface::class);
+        $moved = false;
+        $event->method('item')->willReturnCallback(function (string $eventId) use ($stored, &$moved): Event|null {
+            $read = $stored->item($eventId);
+            if (! $moved) {
+                $moved = true;
+                (new TestDb())->connect($this->dsn)->exec("UPDATE events SET starts_at = '2027-03-06 01:30:00' WHERE id = '" . self::DRAFT . "'");
+            }
 
-            return new AffectedRows(1);
+            return $read;
         });
-        $this->resource = $this->resourceWith($eventCmd);
+        $this->resource = $this->resourceWith(EventQueryInterface::class, $event);
 
-        $this->edit(self::DRAFT, ['endsAt' => '2027-03-06T14:45:00Z']);
-        $this->edit(self::DRAFT, ['title' => '寄せ植え']);
+        $crossed = $this->edit(self::DRAFT, ['endsAt' => '2027-03-06T14:45:00Z']);
+        $again = $this->edit(self::DRAFT, ['endsAt' => '2027-03-06T14:45:00Z']);
 
-        $this->assertSame([['2027-03-06T01:00:00+00:00', '2027-03-06T14:45:00+00:00'], [null, null]], $written);
+        $this->assertSame(self::CONFLICT, $crossed->code);
+        $this->assertSame(Code::SEE_OTHER, $again->code);
+        $edited = $this->organizerEvent(self::DRAFT);
+        $this->assertSame(['2027-03-06T01:30:00Z', '2027-03-06T14:45:00Z'], [$edited['startsAt'], $edited['endsAt']]);
+    }
+
+    /** Another organizer makes the change possible, between the refusal and the reading of its reason. */
+    #[DataProvider('crossedTransitions')]
+    public function testTransitionThatCrossedAnotherSaysSo(string $path, string $command, string $eventId, string $message): void
+    {
+        $eventCmd = $this->createStub(EventCommandInterface::class);
+        $eventCmd->method($command)->willReturn(new AffectedRows(0));
+        $this->resource = $this->resourceWith(EventCommandInterface::class, $eventCmd);
+
+        $crossed = $this->put($path, $eventId);
+
+        $this->assertSame(self::CONFLICT, $crossed->code);
+        $this->assertSame(['message' => "ほかの操作と重なったため、{$message}。もう一度お試しください"], $crossed->body);
+    }
+
+    /** @return array<string, array{string, string, string, string}> */
+    public static function crossedTransitions(): array
+    {
+        return [
+            '公開' => ['event-publish', 'publish', self::DRAFT, '公開できませんでした'],
+            '締切' => ['event-close', 'close', self::MISO, '締め切れませんでした'],
+            '中止' => ['event-cancel', 'cancel', self::MISO, '中止できませんでした'],
+        ];
     }
 
     public function testDatesOfAPublishedEventAreFixed(): void
@@ -264,7 +300,7 @@ final class OrganizerRulesTest extends RuleTestCase
 
     public function testCsvIsTheListOnTheScreenAndRunsNoFormula(): void
     {
-        foreach (['=1+1', '+81', '-1', '@SUM(A1)', '山田"花子",様'] as $i => $name) {
+        foreach (['=1+1', '+81', '-1', '＝1+1', '山田"花子",様'] as $i => $name) {
             $applied = $this->resourceAt("2026-12-26 01:0{$i}:00")->post('app://self/applications', [
                 'eventId' => 'e0000000-0000-4000-8000-000000000005',
                 'attendeeName' => $name,
@@ -288,7 +324,7 @@ final class OrganizerRulesTest extends RuleTestCase
         $this->assertSame('"\'=1+1","csv0@example.com","2026-12-26 10:00"', $lines[1]);
         $this->assertSame('"\'+81"', explode(',', $lines[2])[0]);
         $this->assertSame('"\'-1"', explode(',', $lines[3])[0]);
-        $this->assertSame('"\'@SUM(A1)"', explode(',', $lines[4])[0]);
+        $this->assertSame('"\'＝1+1"', explode(',', $lines[4])[0]);
         $this->assertStringStartsWith('"山田""花子"",様",', $lines[5]);
         foreach (array_column($applicants, 'email') as $i => $email) {
             $this->assertStringContainsString("\"{$email}\"", $lines[$i + 1]);
@@ -305,11 +341,13 @@ final class OrganizerRulesTest extends RuleTestCase
         $this->assertNotContains('midori@example.com', $this->applicantEmails(self::MISO));
     }
 
-    private function resourceWith(EventCommandInterface $eventCmd): ResourceInterface
+    /** @param class-string $interface */
+    private function resourceWith(string $interface, object $instance): ResourceInterface
     {
-        $module = new PersistedModule($this->db);
-        $module->override(new class ($eventCmd) extends AbstractModule {
-            public function __construct(private readonly EventCommandInterface $eventCmd)
+        $module = new PersistedModule($this->dsn);
+        $module->override(new class ($interface, $instance) extends AbstractModule {
+            /** @param class-string $interface */
+            public function __construct(private readonly string $interface, private readonly object $instance)
             {
                 parent::__construct();
             }
@@ -317,7 +355,7 @@ final class OrganizerRulesTest extends RuleTestCase
             #[Override]
             protected function configure(): void
             {
-                $this->bind(EventCommandInterface::class)->toInstance($this->eventCmd);
+                $this->bind($this->interface)->toInstance($this->instance);
             }
         });
 

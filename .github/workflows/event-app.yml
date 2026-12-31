@@ -63,3 +63,51 @@ jobs:
 
       - name: Run static analysis
         run: composer sa
+
+  # The same tests on the other database the SQL is written for
+  mysql:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: event_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      EVENT_TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=event_test;charset=utf8mb4
+      EVENT_DB_USER: root
+      EVENT_DB_PASSWORD: ''
+
+    defaults:
+      run:
+        working-directory: examples/apps/event
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, mbstring, pdo_mysql, pdo_sqlite
+          coverage: none
+          tools: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Migrate and seed the test database
+        run: composer mysql:test
+
+      - name: Run the test suite
+        run: vendor/bin/phpunit
