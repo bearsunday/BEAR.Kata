@@ -1,0 +1,40 @@
+link_request get 'app://self/counter#link=self:goCounterBook,self:doLendBook'
+├── uri: app://self/counter
+├── method: GET
+├── links[0]: self:goCounterBook
+├── links[1]: self:doLendBook
+├── resource_request get 'app://self/counter'
+│   ├── uri: app://self/counter
+│   ├── method: GET
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/counter-book?bookId=1'
+│   ├── uri: app://self/counter-book
+│   ├── method: GET
+│   ├── params.bookId: 1
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request put 'app://self/book-lend?bookId=1&memberId=1005'
+│   ├── uri: app://self/book-lend
+│   ├── method: PUT
+│   ├── params.bookId: 1
+│   ├── params.memberId: 1005
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 303
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/loan?loanId=00000000-0000-4000-8000-000000000001'
+│   ├── uri: app://self/loan
+│   ├── method: GET
+│   ├── params.loanId: 00000000-0000-4000-8000-000000000001
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]

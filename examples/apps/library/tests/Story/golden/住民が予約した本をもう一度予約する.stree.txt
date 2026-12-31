@@ -1,0 +1,31 @@
+link_request get 'app://self/book#link=self:doReserveBook'
+├── uri: app://self/book
+├── method: GET
+├── links[0]: self:doReserveBook
+├── resource_request get 'app://self/book?bookId=3'
+│   ├── uri: app://self/book
+│   ├── method: GET
+│   ├── params.bookId: 3
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request put 'app://self/book-reserve?bookId=3'
+│   ├── uri: app://self/book-reserve
+│   ├── method: PUT
+│   ├── params.bookId: 3
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 303
+│       └── durationMs: [volatile]
+├── resource_request get 'app://self/book?bookId=3'
+│   ├── uri: app://self/book
+│   ├── method: GET
+│   ├── params.bookId: 3
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]

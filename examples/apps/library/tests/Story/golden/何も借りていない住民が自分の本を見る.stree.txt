@@ -1,0 +1,7 @@
+resource_request get 'app://self/my-shelf'
+├── uri: app://self/my-shelf
+├── method: GET
+├── replayable: true
+└── close resource_response
+    ├── code: 200
+    └── durationMs: [volatile]

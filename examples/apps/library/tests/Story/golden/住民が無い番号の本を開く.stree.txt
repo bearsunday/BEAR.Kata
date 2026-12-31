@@ -1,0 +1,8 @@
+resource_request get 'app://self/book?bookId=999'
+├── uri: app://self/book
+├── method: GET
+├── params.bookId: 999
+├── replayable: true
+└── close resource_response
+    ├── code: 404
+    └── durationMs: [volatile]
