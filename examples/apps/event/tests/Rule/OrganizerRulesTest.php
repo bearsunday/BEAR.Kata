@@ -298,6 +298,15 @@ final class OrganizerRulesTest extends RuleTestCase
         $this->assertSame([20, 5], [count($first), count($second)]);
     }
 
+    public function testListTellsTheEventsThatHaveStarted(): void
+    {
+        $started = array_column($this->resource->get('app://self/organizer-events')->body['events'], 'started', 'eventId');
+
+        $this->assertFalse($started['e0000000-0000-4000-8000-000000000001']);
+        $this->assertTrue($started['e0000000-0000-4000-8000-000000000007'], 'started an hour ago');
+        $this->assertTrue($started['e0000000-0000-4000-8000-000000000009'], 'a draft whose time has passed');
+    }
+
     public function testCsvIsTheListOnTheScreenAndRunsNoFormula(): void
     {
         foreach (['=1+1', '+81', '-1', '＝1+1', '山田"花子",様'] as $i => $name) {

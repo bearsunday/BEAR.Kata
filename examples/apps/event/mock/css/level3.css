@@ -96,6 +96,8 @@ body > footer { padding: 1.25rem; color: var(--muted); font-size: 0.8rem; text-a
 :is(.availability[value="full"], .availability[value="closed"], .status[value="closed"]) { background: var(--amber-weak); color: var(--amber-ink); }
 :is(.availability, .status)[value="cancelled"] { background: var(--danger-weak); color: var(--danger); }
 .status[value="draft"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--control); }
+/* Once it has started, only that matters */
+.status:has(+ .started) { padding-inline: 0 0.25rem; background: none; box-shadow: none; color: var(--muted); }
 
 /* Controls */
 label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; }
@@ -201,7 +203,7 @@ div.description ul { padding-left: 1.4rem; list-style: disc; }
   background: var(--fill);
 }
 .Application > h1 + p { border-left-color: var(--accent); background: var(--accent-weak); }
-.Application:has(.availability[value="cancelled"]) > h1 + p { border-left-color: var(--danger); background: var(--danger-weak); }
+:is(.Event > p:has(> .availability[value="cancelled"]) ~ p:has(+ .description), .Application:has(.availability[value="cancelled"]) > h1 + p) { border-left-color: var(--danger); background: var(--danger-weak); }
 
 /* Applying */
 .doApplyEvent { display: grid; gap: 1rem; padding: 1.5rem; border-radius: 12px; background: var(--accent-weak); }
@@ -251,7 +253,7 @@ tbody tr:hover { background: #fbfaf7; }
   text-decoration: none;
 }
 .OrganizerEvent > p > .applicationCount { font-size: 1.35rem; font-weight: 700; line-height: 1; }
-.OrganizerEvent > p > .goApplicantList { margin-left: 0.75rem; font-weight: 700; }
+.OrganizerEvent > p > .goApplicantList { display: inline-block; margin-left: 0.75rem; font-weight: 700; }
 .ApplicantList > p, .applicantCsv > p { margin-top: 0.75rem; }
 .ApplicantList > p > .title { font-weight: 700; }
 .ApplicantList > p:last-child { margin-top: 1.5rem; }
@@ -282,4 +284,6 @@ tbody tr:hover { background: #fbfaf7; }
   tbody tr + tr { border-top: 1px solid var(--border); }
   tbody td, tbody tr + tr > td { padding: 0; border: 0; }
   tbody td:first-child { flex-basis: 100%; }
+  .OrganizerEventList td:nth-child(3)::before { content: "申込 "; }
+  .OrganizerEvent > p > .goApplicantList { margin-left: 0; }
 }
