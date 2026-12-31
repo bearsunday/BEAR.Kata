@@ -19,7 +19,6 @@ use function explode;
 use function file_get_contents;
 use function preg_match_all;
 
-/** Every class in a template is a descriptor of alps.json, so a page can be read, and followed, by its meaning. */
 final class TemplateClassTest extends TestCase
 {
     public function testClassesAreAlpsDescriptors(): void

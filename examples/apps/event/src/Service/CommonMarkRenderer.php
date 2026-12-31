@@ -7,7 +7,6 @@ namespace MyVendor\Event\Service;
 use League\CommonMark\CommonMarkConverter;
 use Override;
 
-/** HTML in the text comes out as text, and a `javascript:` link has no address (CommonMarkConverterProvider). */
 final readonly class CommonMarkRenderer implements MarkdownRendererInterface
 {
     public function __construct(

@@ -11,7 +11,6 @@ use function preg_match_all;
 
 use const PREG_SET_ORDER;
 
-/** Turns the message of a JSON Schema refusal (`[field] rule; [field] rule`) into one sentence per problem. */
 final class InputSentences
 {
     private const string PROBLEM = '/\[(\w+)\] ([^;]+)/';

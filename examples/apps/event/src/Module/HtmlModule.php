@@ -34,7 +34,6 @@ use Override;
 use Qiq\Helpers;
 use Ray\Di\Scope;
 
-/** The pages, and the sign-in of organizers, which only a browser has. */
 final class HtmlModule extends AbstractAppModule
 {
     #[Override]

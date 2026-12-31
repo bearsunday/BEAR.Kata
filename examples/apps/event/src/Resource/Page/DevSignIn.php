@@ -9,7 +9,6 @@ use BEAR\Resource\ResourceObject;
 use MyVendor\Event\Service\Auth\IdentityProviderInterface;
 use MyVendor\Event\Service\Auth\PickedIdentityProvider;
 
-/** Picks who signs in, for trying the app. Not found outside the `dev` and `fake` contexts. */
 class DevSignIn extends ResourceObject
 {
     public function __construct(

@@ -12,7 +12,6 @@ use PHPUnit\Framework\Attributes\DataProviderExternal;
 
 use function dirname;
 
-/** Follows the stories over the HTML pages, `<a>` with GET and `<form>` with POST, each on a fresh copy of the test database. */
 final class HtmlStoryTest extends AbstractStoryTest
 {
     private bool $isOrganizer = false;

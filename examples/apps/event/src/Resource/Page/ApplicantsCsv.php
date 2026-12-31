@@ -21,7 +21,6 @@ class ApplicantsCsv extends ResourceObject
     ) {
     }
 
-    /** The file as the app wrote it, always as a download. */
     public function onGet(string $eventId): static
     {
         $app = $this->resource->get('app://self/applicants-csv', ['eventId' => $eventId]);

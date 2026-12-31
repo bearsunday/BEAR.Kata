@@ -9,7 +9,6 @@ use MyVendor\Event\Query\OrganizerQueryInterface;
 
 use function strtolower;
 
-/** Finds the organizer an identity stands for; the first sign-in binds the identity to the organizer with that email. */
 final readonly class OrganizerDirectory
 {
     public function __construct(

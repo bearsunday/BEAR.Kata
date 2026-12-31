@@ -9,6 +9,6 @@ interface IdGeneratorInterface
     /** @return string A new UUID */
     public function next(): string;
 
-    /** @return string The UUID of the name: always the same one, and another one for another name */
+    /** The same name always gives the same UUID. */
     public function of(string $name): string;
 }

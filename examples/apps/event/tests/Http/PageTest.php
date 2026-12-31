@@ -23,7 +23,6 @@ use function strcasecmp;
 
 use const PHP_URL_QUERY;
 
-/** The pages as an attendee and as an organizer see them, the sign-in, and what they say when something is refused. */
 final class PageTest extends TestCase
 {
     private const string MISO = 'e0000000-0000-4000-8000-000000000001';
@@ -357,7 +356,6 @@ final class PageTest extends TestCase
         return HttpResource::create(__DIR__ . '/html-index.php', __DIR__ . '/log/page.log', $headers + ['Sec-Fetch-Site' => self::SAME_ORIGIN]);
     }
 
-    /** One sentence, the way back to the list, and nothing of the server inside. */
     private function assertFailure(string $sentence, string $back, ResourceObject $page): void
     {
         $view = (string) $page->view;

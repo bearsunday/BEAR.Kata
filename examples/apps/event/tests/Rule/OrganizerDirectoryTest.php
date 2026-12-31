@@ -11,7 +11,6 @@ use MyVendor\Event\Service\Auth\OrganizerDirectory;
 use MyVendor\Event\Story\PersistedModule;
 use Override;
 
-/** Who an identity of the sign-in service stands for. */
 final class OrganizerDirectoryTest extends RuleTestCase
 {
     private OrganizerDirectory $organizers;

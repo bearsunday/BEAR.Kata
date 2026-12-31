@@ -11,7 +11,6 @@ use MyVendor\Event\Service\Auth\IdentityProviderInterface;
 use MyVendor\Event\Service\Auth\OrganizerDirectory;
 use MyVendor\Event\Service\PageResponseInterface;
 
-/** Where the sign-in service sends the browser back, with the `state` that Login issued. */
 class LoginCallback extends ResourceObject
 {
     private const string NOT_CONFIRMED = 'ログインを確かめられませんでした。もう一度ログインしてください';

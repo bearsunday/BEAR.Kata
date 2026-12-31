@@ -9,7 +9,7 @@ use Override;
 
 use function rawurlencode;
 
-/** Signs in as whoever is picked on /dev-sign-in, with no password. Bound only in the `dev` and `fake` contexts. */
+/** Bind only in the `dev` and `fake` contexts: it asks for no password. */
 final readonly class PickedIdentityProvider implements IdentityProviderInterface
 {
     private const string PROVIDER = 'dev';

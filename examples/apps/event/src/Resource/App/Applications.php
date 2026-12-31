@@ -43,8 +43,7 @@ class Applications extends ResourceObject
     /**
      * Location is the link to the application. It is shown only here: the app sends no mail.
      *
-     * An application sent again with the same idempotencyKey, because its answer never arrived, gets the same link.
-     * Without the key the email is refused: knowing an address must not be enough to get its link.
+     * Without the same idempotencyKey a known email gets no link: knowing an address must not be enough.
      *
      * Attributes run in this order: an application with a wrong input is refused before it is counted.
      */

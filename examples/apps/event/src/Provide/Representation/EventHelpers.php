@@ -14,7 +14,6 @@ use MyVendor\Event\Service\Auth\Organizer;
 use MyVendor\Event\Service\Auth\UserInterface;
 use Qiq\Helper\Html\HtmlHelpers;
 
-/** Qiq's HTML helpers plus the words and the formats the templates share. */
 final class EventHelpers extends HtmlHelpers
 {
     private const string TIMEZONE = 'Asia/Tokyo';
@@ -44,7 +43,6 @@ final class EventHelpers extends HtmlHelpers
         return Availability::from($availability)->inWords();
     }
 
-    /** The sentence in place of the form to apply */
     public function whyNotOpen(string $availability): string
     {
         return match (Availability::from($availability)) {

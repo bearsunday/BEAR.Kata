@@ -13,7 +13,6 @@ use Override;
 use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 
-/** What tests/Http/html-index.php changes: the clock, the database and the CSRF token are of the test, and a header signs in. */
 final class HtmlEntryModule extends AbstractModule
 {
     /** @param bool $isOrganizer False leaves who is signed in to the session. */

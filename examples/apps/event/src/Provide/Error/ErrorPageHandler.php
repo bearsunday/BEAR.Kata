@@ -19,7 +19,6 @@ use Throwable;
 
 use function preg_match;
 
-/** Answers what the pages do not: a sentence and the way back, with nothing of the server, or the way to the sign-in. */
 final readonly class ErrorPageHandler implements ErrorInterface
 {
     private const string SIGN_IN = '/login';

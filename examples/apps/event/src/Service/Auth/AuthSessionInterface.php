@@ -8,10 +8,9 @@ interface AuthSessionInterface
 {
     public function currentUser(): UserInterface;
 
-    /** A random value that ties the callback to this browser. */
     public function issueState(): string;
 
-    /** Whether `$state` is the one issued. It works once. */
+    /** A state works once. */
     public function consumeState(string $state): bool;
 
     public function login(Organizer $organizer): void;

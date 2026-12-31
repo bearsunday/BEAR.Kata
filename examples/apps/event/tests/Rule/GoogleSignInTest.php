@@ -22,7 +22,6 @@ use function parse_url;
 use const JSON_THROW_ON_ERROR;
 use const PHP_URL_QUERY;
 
-/** What the app asks Google and what it makes of the answers, with no network. */
 final class GoogleSignInTest extends TestCase
 {
     private const string CALLBACK = 'https://event.example.com/login-callback';

@@ -15,7 +15,6 @@ use function dirname;
 use function glob;
 use function method_exists;
 
-/** A page that changes state must be reachable only with the same-origin check and the CSRF token. */
 final class PageCsrfAttributeCoverageTest extends TestCase
 {
     public function testEveryWritingPageMethodIsGuarded(): void

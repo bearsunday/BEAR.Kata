@@ -18,7 +18,7 @@ final readonly class GoogleIdentityProvider implements IdentityProviderInterface
 {
     private const string PROVIDER = 'google';
 
-    /** @param ProviderInterface<Google> $google Asked for only at a sign-in: the pages work without the settings of Google. */
+    /** @param ProviderInterface<Google> $google Throws without the settings of Google */
     public function __construct(
         #[Set(Google::class)]
         private ProviderInterface $google,

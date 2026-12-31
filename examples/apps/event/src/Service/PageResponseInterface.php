@@ -6,7 +6,6 @@ namespace MyVendor\Event\Service;
 
 use BEAR\Resource\ResourceObject;
 
-/** How a page passes on the answer of the app resource it asked. */
 interface PageResponseInterface
 {
     /**

@@ -30,7 +30,7 @@ final class Bootstrap
      */
     public function __invoke(string $context, array $globals, array $server): int
     {
-        // Before the injector: it asks who is signed in, which starts the session.
+        // The injector may start the session.
         (new SessionCookie())->configure((string) getenv('EVENT_ALLOWED_ORIGIN'));
 
         return $this->run(Injector::getInstance($context), $globals, $server);

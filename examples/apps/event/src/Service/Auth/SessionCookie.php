@@ -14,7 +14,6 @@ use function strtolower;
 
 use const PHP_SESSION_ACTIVE;
 
-/** The session cookie as the app wants it, whatever php.ini says. */
 final class SessionCookie
 {
     /**

@@ -35,7 +35,7 @@ final readonly class NativeAuthSession implements AuthSessionInterface
     ) {
     }
 
-    /** Starts no session for a browser that has none: an attendee who only reads gets no cookie. */
+    /** Starts no session for a browser that has none. */
     #[Override]
     public function currentUser(): UserInterface
     {
@@ -72,7 +72,6 @@ final readonly class NativeAuthSession implements AuthSessionInterface
         return is_string($issued) && hash_equals($issued, $state);
     }
 
-    /** The session id and the CSRF token of the visitor do not outlive the sign-in. */
     #[Override]
     public function login(Organizer $organizer): void
     {
@@ -85,7 +84,6 @@ final readonly class NativeAuthSession implements AuthSessionInterface
         $_SESSION[self::USER] = ['organizerId' => $organizer->organizerId, 'name' => $organizer->name, 'email' => $organizer->email];
     }
 
-    /** Leaves nothing behind: no user, no token, no session and no cookie. */
     #[Override]
     public function logout(): void
     {
