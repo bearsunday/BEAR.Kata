@@ -7,6 +7,7 @@
             "title": "パンづくり教室",
             "startsAt": "2026-10-24T05:00:00Z",
             "status": "published",
+            "started": true,
             "applicationCount": 3
         },
         {
@@ -14,6 +15,7 @@
             "title": "子ども食堂",
             "startsAt": "2026-10-17T05:00:00Z",
             "status": "published",
+            "started": true,
             "applicationCount": 4
         },
         {
@@ -21,6 +23,7 @@
             "title": "秋の写真展",
             "startsAt": "2026-10-10T05:00:00Z",
             "status": "published",
+            "started": true,
             "applicationCount": 0
         },
         {
@@ -28,6 +31,7 @@
             "title": "芋煮の会",
             "startsAt": "2026-10-03T05:00:00Z",
             "status": "closed",
+            "started": true,
             "applicationCount": 1
         },
         {
@@ -35,6 +39,7 @@
             "title": "落ち葉でたき火",
             "startsAt": "2026-09-26T05:00:00Z",
             "status": "published",
+            "started": true,
             "applicationCount": 2
         }
     ]

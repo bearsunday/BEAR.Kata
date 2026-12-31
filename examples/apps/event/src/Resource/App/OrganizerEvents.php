@@ -69,11 +69,12 @@ class OrganizerEvents extends ResourceObject
         $this->body = [
             'page' => $page,
             'lastPage' => $lastPage,
-            'events' => array_map(static fn (EventEntity $event): array => [
+            'events' => array_map(fn (EventEntity $event): array => [
                 'eventId' => $event->eventId,
                 'title' => $event->title,
                 'startsAt' => $event->startsAt->format('Y-m-d\TH:i:s\Z'),
                 'status' => $event->status->value,
+                'started' => $event->hasStarted($this->now),
                 'applicationCount' => $event->taken,
             ], $this->factory->fromRows($rows)),
         ];

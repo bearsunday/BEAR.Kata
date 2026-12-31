@@ -29,6 +29,7 @@
                     "title",
                     "startsAt",
                     "status",
+                    "started",
                     "applicationCount"
                 ],
                 "properties": {
@@ -57,6 +58,10 @@
                             "closed",
                             "cancelled"
                         ]
+                    },
+                    "started": {
+                        "type": "boolean",
+                        "description": "Whether the event has started"
                     },
                     "applicationCount": {
                         "type": "integer",

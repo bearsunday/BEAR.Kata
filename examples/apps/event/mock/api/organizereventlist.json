@@ -7,6 +7,7 @@
       "title": "1 年より先の集い",
       "startsAt": "2027-12-26T01:15:00Z",
       "status": "draft",
+      "started": false,
       "applicationCount": 0
     },
     {
@@ -14,6 +15,7 @@
       "title": "ちょうど 1 年先の集い",
       "startsAt": "2027-12-26T01:00:00Z",
       "status": "draft",
+      "started": false,
       "applicationCount": 0
     },
     {
@@ -21,6 +23,7 @@
       "title": "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長",
       "startsAt": "2027-04-03T01:00:00Z",
       "status": "draft",
+      "started": false,
       "applicationCount": 0
     },
     {
@@ -28,6 +31,7 @@
       "title": "春の花の寄せ植え",
       "startsAt": "2027-03-06T01:00:00Z",
       "status": "draft",
+      "started": false,
       "applicationCount": 0
     },
     {
@@ -35,6 +39,7 @@
       "title": "スマートフォン相談会",
       "startsAt": "2027-02-06T01:00:00Z",
       "status": "published",
+      "started": false,
       "applicationCount": 0
     },
     {
@@ -42,6 +47,7 @@
       "title": "落語を楽しむ夕べ",
       "startsAt": "2027-01-30T09:00:00Z",
       "status": "cancelled",
+      "started": false,
       "applicationCount": 5
     },
     {
@@ -49,6 +55,7 @@
       "title": "そば打ち体験",
       "startsAt": "2027-01-23T04:00:00Z",
       "status": "closed",
+      "started": false,
       "applicationCount": 9
     },
     {
@@ -56,6 +63,7 @@
       "title": "はじめての味噌づくり",
       "startsAt": "2027-01-16T01:00:00Z",
       "status": "published",
+      "started": false,
       "applicationCount": 12
     },
     {
@@ -63,6 +71,7 @@
       "title": "親子で作る凧あげ大会",
       "startsAt": "2027-01-11T00:30:00Z",
       "status": "published",
+      "started": false,
       "applicationCount": 7
     },
     {
@@ -70,6 +79,7 @@
       "title": "冬の星を見る会",
       "startsAt": "2027-01-09T09:30:00Z",
       "status": "published",
+      "started": false,
       "applicationCount": 3
     },
     {
@@ -77,6 +87,7 @@
       "title": "年末の餅つき",
       "startsAt": "2026-12-26T00:00:00Z",
       "status": "published",
+      "started": true,
       "applicationCount": 6
     },
     {
@@ -84,6 +95,7 @@
       "title": "去年の忘れ物の下書き",
       "startsAt": "2026-12-20T01:00:00Z",
       "status": "draft",
+      "started": true,
       "applicationCount": 0
     },
     {
@@ -91,6 +103,7 @@
       "title": "手話の入門講座",
       "startsAt": "2026-12-19T05:00:00Z",
       "status": "published",
+      "started": true,
       "applicationCount": 0
     },
     {
@@ -98,6 +111,7 @@
       "title": "朝のラジオ体操",
       "startsAt": "2026-12-12T05:00:00Z",
       "status": "published",
+      "started": true,
       "applicationCount": 1
     },
     {
@@ -105,6 +119,7 @@
       "title": "本の交換会",
       "startsAt": "2026-12-05T05:00:00Z",
       "status": "published",
+      "started": true,
       "applicationCount": 2
     },
     {
@@ -112,6 +127,7 @@
       "title": "防災の勉強会",
       "startsAt": "2026-11-28T05:00:00Z",
       "status": "closed",
+      "started": true,
       "applicationCount": 3
     },
     {
@@ -119,6 +135,7 @@
       "title": "編み物の会",
       "startsAt": "2026-11-21T05:00:00Z",
       "status": "published",
+      "started": true,
       "applicationCount": 4
     },
     {
@@ -126,6 +143,7 @@
       "title": "将棋の集い",
       "startsAt": "2026-11-14T05:00:00Z",
       "status": "published",
+      "started": true,
       "applicationCount": 0
     },
     {
@@ -133,6 +151,7 @@
       "title": "地域の歴史を歩く",
       "startsAt": "2026-11-07T05:00:00Z",
       "status": "published",
+      "started": true,
       "applicationCount": 1
     },
     {
@@ -140,6 +159,7 @@
       "title": "映画の上映会",
       "startsAt": "2026-10-31T05:00:00Z",
       "status": "closed",
+      "started": true,
       "applicationCount": 2
     }
   ],
