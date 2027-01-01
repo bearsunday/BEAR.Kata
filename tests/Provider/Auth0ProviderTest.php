@@ -7,6 +7,7 @@ namespace BEAR\Kata\Provider;
 use Auth0\SDK\Configuration\SdkConfiguration;
 use Auth0\SDK\Store\CookieStore;
 use BEAR\Kata\Service\Auth\RequestScheme;
+use GuzzleHttp\Client;
 use Override;
 use PHPUnit\Framework\TestCase;
 
@@ -98,6 +99,6 @@ final class Auth0ProviderTest extends TestCase
 
     private function configuration(): SdkConfiguration
     {
-        return (new Auth0Provider(new RequestScheme()))->get()->configuration();
+        return (new Auth0Provider(new RequestScheme(), new Client()))->get()->configuration();
     }
 }
