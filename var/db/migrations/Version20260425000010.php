@@ -12,7 +12,7 @@ final class Version20260425000010 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Compare auth identity subjects exactly on MySQL';
+        return 'Make auth identity subjects case-sensitive on MySQL';
     }
 
     public function up(Schema $schema): void
