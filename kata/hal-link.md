@@ -77,7 +77,7 @@ HAL relはALPSの層で分ける — `_links` と `_embedded` は別の命名空
 - link rel に ALPS Choreography 名（`goArticleList` 等の遷移名）を使う。
 - link（遷移名）と embed（Taxonomy名詞）の命名層を混ぜない。
 - `#[Link]` の `href` URI templateは **`$this->body` の値**で展開される（`#[Embed]` の `src` がrequest引数で束縛されるのと対照的）。
-- PUT・PATCH・DELETEは引数をbodyから読み、queryは読まない（[値の渡り方](https://bearsunday.github.io/manuals/1.0/ja/router.html)）。linkの `?id=3` を辿って書き込むclientは、`id` をbodyで送る。
+- PUT・PATCH・DELETEは引数をbodyから読み、queryは読まない（[値の渡り方](https://bearsunday.github.io/manuals/1.0/ja/router.html)）。linkの `?id=3` を辿って書き込むclientは、`id` をbodyで送る。意図した割り切りである: 値の出所をmethodだけで決めれば、「`id` はqueryから、`title` はbodyから」と引数ごとに属性で区別せずに済む。formにも全部の値を入れればよい。
 
 ## Source
 
