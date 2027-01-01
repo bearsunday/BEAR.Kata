@@ -78,6 +78,7 @@ HAL relはALPSの層で分ける — `_links` と `_embedded` は別の命名空
 - link（遷移名）と embed（Taxonomy名詞）の命名層を混ぜない。
 - `#[Link]` の `href` URI templateは **`$this->body` の値**で展開される（`#[Embed]` の `src` がrequest引数で束縛されるのと対照的）。
 - PUT・PATCH・DELETEは引数をbodyから読み、queryは読まない（[値の渡り方](https://bearsunday.github.io/manuals/1.0/ja/router.html)）。linkの `?id=3` を辿って書き込むclientは、`id` をbodyで送る。意図した割り切りである: 値の出所をmethodだけで決めれば、「`id` はqueryから、`title` はbodyから」と引数ごとに属性で区別せずに済む。formにも全部の値を入れればよい。
+- 書き換える対象をURIで示したいときは、queryではなくpathに置く（`DELETE /article/3`）。[Aura router](https://bearsunday.github.io/manuals/1.0/ja/router.html)のpathの値は全てのmethodで引数に渡り、bodyの同名の値より優先される。このCMSはAura routerを使っていない。
 
 ## Source
 
