@@ -77,6 +77,7 @@ HAL relはALPSの層で分ける — `_links` と `_embedded` は別の命名空
 - link rel に ALPS Choreography 名（`goArticleList` 等の遷移名）を使う。
 - link（遷移名）と embed（Taxonomy名詞）の命名層を混ぜない。
 - `#[Link]` の `href` URI templateは **`$this->body` の値**で展開される（`#[Embed]` の `src` がrequest引数で束縛されるのと対照的）。
+- PUT・PATCH・DELETEは引数をbodyから読み、queryは読まない（[値の渡り方](https://bearsunday.github.io/manuals/1.0/ja/router.html)）。linkの `?id=3` を辿って書き込むclientは、`id` をbodyで送る。
 
 ## Source
 
@@ -98,6 +99,7 @@ link relはALPS Choreography名。例: `goArticleList`, `goAuthor`, `goCategory`
 
 - 別のentityへのlinkに `{?id}` を使わない — bodyの `id` は自分自身のidなので、記事のidと同じ番号の別の著者を指すlinkになる。`app://self/author?id={authorId}` と書く。
 - embed用のTaxonomy名（`author` 等の名詞）とlink用のChoreography名（`goAuthor` 等の遷移名）を混ぜない — `#[Embed(rel: 'goAuthor', ...)]` は誤り。`go*` はclientが辿る遷移であり、embedはserverが埋め込むTaxonomy実体。
+- passwordやtokenを受け取るResourceの応答に、自動の `self` を残さない — `self` のhrefは、POSTでもrequestの引数を全部queryに写す（`/login?email=…&password=…`）。`onPost()` の最初で `unset($this->uri->query['password'])` する。エラーログもrequestをqueryごと書くので、例外になる経路でも除く。
 
 ## マスター確認（After）
 
