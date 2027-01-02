@@ -52,6 +52,8 @@
 | CSV | `text/csv; charset=UTF-8` と `Content-Disposition: attachment`。先頭に UTF-8 の BOM、改行は CRLF、すべての項目を `"` で囲む。`=`・`+`・`-`・`@`（全角も）・タブ・CR・LF で始まる値は、先頭に `'` を足す。JSON Schema は付けない。 |
 | 参加者が下書きを開いたとき | `event` は下書きで 404 と、見つからないときと同じ `message`。主催者は `organizer-event` で開く。 |
 | 主催者だけの操作 | 主催者の遷移のメソッドに `#[OrganizerOnly]` を付ける。ログインしていなければ、入力の中身を確かめる前に 401（必須の引数が無いときだけは、引数を渡す前の 400 が先）。付け忘れは、ALPS の `actor-organizer` と比べるテスト（`OrganizerOnlyTest`）が見つける。ページはログインへ送る。どの主催者もすべてのイベントを扱えるので、持ち主は比べない。 |
+| ページの直しの form | 送られた項目のうち、form を開いたときから変わったものだけを App に渡す。開いたときの値のハッシュを、隠した項目 `shown` に入れておく。全部を渡すと、開いている間にほかの主催者が直した項目を、元の値に戻してしまう。`shown` は利用者が書き換えられるが、その人が直せる項目の選び方が変わるだけなので、署名しない。 |
+| ページの書き込みの応答 | App の 201 と 303 は、どちらも `Location` への 303 にして body を空にする。4xx は、App のコードと `message` をそのまま使う。 |
 | 入口 | `/` は `/events` へ 303。主催者がログインしたあとは `/organizer-events` へ移す。 |
 | 控えの画面 | 外へのリンクを置かない。`applicationToken` が `Referer` で外に漏れないようにする。 |
 | リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` ですべて宣言し、どれを見せるかは状態でテンプレートが決める（受付中でなければ申込の form を出さない、下書きにだけ公開と捨てるを出す）。 |
@@ -94,12 +96,12 @@
 
 | 関心 | 決めたこと |
 |---|---|
-| ログインと権限 | 主催者だけがログインする。社内の OAuth で [`admin-session-login`](../../../kata/admin-session-login.md) を使う。主催者は最初から `organizers` に入れておき、最初のログインで `(provider, subject)` を結び付ける。ログインの境界は [`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)。Kata の Admin は主催者に読み替える。参加者の操作は、控えのリンク（[`signed-url-verification`](../../../kata/signed-url-verification.md)）だけで本人を確かめる。 |
+| ログインと権限 | 主催者だけがログインする。Google の OAuth で [`admin-session-login`](../../../kata/admin-session-login.md) を使う。Google が保証しないメールアドレスでは結び付けない。パスワードの要らない試用のログイン（`/dev-sign-in`）は、`dev-` と `fake-` の context だけに束縛し、環境変数では開かない。主催者は最初から `organizers` に入れておき、最初のログインで `(provider, subject)` を結び付ける。試用のログインは何も結び付けない。session に置くのは主催者の id とメールアドレスで、リクエストのたびに `organizer_item` で引き、メールアドレスが同じときだけ主催者とする（id は、消した行のものが次の人に使われることがある）。`organizers` から消した人とメールアドレスを変えた人は、その時からログインしていない人になる。ログインの境界は [`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)。Kata の Admin は主催者に読み替える。参加者の操作は、控えのリンク（[`signed-url-verification`](../../../kata/signed-url-verification.md)）だけで本人を確かめる。 |
 | CSRF | ページの POST はすべて [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。ログインしない参加者の申込と取り消しも同じ。App のリソースには付けない。ログインとログアウトでトークンを捨てる。 |
 | キャッシュ | 入れない。`event` は、申込のたびに変わる残りの席と、始まる時刻で変わる受付の状態を持つ。次のフェーズで、時刻で変わる値を外した App の `event` を、期限なしの [`cacheable-leaf`](../../../kata/cacheable-leaf.md) と [`cache-purge`](../../../kata/cache-purge.md) で入れる。その前に、purge より前に読んだ GET が purge のあとで保存する競合を、BEAR.QueryRepository で止められるかを調べる。 |
 | 個人の情報 | 名前とメールアドレスを返すリソース（`application`・主催者の 5 つ）に `#[NoHttpCache]` を付ける（[`guarded-resource-no-http-cache`](../../../kata/guarded-resource-no-http-cache.md)）。取り消した申込の名前とメールアドレスは、行と一緒に消す。 |
 | 回数の制限 | `applications` の POST に `#[RateLimiter(limit: 10, interval: '1 hour')]`（[`rate-limit-interceptor`](../../../kata/rate-limit-interceptor.md)）。キーは URI と `REMOTE_ADDR` を `EVENT_TOKEN_KEY` で HMAC-SHA256 にしたもので、アドレスそのものは残さない。`X-Forwarded-For` は信じない。先に `attempt_add` で記録してから `attempt_list` で数え、超えていれば自分の記録を消して断る。同時に来た申込も互いの記録が見えるので、上限を超えて通さない（重なったときに早めに断ることはある）。期限の過ぎた記録は、次の申込のときに古いものから 20 件まで消す（残っていても数えない）。409 で断った申込も数える（知っているメールアドレスが申し込んだかを、際限なく試させない）。400 の入力の誤りは数えない（`#[JsonSchema]` を `#[RateLimiter]` より前に置く）。超えると 429。 |
-| 失敗の見せ方 | [`error-status-mapping`](../../../kata/error-status-mapping.md) で、入力の誤り（400）も含めて、理由の 1 文と戻るリンクを出す。参加者にはイベントの一覧へ、主催者には主催者の一覧へ戻す。404・409・410・429 は、アプリの body の `message` をページが出す。 |
+| 失敗の見せ方 | [`error-status-mapping`](../../../kata/error-status-mapping.md) で、入力の誤り（400）も含めて、理由の 1 文と戻るリンクを出す。リソースが答える前の失敗（400・403・404・503）は `ErrorPageHandler` が受け、400 は、どの項目をどう直すかの文にする。例外の中身はログだけに書く。参加者にはイベントの一覧へ、主催者には主催者の一覧へ戻す。404・409・410・429 は、アプリの body の `message` をページが出す。 |
 | 時刻 | 保存と API は UTC（API は RFC 3339）。時差の付いた日時を受け取り、UTC に直して保存する。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。 |
 | Markdown | 説明は Markdown のまま保存し、ページで HTML にする（[`markdown-to-html`](../../../kata/markdown-to-html.md)。`html_input: escape`、`allow_unsafe_links: false`）。App の `description` は Markdown のまま返す。 |
 | アプリの外への知らせ | 作らない（[stories.md](stories.md) の「作らないもの」）。作る日が来たら [`defer-resource-request`](../../../kata/defer-resource-request.md) で、応答を返したあとに送る。 |
