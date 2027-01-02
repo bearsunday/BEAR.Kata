@@ -70,7 +70,7 @@
 | `EventList` | `EventQueryInterface::listUpcoming()` → `event_list_upcoming` | 受付中・締切で始まる前のイベント（近い順）と、それぞれの `availability` |
 | `Event` | `EventQueryInterface::item()` → `event_item` | 下書きでない 1 件の全項目、`remainingSeats`（`capacity - taken`）、`availability` |
 | `Application` | `ApplicationQueryInterface::item()` → `application_item`、`event_item` | 申込の 1 件と、イベントの題名・日時・場所・`availability` |
-| `OrganizerEventList` | `EventQueryInterface::list()` → `event_list`（`#[Pager]`） | すべてのイベント（新しい順）、`applicationCount`（`taken`）、`page`、`lastPage` |
+| `OrganizerEventList` | `EventQueryInterface::list()` → `event_list`（`#[Pager]`） | すべてのイベント（新しい順）、`applicationCount`（`taken`）、`started`（始まったかどうか）、`page`、`lastPage` |
 | `OrganizerEvent` | `event_item` | 1 件の全項目、`applicationCount`、`started`（始まったかどうか） |
 | `ApplicantList` | `ApplicationQueryInterface::list()` → `application_list` | 申込者（申し込んだ順） |
 | `applicantCsv`（`goApplicantCsv` の応答） | `application_list` | 申込者（申し込んだ順） |
