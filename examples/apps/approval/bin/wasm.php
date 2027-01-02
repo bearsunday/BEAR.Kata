@@ -30,7 +30,7 @@ if (! function_exists('mime_content_type')) {
 $database = '/persist/approval.sqlite3';
 $seed = dirname(__DIR__) . '/var/db/wasm.sqlite3';
 // php-cgi-wasm starts PHP again after a non-zero exit or a service worker restart, which empties /tmp.
-$sessions = '/persist/sessions';
+$sessions = '/persist/approval-sessions';
 
 // Before Bootstrap, so a reset also recovers a broken database.
 if (($_SERVER['REQUEST_URI'] ?? '') === '/?reset') {
