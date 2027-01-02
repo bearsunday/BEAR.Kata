@@ -86,7 +86,7 @@ private static function normaliseDateTime(string|null $value): string|null
 
 ### fromRow / fromRows
 
-Pager経由のlistは snake_case キーの連想配列rowで返るため、位置渡しの `factory()` に橋渡しする:
+`factory:` を付けないPagerのlistは snake_case キーの連想配列rowで返るため、位置渡しの `factory()` に橋渡しする:
 
 ```php
 /**
@@ -122,7 +122,7 @@ public function fromRow(array $row): Article
 |---|---|---|
 | Factory class | `src/Factory/<Entity>Factory.php` | `ArticleFactory` |
 | 単一row変換 | `factory()`（引数順=SELECTカラム順） | `ArticleFactory::factory()` |
-| 連想配列row変換 | `fromRow()` / `fromRows()` | Pager list用 |
+| 連想配列row変換 | `fromRow()` / `fromRows()` | `factory:` 無しのPager list用 |
 
 `factory:` を付ける query method 自体の命名は [`db-read-one-entity`](./db-read-one-entity.md) と同じ（`item` / `by<NaturalKey>` / `list`、SQLファイルは `<entity>_item.sql` 等）。
 
@@ -133,7 +133,7 @@ public function fromRow(array $row): Article
 - [ ] Entityがenum（`ArticleStatus::from()`）や日付正規化などDB行に無い変換を必要とするか確認したか（不要なら素の `#[DbQuery]` — [`db-read-one-entity`](./db-read-one-entity.md) の型）。
 - 変換をResourceやEntityではなく `src/Factory/<Entity>Factory.php` に置く。
 - `factory()` メソッドの引数順をSELECTカラム順に合わせる（素のfetchのconstructor引数順ルールがfactoryメソッドに移る）。
-- [ ] Pager経由のlist（snake_caseキーの連想配列row）用に `fromRow()` / `fromRows()` を用意するか決めたか。
+- [ ] Pager経由のlist（snake_caseキーの連想配列row）用に `fromRow()` / `fromRows()` を用意するか決めたか（Ray.MediaQuery 1.1.0以上なら、Pagerのmethodに `factory:` を付けると行がEntityで返る）。
 
 ## Source
 
@@ -148,7 +148,7 @@ public function fromRow(array $row): Article
 
 ## Key points
 
-`#[DbQuery('article_item', factory: ArticleFactory::class)]` でhydrationをfactoryに委譲（fetchは `FetchInjectionFactory`、同じく `PDO::FETCH_FUNC` の位置渡し）。`factory()` は単一row（引数順=SELECTカラム順）、`fromRows()` はPager由来の連想配列list用。enum再構築・日付正規化はfactory 1箇所に集約する。
+`#[DbQuery('article_item', factory: ArticleFactory::class)]` でhydrationをfactoryに委譲（fetchは `FetchInjectionFactory`、同じく `PDO::FETCH_FUNC` の位置渡し）。`factory()` は単一row（引数順=SELECTカラム順）、`fromRows()` は `factory:` 無しのPager由来の連想配列list用。enum再構築・日付正規化はfactory 1箇所に集約する。
 
 ## Do not
 
