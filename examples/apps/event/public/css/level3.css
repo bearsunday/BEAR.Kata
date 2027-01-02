@@ -142,13 +142,13 @@ button:hover { border-color: var(--accent-dark); background: var(--accent-dark);
 /* Cards */
 .EventList > ul > li,
 .Event, .Application, .OrganizerEvent,
-.doCreateEvent, table {
+main > section:not([class]), .doCreateEvent, table {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-:is(.Event, .Application, .OrganizerEvent) {
+:is(.Event, .Application, .OrganizerEvent, main > section:not([class])) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
@@ -218,6 +218,9 @@ div.description ul { padding-left: 1.4rem; list-style: disc; }
 .doApplyEvent { display: grid; gap: 1rem; padding: 1.5rem; border-radius: 12px; background: var(--accent-weak); }
 .doApplyEvent > p { font-size: 0.88rem; }
 
+/* The sign-in for trials, the one section that is no state of alps.json */
+main > section:not([class]) > ul { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
 /* One operation: what it does on the left, its button on the right */
 :is(.doPublishEvent, .doCloseEvent, .doCancelEvent, .doDeleteEvent, .doCancelApplication) {
   display: grid;
@@ -266,7 +269,7 @@ tbody tr:hover { background: #fbfaf7; }
 .ApplicantList > p { margin-top: 0.75rem; }
 .ApplicantList > p > .title { font-weight: 700; }
 .ApplicantList > p:last-child { margin-top: 1.5rem; }
-.goApplicantCsv {
+.goApplicantCsv, main > section:not([class]) > ul a {
   display: inline-block;
   padding: 0.5rem 1.1rem;
   border: 1px solid var(--accent);
@@ -275,12 +278,12 @@ tbody tr:hover { background: #fbfaf7; }
   font-weight: 700;
   text-decoration: none;
 }
-.goApplicantCsv:hover { background: var(--accent-weak); }
+:is(.goApplicantCsv, main > section:not([class]) > ul a):hover { background: var(--accent-weak); }
 
 @media (max-width: 40rem) {
   main { padding: 1.5rem 1rem 3rem; }
   h1 { font-size: 1.45rem; }
-  :is(.Event, .Application, .OrganizerEvent) { padding: 1.35rem 1.15rem 1.5rem; }
+  :is(.Event, .Application, .OrganizerEvent, main > section:not([class])) { padding: 1.35rem 1.15rem 1.5rem; }
   .EventList > ul > li { padding: 1rem 1.1rem; }
   dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   dd + dt { margin-top: 0.75rem; }
