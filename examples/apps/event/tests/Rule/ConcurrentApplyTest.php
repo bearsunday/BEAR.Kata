@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace MyVendor\Event\Rule;
 
+use BEAR\Resource\ResourceInterface;
+use MyVendor\Event\Injector;
+use MyVendor\Event\Story\PersistedModule;
 use MyVendor\Event\Story\TestDb;
 use Override;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
+use function array_column;
 use function array_count_values;
 use function array_diff;
 use function array_map;
+use function array_unique;
 use function count;
+use function explode;
 use function fclose;
 use function fgets;
 use function fwrite;
@@ -41,7 +47,7 @@ final class ConcurrentApplyTest extends TestCase
 
     public function testOneSeatGoesToOneAttendee(): void
     {
-        $codes = $this->applyAtOnce(self::KITE_ONE_LEFT, array_map(static fn (int $i): string => "guest{$i}@example.com", range(1, self::PROCESSES)));
+        $codes = array_column($this->applyAtOnce(self::KITE_ONE_LEFT, array_map(static fn (int $i): string => "guest{$i}@example.com", range(1, self::PROCESSES))), 'code');
 
         $this->assertEquals(['201' => 1, '409' => self::PROCESSES - 1], array_count_values($codes));
         $this->assertSame([8, 8], $this->seats(self::KITE_ONE_LEFT));
@@ -49,7 +55,7 @@ final class ConcurrentApplyTest extends TestCase
 
     public function testOneEmailTakesOneSeat(): void
     {
-        $codes = $this->applyAtOnce(self::MISO, array_map(static fn (): string => 'midori@example.com', range(1, self::PROCESSES)));
+        $codes = array_column($this->applyAtOnce(self::MISO, array_map(static fn (): string => 'midori@example.com', range(1, self::PROCESSES))), 'code');
 
         $this->assertEquals(['201' => 1, '409' => self::PROCESSES - 1], array_count_values($codes));
         $this->assertSame([13, 13], $this->seats(self::MISO));
@@ -58,15 +64,19 @@ final class ConcurrentApplyTest extends TestCase
     /** Every one of them gets the link, not only the one that took the seat. */
     public function testSameFormSentAtOnceIsOneApplication(): void
     {
-        $codes = $this->applyAtOnce(self::KITE_ONE_LEFT, array_map(static fn (): string => 'midori@example.com', range(1, self::PROCESSES)), '10000000-0000-4000-8000-000000000001');
+        $answers = $this->applyAtOnce(self::KITE_ONE_LEFT, array_map(static fn (): string => 'midori@example.com', range(1, self::PROCESSES)), '10000000-0000-4000-8000-000000000001');
 
-        $this->assertSame(['201' => self::PROCESSES], array_count_values($codes));
+        $this->assertSame(['201' => self::PROCESSES], array_count_values(array_column($answers, 'code')));
+        $links = array_unique(array_column($answers, 'link'));
+        $this->assertCount(1, $links);
+        $resource = Injector::getOverrideInstance('hal-api-app', new PersistedModule($this->dsn))->getInstance(ResourceInterface::class);
+        $this->assertSame(200, $resource->get('app://self' . $links[0])->code);
         $this->assertSame([8, 8], $this->seats(self::KITE_ONE_LEFT));
     }
 
     public function testNoMoreThanTheLimitPassFromOneAddress(): void
     {
-        $codes = $this->applyAtOnce(self::MISO, array_map(static fn (int $i): string => "guest{$i}@example.com", range(1, 14)));
+        $codes = array_column($this->applyAtOnce(self::MISO, array_map(static fn (int $i): string => "guest{$i}@example.com", range(1, 14))), 'code');
 
         $this->assertSame([], array_diff($codes, ['201', '409', '429']));
         $passed = count(array_diff($codes, ['429']));
@@ -79,7 +89,7 @@ final class ConcurrentApplyTest extends TestCase
     /**
      * @param list<string> $emails
      *
-     * @return list<string> The status codes
+     * @return list<array{code: string, link: string}>
      */
     private function applyAtOnce(string $eventId, array $emails, string|null $idempotencyKey = null): array
     {
@@ -98,14 +108,14 @@ final class ConcurrentApplyTest extends TestCase
             fwrite($pipes[0], "go\n");
         }
 
-        return array_map(static function (array $started): string {
+        return array_map(static function (array $started): array {
             [$process, $pipes] = $started;
-            $code = (string) stream_get_contents($pipes[1]);
+            [$code, $link] = explode(' ', (string) stream_get_contents($pipes[1]));
             fclose($pipes[0]);
             fclose($pipes[1]);
             proc_close($process);
 
-            return $code;
+            return ['code' => $code, 'link' => $link];
         }, $processes);
     }
 
