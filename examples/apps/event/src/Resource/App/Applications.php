@@ -11,7 +11,6 @@ use BEAR\Resource\ResourceObject;
 use DateTimeInterface;
 use Koriym\HttpConstants\ResponseHeader;
 use MyVendor\Event\Attribute\RateLimiter;
-use MyVendor\Event\Entity\Application as ApplicationEntity;
 use MyVendor\Event\Entity\Availability;
 use MyVendor\Event\Entity\Event as EventEntity;
 use MyVendor\Event\Entity\EventStatus;
@@ -58,38 +57,38 @@ class Applications extends ResourceObject
         }
 
         $email = strtolower($email);
-        $applicationId = $idempotencyKey === null
-            ? $this->idGenerator->next()
-            : $this->idGenerator->of("{$idempotencyKey}|{$eventId}|{$email}");
-        $known = $this->application->byEventEmail($eventId, $email);
-        if ($known !== null) {
-            return $this->alreadyApplied($known, $applicationId, $event);
+        if ($this->application->byEventEmail($eventId, $email) !== null) {
+            return $this->alreadyApplied($event, $email, $idempotencyKey);
         }
 
+        $applicationId = $this->idGenerator->next();
+
         try {
-            $seated = $this->seats->apply($applicationId, $eventId, $attendeeName, $email);
+            $seated = $this->seats->apply($applicationId, $eventId, $attendeeName, $email, $idempotencyKey);
         } catch (RollbackException $e) {
             // The same email got in between the check above and the insert: the unique index refused this one.
-            $known = $this->application->byEventEmail($eventId, $email);
-
-            return $known === null ? throw $e : $this->alreadyApplied($known, $applicationId, $event);
+            return $this->application->byEventEmail($eventId, $email) === null
+                ? throw $e
+                : $this->alreadyApplied($event, $email, $idempotencyKey);
         }
 
         if (! $seated) {
             // The same application, sent twice at once, may have taken the last seat itself.
-            $known = $this->application->byEventEmail($eventId, $email);
-
-            return $known === null ? $this->notSeated($eventId) : $this->alreadyApplied($known, $applicationId, $event);
+            return $this->application->byEventEmail($eventId, $email) === null
+                ? $this->notSeated($eventId)
+                : $this->alreadyApplied($event, $email, $idempotencyKey);
         }
 
         return $this->created($applicationId, $event);
     }
 
-    private function alreadyApplied(ApplicationEntity $known, string $applicationId, EventEntity $event): static
+    private function alreadyApplied(EventEntity $event, string $email, string|null $idempotencyKey): static
     {
-        return $known->applicationId === $applicationId
-            ? $this->created($applicationId, $event)
-            : $this->response->conflict($this, self::ALREADY_APPLIED);
+        $resent = $this->application->byIdempotencyKey($event->eventId, $email, $idempotencyKey);
+
+        return $resent === null
+            ? $this->response->conflict($this, self::ALREADY_APPLIED)
+            : $this->created($resent->applicationId, $event);
     }
 
     private function created(string $applicationId, EventEntity $event): static

@@ -55,6 +55,15 @@ final class ConcurrentApplyTest extends TestCase
         $this->assertSame([13, 13], $this->seats(self::MISO));
     }
 
+    /** Every one of them gets the link, not only the one that took the seat. */
+    public function testSameFormSentAtOnceIsOneApplication(): void
+    {
+        $codes = $this->applyAtOnce(self::KITE_ONE_LEFT, array_map(static fn (): string => 'midori@example.com', range(1, self::PROCESSES)), '10000000-0000-4000-8000-000000000001');
+
+        $this->assertSame(['201' => self::PROCESSES], array_count_values($codes));
+        $this->assertSame([8, 8], $this->seats(self::KITE_ONE_LEFT));
+    }
+
     public function testNoMoreThanTheLimitPassFromOneAddress(): void
     {
         $codes = $this->applyAtOnce(self::MISO, array_map(static fn (int $i): string => "guest{$i}@example.com", range(1, 14)));
@@ -72,11 +81,11 @@ final class ConcurrentApplyTest extends TestCase
      *
      * @return list<string> The status codes
      */
-    private function applyAtOnce(string $eventId, array $emails): array
+    private function applyAtOnce(string $eventId, array $emails, string|null $idempotencyKey = null): array
     {
         $processes = [];
         foreach ($emails as $email) {
-            $process = proc_open([PHP_BINARY, __DIR__ . '/apply.php', $this->dsn, $eventId, $email], [['pipe', 'r'], ['pipe', 'w']], $pipes);
+            $process = proc_open([PHP_BINARY, __DIR__ . '/apply.php', $this->dsn, $eventId, $email, ...($idempotencyKey === null ? [] : [$idempotencyKey])], [['pipe', 'r'], ['pipe', 'w']], $pipes);
             $this->assertNotFalse($process);
             $processes[] = [$process, $pipes];
         }
