@@ -112,7 +112,7 @@ composer parallel:demo  # container内で php bin/async.php get 'app://self/arti
 
 ## Key points
 
-Resource codeは通常の `#[Embed]` のまま。runtime/context側でparallel moduleを重ねる。実行は `composer parallel:up`（ZTS + ext-parallel container起動）→ `composer parallel:demo`。Swooleは別entrypointではなく `AsyncSwooleModule` + connection poolをAppModuleにinstallする形（本リポジトリはDockerfileのみ用意、module wiringは未着手）。
+Resource codeは通常の `#[Embed]` のまま。runtime/context側でparallel moduleを重ねる。実行は `composer parallel:up`（ZTS + ext-parallel container起動）→ `composer parallel:demo`。Swooleは `bin/swoole.php` から起動し、`AsyncSwooleModule` + connection poolをAppModuleにinstallする形（本リポジトリはentrypointとcontainerのみ用意、`bear/swoole` の導入とmodule wiringは未着手）。
 
 ## Do not
 
