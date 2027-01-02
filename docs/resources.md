@@ -215,8 +215,8 @@ Both expose GET `{id}` and PUT `{id}`. Cache surface is one attribute:
   `$this->headers[SURROGATE_KEY] = $uriTag->fromAssoc('app://self/cache/tag{?id}', $items)`.
   No `#[Embed]` — the dependency set comes from the body, so static
   embed declaration cannot express it. Mixing this with `#[Embed]` on
-  the same resource is an anti-pattern: a pre-set Surrogate-Key
-  short-circuits the auto-merge via `setCacheDependency`'s early return.
+  the same resource is an anti-pattern: the auto-merge already appends the
+  embedded child's tags to the Surrogate-Key.
   PUT is the showcase's own write entry point for tag-relation
   changes; `RefreshSameCommand` purges the self URI tag, so the next
   GET re-queries and rebuilds the dependency set.

@@ -670,9 +670,7 @@ A read resource that does not aggregate other resources needs only
 tag on `PUT` / `POST` / `PATCH` / `DELETE` to the same URI. **Do not
 touch `Header::SURROGATE_KEY`, do not inject `UriTagInterface`, do not
 call `DonutRepositoryInterface::invalidateTags()`.** Each of those
-duplicates what the framework already does and breaks the
-`CacheDependency::depends()` assertion that forbids mixing manual and
-automatic Surrogate-Key writes on the same response.
+duplicates what the framework already does.
 
 Canonical example: `Cache\Author`, `Cache\Tag`. The reflection tests
 `AuthorCacheTest::testSourceContainsNoCachePrimitives` pin the
@@ -741,12 +739,10 @@ dependency propagation, explicit `fromAssoc()`, and explicit `#[DonutCache]`.
 - Calling `DonutRepositoryInterface::invalidateTags()` from `onPut` /
   `onDelete` — `CommandInterceptor` + `RefreshSameCommand` already
   purge the self URI tag on writes to `#[Cacheable]` resources.
-- Mixing `#[Embed]` and `fromAssoc()` on the same response. Assigning
-  `Header::SURROGATE_KEY` manually short-circuits the body-walk
-  auto-merge (`setCacheDependency` early-returns when the header is
-  already set), so the embed's child tags are silently dropped unless
-  you include them in your `fromAssoc` list yourself. Pick one shape
-  per resource — A or B, never both.
+- Mixing `#[Embed]` and `fromAssoc()` on the same response. The body
+  walk appends the embed's child tags to a `Header::SURROGATE_KEY` you
+  assign, so listing them in `fromAssoc` only repeats the framework.
+  Pick one shape per resource — A or B, never both.
 - Reaching for `fromAssoc()` when there is no cross-resource
   dependency at all — the default `#[Cacheable]`-only leaf is the
   correct shape.

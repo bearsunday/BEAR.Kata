@@ -637,8 +637,7 @@ QueryRepository のキャッシュの実例は `src/Resource/App/Cache/*` にあ
 `RefreshSameCommand` が、同じ URI への `PUT` / `POST` / `PATCH` / `DELETE` で
 そのタグを purge します。**`Header::SURROGATE_KEY` に触らず、`UriTagInterface` を
 注入せず、`DonutRepositoryInterface::invalidateTags()` を呼びません。** どれも
-フレームワークがすでにしていることの重複で、同じ応答に手動と自動の Surrogate-Key を
-混ぜることを禁じる `CacheDependency::depends()` の assertion を破ります。
+フレームワークがすでにしていることの重複です。
 
 標準例は `Cache\Author` と `Cache\Tag` です。reflection テスト
 `AuthorCacheTest::testSourceContainsNoCachePrimitives` がこの不変条件を固定して
@@ -694,9 +693,9 @@ body から決まるときだけ使います。
   `#[Cacheable]` なリソースへの書き込みでは、`CommandInterceptor` +
   `RefreshSameCommand` がすでに自分の URI タグを purge しています。
 - 同じ応答に `#[Embed]` と `fromAssoc()` を混ぜる。`Header::SURROGATE_KEY` を手で
-  入れると、body をたどる自動の合成が止まります（`setCacheDependency` はヘッダが
-  あると早期に return します）。`fromAssoc` の一覧に自分で入れない限り、embed の子の
-  タグは黙って落ちます。1 リソースにつき A か B のどちらかだけにします。
+  入れても、body をたどる自動の合成が embed の子のタグを足すので、`fromAssoc` の一覧に
+  入れるとフレームワークの重複になります。1 リソースにつき A か B のどちらかだけに
+  します。
 - リソースをまたぐ依存が無いのに `fromAssoc()` を使う。`#[Cacheable]` だけの leaf が
   正しい形です。
 - このプロジェクトで、明示の `#[DonutCache]` と HAL の `#[Embed]` を組み合わせる。
