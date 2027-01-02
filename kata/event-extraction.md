@@ -19,14 +19,19 @@ final readonly class Event
 {
     public string $method;
 
+    public string $id;
+
     public function __construct(
         public string $uri,
         string $method,
         public DateTimeImmutable $timestamp,
         public array $params = [],
         public mixed $result = null,
+        string|null $id = null,
+        public bool $replayable = true,
     ) {
         $this->method = strtoupper($method);
+        $this->id = $id ?? self::deriveId($this->uri, $this->method, $timestamp, $params);
     }
 }
 ```
@@ -43,11 +48,15 @@ public const WITH_READS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
 ### SemanticLogExtractor
 
-open/close観察ツリーをwalkし、open contextの `uri`/`method`/`params`/`timestamp` とclose contextの `body` からEventを組む。記録対象外のmethodはスキップ:
+ルートの `resource_request` ごとに、open contextの `uri`/`method`/`params`/`timestamp` とclose contextの `body` からEventを組む。中で呼ばれたrequestは抽出しない（ルートをreplayすれば再び呼ばれるため）。記録対象外のmethodと、オフセット付きISO-8601の `timestamp` が無い記録はスキップ:
 
 ```php
 private function appendEvent(array $entry, array &$events): void
 {
+    if (($entry['type'] ?? null) !== self::RESOURCE_REQUEST_TYPE) {
+        return;
+    }
+
     $request = self::context($entry);
     $response = self::closeContext($entry);
     if ($request === null || $response === null || ! self::isSuccessful($response)) {
@@ -56,28 +65,39 @@ private function appendEvent(array $entry, array &$events): void
 
     $method = $this->recordedMethod($request);
     $uri = self::stringValue($request, 'uri');
-    if ($method === null || $uri === null) {
+    $timestamp = self::timestamp($request);
+    if ($method === null || $uri === null || $timestamp === null) {
         return;
     }
 
     $events[] = new Event(
         uri: $uri,
         method: $method,
-        timestamp: self::timestamp($request) ?? new DateTimeImmutable(),
+        timestamp: $timestamp,
         params: self::params($request),
         result: $response['body'] ?? null,
+        replayable: ! array_key_exists('replayable', $request) || $request['replayable'] === true,
     );
 }
 ```
 
-失敗した操作（code >= 400）もスキップする:
+失敗した操作（code >= 400、またはcodeが無く `exception` がある記録）もスキップする:
 
 ```php
 private static function isSuccessful(array $context): bool
 {
     $code = $context['code'] ?? null;
 
-    return ! is_int($code) || $code < 400;
+    if ($code === null) {
+        return ! array_key_exists('exception', $context);
+    }
+
+    if (is_int($code)) {
+        return $code < 400;
+    }
+
+    // ...
+    return false;
 }
 ```
 
@@ -109,20 +129,14 @@ $events = (new SemanticLogExtractor(
 
 ### Module
 
-DIで使う場合は `EventSourcingModule` が extractor をbindする（記録範囲・storeは任意で差し込む）:
+DIで使う場合は `EventSourcingModule` が extractor をbindする（記録範囲は任意で渡せる。storeは別のmoduleでbindする → [`event-store-persistence`](./event-store-persistence.md)）:
 
 ```php
 protected function configure(): void
 {
-    if ($this->methods !== null) {
-        $this->bind(RecordedMethods::class)->toInstance($this->methods);
-    }
-
+    $this->bind(RecordedMethods::class)->annotatedWith(Extracted::class)
+        ->toInstance($this->methods ?? new RecordedMethods());
     $this->bind(SemanticLogExtractorInterface::class)->to(SemanticLogExtractor::class);
-
-    if ($this->store !== null) {
-        $this->install($this->store);
-    }
 }
 ```
 
@@ -132,7 +146,7 @@ Event Sourcing まわりの命名（BEAR.EventSourcing パッケージ準拠）:
 
 | 種別 | 形 | 例 |
 |---|---|---|
-| Event | 事実のみを持つ `final readonly class` | `Event`（`uri`, `method`, `params`, `timestamp`, `result`） |
+| Event | 事実のみを持つ `final readonly class` | `Event`（`uri`, `method`, `params`, `timestamp`, `result`, `id`, `replayable`） |
 | 記録範囲 | `RecordedMethods` + 定数 | `STATE_CHANGING` / `WITH_READS` |
 | 抽出器 | `<Source>Extractor` + interface | `SemanticLogExtractor` / `SemanticLogExtractorInterface` |
 | 観察context | `<層><方向>Context`、`TYPE` 定数はsnake_case | `resource_request` / `resource_response` |
@@ -142,9 +156,9 @@ Event Sourcing まわりの命名（BEAR.EventSourcing パッケージ準拠）:
 
 ## 着手前チェック（Before）
 
-- Semantic Loggerのopen/close観察ツリーからEventを抽出し、ドメインにevent-dispatchコードを追加しない。
+- Semantic Loggerの観察ログ（ルートのrequest）からEventを抽出し、ドメインにevent-dispatchコードを追加しない。
 - `RecordedMethods` で記録対象method（デフォルト: POST/PUT/PATCH/DELETE、GETは除外）を制御する。
-- Eventは `uri`, `method`, `params`, `timestamp`, `result` の事実のみを持つ。
+- Eventは `uri`, `method`, `params`, `timestamp`, `result` の事実と、そこから決まる `id`（`result` は含めない）、paramsが再実行に足りるかを示す `replayable` を持つ。
 
 ## Source
 
@@ -161,7 +175,7 @@ Event Sourcing まわりの命名（BEAR.EventSourcing パッケージ準拠）:
 
 ## Key points
 
-Semantic Loggerが観察源。Eventはresource操作（method on uri）の不変事実。`RecordedMethods` で記録範囲を制御。code >= 400 はスキップ。Eventの `result` はclose contextの `body` フィールドから取る — [`resource-observation-bridge`](./resource-observation-bridge.md) の実contextは `body_ref` を出すため、bridge由来logから抽出したEventの `result` は null になる点に注意。
+Semantic Loggerが観察源。Eventはresource操作（method on uri）の不変事実。`RecordedMethods` で記録範囲を制御。code >= 400 はスキップ。抽出するのはルートのrequestだけで、オフセット付きの `timestamp` が無い記録は抽出されない。Eventの `result` はclose contextの `body` フィールドから取る — [`resource-observation-bridge`](./resource-observation-bridge.md) の実contextは `body_ref` を出すため、bridge由来logから抽出したEventの `result` は null になる点に注意。
 
 ## Do not
 
