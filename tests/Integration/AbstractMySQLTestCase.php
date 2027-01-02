@@ -24,10 +24,11 @@ use const PHP_BINARY;
  * Base for tests that exercise the real-DB Read/Write path.
  *
  * Setup: needs a running MySQL on the DSN in MYSQL_TEST_DSN (or the default
- * `mysql:host=127.0.0.1;port=3306;dbname=bear_cms;charset=utf8mb4`). If the
- * server is not reachable the entire suite is skipped — keeps `composer test`
- * green on machines without docker / malt while still running everywhere
- * MySQL is up.
+ * `mysql:host=127.0.0.1;port=3306;dbname=bear_cms_test;charset=utf8mb4`).
+ * Create the default database with `CREATE DATABASE bear_cms_test`. It is not
+ * the app's `bear_cms`, because each setUp drops every table. If the server or
+ * the database is not there the entire suite is skipped — keeps `composer test`
+ * green on machines without docker / malt.
  *
  * Workflow on each setUp:
  *   1) connect, fail-fast skip if unreachable
@@ -44,7 +45,7 @@ abstract class AbstractMySQLTestCase extends TestCase
 
     protected function setUp(): void
     {
-        $dsn = getenv('MYSQL_TEST_DSN') !== false ? (string) getenv('MYSQL_TEST_DSN') : 'mysql:host=127.0.0.1;port=3306;dbname=bear_cms;charset=utf8mb4';
+        $dsn = getenv('MYSQL_TEST_DSN') !== false ? (string) getenv('MYSQL_TEST_DSN') : 'mysql:host=127.0.0.1;port=3306;dbname=bear_cms_test;charset=utf8mb4';
         $user = getenv('MYSQL_TEST_USER') !== false ? (string) getenv('MYSQL_TEST_USER') : 'root';
         $password = getenv('MYSQL_TEST_PASSWORD') !== false ? (string) getenv('MYSQL_TEST_PASSWORD') : '';
 
@@ -68,7 +69,7 @@ abstract class AbstractMySQLTestCase extends TestCase
         $this->migrateAndSeed();
 
         // Use 'hal-api-app' to exercise the real SqlQuery path (not Fake).
-        // Fresh injector each test so env vars and schema state are picked up.
+        // getInstance() keeps one injector per context in a process: DB_* must be set before the first call.
         $injector = Injector::getInstance('hal-api-app');
         $this->resource = $injector->getInstance(ResourceInterface::class);
     }
