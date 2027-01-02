@@ -135,6 +135,7 @@ $organizerPage = static fn (int $page): array => [
         'title' => $e['title'],
         'startsAt' => $rfc($e['starts_at']),
         'status' => $e['status'],
+        'started' => $e['starts_at'] <= NOW,
         'applicationCount' => $e['taken'],
     ], array_slice($latestFirst, ($page - 1) * PER_PAGE, PER_PAGE)),
 ];
@@ -167,9 +168,11 @@ $samples = [
     'organizerEventList.page2' => $organizerPage(2),
     'organizerEvent' => $organizerEvent($miso),
     'organizerEvent.draft' => $organizerEvent($events[7]),
+    'organizerEvent.closed' => $organizerEvent($events[3]),
     'organizerEvent.cancelled' => $organizerEvent($events[5]),
+    'organizerEvent.started' => $organizerEvent($events[6]),
     'applicantList' => $applicants($events[3]),
-    'applicantList.empty' => $applicants($events[4]),
+    'applicantList.empty' => $applicants($events[7]),
 ];
 
 foreach (['organizer' => $organizers, 'event' => $events, 'application' => $applications] as $table => $rows) {

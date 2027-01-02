@@ -6,6 +6,7 @@ namespace BEAR\Kata\Smoke;
 
 use BEAR\Kata\Provider\GoogleProvider;
 use BEAR\Kata\Service\Auth\GoogleAuthProvider;
+use GuzzleHttp\Client;
 use PHPUnit\Framework\TestCase;
 
 use function getenv;
@@ -23,7 +24,7 @@ final class GoogleAuthProviderSmokeTest extends TestCase
         self::requiredEnv('GOOGLE_CLIENT_SECRET');
         $redirectUri = self::requiredEnv('GOOGLE_REDIRECT_URI');
 
-        $auth = new GoogleAuthProvider((new GoogleProvider())->get());
+        $auth = new GoogleAuthProvider((new GoogleProvider(new Client()))->get());
         $url = $auth->getAuthorizationUrl('smoke-state');
 
         $queryString = parse_url($url, PHP_URL_QUERY);

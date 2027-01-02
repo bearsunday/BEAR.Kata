@@ -9,6 +9,7 @@ use Auth0\SDK\Configuration\SdkConfiguration;
 use Auth0\SDK\Contract\Auth0Interface;
 use BEAR\Kata\Exception\MissingAuth0ConfigurationException;
 use BEAR\Kata\Service\Auth\RequestScheme;
+use Psr\Http\Client\ClientInterface;
 use Ray\Di\ProviderInterface;
 
 use function getenv;
@@ -19,8 +20,10 @@ use function getenv;
  */
 final class Auth0Provider implements ProviderInterface
 {
-    public function __construct(private readonly RequestScheme $scheme)
-    {
+    public function __construct(
+        private readonly RequestScheme $scheme,
+        private readonly ClientInterface $http,
+    ) {
     }
 
     public function get(): Auth0Interface
@@ -38,6 +41,7 @@ final class Auth0Provider implements ProviderInterface
             cookieSecret: $config['cookieSecret'],
             cookieSecure: $this->scheme->isHttps($_SERVER, $this->env('CMS_ALLOWED_ORIGIN')),
             queryUserInfo: true,
+            httpClient: $this->http,
         ));
     }
 
