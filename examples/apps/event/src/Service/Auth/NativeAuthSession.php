@@ -66,6 +66,7 @@ final readonly class NativeAuthSession implements AuthSessionInterface
     public function consumeState(string $state): bool
     {
         $this->start();
+        /** @var mixed $issued */
         $issued = $_SESSION[self::STATE] ?? null;
         unset($_SESSION[self::STATE]);
 
