@@ -36,6 +36,14 @@ attribute → interceptor → domain service の対応（bear-appの命名）:
 - [ ] 制限キーの単位（例: `sha1($uri . '|' . $remoteIp)`）とカウンタの保存先（DB/cache）を決めたか。
 - カウント・判定はdomain service（`ThrottlingHandlerInterface` 相当）に委譲し、interceptorは調停のみにする。
 
+## アプリでの実装
+
+[イベントの告知と参加申込](../examples/apps/event/README.md)は、申込の POST を 1 時間に 10 回までにする。回数は DB の表に残す。先に記録してから数え、超えていれば自分の記録を消して断る。数えてから記録すると、同時に来た要求が互いを見ず、上限を超えて通る。
+
+- [`examples/apps/event/src/Interceptor/RateLimiterInterceptor.php`](../examples/apps/event/src/Interceptor/RateLimiterInterceptor.php)
+- [`examples/apps/event/src/Service/Throttle.php`](../examples/apps/event/src/Service/Throttle.php)
+- [`examples/apps/event/tests/Rule/ApplicationRulesTest.php`](../examples/apps/event/tests/Rule/ApplicationRulesTest.php) — 上限を超えた申込は 429
+
 ## Key points
 
 `#[RateLimiter(limit: 10, interval: '30 minutes')]` をwrite methodに付与。interceptorは超過なら429を設定して例外、通過なら `countUp()` して `proceed()`。intervalはPHPのrelative format文字列。ログイン失敗の恒久ロック（account lock）も同じThrottle domainの応用。

@@ -122,6 +122,7 @@
 ## 1. event
 
 - 設計（手順 1〜3）はある。手順 4 から作る。
+- 2027-01-02 に、画面とログイン、ブラウザのデモ、Pages への公開まで作った。キャッシュはまだ入れていない。
 - `mysql-integration-test` を使う。ただし CI に MySQL がない（`.github/workflows` に 0 件）。Kata は MySQL に届かないと suite を飛ばす（`kata/mysql-integration-test.md:15`）。CI に MySQL のジョブを足す（下の 3）。
 - キャッシュを今回入れる（下の 4）。`examples/apps/event/kata.md:97` の「次のフェーズ」は、event を作るときに直す。その前に、purge より前に読んだ GET が purge のあとで保存される競合を、BEAR.QueryRepository で止められるかを調べる。
 

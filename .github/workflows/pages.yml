@@ -58,9 +58,9 @@ jobs:
             mkdir -p "docs/apps/$slug"
             cp "$f" "docs/apps/$slug/alps.html"
           done
-      - name: ALPS diagrams of the ToDo, Approval and Sales import story flows
+      - name: ALPS diagrams of the ToDo, Approval, Event and Sales import story flows
         run: |
-          for slug in todo approval sales-import; do
+          for slug in todo approval event sales-import; do
             alps="examples/apps/$slug/alps.json"
             out="docs/apps/$slug"
             npx asd -f svg --label title -o "$out/alps.svg" "$alps"
@@ -116,6 +116,29 @@ jobs:
         run: |
           cp alps.json tags.html ../../../docs/apps/approval/
           ./vendor/bin/story-docs --out=../../../docs/apps/approval/stories --alps=../../../docs/apps/approval
+      - name: Install the Event app
+        working-directory: examples/apps/event
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Event API docs
+        working-directory: examples/apps/event
+        run: |
+          ./vendor/bin/apidoc
+          mv docs/index.html docs/api.html
+          perl -pi -e 's/href="index\.html"/href="api.html"/' docs/terms.html
+          cp -R docs/. ../../../docs/apps/event/
+      - name: Event API and HTML stories over HTTP
+        working-directory: examples/apps/event
+        run: |
+          composer sqlite:test
+          ./vendor/bin/phpunit --filter 'HttpStoryTest|HtmlStoryTest'
+      - name: Screenshots of the Event story screens
+        working-directory: examples/apps/event
+        run: ./vendor/bin/story-screens
+      - name: Event Story Docs with the logs and the screenshots
+        working-directory: examples/apps/event
+        run: |
+          cp alps.json tags.html ../../../docs/apps/event/
+          ./vendor/bin/story-docs --out=../../../docs/apps/event/stories --alps=../../../docs/apps/event
       - name: Install the Sales import app
         working-directory: examples/apps/sales-import
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -151,6 +174,12 @@ jobs:
           composer sqlite:wasm
           composer install --no-dev --no-interaction --prefer-dist --no-progress
           composer compile
+      - name: Compile the Event app into app.phar
+        working-directory: examples/apps/event
+        run: |
+          composer sqlite:wasm
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          composer compile
       - name: Compile the Sales import app into app.phar
         working-directory: examples/apps/sales-import
         run: |
@@ -164,6 +193,7 @@ jobs:
           cache-dependency-path: |
             examples/apps/todo/wasm/package-lock.json
             examples/apps/approval/wasm/package-lock.json
+            examples/apps/event/wasm/package-lock.json
             examples/apps/sales-import/wasm/package-lock.json
       - name: Run the ToDo app.phar in PHP WebAssembly and bundle it for the browser
         working-directory: examples/apps/todo/wasm
@@ -173,6 +203,12 @@ jobs:
           npm run build
       - name: Run the Approval app.phar in PHP WebAssembly and bundle it for the browser
         working-directory: examples/apps/approval/wasm
+        run: |
+          npm ci
+          npm run smoke
+          npm run build
+      - name: Run the Event app.phar in PHP WebAssembly and bundle it for the browser
+        working-directory: examples/apps/event/wasm
         run: |
           npm ci
           npm run smoke
@@ -194,6 +230,7 @@ jobs:
         run: |
           cp -R examples/apps/todo/wasm/dist _site/apps/todo/play
           cp -R examples/apps/approval/wasm/dist _site/apps/approval/play
+          cp -R examples/apps/event/wasm/dist _site/apps/event/play
           cp -R examples/apps/sales-import/wasm/dist _site/apps/sales-import/play
       - uses: actions/upload-pages-artifact@v3
         with:
