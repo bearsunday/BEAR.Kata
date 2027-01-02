@@ -6,7 +6,7 @@
 - **Status:** `external`
 - **Aliases:** RBAC, ACL, permission, #[RequiredPermission], authorization, role, 権限, 認可, ロール, アクセス制御
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/security.html
-- **Reference:** [apple-x-co/bear-app](https://github.com/apple-x-co/bear-app) — `src/Annotation/RequiredPermission.php`, `src/Interceptor/AdminAuthorization.php`, `ddd/core/src/Domain/AccessControl/`
+- **Reference:** [apple-x-co/bear-app](https://github.com/apple-x-co/bear-app) — `source/app/src/Annotation/RequiredPermission.php`, `source/app/src/Interceptor/AdminAuthorization.php`, `source/app/ddd/core/src/Domain/AccessControl/`
 - **Use when:** author-ownership（[`admin-auth-boundary`](./admin-auth-boundary.md)）を超えて、ロール/権限（Read/Write/Privilege等）でリソース単位のアクセス制御をしたい。
 - **近いKata:** [`admin-auth-boundary`](./admin-auth-boundary.md)（401=認証と403=認可の責務分離。ownership比較はそちら）
 
@@ -41,7 +41,7 @@
 
 参照実装は外部リポジトリ（コードはコピーしない — 型のみ読み取る）:
 
-- [apple-x-co/bear-app](https://github.com/apple-x-co/bear-app) — `src/Annotation/RequiredPermission.php`, `src/Interceptor/AdminAuthorization.php`, `ddd/core/src/Domain/AccessControl/` *(external repo)*
+- [apple-x-co/bear-app](https://github.com/apple-x-co/bear-app) — `source/app/src/Annotation/RequiredPermission.php`, `source/app/src/Interceptor/AdminAuthorization.php`, `source/app/ddd/core/src/Domain/AccessControl/` *(external repo)*
 
 ## Key points
 
