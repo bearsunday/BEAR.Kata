@@ -21,9 +21,7 @@ use SplFileInfo;
 use function array_diff;
 use function array_is_list;
 use function array_keys;
-use function array_map;
 use function class_exists;
-use function explode;
 use function file_get_contents;
 use function implode;
 use function is_array;
@@ -32,6 +30,7 @@ use function is_object;
 use function is_string;
 use function json_decode;
 use function json_encode;
+use function preg_replace;
 use function sort;
 use function sprintf;
 use function str_ends_with;
@@ -195,9 +194,9 @@ final class ResourceSmokeTest extends AbstractAppTestCase
     private static function uri(string $path): string
     {
         $relative = substr($path, strlen(self::RESOURCE_DIR) + 1, -4);
-        $parts = array_map(strtolower(...), explode(DIRECTORY_SEPARATOR, $relative));
+        $kebab = strtolower((string) preg_replace('/(?<=[a-z0-9])(?=[A-Z])/', '-', $relative));
 
-        return 'app://self/' . implode('/', $parts);
+        return 'app://self/' . str_replace(DIRECTORY_SEPARATOR, '/', $kebab);
     }
 
     /** @return array<string, array{get: array<string, mixed>}> */

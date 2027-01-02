@@ -98,6 +98,10 @@ composer parallel:demo  # container内で php bin/async.php get 'app://self/arti
 - Resource code は通常の `#[Embed]` のまま変えず、並列化は runtime/context 側のmodule overlayで行う。
 - 実行に ext-parallel + ZTS PHP（または Swoole）が必要である（BEAR.AsyncはmanualでAlpha表記）。
 - 並列実行される `#[Embed]` 子はread-only（冪等GET）で順序依存が無く、thread boundaryを跨ぐ値はcopyable（scalar/null/そのnested array）のみ。各workerは独立したDI containerを持つ。
+- importした別ホストのresource（`app://<host>/...`）を直接 `#[Embed]` すると、HALでは順に実行される（rendererがbodyを読むため）。自アプリのresourceで包み、`app://self/...` をembedすると並列になる。
+- 並列になるのは、embedをrendererが文字列にするとき。`$ro->body['author']['name']` のように配列で読むと、その場で1つずつ実行される。
+- workerでは `session_start()` が使えない（PHP-FPMで確認）。ログイン中の利用者をsessionから読むresourceは並列に載せない。
+- HTTPで動かすときはPHP-FPMを使う。`php -S` ではworkerが `$_SERVER` を作るところで落ちる。
 
 ## Source
 
@@ -112,7 +116,11 @@ composer parallel:demo  # container内で php bin/async.php get 'app://self/arti
 
 ## Key points
 
-Resource codeは通常の `#[Embed]` のまま。runtime/context側でparallel moduleを重ねる。実行は `composer parallel:up`（ZTS + ext-parallel container起動）→ `composer parallel:demo`。Swooleは別entrypointではなく `AsyncSwooleModule` + connection poolをAppModuleにinstallする形（本リポジトリはDockerfileのみ用意、module wiringは未着手）。
+Resource codeは通常の `#[Embed]` のまま。runtime/context側でparallel moduleを重ねる。実行は `composer parallel:up`（ZTS + ext-parallel container起動）→ `composer parallel:demo`。Swooleは `bin/swoole.php` から起動し、`AsyncSwooleModule` + connection poolをAppModuleにinstallする形（本リポジトリはentrypointとcontainerのみ用意、`bear/swoole` の導入とmodule wiringは未着手）。
+
+速いGETではworkerの準備の費用のほうが大きい。SQLiteを読むGET 3つ・worker 3本・CLIの初回で、順に16ms、並列159ms。各GETに300msの遅延を入れると、順に約910ms、並列480ms。
+
+上の動きは PHP 8.5.13 ZTS、ext-parallel 1.2.16、bear/async 0.6.1、bear/resource 1.37.1 で確かめた。
 
 ## Do not
 

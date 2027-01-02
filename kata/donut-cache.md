@@ -12,7 +12,7 @@
 
 ### Resource
 
-cache surfaceはclass-levelの `#[DonutCache]` のみ。本リポジトリの `ArticlePreview` はscalar-onlyの最小実例で、method本体は素のread（[`db-read-one-entity`](./db-read-one-entity.md) と同じ形）。donut-holeのplaceholderはstring-renderer向けのためHALでは示していない:
+cache surfaceはclass-levelの `#[DonutCache]` のみ。本リポジトリの `ArticlePreview` はscalar-onlyの最小実例で、method本体は素のread（[`db-read-one-entity`](./db-read-one-entity.md) と同じ形）。donut-holeは示していない:
 
 ```php
 use BEAR\RepositoryModule\Annotation\DonutCache;
@@ -63,10 +63,10 @@ $this->resource = $injector->getInstance(ResourceInterface::class);
 $this->logger = $injector->getInstance(SemanticLoggerInterface::class, CacheLog::class);
 $this->logger->flush();
 
-$ro = $this->resource->get('app://self/cache/articlepreview', ['id' => 1]);
+$ro = $this->resource->get('app://self/cache/article-preview', ['id' => 1]);
 $this->assertSame(200, $ro->code);
 
-$this->assertContains('app://self/cache/articlepreview?id=1', $this->cacheEvents()['put_donut'] ?? []);
+$this->assertContains('app://self/cache/article-preview?id=1', $this->cacheEvents()['put_donut'] ?? []);
 ```
 
 ## Naming
@@ -95,11 +95,11 @@ cache showcaseのResourceは正規CMS Resourceとは別に `Cache/` 配下に置
 
 ## Key points
 
-`#[DonutCache]` では全体が動的扱いになるため全体キャッシュは作られずETagも出力されない。donut部分の計算は再利用され、holeがcacheableな場合（donut hole cache）は依存解決が自動で行われる。本リポジトリの `ArticlePreview` はscalar-onlyの最小実例（donut-holeのplaceholderはstring-renderer向けのためHALでは示していない）— hole再描画の実挙動はmanualを一次資料とする。
+`#[DonutCache]` では全体が動的扱いになるため全体キャッシュは作られずETagも出力されない。donut部分の計算は再利用され、holeがcacheableな場合（donut hole cache）は依存解決が自動で行われる。本リポジトリの `ArticlePreview` はscalar-onlyの最小実例でholeを持たない — hole再描画の実挙動はmanualを一次資料とする。
 
 ## Do not
 
-- 本プロジェクトでは explicit `#[DonutCache]` にHALの `#[Embed]` を組み合わせない — donut-holeのplaceholderはstring rendering（`DonutRequest::__toString()`）前提で、HALのobject rendererでは未描画のrequest placeholderがobjectとしてserializeされてしまう。HALでのembed依存キャッシュは [`cache-embed-dependency`](./cache-embed-dependency.md) で示す。
+- 本プロジェクトでは explicit `#[DonutCache]` にHALの `#[Embed]` を組み合わせない — HALでのembed依存キャッシュは [`cache-embed-dependency`](./cache-embed-dependency.md) で示す。JSON/HALのrendererでembedした子が `{}` になる不具合は、BEAR.QueryRepository 1.20.2で直った。
 
 ## マスター確認（After）
 

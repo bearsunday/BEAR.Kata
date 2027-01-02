@@ -33,6 +33,7 @@ public function status(Throwable $e): int|null
         $e instanceof ArticleNotFoundException
         || $e instanceof AuthorNotFoundException
         || $e instanceof CategoryNotFoundException
+        || $e instanceof MediaNotFoundException
         || $e instanceof TagNotFoundException
     ) {
         return Code::NOT_FOUND;
@@ -217,7 +218,6 @@ public function handleRequestException(
 ## See also
 
 - [`json-schema-validation`](./json-schema-validation.md) — `#[JsonSchema]` によるrequest/response検証（変換元の例外を投げる側）
-- [`aop-validation-valid`](./aop-validation-valid.md) — アプリケーションバリデーションが `ValidationException` を投げる形
 - [`form-validation-webform`](./form-validation-webform.md) — Page層が `ValidationException` をcatchして422フォーム再描画する側
 - [`not-found-response`](./not-found-response.md) — Readの404はthrowせず `$this->code` で返す（例外マッピングとの使い分け）
 - [`resource-permission-authorization`](./resource-permission-authorization.md) — `UnauthenticatedException` / `ForbiddenException` を投げる認可境界

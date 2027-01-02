@@ -6,7 +6,7 @@
 - **Status:** `manual-only`
 - **Aliases:** WebFormModule, `#[FormValidation]`, `#[InputValidation]`, Aura.Input, form class, vnd.error, `onPostValidationFailed`, フォームバリデーション
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/form.html
-- **Reference:** [apple-x-co/bear-app](https://github.com/apple-x-co/bear-app) — `source/app/src/Resource/Page/Admin/Login.php`（`#[FormValidation]` + `onPostValidationFailed` callback）、`source/app/src/Form/Admin/*Form.php`（Contact / Fieldset / Multiple / Upload の4種のform demo）
+- **Reference:** [apple-x-co/bear-app](https://github.com/apple-x-co/bear-app) — `source/app/src/Resource/Page/Admin/Login.php`（`#[FormValidation]` + `onPostValidationFailed` callback）、`source/app/src/Form/Customer/User*DemoForm.php`（Contact / Fieldset / Multiple / Upload の4種のform demo）
 - **Use when:** フィールド定義・検証ルール・描画helperを1つのform classに集約し、AOPで検証を差し込みたい。
 - **近いKata:** [`admin-prg-form`](./admin-prg-form.md)（このリポジトリの正規形: JSON Schema + Input DTO + PRG + CSRF）。WebFormはそれに代わる別方式であり、同じ境界で併用しない。
 
@@ -49,4 +49,3 @@
 - [`json-schema-validation`](./json-schema-validation.md) — 正規形側の検証（`#[JsonSchema]`）
 - [`api-post-input-dto`](./api-post-input-dto.md) — 入力を `#[Input]` DTOで受ける正規形
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — このリポジトリのCSRF防御の型（token + Same-Origin interceptor）
-- [`aop-validation-valid`](./aop-validation-valid.md) — `#[Valid]`/`#[OnValidate]`/`#[OnFailure]` によるもう1つのAOP検証（同じくmanual-only）

@@ -44,21 +44,30 @@ class Publish extends ResourceObject
 }
 ```
 
-### Module（DeferModuleのbinding）
+### Module（binding）
 
-queueはsingleton、`#[Defer]` methodにinterceptor、`TransferInterface` を `DeferTransfer` でdecorateする:
+queueはsingleton、`#[Defer]` methodにinterceptor（sales-importの `AppModule::installDefer()`）:
 
 ```php
 $this->bind(DeferInterface::class)->to(SyncDefer::class)->in(Scope::SINGLETON);
-$this->bind(ConnectionCloserInterface::class)->to(SapiConnectionCloser::class);
+$this->bind(DeferInterceptorInterface::class)->to(DeferInterceptor::class);
 $this->bindInterceptor(
     $this->matcher->any(),
     $this->matcher->annotatedWith(Defer::class),
     [DeferInterceptorInterface::class],
 );
-$this->rename(TransferInterface::class, 'inner');
-$this->bind(TransferInterface::class)->to(DeferTransfer::class);
 ```
+
+応答は `DeferTransfer` を通す。アプリの応答は `BEAR\Sunday\Extension\Transfer\TransferInterface` なので、それを実装して `DeferTransfer` に渡すだけの `CommandResponder` を束縛する（`CommandModule`）:
+
+```php
+$this->bind(ResourceTransferInterface::class)->annotatedWith('inner')->to(CliResponder::class);
+$this->bind(ConnectionCloserInterface::class)->to(SapiConnectionCloser::class);
+$this->bind(DeferTransfer::class);
+$this->bind(TransferInterface::class)->to(CommandResponder::class);
+```
+
+`ResourceTransferInterface` は `BEAR\Resource\TransferInterface` の別名。webの応答では `inner` を `HttpResponder` にする。
 
 ### 仕組み — DeferInterceptor
 
@@ -108,7 +117,7 @@ public function flush(): void
 public function onPost(): static
 ```
 
-バッチのコンテキストでは `DeferModule` を使わず、応答の transfer を `DeferTransfer` に渡す `CommandResponder` を束縛する（[`batch-command-resource`](./batch-command-resource.md)）。テストは `post` のあとで `DeferInterface::flush()` を呼んで、後始末が応答のあとに走ることを確かめる。
+バッチのコンテキストでは、応答の transfer を `DeferTransfer` に渡す `CommandResponder` を束縛する（[`batch-command-resource`](./batch-command-resource.md)）。テストは `post` のあとで `DeferInterface::flush()` を呼んで、後始末が応答のあとに走ることを確かめる。
 
 ## Naming
 
@@ -135,6 +144,7 @@ public function onPost(): static
 - [`examples/apps/sales-import/src/Resource/Command/RunImports.php`](../examples/apps/sales-import/src/Resource/Command/RunImports.php) — アプリでの `#[Defer]`
 - [`examples/apps/sales-import/src/Resource/Command/PurgeImportFiles.php`](../examples/apps/sales-import/src/Resource/Command/PurgeImportFiles.php) — follow-up
 - [`examples/apps/sales-import/src/Module/AppModule.php`](../examples/apps/sales-import/src/Module/AppModule.php) — `installDefer()`
+- [`examples/apps/sales-import/src/Module/CommandModule.php`](../examples/apps/sales-import/src/Module/CommandModule.php) — 応答の束縛
 - [`examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php`](../examples/apps/sales-import/src/Provide/Transfer/CommandResponder.php)
 
 ## Tests
@@ -144,10 +154,11 @@ public function onPost(): static
 
 ## Key points
 
-`#[Defer]` は `#[Link]` relを参照し、`uri_template($link->href, (array) $ro->body)` でbodyからURIを展開（relが `#[Link]` に無ければ `LinkRelNotFoundException`）。installは既存responder moduleをwrapする形：`$this->install(new DeferModule(new YourHttpResponderModule()))`。`SyncDefer::flush()` はqueueを先にクリアしてから全requestを実行し、失敗を集約して throw する（1件の失敗が残りを止めない）。
+`#[Defer]` は `#[Link]` relを参照し、`uri_template($link->href, (array) $ro->body)` でbodyからURIを展開（relが `#[Link]` に無ければ `LinkRelNotFoundException`）。`DeferModule` が差し替えるのは `BEAR\Resource\TransferInterface` で、アプリの応答は変わらない。installだけでは `flush()` が呼ばれず、積んだrequestは実行されないので、上のように応答を `DeferTransfer` に通す。`SyncDefer::flush()` はqueueを先にクリアしてから全requestを実行し、失敗を集約して throw する（1件の失敗が残りを止めない）。
 
 ## Do not
 
+- 400や404を返すことがあるmethodに `#[Defer]` を付けない — `DeferInterceptor` は `$ro->code` を見ないので、失敗した応答でもrelが積まれて実行される。成功した時だけ積むなら [`defer-conditional`](./defer-conditional.md) の手動 `add()` を使う。
 - 確実な実行やリトライが必要な処理（課金・在庫・失えない記録）をdeferしない — job queueを使う。
 
 ## マスター確認（After）

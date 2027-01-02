@@ -670,9 +670,7 @@ A read resource that does not aggregate other resources needs only
 tag on `PUT` / `POST` / `PATCH` / `DELETE` to the same URI. **Do not
 touch `Header::SURROGATE_KEY`, do not inject `UriTagInterface`, do not
 call `DonutRepositoryInterface::invalidateTags()`.** Each of those
-duplicates what the framework already does and breaks the
-`CacheDependency::depends()` assertion that forbids mixing manual and
-automatic Surrogate-Key writes on the same response.
+duplicates what the framework already does.
 
 Canonical example: `Cache\Author`, `Cache\Tag`. The reflection tests
 `AuthorCacheTest::testSourceContainsNoCachePrimitives` pin the
@@ -716,21 +714,21 @@ body-derived.
 
 **Shape C — explicit `#[DonutCache]` (scalar HAL preview).**
 `Cache\ArticlePreview` is the explicit `#[DonutCache]` example. Keep it
-scalar-only in this HAL API: donut-hole placeholders rely on string rendering
-through `DonutRequest::__toString()`, while HAL object rendering serializes
-unrendered request placeholders as objects. Use `#[Embed]` + `#[Cacheable]`
+scalar-only in this HAL API. Use `#[Embed]` + `#[Cacheable]`
 for HAL embed dependency teaching, and use explicit `#[DonutCache]` here only
 to show the no-ETag donut view cache path.
 
 #### Query-string variant invalidation
 
-`#[Purge(uri: 'app://self/articles')]` intentionally covers only the canonical
-article list URI. Query-string variants such as
-`app://self/articles?categoryId=3` are distinct cache entries.
+`#[Purge(uri: 'app://self/articles')]` names only the canonical article list
+URI. Query-string variants such as `app://self/articles?categoryId=3` are
+distinct cache entries, and the same purge drops them too
+(bear/query-repository 1.19.0 or later): each entry carries a group tag, the tag
+of its URI without the `onGet()` parameters that have a default value. An entry
+that differs in a required parameter stays, and a purge URI that spells out a
+default-valued parameter (`?page=1`) drops only the entry of that URI.
 
-Do not add an application-specific invalidator until a concrete CMS workflow
-needs those cached filter variants. A custom purge service can be correct in a
-production application, but it does not teach a reusable BEAR.Sunday primitive.
+Do not add an application-specific invalidator for the filter variants.
 This catalog therefore keeps the executable examples on `#[Purge]`, `#[Embed]`
 dependency propagation, explicit `fromAssoc()`, and explicit `#[DonutCache]`.
 
@@ -741,17 +739,17 @@ dependency propagation, explicit `fromAssoc()`, and explicit `#[DonutCache]`.
 - Calling `DonutRepositoryInterface::invalidateTags()` from `onPut` /
   `onDelete` — `CommandInterceptor` + `RefreshSameCommand` already
   purge the self URI tag on writes to `#[Cacheable]` resources.
-- Mixing `#[Embed]` and `fromAssoc()` on the same response. Assigning
-  `Header::SURROGATE_KEY` manually short-circuits the body-walk
-  auto-merge (`setCacheDependency` early-returns when the header is
-  already set), so the embed's child tags are silently dropped unless
-  you include them in your `fromAssoc` list yourself. Pick one shape
-  per resource — A or B, never both.
+- Mixing `#[Embed]` and `fromAssoc()` on the same response. The body
+  walk appends the embed's child tags to a `Header::SURROGATE_KEY` you
+  assign, so listing them in `fromAssoc` only repeats the framework.
+  Pick one shape per resource — A or B, never both.
 - Reaching for `fromAssoc()` when there is no cross-resource
   dependency at all — the default `#[Cacheable]`-only leaf is the
   correct shape.
 - Combining explicit `#[DonutCache]` with HAL `#[Embed]` in this project.
-  It teaches a renderer mismatch instead of cache semantics.
+  HAL embed dependencies are shown with `#[Embed]` + `#[Cacheable]` (Shape A).
+  The JSON and HAL renderers showed such an embed as `{}` before
+  `bear/query-repository` 1.20.2.
 
 ### File upload with `#[InputFile]`
 

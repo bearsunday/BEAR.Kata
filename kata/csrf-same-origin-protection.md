@@ -34,7 +34,8 @@ $this->install($allowedOrigin === null
 
 ```php
 // ProdModule — 値が無ければ boot に失敗する
-if ($allowedOrigin === null) {
+$allowedOrigin = getenv('CMS_ALLOWED_ORIGIN');
+if ($allowedOrigin === false || $allowedOrigin === '') {
     throw new MissingAllowedOriginException('CMS_ALLOWED_ORIGIN');
 }
 ```
@@ -144,7 +145,7 @@ foreach ($this->unsafeMethods() as [$class, $method]) {
 (PHP-FPM、built-in server、CLI) が前提。Swoole のような coroutine host では worker 単位で
 token が共有され防御が成立しないため、`CoroutineUnsafeStoreException` で拒否される
 ([BEAR.Csrf#7](https://github.com/bearsunday/BEAR.Csrf/issues/7))。並行 host に載せるなら
-`CsrfTokenInterface` を request scope の store に束縛し直す。
+`CsrfStoreInterface` を request scope の実装に束縛する。
 
 same-origin 門は `Sec-Fetch-Site` / `Origin` / `Referer` のどれも無い request を 403 にする
 (fail-closed)。現行 browser は POST に必ず `Origin` を付けるので、落ちるのは browser 以外の
@@ -161,7 +162,7 @@ attribute → interceptor → module の対応が名前で追える:
 | Marker attribute | `<Concern>`（`TARGET_METHOD`） | `CsrfToken`, `SameOrigin` |
 | Interceptor | `<Attribute名>Interceptor` | `CsrfTokenInterceptor`, `SameOriginInterceptor` |
 | 束ねるModule | `<Concern>Module` | `CsrfModule` |
-| hidden field名 | `_csrf_token`（`CsrfModule` 第2引数の既定値） | helper `csrfField()` が `CsrfHiddenInput` から描画 |
+| hidden field名 | `_csrf_token`（`CsrfModule` の named constructor の引数 `tokenField` の既定値） | helper `csrfField()` が `CsrfHiddenInput` から描画 |
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
 
@@ -215,7 +216,7 @@ reflection で検出する — library には見えない穴で、ここが appl
 - attribute の付け忘れを library に期待しない — 付いていない method は interceptor の視界に入らない。網羅は application の test で保証する。
 - 個人向けに描画した HTML を cache に載せない — token は `csrfField()` が form の中で呼ばれたときだけ `issue()` されるが、layout は admin に logout form を公開 Page でも描くので、この layout を使う Page の描画はすべて user に依存する。`#[CacheableResponse]` は URI を key に描画済み view を保存する application cache で、HTTP の `private` / `no-store` や proxy の bypass では止まらない — 付ければ admin の token 入り HTML が次の訪問者に、匿名の view が admin に配られる。user 依存の描画を持つ Page には付けない。付けるなら session を持つ request を cache の読み書きから外す。shared HTTP cache はそれとは別の層で、session cookie 付き request の bypass と `private` / `no-store` で守る。
 - 認証状態が変わった session に古い token を残さない — 回転と破棄は [`session-cookie-hardening`](./session-cookie-hardening.md) の責任だが、`clear()` を同じ場所で呼ぶのはこの kata の責任。
-- **coroutine hostにそのまま持ち込まない** — 同梱の `SessionCsrfStore` は `$_SESSION` 依存で、Swooleのようにworker内で複数requestが並行する環境ではtokenがworker単位で共有され防御が成立しない([BEAR.Csrf#7](https://github.com/bearsunday/BEAR.Csrf/issues/7)、未解決)。並行hostでは `CsrfTokenInterface` をrequest scopeのstoreに束縛し直す。
+- **coroutine hostにそのまま持ち込まない** — 同梱の `SessionCsrfStore` は `$_SESSION` 依存で、Swooleのようにworker内で複数requestが並行する環境では `CoroutineUnsafeStoreException` で止まる([BEAR.Csrf#7](https://github.com/bearsunday/BEAR.Csrf/issues/7))。並行hostでは `CsrfStoreInterface` をrequest scopeの実装に束縛する。
 
 ## マスター確認（After）
 
@@ -236,5 +237,4 @@ CSRF 防御そのものの証明ではない。後者は `bear/csrf` の test �
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — 同じAdmin Pageを守るもう一つの境界（認証401 / 認可403）
 - [`session-cookie-hardening`](./session-cookie-hardening.md) — token が住む session の cookie 属性、login での回転、logout での破棄
 - [`admin-session-login`](./admin-session-login.md) — tokenを保持するsessionの確立とlogout
-- [`aop-validation-valid`](./aop-validation-valid.md) — attribute + interceptorでmethodにgateを掛ける同型（validation）
 - [`rate-limit-interceptor`](./rate-limit-interceptor.md) — attribute + interceptorでmethodにgateを掛ける同型（rate limit）

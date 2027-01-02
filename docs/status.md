@@ -70,7 +70,7 @@ runtime work, or a larger production slice.
 
 | Item | Current state | Next step |
 |---|---|---|
-| Query-string cache invalidation | Canonical list URIs are purged by `#[Purge]`; query-string variants are deliberately not implemented as a custom service | Add only when cached filter variants become a real CMS workflow |
+| Query-string cache invalidation | Canonical list URIs are purged by `#[Purge]`; the same purge drops the query-string variants whose extra parameters have default values, so there is no custom service | None; `tests/Resource/App/CacheTest.php` pins it |
 | Entity-level cache rollout | Entity resources remain uncached because deleted-resource and App-template rendering behavior can mutate or break the cache path | Revisit after the upstream behavior is clarified |
 | Async Docker CI smoke | Runtime containers exist, but GitHub Actions does not yet run `composer parallel:up && composer parallel:demo` | Add a focused workflow once image build time and caching are acceptable |
 | Real OAuth token-exchange integration tests | Production code supports Google and Auth0/OIDC; Google authorization URL generation has an env-gated smoke, but real code exchange still requires browser/provider credentials | Add only if callback credentials and a safe integration environment are available |

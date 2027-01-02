@@ -1068,7 +1068,7 @@
             "get": {
                 "operationId": "goCacheArticlePreview",
                 "summary": "Explicit `#[DonutCache]` example for a stable article preview.",
-                "description": "The HAL API keeps this example scalar-only: donut-hole placeholders are\nstring-renderer oriented and would be obscured by HAL's object renderer.",
+                "description": "The HAL API keeps this example scalar-only; `AuthorProfile` shows the HAL embed.",
                 "parameters": [
                     {
                         "name": "id",
@@ -1097,7 +1097,7 @@
             "get": {
                 "operationId": "goCacheArticleTags",
                 "summary": "Cache showcase exception \u2014 body-derived variable-length dependency set.",
-                "description": "`#[Embed]` cannot statically express \"depend on N tag URIs where N comes\nfrom the database row for this article\", so this is the one place where\n`UriTagInterface::fromAssoc` is structurally required. See\n`docs/conventions.md` \u00a7 \"Cross-resource dependency \u2014 exactly one `fromAssoc`\nline\".\n\nExactly one line of user-written cache code (the Surrogate-Key assignment)\nis required, and `ArticleTagsCacheTest::testSourceHasExactlyOneFromAssocCall`\npins that invariant.\n\nInvalidation surface:\n- `PUT app://self/cache/tag?id={tagId}` \u2014 any tag whose URI is in the\n  current dependency set cascades through the Surrogate-Key.\n- `PUT app://self/cache/articletags?articleId={id}` \u2014 `RefreshSameCommand`\n  (the default `Commands` for `#[Cacheable]`) purges the self URI tag, so\n  the next GET re-queries and rebuilds the dependency set.\n\nOut of scope (intentional): writes to the main `app://self/article`\nresource that change `tagIds` are NOT wired into this cache's invalidation.\nThe showcase deliberately keeps the cache surface self-contained \u2014 adding\ncross-resource purges from the main Article path would couple it to the\nshowcase and obscure the canonical patterns. A production CMS that needs\nthis would add an explicit `DonutRepositoryInterface::purge()` call (or an\nequivalent tag invalidation) at the article-tag write site.",
+                "description": "`#[Embed]` cannot statically express \"depend on N tag URIs where N comes\nfrom the database row for this article\", so this is the one place where\n`UriTagInterface::fromAssoc` is structurally required. See\n`docs/conventions.md` \u00a7 \"Cross-resource dependency \u2014 exactly one `fromAssoc`\nline\".\n\nExactly one line of user-written cache code (the Surrogate-Key assignment)\nis required, and `ArticleTagsCacheTest::testSourceHasExactlyOneFromAssocCall`\npins that invariant.\n\nInvalidation surface:\n- `PUT app://self/cache/tag?id={tagId}` \u2014 any tag whose URI is in the\n  current dependency set cascades through the Surrogate-Key.\n- `PUT app://self/cache/article-tags?articleId={id}` \u2014 `RefreshSameCommand`\n  (the default `Commands` for `#[Cacheable]`) purges the self URI tag, so\n  the next GET re-queries and rebuilds the dependency set.\n\nOut of scope (intentional): writes to the main `app://self/article`\nresource that change `tagIds` are NOT wired into this cache's invalidation.\nThe showcase deliberately keeps the cache surface self-contained \u2014 adding\ncross-resource purges from the main Article path would couple it to the\nshowcase and obscure the canonical patterns. A production CMS that needs\nthis would add an explicit `DonutRepositoryInterface::purge()` call (or an\nequivalent tag invalidation) at the article-tag write site.",
                 "parameters": [
                     {
                         "name": "articleId",
@@ -1124,7 +1124,7 @@
             "put": {
                 "operationId": "doUpdateCacheArticleTags",
                 "summary": "Replace the article's tag link set with the given tag ids.",
-                "description": "This is the showcase's own write entry point for tag-relation changes.\n`RefreshSameCommand` purges `app://self/cache/articletags?articleId={id}`\non completion, so the next GET re-renders against the updated relation.",
+                "description": "This is the showcase's own write entry point for tag-relation changes.\n`RefreshSameCommand` purges `app://self/cache/article-tags?articleId={id}`\non completion, so the next GET re-renders against the updated relation.",
                 "requestBody": {
                     "content": {
                         "application/json": {

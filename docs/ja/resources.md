@@ -182,7 +182,7 @@ canonical pattern を示すための hermetic な showcase です。`composer de
 
 ### Pattern B — `#[Embed]` だけの parent
 
-- `app://self/cache/authorprofile`
+- `app://self/cache/author-profile`
 
 `Cache\Author` を `#[Embed(rel: 'author', src: 'app://self/cache/author')]` で
 合成します。`bear/query-repository` 1.16 以降では、HAL rendering 前に
@@ -191,7 +191,7 @@ Surrogate-Key に自動 merge します。Resource class に手書き cache code
 
 ### Pattern C — body-derived dependency の `fromAssoc`
 
-- `app://self/cache/articletags`
+- `app://self/cache/article-tags`
 
 DB から読んだ N 件の tag row から variable-length な dependency set を宣言します:
 `$this->headers[SURROGATE_KEY] = $uriTag->fromAssoc('app://self/cache/tag{?id}', $items)`。
@@ -199,20 +199,19 @@ body から決まる依存なので、static な `#[Embed]` では表現しま�
 
 ### Pattern D — 明示的な `#[DonutCache]`
 
-- `app://self/cache/articlepreview`
+- `app://self/cache/article-preview`
 
 公式マニュアルの `#[DonutCache]` attribute を、CMS の article preview として示します。
-HAL API では scalar-only にしています。donut-hole placeholder は string renderer 向けで、
+HAL API では scalar-only にしています。
 HAL embed の依存表現は Pattern B の `#[Embed]` + `#[Cacheable]` で示します。
 
 ### Boundary — query-string variant purge policy
 
 - `#[Purge(uri: 'app://self/articles')]` は canonical URI の例です。
   `app://self/articles?categoryId=3` のような query-string variant は別 cache
-  entry で、この annotation だけでは purge されません。
-- この project では article list variant 用の custom invalidator は持ちません。
-  production CMS では妥当な service になり得ますが、BEAR.Sunday の再利用可能な
-  feature というより application policy なので、実 workflow が必要とする時だけ追加します。
+  entry ですが、足している引数に既定値があるので、この annotation で一緒に
+  purge されます（bear/query-repository 1.19.0 以降）。
+- そのため、この project は article list variant 用の custom invalidator を持ちません。
 
 ## HAL links
 

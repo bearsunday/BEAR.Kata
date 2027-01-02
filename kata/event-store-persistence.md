@@ -5,7 +5,7 @@
 - **Category:** Event Sourcing
 - **Status:** `support`
 - **Aliases:** EventStore, InMemoryEventStore, MediaQueryEventStore, event persistence, event storage, EventStoreQueryInterface, イベント永続化, イベントストア
-- **Manual:** —（公式マニュアル章なし。パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
+- **Manual:** https://bearsunday.github.io/manuals/1.0/en/event-sourcing.html （パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
 - **Use when:** 抽出したEventを永続化し、後から全Eventを再取得したい。
 
 ## 例
@@ -39,37 +39,51 @@ $this->assertCount(1, $stored);
 
 ### MediaQueryEventStore（SQL永続化）
 
-params/resultをJSONカラムにserializeし、timestampはマイクロ秒付きformatで保存する:
+params/resultをJSONカラムにserializeし、timestampはUTCに直してマイクロ秒付きformatで保存する:
 
 ```php
 private const TIMESTAMP_FORMAT = 'Y-m-d\TH:i:s.uP';
 
 public function append(Event $event): void
 {
-    $this->query->append(
-        uri: $event->uri,
-        method: $event->method,
-        paramsJson: self::encode($event->params),
-        resultJson: self::encode($event->result),
-        timestamp: $event->timestamp->format(self::TIMESTAMP_FORMAT),
-    );
+    self::assertStringKeys($event->params);
+
+    $paramsJson = self::encode($event->params);
+    $resultJson = self::encode($event->result);
+    $timestamp = $event->timestamp->setTimezone(new DateTimeZone('UTC'))->format(self::TIMESTAMP_FORMAT);
+
+    try {
+        $this->query->append(
+            eventId: $event->id,
+            uri: $event->uri,
+            method: $event->method,
+            paramsJson: $paramsJson,
+            resultJson: $resultJson,
+            timestamp: $timestamp,
+            replayable: $event->replayable ? 1 : 0,
+        );
+    } catch (Throwable $e) {
+        throw new EventStoreException('Failed to append event.', 0, $e);
+    }
 }
 ```
 
 ### EventStoreQueryInterface
 
-Ray.MediaQuery経由の `#[DbQuery]`。SQLファイルと `event_store` テーブルはアプリ側で用意する:
+Ray.MediaQuery経由の `#[DbQuery]`。SQLファイルは `vendor/bear/event-sourcing/sql/event_store/` にある `event_store_append.sql` / `event_store_list.sql` をアプリの `sqlDir` にコピーし、`schema.sql` のテーブルはmigrationで作る。どれもSQLiteの方言（`INSERT OR IGNORE`、`AUTOINCREMENT`）なので、ほかのDBでは書き直す:
 
 ```php
 interface EventStoreQueryInterface
 {
     #[DbQuery('event_store_append')]
     public function append(
+        string $eventId,
         string $uri,
         string $method,
         string $paramsJson,
         string $resultJson,
         string $timestamp,
+        int $replayable,
     ): AffectedRows;
 
     #[DbQuery('event_store_list')]
@@ -93,7 +107,7 @@ write は imperative verb（`append`）、一覧 read は `list()` — 通常の
 
 - `EventStoreInterface` は `append`, `appendAll`, `all` の小さい永続化ポートで、runtime hookではない。
 - test用は `InMemoryEventStore`、SQL永続化は `MediaQueryEventStore`（Ray.MediaQuery経由）を使う。
-- SQL永続化では `event_store_append` / `event_store_list` のSQLファイルとevent_storeテーブルをアプリ側で用意する。
+- SQL永続化では `event_store_append` / `event_store_list` のSQLファイルをパッケージからコピーし、event_storeテーブルをmigrationで作る。
 
 ## Source
 
@@ -108,10 +122,11 @@ write は imperative verb（`append`）、一覧 read は `list()` — 通常の
 
 ## Key points
 
-`EventStoreInterface` は小さい永続化ポート。InMemory（test）とMediaQuery（SQL）の2実装。ES ModuleはアプリのDB設定を隠さない（`MediaQueryEventStoreModule` は `EventStoreQueryInterface` の実装をアプリのMediaQueryModuleに委ねる）。`MediaQueryEventStore` はparams/resultをJSONカラムにserializeし、timestampはマイクロ秒付きで保存・復元する。
+`EventStoreInterface` は小さい永続化ポート。InMemory（test）とMediaQuery（SQL）の2実装。ES ModuleはアプリのDB設定を隠さない（`MediaQueryEventStoreModule` は `EventStoreQueryInterface` の実装をアプリのMediaQueryModuleに委ねる）。`MediaQueryEventStore` はparams/resultをJSONカラムにserializeし、timestampはUTC、マイクロ秒付きで保存・復元する。
 
 ## Do not
 
+- appendのSQLから `:replayable` を落とさない — 列の既定は1なので、replayできないEventも黙ってreplayできるものとして残る。
 - runtime中の自動永続化をしない — `EventStoreInterface` はruntime hookではなく明示的な永続化ポート。永続化するタイミングで `appendAll()` を呼ぶ。
 
 ## マスター確認（After）

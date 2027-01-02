@@ -25,7 +25,7 @@ use function substr_count;
  *
  * Invalidation surface (also documented on `Cache\ArticleTags`):
  *   - `PUT app://self/cache/tag?id={tagId}` cascades through Surrogate-Key.
- *   - `PUT app://self/cache/articletags?articleId={id}` is the showcase's own
+ *   - `PUT app://self/cache/article-tags?articleId={id}` is the showcase's own
  *     write entry point and self-purges via `RefreshSameCommand`.
  * Writes to the main `app://self/article` resource that change `tagIds` are
  * intentionally NOT wired into this cache — see the class docblock for the
@@ -45,7 +45,7 @@ final class ArticleTagsCacheTest extends TestCase
 
     public function testFromAssocBuildsTagSurrogateKey(): void
     {
-        $ro = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $ro = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
 
         $this->assertSame(200, $ro->code);
         $this->assertArrayHasKey(Header::ETAG, $ro->headers);
@@ -65,7 +65,7 @@ final class ArticleTagsCacheTest extends TestCase
 
     public function testEmptyTagListProducesNoSurrogateKey(): void
     {
-        $ro = $this->resource->get('app://self/cache/articletags', ['articleId' => 9999]);
+        $ro = $this->resource->get('app://self/cache/article-tags', ['articleId' => 9999]);
 
         $this->assertSame(200, $ro->code);
         // `UriTagInterface::fromAssoc([])` returns an empty string, and
@@ -77,8 +77,8 @@ final class ArticleTagsCacheTest extends TestCase
 
     public function testRepeatedGetIsCacheHit(): void
     {
-        $first = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
-        $second = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $first = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
+        $second = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
 
         $this->assertSame($first->headers[Header::ETAG], $second->headers[Header::ETAG]);
         $this->assertSame((string) $first, (string) $second);
@@ -89,7 +89,7 @@ final class ArticleTagsCacheTest extends TestCase
 
     public function testPuttingOneOfTheDependencyTagsInvalidates(): void
     {
-        $first = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $first = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
         $oldEtag = $first->headers[Header::ETAG];
 
         // Tag 14 is in article 3's dependency set.
@@ -102,14 +102,14 @@ final class ArticleTagsCacheTest extends TestCase
 
         $this->assertFalse($this->httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldEtag]));
 
-        $second = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $second = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
         $this->assertNotSame($oldEtag, $second->headers[Header::ETAG]);
         $this->assertStringContainsString('Edited Tag 14', (string) $second);
     }
 
     public function testPuttingUnrelatedTagDoesNotInvalidate(): void
     {
-        $first = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $first = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
         $oldEtag = $first->headers[Header::ETAG];
 
         // Tag 5 is NOT in article 3's dependency set.
@@ -122,18 +122,18 @@ final class ArticleTagsCacheTest extends TestCase
 
         $this->assertTrue($this->httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldEtag]));
 
-        $second = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $second = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
         $this->assertSame($oldEtag, $second->headers[Header::ETAG]);
     }
 
     public function testPutInvalidatesSelfEtagAndRebuildsDependencySet(): void
     {
-        $first = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $first = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
         $oldEtag = $first->headers[Header::ETAG];
         $this->assertStringContainsString('_cache_tag_id=14', $first->headers[Header::SURROGATE_KEY]);
 
         // Replace article 3's tag set: drop 14/18/20/47, keep none of them.
-        $put = $this->resource->put('app://self/cache/articletags', [
+        $put = $this->resource->put('app://self/cache/article-tags', [
             'articleId' => 3,
             'tagIds' => [5, 7],
         ]);
@@ -142,7 +142,7 @@ final class ArticleTagsCacheTest extends TestCase
         // RefreshSameCommand on the self URI tag invalidates the stored entry.
         $this->assertFalse($this->httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldEtag]));
 
-        $second = $this->resource->get('app://self/cache/articletags', ['articleId' => 3]);
+        $second = $this->resource->get('app://self/cache/article-tags', ['articleId' => 3]);
         $this->assertNotSame($oldEtag, $second->headers[Header::ETAG]);
         $this->assertSame(2, $second->body['count']);
         $this->assertSame([5, 7], array_map(static fn ($i) => $i['id'], $second->body['items']));

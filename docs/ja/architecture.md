@@ -83,9 +83,8 @@ BEAR.Package のものです。このアプリが足すモジュールは次の�
   CSRF form protection で保護済みですが、author-scoped ownership を超える
   role model はこの reference slice の外です。
 - JavaScript で拡張した管理操作
-- canonical collection URI を超える query-string cache invalidation。custom な
-  filter-variant invalidator は application policy としては妥当ですが、この
-  reference では再利用可能な BEAR.Sunday primitive に cache example を絞ります。
+- query-string cache の custom invalidator。canonical collection URI の
+  `#[Purge]` は、引数に既定値がある filter variant も一緒に消します。
 - UI pager rendering の細かなカスタマイズ。Article collection はすでに
   Ray.MediaQuery `#[Pager]` を使い、Page template 側では compact な previous /
   next link を自前で描画します。

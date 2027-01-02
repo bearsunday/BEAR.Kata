@@ -12,7 +12,7 @@
 
 ### Importされる側
 
-普通のBEAR.Sundayアプリでよい。最小構成はResourceと `AppModule` だけ:
+普通のBEAR.Sundayアプリでよい。最小構成はResourceと `AppModule`、`Module\App`（`AppInterface` の実装）:
 
 ```php
 class Status extends ResourceObject
@@ -41,13 +41,16 @@ final class AppModule extends AbstractAppModule
 
 ### Importする側（wiring）
 
-`ImportAppModule` に `ImportApp($host, $namespace, $context)` を渡してinstallする:
+`ImportAppModule` に `ImportApp($host, $namespace, $context)` を渡し、`PackageModule` より先にinstallする:
 
 ```php
 $this->install(new ImportAppModule([
     new ImportApp('catalog', 'BEAR\Kata\Example\ImportedCatalog', 'app'),
 ]));
+$this->install(new PackageModule());
 ```
+
+installは先の束縛が残るので、順を逆にすると `app://catalog` は `SchemeException` になる。
 
 importするappはcomposer autoload可能であることが前提（本リポジトリは autoload-dev の PSR-4 map `"BEAR\\Kata\\Example\\ImportedCatalog\\": "examples/import/ImportedCatalog/src/"` で代替）。
 
@@ -81,12 +84,16 @@ host名は `ImportApp` の第1引数で決め、URIのauthorityになる。resou
 
 - `ImportAppModule` に `ImportApp($host, $namespace, $context)` を渡してinstallする。
 - 呼び出し側は `app://<host>/<resource>` でアクセスし、`#[Embed]` / `#[Link]` も使える。
+- `app://<host>/...` を直接 `#[Embed]` すると、HALの `_embedded` にはbodyだけが入り、子の `_links` は入らない（bear/resource 1.37.1）。遷移のリンクは呼び出し側のresourceの `#[Link]` で書く。
+- importするappのDSNは絶対パスで渡す。SQLiteの相対パスは実行時のカレントディレクトリから解決される。
+- DBのmigrationとseedは、各appが自分のvendorで行う（`doctrine/migrations` がrequire-devのappでは、import先に入らない）。
 - [ ] importするappがcomposer autoload可能であることを確認したか（本リポジトリはautoload-devのPSR-4 mapで代替）。
 
 ## Source
 
 - [`examples/import/ImportedCatalog/src/Resource/App/Status.php`](../examples/import/ImportedCatalog/src/Resource/App/Status.php)
 - [`examples/import/ImportedCatalog/src/Module/AppModule.php`](../examples/import/ImportedCatalog/src/Module/AppModule.php)
+- [`examples/import/ImportedCatalog/src/Module/App.php`](../examples/import/ImportedCatalog/src/Module/App.php)
 - [`tests/Example/ImportAppExampleTest.php`](../tests/Example/ImportAppExampleTest.php)
 
 ## Tests

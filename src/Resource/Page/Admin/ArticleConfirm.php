@@ -31,7 +31,7 @@ use function is_array;
  * and redirects to the public article on success.
  *
  * Modelled as its own Page resource (rather than a query-string mode on
- * `Page/Admin/Article`) so the URL is the state — `/admin/article/confirm?id=N`
+ * `Page/Admin/Article`) so the URL is the state — `/admin/article-confirm?id=N`
  * is a bookmarkable preview, and the form-edit page stays focused on field
  * editing. This is the meeting outcome from Issue #37: separating the
  * confirmation surface keeps sensitive draft data off the edit form's

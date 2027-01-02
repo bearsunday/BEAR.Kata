@@ -90,9 +90,9 @@ from BEAR.Package. The app adds its own modules:
   login, and CSRF form protection, but richer roles beyond author-scoped
   ownership are outside this reference slice.
 - JavaScript-enhanced admin interactions.
-- Query-string cache invalidation beyond canonical collection URIs. Custom
-  filter-variant invalidators are valid application policy, but this reference
-  keeps cache examples focused on reusable BEAR.Sunday primitives.
+- A custom query-string cache invalidator. `#[Purge]` of the canonical
+  collection URI also drops the filter variants, whose parameters have default
+  values.
 - Full UI pager rendering customization. Article collections already use
   Ray.MediaQuery `#[Pager]`; Page templates still render compact previous
   and next links themselves.

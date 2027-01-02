@@ -56,7 +56,7 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
 }
 ```
 
-複数接続DBは `#[Transactional(["pdo", "userDb"])]` のようにproperty指定する。
+複数接続DBは、Key points の例のように Service のメソッドで接続ごとに begin / commit / rollBack を書く。2 つの接続の COMMIT はまとめて原子化できない — 先の COMMIT が済んだあとに次が失敗しても、先の分は戻せない。property 名を渡す `#[Transactional(["pdo", "userDb"])]` は Ray.AuraSqlModule 1.17.1 で非推奨で、`private` の property では `InvalidTransactionalPropertyException` になる。
 
 ## Naming
 
@@ -66,7 +66,7 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
 |---|---|
 | `#[Transactional]` を付ける場所 | Resource method（`onPost` / `onPut` など use case境界）。`#[Purge]`・`#[Refresh]` を付けた書き込みは下の行 |
 | 付けない場所 | `<Entity>QueryInterface` / `<Entity>CommandInterface` の method |
-| 複数接続DB | `#[Transactional(["pdo", "userDb"])]` とproperty名で指定 |
+| 複数接続DB | `#[Transactional]` を使わず、Service の method に接続ごとの境界を書く |
 | `#[Purge]`・`#[Refresh]` を付けた書き込み | 書き込みを Service のメソッドに出し、そこに付ける。`#[Purge]`・`#[Refresh]` はリソースのメソッドに残す（Do not） |
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
@@ -75,7 +75,7 @@ public function onPut(#[Input] ArticleUpdateInput $input): static
 
 - トランザクション境界をResource method（use case境界）に置き、Query/Command interfaceには持ち込まない。そのmethodに `#[Purge]`・`#[Refresh]` も付くなら、書き込みをServiceのmethodに出してそこを境界にする。
 - `Ray\AuraSqlModule\Annotation\Transactional` をmethodに付けるとAOPでbegin/commit/rollbackされる（backing classは `vendor/ray/aura-sql-module/src/TransactionalInterceptor.php`、このリポジトリにインストール済み）。
-- 複数接続DBは `#[Transactional(["pdo", "userDb"])]` のようにproperty指定する。
+- 複数接続DBは `#[Transactional]` にproperty名を渡さず、Service の method に接続ごとの境界を書く。
 
 ## Source
 

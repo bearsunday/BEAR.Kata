@@ -171,6 +171,7 @@ $this->bind(AuthInterface::class)->to(FakeAuthProvider::class)->in(Scope::SINGLE
 
 - [ ] 認証backendを `AuthInterface` で抽象化し、providerをDI bindingで切り替えられるようにしたか。
 - GETでauthorization URLを返し、POSTでcode+stateをtoken exchangeする2段階フローにする。
+- stateの発行と検証は呼ぶ側（Page）がする。このResourceのGETはstateを返さず、`GoogleAuthProvider` は受け取ったstateを検証しない。ブラウザのログインは、`issueState()` / `consumeState()` で検証する [`admin-session-login`](./admin-session-login.md) の形にする。
 - 認証失敗時はprovider内部情報を漏らさず401にする。
 
 ## Source

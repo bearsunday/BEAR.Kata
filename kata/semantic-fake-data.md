@@ -119,7 +119,7 @@ fake ファイルは ALPS の state 名、フィールドは descriptor 名に�
 | 対象 | 命名 | 例 |
 |---|---|---|
 | entity fake（表。1 行 1 行データ） | `var/fake/<entity>.jsonl` | `article.jsonl`, `author.jsonl` |
-| list fake（応答の見本） | `<state>List.json` | `articleList.json`, `tagList.json` |
+| state fake（応答の見本） | `var/fake/<state>.json` | `article.json`, `articleList.json` |
 | フィールド | ALPS descriptor と同じ camelCase | `publishedAt`, `mimeType` |
 | 参照キー | `<entity>Id`（他entityのidentityを指す） | `authorId`, `categoryId`, `parentId` |
 

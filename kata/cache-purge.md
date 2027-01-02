@@ -12,7 +12,7 @@
 
 ### write methodごとに付ける（Article）
 
-POST/PUT/DELETE のそれぞれが同じcollection URIを指定する。無効化されるのは書き込んだitem自身ではなく `app://self/articles`（一覧）のcache:
+POST/PUT/DELETE のそれぞれが同じcollection URIを指定する。無効化するのは、書き込んだitem自身ではなく `app://self/articles`（一覧）のcache:
 
 ```php
 use BEAR\RepositoryModule\Annotation\Purge;
@@ -59,15 +59,15 @@ Purge対象のURIは複数形のcollection resource — `item` ↔ `list` の語
 | item | `app://self/<entity>` | `app://self/article`, `app://self/category` |
 | collection | `app://self/<entities>` | `app://self/articles`, `app://self/categories` |
 
-`#[Purge(uri:)]` に渡すのはcollection側。
+`#[Purge(uri:)]` に渡すのは、item自身への書き込みではcollection側。別Resourceからの書き込み（`TodoComplete` → `app://self/todo`）ではitem側も渡す。
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
 
 ## 着手前チェック（Before）
 
 - `#[Purge(uri: 'app://self/<collection>')]` をwrite methodに付け、該当collection cacheを無効化する。
-- Purge対象はcollection URI（`articles`, `categories`）で、item URIではない。
-- purgeされるのは指定したcanonical URIのエントリのみで、query-string variant（`?categoryId=3` 等）は残る（`docs/scope.md` D1）。
+- item自身のwriteでPurge対象になるのはcollection URI（`articles`, `categories`）。状態遷移などの別Resourceがitemを変えるなら、cacheされるitemのURIも対象にする。
+- bare URIのpurgeは、既定値のある引数だけが違うquery-string variant（`?categoryId=3`、`?page=2` 等）も消す。必須引数が違うエントリは残り、`?page=1` のように既定値のある引数を書いたURIのpurgeは、そのURIのエントリだけを消す。
 
 ## Source
 
@@ -84,13 +84,13 @@ Purge対象のURIは複数形のcollection resource — `item` ↔ `list` の語
 
 ## Key points
 
-`#[Purge(uri: 'app://self/articles')]` をwrite methodに付ける。`#[Purge]` はrepeatableで、URI templateにmethod引数をbindできる（`#[Purge(uri: 'app://self/user/friend?user_id={id}')]`）。非 `#[Cacheable]` クラスでは `#[Purge]`/`#[Refresh]` 付きmethodのみにinterceptorがbindされるため、write methodごとの付け忘れに注意。実行時の手動無効化は `DonutRepositoryInterface::purge(new Uri(...))` / `invalidateTags([...])` でも行える（manual「Cache invalidation」）。
+`#[Purge(uri: 'app://self/articles')]` をwrite methodに付ける。`#[Purge]` はrepeatableで、URI templateにmethod引数をbindできる（`#[Purge(uri: 'app://self/user/friend?user_id={id}')]`）。BEAR.QueryRepository 1.20.2 の非 `#[Cacheable]` クラスでは `#[Purge]`/`#[Refresh]` 付きmethodのみにinterceptorがbindされ、1.21.0 からは全writeが自分のURIも無効化する。どちらの版でも、別URIを名指す `#[Purge]` のwrite methodごとの付け忘れに注意。実行時の手動無効化は `QueryRepositoryInterface::purge(new Uri(...))` / `DonutRepositoryInterface::invalidateTags([...])` でも行える（manual「Cache invalidation」）。
 
 ## Do not
 
-- `#[Purge]` にitem URIを渡さない — write methodが属するresource自身（同一URI）の無効化は自動で行われる。手動purgeが要るのは別URIのcollection cacheだけ。
+- `#[Purge]` にwrite methodが属するresource自身のURIを渡さない — 同一URIの無効化は自動で行われる。手動purgeが要るのは別URIのcacheで、collectionのほか、別Resourceが変えたitemも含む（[`TodoComplete`](../examples/apps/todo/src/Resource/App/TodoComplete.php) の `#[Purge(uri: 'app://self/todo?todoId={todoId}')]`）。付け忘れると古いitemが返り続ける。
 - `#[Purge]` と `#[Transactional]` を同じメソッドに付けない — BEAR.QueryRepository 1.22.0 では purge が COMMIT の前に走る。書き込みを `#[Transactional]` を付けた Service に出す（[`db-transactional`](./db-transactional.md)）。
-- URI template の変数を、要求で省ける値に頼らない — 変数は応答の body と要求の query（URI を通さない呼び出しではメソッドの引数）から埋まり、どちらにも無いと、`{x}`・`{+x}` の変数は `PurgeNotExpandable` で落ちる（BEAR.QueryRepository 1.22.0 の `RefreshAnnotatedCommand.php:55-56`）。`{?x}` の変数は落ちずに URI から外れる（`UriTemplates::unbound()` が見るのは演算子なしと `+` だけ）。省ける値（何も選ばない書き込みの id の一覧など）は body に返す。
+- URI template の変数を、要求で省ける値に頼らない — 変数は応答の body と要求の query（URI を通さない呼び出しではメソッドの引数）から埋まり、どちらにも無いと、`{x}`・`{+x}` の変数は `PurgeNotExpandable` で落ちる（BEAR.QueryRepository 1.22.0 の `RefreshAnnotatedCommand.php:55-56`。1.20.2 では落ちずに空文字へ展開され、別のURIをpurgeする）。`{?x}` の変数は落ちずに URI から外れる（`UriTemplates::unbound()` が見るのは演算子なしと `+` だけ）。省ける値（何も選ばない書き込みの id の一覧など）は body に返す。
 
 ## マスター確認（After）
 

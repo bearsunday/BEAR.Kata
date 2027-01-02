@@ -637,8 +637,7 @@ QueryRepository のキャッシュの実例は `src/Resource/App/Cache/*` にあ
 `RefreshSameCommand` が、同じ URI への `PUT` / `POST` / `PATCH` / `DELETE` で
 そのタグを purge します。**`Header::SURROGATE_KEY` に触らず、`UriTagInterface` を
 注入せず、`DonutRepositoryInterface::invalidateTags()` を呼びません。** どれも
-フレームワークがすでにしていることの重複で、同じ応答に手動と自動の Surrogate-Key を
-混ぜることを禁じる `CacheDependency::depends()` の assertion を破ります。
+フレームワークがすでにしていることの重複です。
 
 標準例は `Cache\Author` と `Cache\Tag` です。reflection テスト
 `AuthorCacheTest::testSourceContainsNoCachePrimitives` がこの不変条件を固定して
@@ -671,21 +670,19 @@ body から決まるときだけ使います。
 
 **形 C — 明示の `#[DonutCache]`（scalar の HAL プレビュー）。** 依存の形ではなく、
 `#[DonutCache]` の実例です（`Cache\ArticlePreview`）。この HAL API では scalar だけに
-保ちます。donut の穴の placeholder は `DonutRequest::__toString()` による文字列の描画に
-頼りますが、HAL のオブジェクト描画は、描画前の request placeholder をオブジェクトとして
-直列化するからです。HAL の embed 依存を示すには `#[Embed]` + `#[Cacheable]` を使い、
+保ちます。HAL の embed 依存を示すには `#[Embed]` + `#[Cacheable]` を使い、
 ここでの明示の `#[DonutCache]` は、ETag の無い donut の view cache を示すためだけに
 使います。
 
 #### query string 違いの無効化
 
-`#[Purge(uri: 'app://self/articles')]` が対象にするのは、意図して、正規の記事一覧の
-URI だけです。`app://self/articles?categoryId=3` のような query string 違いは別の
-キャッシュ項目です。
+`#[Purge(uri: 'app://self/articles')]` が名指すのは、正規の記事一覧の URI だけです。
+`app://self/articles?categoryId=3` のような query string 違いは別のキャッシュ項目ですが、
+同じ purge で一緒に消えます（bear/query-repository 1.19.0 以降）。どの項目も、既定値のある
+`onGet()` の引数を URI から除いた group tag を持つからです。必須の引数が違う項目は残り、
+既定値のある引数を書いた URI（`?page=1`）の purge は、その URI の項目だけを消します。
 
-それらの絞り込みのキャッシュを要る CMS の具体的な作業が現れるまで、アプリ固有の
-無効化処理を足しません。独自の purge サービスは本番のアプリでは正しいこともありますが、
-再利用できる BEAR.Sunday の部品を教えません。そのため実行できる例は、`#[Purge]`、
+絞り込みのキャッシュのために、アプリ固有の無効化処理を足しません。実行できる例は、`#[Purge]`、
 `#[Embed]` の依存伝播、明示の `fromAssoc()`、明示の `#[DonutCache]` に限ります。
 
 #### アンチパターン
@@ -696,13 +693,15 @@ URI だけです。`app://self/articles?categoryId=3` のような query string 
   `#[Cacheable]` なリソースへの書き込みでは、`CommandInterceptor` +
   `RefreshSameCommand` がすでに自分の URI タグを purge しています。
 - 同じ応答に `#[Embed]` と `fromAssoc()` を混ぜる。`Header::SURROGATE_KEY` を手で
-  入れると、body をたどる自動の合成が止まります（`setCacheDependency` はヘッダが
-  あると早期に return します）。`fromAssoc` の一覧に自分で入れない限り、embed の子の
-  タグは黙って落ちます。1 リソースにつき A か B のどちらかだけにします。
+  入れても、body をたどる自動の合成が embed の子のタグを足すので、`fromAssoc` の一覧に
+  入れるとフレームワークの重複になります。1 リソースにつき A か B のどちらかだけに
+  します。
 - リソースをまたぐ依存が無いのに `fromAssoc()` を使う。`#[Cacheable]` だけの leaf が
   正しい形です。
 - このプロジェクトで、明示の `#[DonutCache]` と HAL の `#[Embed]` を組み合わせる。
-  キャッシュの意味ではなく、renderer の食い違いを教えることになります。
+  HAL の embed 依存は `#[Embed]` + `#[Cacheable]`（形 A）で示します。JSON と HAL の
+  renderer がこの embed を `{}` と描画していた不具合は、`bear/query-repository` 1.20.2 で
+  直りました。
 
 ### `#[InputFile]` によるファイルアップロード
 

@@ -147,7 +147,11 @@
 ## 4. 合成
 
 - Kata：`import-app`、`async-embed-parallel`、`web-context-param-binding`。
-- 先に 2 つを確かめる。import したアプリの `#[Embed]` が並列で動くか。Kata のアプリを composer でほかのアプリに入れられるか。どちらもまだ確かめていない。
+- 先の 2 つを確かめた（2027-01-02）。
+  - Kata のアプリは composer の path repository で入れられ、`ImportAppModule` で本物の DB を読める。approval と event の `bear/csrf` は、同じ版を入れられるようにそろえる。
+  - import したアプリへの `#[Embed]` は、直接書くと HAL では順に動き、自アプリのリソースで包むと並列になる。300ms の GET 3 つで、順に約 910ms、並列 480ms（2 回目から約 305ms）。出力は同じ。
+  - 並列の worker ではセッションが使えないので、ログインの要る approval は並列に載せない。各画面へのリンクは、包んだリソースに書く。
+- 作る前に、todo にリストをまたいで期限で引く GET を足す。今の `/todos` は `listId` が要る。
 - `async-embed-parallel` は ZTS と ext-parallel が要る。wasm では順に動かし、CI では並列に動かして、同じ golden になることを確かめる。
 
 ## 5. バッチ

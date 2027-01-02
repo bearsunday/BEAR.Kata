@@ -39,7 +39,7 @@ final class AuthorProfileCacheTest extends TestCase
 
     public function testEmbedRendersAndSurrogateKeyDeclaresChildDependency(): void
     {
-        $ro = $this->resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
+        $ro = $this->resource->get('app://self/cache/author-profile', ['authorId' => 1]);
         $body = json_decode((string) $ro, true, 512, JSON_THROW_ON_ERROR);
         $this->assertIsArray($body);
 
@@ -58,14 +58,14 @@ final class AuthorProfileCacheTest extends TestCase
         $etag = $ro->headers[Header::ETAG];
         $this->assertTrue($this->httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $etag]));
 
-        $cached = $this->resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
+        $cached = $this->resource->get('app://self/cache/author-profile', ['authorId' => 1]);
         $this->assertSame($etag, $cached->headers[Header::ETAG]);
         $this->assertSame((string) $ro, (string) $cached);
     }
 
     public function testUpdatingEmbeddedAuthorInvalidatesParentEtag(): void
     {
-        $first = $this->resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
+        $first = $this->resource->get('app://self/cache/author-profile', ['authorId' => 1]);
         $firstView = (string) $first;
         $oldEtag = $first->headers[Header::ETAG];
 
@@ -79,7 +79,7 @@ final class AuthorProfileCacheTest extends TestCase
         $this->assertSame(200, $put->code);
         $this->assertFalse($this->httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldEtag]));
 
-        $second = $this->resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
+        $second = $this->resource->get('app://self/cache/author-profile', ['authorId' => 1]);
         $secondView = (string) $second;
 
         $this->assertNotSame($oldEtag, $second->headers[Header::ETAG]);
@@ -89,7 +89,7 @@ final class AuthorProfileCacheTest extends TestCase
 
     public function testMissingAuthorReturns404AndDropsEmbed(): void
     {
-        $ro = $this->resource->get('app://self/cache/authorprofile', ['authorId' => 9999]);
+        $ro = $this->resource->get('app://self/cache/author-profile', ['authorId' => 9999]);
         $body = json_decode((string) $ro, true, 512, JSON_THROW_ON_ERROR);
         $this->assertIsArray($body);
 
@@ -106,14 +106,14 @@ final class AuthorProfileCacheTest extends TestCase
 
     public function testEmbeddedAuthorShapeIsStableWhenChildResourceIsAlreadyCached(): void
     {
-        $cold = $this->resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
+        $cold = $this->resource->get('app://self/cache/author-profile', ['authorId' => 1]);
         $coldBody = json_decode((string) $cold, true, 512, JSON_THROW_ON_ERROR);
         $this->assertIsArray($coldBody);
 
         $resource = $this->freshResource();
         // Warm the child in the same injector that renders the parent.
         $resource->get('app://self/cache/author', ['id' => 1]);
-        $warm = $resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
+        $warm = $resource->get('app://self/cache/author-profile', ['authorId' => 1]);
         $warmBody = json_decode((string) $warm, true, 512, JSON_THROW_ON_ERROR);
         $this->assertIsArray($warmBody);
 

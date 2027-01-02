@@ -131,7 +131,7 @@ Story class と step method の命名:
 ## マスター確認（After）
 
 - [ ] テストが `_links` の rel を `href()` で解決して次Resourceへ遷移している。
-- [ ] reader/editor の代表workflowが `HalEnvelopeContractTest.php` 相当で green。
+- [ ] reader/editor の代表workflowが `ReaderBrowsesByTagTest.php` / `EditorManagesArticleTest.php` 相当で green。
 
 ## See also
 

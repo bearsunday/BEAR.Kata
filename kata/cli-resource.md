@@ -58,7 +58,7 @@ exit($result->exitCode);
 ```bash
 composer cli                              # = ./vendor/bin/bear-cli-gen 'BEAR\Kata'
 bin/cli/article-show --help               # Usage / Options を表示
-bin/cli/article-show -i 1 --format json   # app://self/article?id=1 のGETと同じbody
+bin/cli/article-show -i 1 --format json   # app://self/article?id=1 のbody全体
 ```
 
 ## Naming
@@ -90,7 +90,7 @@ CLI名は `#[Cli(name:)]` で指定し、生成物は `bin/cli/<name>` に置か
 
 ## Key points
 
-Resource methodに `#[Cli]` と `#[Option]` を付け、`composer cli` で生成する。生成コマンドは `cli-hal-api-app` contextのresource clientを呼ぶだけ（重複実装ゼロ）。default出力は `output:` で指定したbody fieldのみで、`--format json` でAPIと同じfull JSON。errorはexit codeで表す — HTTP statusのmapping（0=success / 1=client error / 2=server error）。GitHub repository設定時はHomebrew formulaも生成される。
+Resource methodに `#[Cli]` と `#[Option]` を付け、`composer cli` で生成する。生成コマンドは `cli-hal-api-app` contextのresource clientを呼ぶだけ（重複実装ゼロ）。default出力は `output:` で指定したbody field（文字列の項目に限る）のみで、`--format json` でbody全体のJSON（HALの `_links` / `_embedded` は無く、embedはrel名のkeyに入る）。errorはexit codeで表す — 応答のcodeのmapping（0=success / 1=4xx / 2=5xx）。必須optionの欠落は1、resourceが投げた例外は400系でも2。GitHub repository設定時はHomebrew formulaも生成される。
 
 ## Do not
 
@@ -99,7 +99,7 @@ Resource methodに `#[Cli]` と `#[Option]` を付け、`composer cli` で生成
 ## マスター確認（After）
 
 - [ ] CLI が既存Resource methodを呼び、ロジックの重複実装が無い。
-- [ ] `bin/cli/article-show --help` がUsage/Optionsを表示し、`bin/cli/article-show -i 1 --format json` が `app://self/article?id=1` のGETと同じbodyを返す。
+- [ ] `bin/cli/article-show --help` がUsage/Optionsを表示し、`bin/cli/article-show -i 1 --format json` が `app://self/article?id=1` のbody全体を返す。
 
 ## See also
 

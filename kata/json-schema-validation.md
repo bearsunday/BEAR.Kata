@@ -4,7 +4,7 @@
 
 - **Category:** Resource / API
 - **Status:** `canonical`
-- **Aliases:** `#[JsonSchema]`, response schema, params schema, validation, json_validate, json_schema, JSONスキーマ, スキーマ検証, 入力検証, バリデーション
+- **Aliases:** `#[JsonSchema]`, response schema, params schema, validation, json_validate, json_schema, JSONスキーマ, スキーマ検証, 入力検証, バリデーション, `#[Valid]`, `#[OnValidate]`, Ray.ValidateModule
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/validation.html
 - **Use when:** Resourceの入力と出力のshapeを宣言的に固定したい。
 
@@ -55,7 +55,7 @@ $this->bind(JsonSchemaRequestExceptionHandlerInterface::class)
         "slug": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 50,
+            "maxLength": 100,
             "pattern": "^[a-z0-9][a-z0-9-]*$"
         },
         "status": {
@@ -124,11 +124,12 @@ Schema ファイルは種別ごとに置き場所と命名が決まっている:
 
 ## Key points
 
-response schemaは `schema:`、request params schemaは `params:`。DTOとschemaは同じ境界を守る。違反は起点で例外が分かれる — request違反は `JsonSchemaRequestException`（400・client error）、response違反は `JsonSchemaResponseException`（500・server bug）。schemaの `errorMessage` key（ajv-errors規約）がfield別メッセージのSSOT。`#[JsonSchema]` には `key:`（bodyのindex key）と `target: 'view'`（描画後representationを検証）のオプションもある。
+response schemaは `schema:`、request params schemaは `params:`。DTOとschemaは同じ境界を守る。違反は起点で例外が分かれる — request違反は `JsonSchemaRequestException`（400・client error。上のhandlerをbindしたこのCMSでは `ValidationException` になり、`ExceptionStatusMapper` が同じ400にする）、response違反は `JsonSchemaResponseException`（500・server bug）。schemaの `errorMessage` key（ajv-errors規約）がfield別メッセージのSSOT。ただし既定値の無い引数やDTO項目の欠落は、schemaの検証より前に `ParameterException`（400）になり、`errorMessage.required` は使われない。`#[JsonSchema]` には `key:`（bodyのindex key）と `target: 'view'`（描画後representationを検証）のオプションもある。
 
 ## Do not
 
 - Resource body shapeをテストやschemaなしで暗黙に変えない — response schema違反はclient errorではなく `JsonSchemaResponseException`（500）として実行時に噴くため、shape変更はschema更新とセットで行う。
+- `ray/validate-module`（`#[Valid]` / `#[OnValidate]` / `#[OnFailure]`）を新しく入れない — 開発が終わっていて、いまの Ray.Di / Ray.Aop と一緒には動かない。スキーマで書けない業務の規則は、ドメインの側に置く。
 
 ## マスター確認（After）
 

@@ -64,11 +64,11 @@ fwrite(STDOUT, "  User-written cache code in this section:\n");
 fwrite(STDOUT, "    Cache\\Author        — 0 lines (#[Cacheable] only)\n");
 fwrite(STDOUT, "    Cache\\AuthorProfile — 0 lines (#[Embed] only; auto-merged by setCacheDependency)\n");
 
-$first = $resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
-show('GET app://self/cache/authorprofile?authorId=1 (cold)', $first);
+$first = $resource->get('app://self/cache/author-profile', ['authorId' => 1]);
+show('GET app://self/cache/author-profile?authorId=1 (cold)', $first);
 $oldEtag = $first->headers[Header::ETAG];
 
-$cached = $resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
+$cached = $resource->get('app://self/cache/author-profile', ['authorId' => 1]);
 $hit = $httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldEtag]) ? 'HIT' : 'MISS';
 fwrite(STDOUT, "  Repeated GET cache check: {$hit}\n");
 
@@ -84,8 +84,8 @@ fwrite(STDOUT, "    PUT code: {$put->code}\n");
 $invalid = $httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldEtag]) ? 'still valid (BUG)' : 'invalidated';
 fwrite(STDOUT, "  Old ETag is now: {$invalid}\n");
 
-$second = $resource->get('app://self/cache/authorprofile', ['authorId' => 1]);
-show('GET app://self/cache/authorprofile?authorId=1 (after PUT)', $second);
+$second = $resource->get('app://self/cache/author-profile', ['authorId' => 1]);
+show('GET app://self/cache/author-profile?authorId=1 (after PUT)', $second);
 fwrite(STDOUT, '  ETag changed: ' . ($oldEtag !== $second->headers[Header::ETAG] ? 'yes' : 'no') . "\n");
 
 // ── Section 2 ────────────────────────────────────────────────────
@@ -94,15 +94,15 @@ fwrite(STDOUT, "  User-written cache code in this section:\n");
 fwrite(STDOUT, "    Cache\\Tag         — 0 lines (#[Cacheable] only)\n");
 fwrite(STDOUT, "    Cache\\ArticleTags — 1 line (\$this->uriTag->fromAssoc(...))\n");
 
-$firstTags = $resource->get('app://self/cache/articletags', ['articleId' => 3]);
-show('GET app://self/cache/articletags?articleId=3 (cold)', $firstTags);
+$firstTags = $resource->get('app://self/cache/article-tags', ['articleId' => 3]);
+show('GET app://self/cache/article-tags?articleId=3 (cold)', $firstTags);
 $oldTagsEtag = $firstTags->headers[Header::ETAG];
 $body = json_decode((string) $firstTags, true, 512, JSON_THROW_ON_ERROR);
 assert(is_array($body));
 $tagItems = $body['items'];
 fwrite(STDOUT, '    items: ' . count($tagItems) . " tag(s)\n");
 
-$cachedTags = $resource->get('app://self/cache/articletags', ['articleId' => 3]);
+$cachedTags = $resource->get('app://self/cache/article-tags', ['articleId' => 3]);
 $hit = $httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldTagsEtag]) ? 'HIT' : 'MISS';
 fwrite(STDOUT, "  Repeated GET cache check: {$hit}\n");
 
@@ -118,8 +118,8 @@ fwrite(STDOUT, "    PUT code: {$putTag->code}\n");
 $invalid = $httpCache->isNotModified([Header::HTTP_IF_NONE_MATCH => $oldTagsEtag]) ? 'still valid (BUG)' : 'invalidated';
 fwrite(STDOUT, "  Old ETag is now: {$invalid}\n");
 
-$secondTags = $resource->get('app://self/cache/articletags', ['articleId' => 3]);
-show('GET app://self/cache/articletags?articleId=3 (after PUT)', $secondTags);
+$secondTags = $resource->get('app://self/cache/article-tags', ['articleId' => 3]);
+show('GET app://self/cache/article-tags?articleId=3 (after PUT)', $secondTags);
 fwrite(STDOUT, '  ETag changed: ' . ($oldTagsEtag !== $secondTags->headers[Header::ETAG] ? 'yes' : 'no') . "\n");
 
 section('Done');

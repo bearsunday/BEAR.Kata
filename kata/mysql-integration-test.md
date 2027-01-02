@@ -12,10 +12,10 @@
 
 ### 接続不可ならfailでなくskip
 
-接続先は `MYSQL_TEST_DSN` / `MYSQL_TEST_USER` / `MYSQL_TEST_PASSWORD` で上書き可能。届かなければ suite ごと skip する:
+接続先は `MYSQL_TEST_DSN` / `MYSQL_TEST_USER` / `MYSQL_TEST_PASSWORD` で上書き可能。既定の DB `bear_cms_test` は `CREATE DATABASE bear_cms_test` で作っておく。届かないか DB が無ければ suite ごと skip する:
 
 ```php
-$dsn = getenv('MYSQL_TEST_DSN') !== false ? (string) getenv('MYSQL_TEST_DSN') : 'mysql:host=127.0.0.1;port=3306;dbname=bear_cms;charset=utf8mb4';
+$dsn = getenv('MYSQL_TEST_DSN') !== false ? (string) getenv('MYSQL_TEST_DSN') : 'mysql:host=127.0.0.1;port=3306;dbname=bear_cms_test;charset=utf8mb4';
 $user = getenv('MYSQL_TEST_USER') !== false ? (string) getenv('MYSQL_TEST_USER') : 'root';
 $password = getenv('MYSQL_TEST_PASSWORD') !== false ? (string) getenv('MYSQL_TEST_PASSWORD') : '';
 
@@ -59,7 +59,7 @@ protected function tearDown(): void
 
 ```php
 $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-foreach (['article_tags', 'articles', 'tags', 'categories', 'auth_identities', 'authors', 'media', 'doctrine_migration_versions'] as $t) {
+foreach (['article_tags', 'articles', 'tags', 'categories', 'auth_identities', 'member_identities', 'members', 'authors', 'media', 'doctrine_migration_versions'] as $t) {
     $this->pdo->exec(sprintf('DROP TABLE IF EXISTS `%s`', $t));
 }
 
@@ -85,11 +85,11 @@ if ($code !== 0) {
 
 ### 実SqlQuery経路のcontextとテスト
 
-context は `hal-api-app`（Fakeでなく実SqlQuery経路）。env とスキーマ状態を拾うため毎テスト新しい injector を作る:
+context は `hal-api-app`（Fakeでなく実SqlQuery経路）。`getInstance()` は同じプロセスの中では context ごとに同じ injector を返し、接続先は最初の呼び出しで決まる。`DB_*` はその前に設定する:
 
 ```php
 // Use 'hal-api-app' to exercise the real SqlQuery path (not Fake).
-// Fresh injector each test so env vars and schema state are picked up.
+// getInstance() keeps one injector per context in a process: DB_* must be set before the first call.
 $injector = Injector::getInstance('hal-api-app');
 $this->resource = $injector->getInstance(ResourceInterface::class);
 ```
@@ -142,10 +142,11 @@ final class ArticleMySQLTest extends AbstractMySQLTestCase
 
 ## Key points
 
-default test suiteはhermetic。MySQL integrationは接続不可ならskipする。接続先は `MYSQL_TEST_DSN` / `MYSQL_TEST_USER` / `MYSQL_TEST_PASSWORD` で上書き可能。setUp毎に全テーブルdrop → migrate → seedで状態をリセットし、contextは `hal-api-app`（Fakeでなく実SqlQuery経路）を使う。
+default test suiteはhermetic。MySQL integrationは接続不可ならskipする。接続先は `MYSQL_TEST_DSN` / `MYSQL_TEST_USER` / `MYSQL_TEST_PASSWORD` で上書き可能で、既定はアプリの DB と別の `bear_cms_test`。setUp毎に全テーブルdrop → migrate → seedで状態をリセットし、contextは `hal-api-app`（Fakeでなく実SqlQuery経路）を使う。
 
 ## Do not
 
+- テストの接続先の既定を、アプリの DB と同じ名前にしない — setUp が全テーブルを消すので、開発用のデータが無くなる。
 - migrate / seed のサブプロセスをシステムの `php` に任せない — `PHP_BINARY` で実行中のテストと同じインタプリタに固定する。システムの `php` が composer.json の `php` 要件より古いと composer の platform_check が発火して migrate が失敗する。
 
 ## マスター確認（After）

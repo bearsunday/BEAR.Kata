@@ -161,6 +161,8 @@ Template内のnavリンクのclass名はALPS Choreographyの遷移動詞で付�
 | 画面遷移 | `go<Target>` | `goAdminIndex`, `goAdminCategoryList` |
 | 作用を伴う遷移 | `do<Action>` | `doDeleteCategory`, `doPublishArticle` |
 
+管理画面どうしの遷移 `goAdmin*` は ALPS に載せていない。
+
 Resourceの依存property — readはqueryable noun、書き込みの入口は `$resource`（App Resourceを包むため `<Entity>CommandInterface` は持たない）:
 
 | 依存 | Property | 例 |

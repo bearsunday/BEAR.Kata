@@ -36,6 +36,7 @@ public function bySlug(string $slug): Article|null;
 Commandの書き込みは `void` — 新規IDは `lastInsertId()` ではなく、clientが渡した自然キーで再SELECTして回収する:
 
 ```php
+#[JsonSchema(schema: 'write_response.json', params: 'tag_create.json')]
 public function onPost(string $slug, string $name): static
 {
     $this->tagCmd->add($slug, $name);
@@ -53,7 +54,7 @@ public function onPost(string $slug, string $name): static
 }
 ```
 
-INSERT直後の `bySlug()` がnullを返すのは一意制約かreplica-lagの異常 — 握りつぶさず `assert` で表面化させ、5xxにする。
+INSERT直後の `bySlug()` がnullを返すのは一意制約かreplica-lagの異常 — 握りつぶさず表面化させ、5xxにする。`assert` が止めるのは開発とテストのとき。本番の `zend.assertions=-1` では `assert` は動かず、応答schema `write_response.json` の `id: integer` に `null` が合わないことで5xxになる。
 
 ### SQL
 
@@ -94,7 +95,7 @@ method名とSQLファイル名が同じ語彙で対応する:
 - [ ] 対象Entityに slug / email / filename のような自然キー（一意制約）があるか確認したか。無ければ、INSERT の前に `IdGeneratorInterface` で id を作って `add()` に渡し、この Kata は使わない（[conventions.md §4](../docs/ja/conventions.md#insert-後の-id)、実例は [`Todos::onPost()`](../examples/apps/todo/src/Resource/App/Todos.php)）。
 - 取得methodを `by<NaturalKey>()`（`bySlug`/`byEmail`/`byFilename`）と命名する。
 - INSERT後の新規ID回収を `lastInsertId()` ではなく自然キー再SELECTで行う。
-- INSERT直後の `by<NaturalKey>()` がnullを返す異常系は `assert` で表面化させる（`Tag::onPost()` の `assert($created !== null)` 参照）。
+- INSERT直後の `by<NaturalKey>()` がnullを返す異常系は `assert` と応答schemaで表面化させる（`Tag::onPost()` の `assert($created !== null)` と `#[JsonSchema]` 参照）。
 
 ## Source
 
