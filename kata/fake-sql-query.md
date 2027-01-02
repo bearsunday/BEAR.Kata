@@ -98,16 +98,17 @@ return match ($sqlId) {
 
 ```php
 $this->bind(SqlQueryInterface::class)->to(FakeSqlQuery::class)->in(Scope::SINGLETON);
+// #[Transactional] begins and commits on this connection; FakeSqlQuery holds the rows.
+$this->bind(ExtendedPdoInterface::class)->toProvider(FakeExtendedPdoProvider::class)->in(Scope::SINGLETON);
 ```
 
-`TestModule` は `FakeModule` の上にsession/PDOのtest用overrideを重ねる:
+`TestModule` は `FakeModule` の上にsessionのtest用overrideを重ねる:
 
 ```php
 protected function configure(): void
 {
     $this->install(new FakeModule());
     $this->bind(AuthSessionInterface::class)->toProvider(FakeVisitorAuthSessionProvider::class)->in(Scope::SINGLETON);
-    $this->bind(ExtendedPdoInterface::class)->toProvider(FakeExtendedPdoProvider::class)->in(Scope::SINGLETON);
 }
 ```
 
@@ -160,7 +161,7 @@ Fakeクラスは `Fake` prefix で `tests/Fake/`（namespace `BEAR\Kata\Fake`）
 
 ## Key points
 
-default PHPUnitはDBなしで動く。Fakeは便利データではなくQuery contractの実行可能な代替。`FakeSqlQuery` はpublicな `execLog` / `queryLog` を持ち、発行されたsqlIdとvaluesをテストからassertできる（`FakeModule` がsingleton bindするため同一injector内で共有）。`TestModule` は `FakeModule` の上にsession/PDOのtest用overrideを重ねる2段構成。
+default PHPUnitはDBなしで動く。Fakeは便利データではなくQuery contractの実行可能な代替。`FakeSqlQuery` はpublicな `execLog` / `queryLog` を持ち、発行されたsqlIdとvaluesをテストからassertできる（`FakeModule` がsingleton bindするため同一injector内で共有）。`TestModule` は `FakeModule` の上にsessionのtest用overrideを重ねる2段構成。
 
 ## Do not
 
