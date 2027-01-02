@@ -104,6 +104,11 @@ final class PageTest extends TestCase
         $testDb->connect($testDb->dsn('html'))->exec("DELETE FROM organizers WHERE email = 'megumi@example.com'");
 
         $this->assertRedirect('/login', $browser->get('/organizer-events'));
+
+        // SQLite gives the id of the last row to the next one.
+        $testDb->connect($testDb->dsn('html'))->exec("INSERT INTO organizers (id, name, email) VALUES (1, '山田新', 'arata@example.com')");
+
+        $this->assertRedirect('/login', $browser->get('/organizer-events'));
     }
 
     public function testSignInForTrialsLeavesTheOrganizerFreeForGoogle(): void
