@@ -209,10 +209,9 @@ HAL embed の依存表現は Pattern B の `#[Embed]` + `#[Cacheable]` で示し
 
 - `#[Purge(uri: 'app://self/articles')]` は canonical URI の例です。
   `app://self/articles?categoryId=3` のような query-string variant は別 cache
-  entry で、この annotation だけでは purge されません。
-- この project では article list variant 用の custom invalidator は持ちません。
-  production CMS では妥当な service になり得ますが、BEAR.Sunday の再利用可能な
-  feature というより application policy なので、実 workflow が必要とする時だけ追加します。
+  entry ですが、足している引数に既定値があるので、この annotation で一緒に
+  purge されます（bear/query-repository 1.19.0 以降）。
+- そのため、この project は article list variant 用の custom invalidator を持ちません。
 
 ## HAL links
 

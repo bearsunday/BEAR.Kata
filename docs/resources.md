@@ -237,11 +237,9 @@ GET → cached → child-PUT → invalidated → re-GET flow for both patterns.
 
 - `#[Purge(uri: 'app://self/articles')]` is the canonical URI example.
   Query-string variants such as `app://self/articles?categoryId=3` are separate
-  cache entries and are not purged by that annotation.
-- This project does not ship a custom article-list variant invalidator. Such a
-  service can be valid in a production CMS, but it is application policy rather
-  than a reusable BEAR.Sunday feature. Add it only when a real workflow depends
-  on cached filter variants.
+  cache entries, and that annotation purges them too, because the parameters
+  they add have default values (bear/query-repository 1.19.0 or later).
+- This project therefore ships no custom article-list variant invalidator.
 
 **Invalidation scope (intentional).** The showcase keeps its cache
 surface self-contained: writes to the main `app://self/article`

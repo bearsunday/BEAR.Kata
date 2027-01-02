@@ -679,13 +679,13 @@ body から決まるときだけ使います。
 
 #### query string 違いの無効化
 
-`#[Purge(uri: 'app://self/articles')]` が対象にするのは、意図して、正規の記事一覧の
-URI だけです。`app://self/articles?categoryId=3` のような query string 違いは別の
-キャッシュ項目です。
+`#[Purge(uri: 'app://self/articles')]` が名指すのは、正規の記事一覧の URI だけです。
+`app://self/articles?categoryId=3` のような query string 違いは別のキャッシュ項目ですが、
+同じ purge で一緒に消えます（bear/query-repository 1.19.0 以降）。どの項目も、既定値のある
+`onGet()` の引数を URI から除いた group tag を持つからです。必須の引数が違う項目は残り、
+既定値のある引数を書いた URI（`?page=1`）の purge は、その URI の項目だけを消します。
 
-それらの絞り込みのキャッシュを要る CMS の具体的な作業が現れるまで、アプリ固有の
-無効化処理を足しません。独自の purge サービスは本番のアプリでは正しいこともありますが、
-再利用できる BEAR.Sunday の部品を教えません。そのため実行できる例は、`#[Purge]`、
+絞り込みのキャッシュのために、アプリ固有の無効化処理を足しません。実行できる例は、`#[Purge]`、
 `#[Embed]` の依存伝播、明示の `fromAssoc()`、明示の `#[DonutCache]` に限ります。
 
 #### アンチパターン

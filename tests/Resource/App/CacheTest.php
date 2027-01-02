@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace BEAR\Kata\Resource\App;
 
 use BEAR\Kata\Injector;
+use BEAR\Kata\Module\CacheShowcaseModule;
 use BEAR\Kata\Resource\App\Cache\ArticlePreview;
 use BEAR\RepositoryModule\Annotation\CacheLog;
 use BEAR\RepositoryModule\Annotation\DonutCache;
 use BEAR\Resource\ResourceInterface;
+use BEAR\Sunday\Extension\Transfer\HttpCacheInterface;
 use Koriym\SemanticLogger\SemanticLogger;
 use Koriym\SemanticLogger\SemanticLoggerInterface;
 use PHPUnit\Framework\TestCase;
@@ -16,6 +18,7 @@ use Ray\Di\AbstractModule;
 use Ray\Di\Scope;
 use ReflectionClass;
 
+use function array_column;
 use function is_array;
 use function is_string;
 use function json_decode;
@@ -34,9 +37,9 @@ use const JSON_THROW_ON_ERROR;
  * test asserts those operations show up in the cache log (the `#[CacheLog]`
  * SemanticLogger), which is the educational signal that the wiring is in place.
  *
- * Note: #[Purge(uri)] invalidates the canonical URI only. Query-string
- * variants (e.g. app://self/articles?categoryId=3) keep their own cache
- * entries and are not purged by these annotations — see scope.md D1.
+ * Query-string variants (e.g. app://self/articles?categoryId=3) keep their own
+ * cache entries. The purge of the canonical URI drops them too, because their
+ * extra parameters have default values — see scope.md D1.
  */
 final class CacheTest extends TestCase
 {
@@ -99,6 +102,23 @@ final class CacheTest extends TestCase
         $this->assertSame(201, $post->code);
 
         $this->assertPurgedArticlesList();
+    }
+
+    public function testArticlePostDropsTheCachedCategoryVariant(): void
+    {
+        // The default test context stores nothing (NullAdapter).
+        $injector = Injector::getOverrideInstance('test-hal-api-app', new CacheShowcaseModule());
+        $this->resource = $injector->getInstance(ResourceInterface::class);
+        $httpCache = $injector->getInstance(HttpCacheInterface::class);
+        $query = ['categoryId' => 1];
+        $etag = $this->resource->get('app://self/articles', $query)->headers['ETag'];
+        $this->assertTrue($httpCache->isNotModified(['HTTP_IF_NONE_MATCH' => $etag]));
+
+        $id = $this->createArticle();
+
+        $this->assertFalse($httpCache->isNotModified(['HTTP_IF_NONE_MATCH' => $etag]));
+        $list = json_decode((string) $this->resource->get('app://self/articles', $query), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertContains($id, array_column($list['items'], 'id'));
     }
 
     public function testArticlePutPurgesArticlesList(): void

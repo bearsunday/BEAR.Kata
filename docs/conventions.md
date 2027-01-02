@@ -724,13 +724,15 @@ to show the no-ETag donut view cache path.
 
 #### Query-string variant invalidation
 
-`#[Purge(uri: 'app://self/articles')]` intentionally covers only the canonical
-article list URI. Query-string variants such as
-`app://self/articles?categoryId=3` are distinct cache entries.
+`#[Purge(uri: 'app://self/articles')]` names only the canonical article list
+URI. Query-string variants such as `app://self/articles?categoryId=3` are
+distinct cache entries, and the same purge drops them too
+(bear/query-repository 1.19.0 or later): each entry carries a group tag, the tag
+of its URI without the `onGet()` parameters that have a default value. An entry
+that differs in a required parameter stays, and a purge URI that spells out a
+default-valued parameter (`?page=1`) drops only the entry of that URI.
 
-Do not add an application-specific invalidator until a concrete CMS workflow
-needs those cached filter variants. A custom purge service can be correct in a
-production application, but it does not teach a reusable BEAR.Sunday primitive.
+Do not add an application-specific invalidator for the filter variants.
 This catalog therefore keeps the executable examples on `#[Purge]`, `#[Embed]`
 dependency propagation, explicit `fromAssoc()`, and explicit `#[DonutCache]`.
 

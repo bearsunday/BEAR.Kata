@@ -67,7 +67,7 @@ Purge対象のURIは複数形のcollection resource — `item` ↔ `list` の語
 
 - `#[Purge(uri: 'app://self/<collection>')]` をwrite methodに付け、該当collection cacheを無効化する。
 - Purge対象はcollection URI（`articles`, `categories`）で、item URIではない。
-- purgeされるのは指定したcanonical URIのエントリのみで、query-string variant（`?categoryId=3` 等）は残る（`docs/scope.md` D1）。
+- bare URIのpurgeは、既定値のある引数だけが違うquery-string variant（`?categoryId=3`、`?page=2` 等）も消す。必須引数が違うエントリは残り、`?page=1` のように既定値のある引数を書いたURIのpurgeは、そのURIのエントリだけを消す。
 
 ## Source
 

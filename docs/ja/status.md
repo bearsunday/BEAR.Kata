@@ -59,7 +59,7 @@ credential、CI runtime、upstream behavior、あるいは production slice の�
 
 | Item | Current state | Next step |
 |---|---|---|
-| query-string cache invalidation | canonical list URI は `#[Purge]` で purge する。query-string variant 用の custom service は意図的に未実装 | cached filter variant が実際の CMS workflow になった時だけ追加する |
+| query-string cache invalidation | canonical list URI は `#[Purge]` で purge する。足した引数に既定値がある query-string variant も同じ purge で消えるので、custom service は無い | なし。`tests/Resource/App/CacheTest.php` で固定済み |
 | entity-level cache rollout | deleted resource と App-template rendering の挙動が cache path を壊しうるため entity resource は未適用 | upstream behavior が明確になってから再検討 |
 | Async Docker CI smoke | runtime container はあるが、GitHub Actions で `composer parallel:up && composer parallel:demo` は未実行 | image build time と cache の見通しが立ったら workflow 追加 |
 | Real OAuth token-exchange integration tests | production code は Google と Auth0/OIDC を support する。Google authorization URL generation は env-gated smoke 済みだが、real code exchange は browser/provider credentials が必要 | callback credential と安全な integration environment がある時だけ追加 |
