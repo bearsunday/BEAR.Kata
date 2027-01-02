@@ -5,7 +5,7 @@
 - **Category:** Event Sourcing
 - **Status:** `showcase`
 - **Aliases:** event replay, filter events, CallbackFilterIterator, Events, replay, projection, イベントリプレイ, 再生, イベントフィルタ
-- **Manual:** —（公式マニュアル章なし。パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
+- **Manual:** https://bearsunday.github.io/manuals/1.0/en/event-sourcing.html （パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
 - **Use when:** 抽出したEventをURI prefix / params / timestampでフィルタし、特定エンティティの状態変化をreplayしたい。
 
 ## 例
@@ -19,14 +19,19 @@ final readonly class Event
 {
     public string $method;
 
+    public string $id;
+
     public function __construct(
         public string $uri,
         string $method,
         public DateTimeImmutable $timestamp,
         public array $params = [],
         public mixed $result = null,
+        string|null $id = null,
+        public bool $replayable = true,
     ) {
         $this->method = strtoupper($method);
+        $this->id = $id ?? self::deriveId($this->uri, $this->method, $timestamp, $params);
     }
 }
 ```
@@ -82,7 +87,7 @@ $filtered = iterator_to_array($writesOnly, false);
 
 ## Naming
 
-この型でclass・interface・SQLファイルは増えない。Eventのプロパティ名（`uri`, `method`, `params`, `timestamp`, `result`）はパッケージ側で固定。filter変数には抽出意図を表す名前を付ける — `$forUser` / `$orderEvents` / `$writesOnly`。
+この型でclass・interface・SQLファイルは増えない。Eventのプロパティ名（`id`, `uri`, `method`, `params`, `timestamp`, `result`, `replayable`）はパッケージ側で固定。filter変数には抽出意図を表す名前を付ける — `$forUser` / `$orderEvents` / `$writesOnly`。
 
 > 命名規則の全容は [conventions.md](../docs/conventions.md#3-naming) を参照。
 
@@ -90,6 +95,7 @@ $filtered = iterator_to_array($writesOnly, false);
 
 - `Events` はcountable + iterableで、PHP標準の `CallbackFilterIterator` でフィルタする。
 - query methodをEventsに追加せず、filterをstackする。
+- 要求を再実行するなら `replayable` がfalseのEventを除く — 記録時に伏せた値があり、`params` だけでは元の操作を再現できない。
 
 ## Source
 
