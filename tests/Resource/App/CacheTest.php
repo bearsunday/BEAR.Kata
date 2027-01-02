@@ -75,7 +75,7 @@ final class CacheTest extends TestCase
         $reflection = new ReflectionClass(ArticlePreview::class);
         $this->assertNotEmpty($reflection->getAttributes(DonutCache::class));
 
-        $ro = $this->resource->get('app://self/cache/articlepreview', ['id' => 1]);
+        $ro = $this->resource->get('app://self/cache/article-preview', ['id' => 1]);
         $this->assertSame(200, $ro->code);
         $body = json_decode((string) $ro, true, 512, JSON_THROW_ON_ERROR);
         $this->assertIsArray($body);
@@ -83,7 +83,7 @@ final class CacheTest extends TestCase
         $this->assertSame('DonutCache explicit HAL preview', $body['cachePattern']);
         $this->assertArrayNotHasKey('_embedded', $body);
 
-        $this->assertContains('app://self/cache/articlepreview?id=1', $this->cacheEvents()['put_donut'] ?? []);
+        $this->assertContains('app://self/cache/article-preview?id=1', $this->cacheEvents()['put_donut'] ?? []);
     }
 
     public function testArticlePostPurgesArticlesList(): void

@@ -182,7 +182,7 @@ canonical pattern を示すための hermetic な showcase です。`composer de
 
 ### Pattern B — `#[Embed]` だけの parent
 
-- `app://self/cache/authorprofile`
+- `app://self/cache/author-profile`
 
 `Cache\Author` を `#[Embed(rel: 'author', src: 'app://self/cache/author')]` で
 合成します。`bear/query-repository` 1.16 以降では、HAL rendering 前に
@@ -191,7 +191,7 @@ Surrogate-Key に自動 merge します。Resource class に手書き cache code
 
 ### Pattern C — body-derived dependency の `fromAssoc`
 
-- `app://self/cache/articletags`
+- `app://self/cache/article-tags`
 
 DB から読んだ N 件の tag row から variable-length な dependency set を宣言します:
 `$this->headers[SURROGATE_KEY] = $uriTag->fromAssoc('app://self/cache/tag{?id}', $items)`。
@@ -199,7 +199,7 @@ body から決まる依存なので、static な `#[Embed]` では表現しま�
 
 ### Pattern D — 明示的な `#[DonutCache]`
 
-- `app://self/cache/articlepreview`
+- `app://self/cache/article-preview`
 
 公式マニュアルの `#[DonutCache]` attribute を、CMS の article preview として示します。
 HAL API では scalar-only にしています。donut-hole placeholder は string renderer 向けで、

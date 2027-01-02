@@ -195,7 +195,7 @@ Both expose GET `{id}` and PUT `{id}`. Cache surface is one attribute:
 
 ### Pattern B — `#[Embed]`-only parent (automatic dependency, since `bear/query-repository` 1.16)
 
-- `app://self/cache/authorprofile` (`Cache\AuthorProfile`) — GET only.
+- `app://self/cache/author-profile` (`Cache\AuthorProfile`) — GET only.
   Composes `Cache\Author` via `#[Embed(rel: 'author', src: 'app://self/cache/author')]`.
   Zero lines of cache code: `QueryRepository::setCacheDependency` walks
   `$ro->body` for `AbstractRequest` children before HAL rendering and
@@ -209,7 +209,7 @@ Both expose GET `{id}` and PUT `{id}`. Cache surface is one attribute:
 
 ### Pattern C — `fromAssoc` for body-derived variable-length dependencies
 
-- `app://self/cache/articletags` (`Cache\ArticleTags`) — GET / PUT.
+- `app://self/cache/article-tags` (`Cache\ArticleTags`) — GET / PUT.
   Reads N tag rows from the DB and declares the variable-length
   dependency set in one line:
   `$this->headers[SURROGATE_KEY] = $uriTag->fromAssoc('app://self/cache/tag{?id}', $items)`.
@@ -227,7 +227,7 @@ GET → cached → child-PUT → invalidated → re-GET flow for both patterns.
 
 ### Pattern D — explicit `#[DonutCache]` preview
 
-- `app://self/cache/articlepreview` (`Cache\ArticlePreview`) — GET only.
+- `app://self/cache/article-preview` (`Cache\ArticlePreview`) — GET only.
   This resource demonstrates the manual's explicit `#[DonutCache]` attribute
   without inventing a clock/random endpoint. It is scalar HAL output on purpose:
   donut-hole placeholders are string-renderer oriented, while HAL embeds are
@@ -244,7 +244,7 @@ GET → cached → child-PUT → invalidated → re-GET flow for both patterns.
 **Invalidation scope (intentional).** The showcase keeps its cache
 surface self-contained: writes to the main `app://self/article`
 resource that change `tagIds` are NOT wired into
-`app://self/cache/articletags` invalidation. A production CMS that
+`app://self/cache/article-tags` invalidation. A production CMS that
 needs cross-resource cascade would add an explicit
 `DonutRepositoryInterface::purge()` (or equivalent tag invalidation)
 at the article-tag write site — that coupling is deliberately kept

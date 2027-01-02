@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CacheArticleTagsUpdateInput",
-  "description": "Input for PUT app://self/cache/articletags. Replaces the article's tag link set with the given tagIds (empty array clears all links).",
+  "description": "Input for PUT app://self/cache/article-tags. Replaces the article's tag link set with the given tagIds (empty array clears all links).",
   "type": "object",
   "required": ["articleId", "tagIds"],
   "properties": {

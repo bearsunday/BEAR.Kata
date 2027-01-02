@@ -33,7 +33,7 @@ use function count;
  * Invalidation surface:
  * - `PUT app://self/cache/tag?id={tagId}` — any tag whose URI is in the
  *   current dependency set cascades through the Surrogate-Key.
- * - `PUT app://self/cache/articletags?articleId={id}` — `RefreshSameCommand`
+ * - `PUT app://self/cache/article-tags?articleId={id}` — `RefreshSameCommand`
  *   (the default `Commands` for `#[Cacheable]`) purges the self URI tag, so
  *   the next GET re-queries and rebuilds the dependency set.
  *
@@ -87,7 +87,7 @@ class ArticleTags extends ResourceObject
      * Replace the article's tag link set with the given tag ids.
      *
      * This is the showcase's own write entry point for tag-relation changes.
-     * `RefreshSameCommand` purges `app://self/cache/articletags?articleId={id}`
+     * `RefreshSameCommand` purges `app://self/cache/article-tags?articleId={id}`
      * on completion, so the next GET re-renders against the updated relation.
      *
      * @param list<int> $tagIds
