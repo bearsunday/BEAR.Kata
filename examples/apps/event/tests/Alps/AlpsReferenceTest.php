@@ -136,13 +136,17 @@ final class AlpsReferenceTest extends TestCase
         $methods = ['safe' => ['onGet'], 'unsafe' => ['onPost'], 'idempotent' => ['onPut', 'onDelete']];
         $wrong = [];
         foreach ($this->descriptors as $descriptor) {
-            if (! isset($descriptor['type'], $descriptor['rt'], $places[$descriptor['id']])) {
+            if (! isset($descriptor['type'], $places[$descriptor['id']])) {
                 continue;
             }
 
             [$class, $method] = $places[$descriptor['id']];
             if (! in_array($method, $methods[$descriptor['type']], true)) {
                 $wrong[] = sprintf('%s (%s) is on %s::%s', $descriptor['id'], $descriptor['type'], $class->getShortName(), $method);
+            }
+
+            if (! isset($descriptor['rt'])) {
+                continue;
             }
 
             $state = ltrim($descriptor['rt'], '#');

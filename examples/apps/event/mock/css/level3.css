@@ -1,0 +1,289 @@
+/* level3.css — the finished look */
+/* Selectors are elements and ALPS descriptor ids only; the HTML has no classes for looks. */
+
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --fill: #f1eee6;
+  --text: #22302c;
+  --muted: #5f6b66;
+  --border: #e2ddd1;
+  --control: #8b958f;
+  /* Green is what you press and what is open, amber is what is nearly over, red is what cannot be undone. */
+  --accent: #1c6b52;
+  --accent-dark: #124c3a;
+  --accent-weak: #e1f0e9;
+  --amber-ink: #7a4a00;
+  --amber-weak: #fdeecb;
+  --danger: #ad2f26;
+  --danger-weak: #fbe6e3;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(34 48 44 / 0.05), 0 6px 20px rgb(34 48 44 / 0.05);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:hover { color: var(--accent-dark); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.35; letter-spacing: -0.01em; }
+h2 { margin: 0; font-size: 1.15rem; line-height: 1.4; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+form { margin: 0; }
+time, .capacity, .remainingSeats, .applicationCount, .page, .lastPage { font-variant-numeric: tabular-nums; }
+
+/* Header: the app's name with a page torn from a calendar */
+body > header {
+  padding: 0.9rem max(1.25rem, calc((100% - 46rem) / 2));
+  background: var(--accent);
+}
+body:has(.OrganizerEventList, .OrganizerEvent, .ApplicantList, .applicantCsv) > header {
+  padding-inline: max(1.25rem, calc((100% - 60rem) / 2));
+  background: var(--text);
+}
+body > header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+body > header > a:hover { color: #fff; }
+body > header > a:focus-visible { outline-color: #fff; }
+body > header > a::before {
+  content: "";
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid #fff;
+  border-top-width: 0.45rem;
+  border-radius: 5px;
+}
+
+main { flex: 1; width: 100%; max-width: 48.5rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+main:has(.OrganizerEventList, .OrganizerEvent, .ApplicantList, .applicantCsv) { max-width: 62.5rem; }
+body > footer { padding: 1.25rem; color: var(--muted); font-size: 0.8rem; text-align: center; }
+
+/* What an event is now */
+.availability, .status, .started {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+:is(.availability[value="open"], .status[value="published"]) { background: var(--accent-weak); color: var(--accent-dark); }
+:is(.availability[value="full"], .availability[value="closed"], .status[value="closed"]) { background: var(--amber-weak); color: var(--amber-ink); }
+:is(.availability, .status)[value="cancelled"] { background: var(--danger-weak); color: var(--danger); }
+.status[value="draft"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--control); }
+/* Once it has started, only that matters */
+.status:has(+ .started) { padding-inline: 0 0.25rem; background: none; box-shadow: none; color: var(--muted); }
+
+/* Controls */
+label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; }
+input, textarea {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--control);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+textarea { line-height: 1.7; resize: vertical; }
+::placeholder { color: var(--muted); opacity: 0.75; }
+button {
+  min-height: 2.9rem;
+  padding: 0.55rem 1.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
+:is(.doCloseEvent, .doUpdateEvent) button { background: var(--surface); color: var(--accent); }
+:is(.doCloseEvent, .doUpdateEvent) button:hover { background: var(--accent-weak); color: var(--accent-dark); }
+:is(.doDeleteEvent, .doCancelEvent, .doCancelApplication) button { border-color: var(--danger); background: var(--surface); color: var(--danger); }
+:is(.doDeleteEvent, .doCancelEvent, .doCancelApplication) button:hover { background: var(--danger); color: #fff; }
+
+/* Cards */
+.EventList > ul > li,
+.Event, .Application, .OrganizerEvent,
+.doCreateEvent, table {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+:is(.Event, .Application, .OrganizerEvent) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 2rem 2.25rem 2.25rem;
+}
+
+/* Events to come: when, what and where, and whether it takes applications */
+.EventList > ul { display: grid; gap: 0.85rem; margin-top: 1.5rem; }
+.EventList > ul > li {
+  position: relative;
+  display: grid;
+  grid-template: "when now" auto "what now" auto "where now" auto / minmax(0, 1fr) auto;
+  gap: 0.1rem 1.25rem;
+  align-items: center;
+  padding: 1.15rem 1.5rem;
+}
+.EventList > ul > li:hover { border-color: var(--accent); }
+.EventList li > .startsAt { grid-area: when; color: var(--accent); font-size: 0.92rem; font-weight: 700; }
+.EventList li > .goEvent { grid-area: what; color: var(--text); font-size: 1.2rem; font-weight: 700; line-height: 1.45; text-decoration: none; }
+.EventList li > .goEvent::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.EventList li > .goEvent:focus-visible { outline: 0; }
+.EventList li > .goEvent:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 2px; }
+.EventList li > .place { grid-area: where; color: var(--muted); font-size: 0.92rem; }
+.EventList li > .availability { grid-area: now; }
+
+.empty {
+  margin-top: 1.5rem;
+  padding: 3rem 1.25rem;
+  border: 1px dashed var(--control);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Facts */
+dl {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.7rem 1rem;
+  margin: 0;
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--border);
+}
+dt { color: var(--muted); font-size: 0.9rem; font-weight: 600; line-height: 1.9; }
+dd { margin: 0; }
+.Event dd > .remainingSeats { font-size: 1.35rem; font-weight: 700; line-height: 1; }
+.Application .goEvent { margin-right: 0.5rem; font-weight: 700; }
+
+/* Description, from Markdown */
+div.description { display: grid; gap: 0.9rem; min-width: 0; }
+div.description ul { padding-left: 1.4rem; list-style: disc; }
+
+/* Why there is no form, and what to know about the link */
+.Event > p:has(+ .description), .Application > h1 + p, .OrganizerEvent > p:not(:has(*)) {
+  padding: 0.85rem 1.1rem;
+  border-left: 4px solid var(--control);
+  border-radius: 6px;
+  background: var(--fill);
+}
+.Application > h1 + p { border-left-color: var(--accent); background: var(--accent-weak); }
+:is(.Event > p:has(> .availability[value="cancelled"]) ~ p:has(+ .description), .Application:has(.availability[value="cancelled"]) > h1 + p) { border-left-color: var(--danger); background: var(--danger-weak); }
+
+/* Applying */
+.doApplyEvent { display: grid; gap: 1rem; padding: 1.5rem; border-radius: 12px; background: var(--accent-weak); }
+.doApplyEvent > p { font-size: 0.88rem; }
+
+/* One operation: what it does on the left, its button on the right */
+:is(.doPublishEvent, .doCloseEvent, .doCancelEvent, .doDeleteEvent, .doCancelApplication) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+:is(.doPublishEvent, .doCloseEvent, .doCancelEvent, .doDeleteEvent, .doCancelApplication) button { min-width: 11.5rem; font-size: 1rem; }
+.doPublishEvent { border-color: transparent; background: var(--accent-weak); }
+
+/* The six fields of an event: short ones side by side */
+:is(.doCreateEvent, .doUpdateEvent) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.25rem; }
+:is(.doCreateEvent, .doUpdateEvent) > :is(h2, p, button, label:has(> :is(.title, .description))) { grid-column: 1 / -1; }
+:is(.doCreateEvent, .doUpdateEvent) > button { justify-self: start; min-width: 11.5rem; }
+:is(.doCreateEvent, .doUpdateEvent) > p { color: var(--muted); font-size: 0.92rem; }
+:is(.doCreateEvent, .doUpdateEvent) > h2 + p { margin-top: -0.7rem; }
+.doCreateEvent { margin-top: 2.5rem; padding: 1.75rem 2rem 2rem; }
+.doUpdateEvent { padding-top: 1.5rem; border-top: 1px solid var(--border); }
+
+/* Tables of organizers */
+table { width: 100%; margin-top: 1.25rem; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+th, td { padding: 0.75rem 1.1rem; text-align: left; }
+th { background: var(--fill); color: var(--muted); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+tbody tr + tr > td { border-top: 1px solid var(--border); }
+tbody tr:hover { background: #fbfaf7; }
+.OrganizerEventList td:nth-child(n + 2), .ApplicantList td:last-child { white-space: nowrap; }
+.OrganizerEventList :is(th, td):nth-child(3) { text-align: right; }
+.OrganizerEventList td > .goOrganizerEvent { color: var(--text); font-weight: 700; text-decoration: none; }
+.OrganizerEventList td > .goOrganizerEvent:hover { color: var(--accent); text-decoration: underline; }
+:is(.OrganizerEventList, .ApplicantList) td > time { color: var(--muted); font-size: 0.92rem; }
+.OrganizerEventList > nav { display: flex; justify-content: center; align-items: center; gap: 0.35rem; margin-top: 1.25rem; color: var(--muted); }
+.OrganizerEventList > nav > a {
+  margin-left: 0.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--control);
+  border-radius: 9px;
+  background: var(--surface);
+  text-decoration: none;
+}
+.OrganizerEvent > p > .applicationCount { font-size: 1.35rem; font-weight: 700; line-height: 1; }
+.OrganizerEvent > p > .goApplicantList { display: inline-block; margin-left: 0.75rem; font-weight: 700; }
+.ApplicantList > p, .applicantCsv > p { margin-top: 0.75rem; }
+.ApplicantList > p > .title { font-weight: 700; }
+.ApplicantList > p:last-child { margin-top: 1.5rem; }
+.goApplicantCsv {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  background: var(--surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+.goApplicantCsv:hover { background: var(--accent-weak); }
+
+@media (max-width: 40rem) {
+  main { padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.45rem; }
+  :is(.Event, .Application, .OrganizerEvent) { padding: 1.35rem 1.15rem 1.5rem; }
+  .EventList > ul > li { padding: 1rem 1.1rem; }
+  dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  dd + dt { margin-top: 0.75rem; }
+  .doApplyEvent, .doCreateEvent { padding: 1.15rem; }
+  :is(.doCreateEvent, .doUpdateEvent, .doPublishEvent, .doCloseEvent, .doCancelEvent, .doDeleteEvent, .doCancelApplication) { grid-template-columns: minmax(0, 1fr); }
+  :is(.doCreateEvent, .doUpdateEvent) > button { justify-self: stretch; }
+  /* A row becomes a block: the title, then the rest on one line each */
+  thead { display: none; }
+  tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.75rem; padding: 0.85rem 1.1rem; }
+  tbody tr + tr { border-top: 1px solid var(--border); }
+  tbody td, tbody tr + tr > td { padding: 0; border: 0; }
+  tbody td:first-child { flex-basis: 100%; }
+  .OrganizerEventList td:nth-child(3)::before { content: "申込 "; }
+  .OrganizerEvent > p > .goApplicantList { margin-left: 0; }
+}
