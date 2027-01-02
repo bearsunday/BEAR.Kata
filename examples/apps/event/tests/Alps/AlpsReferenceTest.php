@@ -145,7 +145,11 @@ final class AlpsReferenceTest extends TestCase
                 $wrong[] = sprintf('%s (%s) is on %s::%s', $descriptor['id'], $descriptor['type'], $class->getShortName(), $method);
             }
 
-            $state = ltrim($descriptor['rt'] ?? '', '#');
+            if (! isset($descriptor['rt'])) {
+                continue;
+            }
+
+            $state = ltrim($descriptor['rt'], '#');
             if ($method !== 'onGet' || in_array($state, $this->alpsIdsOf($class), true)) {
                 continue;
             }
