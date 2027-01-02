@@ -72,6 +72,18 @@ FACEBOOK_CLIENT_SECRET=...
 
 型の説明とほかのサービスの足し方は [`social-login`](../kata/social-login.md) を参照。
 
+### トークン認証
+
+コンテキスト `token-hal-app` は、session の代わりに、外の発行者が出したアクセストークン（`Authorization: Bearer`）で利用者を決める。
+
+```dotenv
+CMS_TOKEN_ISSUER=https://issuer.example.com/
+CMS_TOKEN_AUDIENCE=https://api.example.com/
+CMS_TOKEN_PUBLIC_KEY=...
+```
+
+`CMS_TOKEN_PUBLIC_KEY` は発行者の RSA 公開鍵（PEM）を base64 で 1 行にしたもの。利用者は、`auth_identities` に `provider` が `token`、`subject` がトークンの `sub` の行を足して登録する。詳細は [`bearer-token-auth`](../kata/bearer-token-auth.md) を参照。
+
 ## サーバー起動
 
 ```bash
@@ -87,6 +99,7 @@ composer serve:api       # HAL JSON API: http://127.0.0.1:8080
 | コンテキスト | 用途 | DB |
 |---|---|---|
 | `hal-api-app` | 本番 HAL JSON HTTP | 必要 |
+| `token-hal-app` | 外の発行者のアクセストークンで呼ぶ HAL JSON HTTP | 必要 |
 | `html-hal-app` | 本番 Qiq/Page HTML HTTP | 必要 |
 | `cli-hal-api-app` | `composer app` / `bin/app.php` | 必要 |
 | `cli-html-hal-app` | `composer page` / `bin/page.php` | 必要 |

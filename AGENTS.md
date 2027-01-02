@@ -26,6 +26,7 @@
   - `hal-api-app` and `cli-hal-api-app` use the real database.
   - `fake-hal-api-app` uses `tests/Fake/FakeSqlQuery.php` and requires no DB; it binds a deterministic admin user.
   - `test-hal-api-app` is used by PHPUnit and composes the fake module.
+  - `token-hal-app` installs `TokenModule`: the current user comes from an external issuer's access token, not the session (`kata/bearer-token-auth.md`).
 - HTML (Page/Qiq) contexts:
   - `html-hal-app` and `cli-html-hal-app` install `HtmlModule` over the real database.
   - `html-test-hal-api-app` composes `TestModule` and `HtmlModule` so Page tests render against `FakeSqlQuery`. It defaults to `Visitor`; admin tests override the session.

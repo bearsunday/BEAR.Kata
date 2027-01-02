@@ -72,6 +72,8 @@ BEAR.Package のものです。このアプリが足すモジュールは次の�
 - `fake-hal-api-app` — FakeModule をインストールするランタイム context。
   DB なしでアプリを動かせます (デモ用途など)。
 - `test-hal-api-app` — TestModule が FakeModule を install します。
+- `token-hal-app` — TokenModule が、session の代わりに外の発行者のアクセストークンで
+  利用者を決めます。
 - `html-hal-app` / `cli-html-hal-app` — real DB を使う Qiq/Page HTML context。
 - `html-test-hal-api-app` — PHPUnit の Page context。TestModule と HtmlModule を
   合成し、FakeSqlQuery に対して HTML を render します。

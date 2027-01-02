@@ -142,7 +142,7 @@
 - 削除は 204 を返す（`kata/api-delete-no-content.md`）。
 - トランザクションの境目のテスト：2 つ書く操作を途中で失敗させ、状態もイベントも増えないことを確かめる。
 - `alps-reference-integrity` はこのアプリで初めて入れ、以後のアプリでも使う。todo と approval は `#[Alps]` を使っていない（0 件）。
-- 認証: 外の発行者のトークンを確かめて `UserInterface` に写す Kata を、このアプリの前に足す（12-18 のオーナーの判断）。
+- 認証: 外の発行者のトークンを確かめて `UserInterface` に写す Kata を、このアプリの前に足す（12-18 のオーナーの判断）。[`bearer-token-auth`](../../kata/bearer-token-auth.md) として足した（2027-01-02）。
 
 ## 4. 合成
 

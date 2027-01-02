@@ -157,6 +157,7 @@ private function forbidden(): static
 ## See also
 
 - [`admin-session-login`](./admin-session-login.md) — sessionに `UserInterface` を確立するログインフロー（login → callback → logout）
+- [`bearer-token-auth`](./bearer-token-auth.md) — 同じguardのまま、利用者をsessionではなくトークンから決める
 - [`auth-oauth-flow`](./auth-oauth-flow.md) — OAuth認証フローのResource側
 - [`error-status-mapping`](./error-status-mapping.md) — `UnauthenticatedException` → 401 の例外→ステータスマッピング
 - [`admin-prg-form`](./admin-prg-form.md) — この境界の内側で動くAdmin form（PRG）

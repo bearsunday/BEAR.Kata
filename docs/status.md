@@ -47,7 +47,8 @@ detailed source of truth.
   `AdminGuard`, `#[SameOrigin]`, and synchronizer-token CSRF checks on
   unsafe admin form posts. Google is documented as the practical admin-login
   path with an env-gated authorization URL smoke test. Visitors register and
-  log in as members with a Google or Facebook account.
+  log in as members with a Google or Facebook account. The `token-hal-app`
+  context takes the user from an external issuer's access token instead.
 - **Persistence:** Doctrine migrations, seed script, MySQL and SQLite
   setup paths, Ray.MediaQuery SQL files, natural-key post-insert lookup,
   and Fake/real response-shape parity.

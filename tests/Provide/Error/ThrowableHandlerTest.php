@@ -22,7 +22,7 @@ final class ThrowableHandlerTest extends TestCase
     public function testAppThrowableHandlerSurfacesErrorsInJsonBody(): void
     {
         $transfer = new FakeTransfer();
-        $handler = new AppThrowableHandler($transfer, new FakeError(), new ExceptionStatusMapper());
+        $handler = new AppThrowableHandler($transfer, new FakeError(), new ExceptionStatusMapper(), new NoAuthChallenge());
 
         $errors = ['email' => ['Invalid email address.']];
         $handler->handle(new ValidationException($errors), new Request());
@@ -38,7 +38,7 @@ final class ThrowableHandlerTest extends TestCase
     public function testAppThrowableHandlerOmitsErrorsWhenEmpty(): void
     {
         $transfer = new FakeTransfer();
-        $handler = new AppThrowableHandler($transfer, new FakeError(), new ExceptionStatusMapper());
+        $handler = new AppThrowableHandler($transfer, new FakeError(), new ExceptionStatusMapper(), new NoAuthChallenge());
 
         $handler->handle(new ValidationException([]), new Request());
         $handler->transfer();
