@@ -6,10 +6,11 @@ namespace MyVendor\Event\Service\Auth;
 
 use MyVendor\Event\Query\OrganizerCommandInterface;
 use MyVendor\Event\Query\OrganizerQueryInterface;
+use Override;
 
 use function strtolower;
 
-final readonly class OrganizerDirectory
+final readonly class OrganizerDirectory implements OrganizerDirectoryInterface
 {
     public function __construct(
         private OrganizerQueryInterface $organizer,
@@ -17,6 +18,7 @@ final readonly class OrganizerDirectory
     ) {
     }
 
+    #[Override]
     public function signIn(Identity $identity): Organizer|null
     {
         $bound = $this->organizer->byProviderSubject($identity->provider, $identity->subject);

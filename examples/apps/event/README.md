@@ -46,7 +46,7 @@ curl -i http://127.0.0.1:8081/applications \
 | `BEAR_CONTEXT` | `prod-html-app` (the default outside the built-in server) or `prod-hal-api-app` |
 | `EVENT_DB_DSN` | PDO DSN of the database (`EVENT_DB_USER`, `EVENT_DB_PASSWORD` for a server) |
 
-Only the people in the table `organizers` can sign in. Put in `name` and `email`, in lower case, and leave `provider` and `subject` empty: the first sign-in with that email fills them, and from then on only that Google account is the organizer. The email must be one Google vouches for: a Gmail address, or an address of a Google Workspace domain.
+Only the people in the table `organizers` can sign in. Put in `name` and `email`, in lower case, and leave `provider` and `subject` empty: the first sign-in with that email fills them, and from then on only that Google account is the organizer. Delete the row to take the organizer off: that also signs them out. The email must be one Google vouches for: a Gmail address, or an address of a Google Workspace domain.
 
 Behind a reverse proxy, have the web server put the client's address in `REMOTE_ADDR`; otherwise all attendees share the 10 applications an hour.
 

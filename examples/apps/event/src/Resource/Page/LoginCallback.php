@@ -8,7 +8,7 @@ use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
 use MyVendor\Event\Service\Auth\AuthSessionInterface;
 use MyVendor\Event\Service\Auth\IdentityProviderInterface;
-use MyVendor\Event\Service\Auth\OrganizerDirectory;
+use MyVendor\Event\Service\Auth\OrganizerDirectoryInterface;
 use MyVendor\Event\Service\PageResponseInterface;
 
 class LoginCallback extends ResourceObject
@@ -19,7 +19,7 @@ class LoginCallback extends ResourceObject
     public function __construct(
         private readonly AuthSessionInterface $session,
         private readonly IdentityProviderInterface $identityProvider,
-        private readonly OrganizerDirectory $organizers,
+        private readonly OrganizerDirectoryInterface $organizers,
         private readonly PageResponseInterface $response,
     ) {
     }

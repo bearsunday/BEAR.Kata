@@ -19,6 +19,8 @@ use function in_array;
  */
 final class GoogleProvider implements ProviderInterface
 {
+    private const int TIMEOUT_SECONDS = 5;
+
     #[Override]
     public function get(): Google
     {
@@ -29,6 +31,11 @@ final class GoogleProvider implements ProviderInterface
             throw new SignInNotConfiguredException();
         }
 
-        return new Google(['clientId' => $clientId, 'clientSecret' => $clientSecret, 'redirectUri' => $origin . '/login-callback']);
+        return new Google([
+            'clientId' => $clientId,
+            'clientSecret' => $clientSecret,
+            'redirectUri' => $origin . '/login-callback',
+            'timeout' => self::TIMEOUT_SECONDS,
+        ]);
     }
 }

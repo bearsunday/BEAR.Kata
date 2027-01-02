@@ -6,11 +6,11 @@ namespace MyVendor\Event\Service\Auth;
 
 use BEAR\Csrf\CsrfTokenInterface;
 use MyVendor\Event\Exception\SessionException;
+use MyVendor\Event\Query\OrganizerQueryInterface;
 use Override;
 
 use function bin2hex;
 use function hash_equals;
-use function is_array;
 use function is_int;
 use function is_string;
 use function random_bytes;
@@ -27,11 +27,12 @@ use const PHP_SESSION_ACTIVE;
 /** @SuppressWarnings("PHPMD.Superglobals") Session adapter boundary. */
 final readonly class NativeAuthSession implements AuthSessionInterface
 {
-    private const string USER = 'event_organizer';
+    private const string ORGANIZER_ID = 'event_organizer_id';
     private const string STATE = 'event_oauth_state';
 
     public function __construct(
         private CsrfTokenInterface $csrfToken,
+        private OrganizerQueryInterface $organizer,
     ) {
     }
 
@@ -44,12 +45,11 @@ final readonly class NativeAuthSession implements AuthSessionInterface
         }
 
         $this->start();
-        $user = $_SESSION[self::USER] ?? null;
-        if (! is_array($user) || ! is_int($user['organizerId'] ?? null) || ! is_string($user['name'] ?? null) || ! is_string($user['email'] ?? null)) {
-            return new Visitor();
-        }
+        /** @var mixed $organizerId */
+        $organizerId = $_SESSION[self::ORGANIZER_ID] ?? null;
 
-        return new Organizer($user['organizerId'], $user['name'], $user['email']);
+        // Read at every request: a person taken off the table organizers is signed out at once.
+        return (is_int($organizerId) ? $this->organizer->item($organizerId) : null) ?? new Visitor();
     }
 
     #[Override]
@@ -82,7 +82,7 @@ final readonly class NativeAuthSession implements AuthSessionInterface
         }
 
         $this->csrfToken->clear();
-        $_SESSION[self::USER] = ['organizerId' => $organizer->organizerId, 'name' => $organizer->name, 'email' => $organizer->email];
+        $_SESSION[self::ORGANIZER_ID] = $organizer->organizerId;
     }
 
     #[Override]

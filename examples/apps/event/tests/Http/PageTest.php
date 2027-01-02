@@ -82,10 +82,7 @@ final class PageTest extends TestCase
     public function testSignInAndOutOverTheSession(): void
     {
         $browser = $this->browser(['X-Test-Dev' => '1']);
-        $picker = $this->header($browser->get('/login'), 'Location');
-        $this->assertStringStartsWith('/dev-sign-in?state=', $picker);
-        $this->assertSame(1, preg_match('/href="([^"]+)">森川恵</', (string) $browser->get($picker)->view, $matches));
-        $callback = html_entity_decode($matches[1]);
+        $callback = $this->pickMegumi($browser);
 
         $this->assertRedirect('/organizer-events', $browser->get($callback));
         $this->assertStringContainsString('森川恵', (string) $browser->get('/organizer-events')->view);
@@ -95,6 +92,27 @@ final class PageTest extends TestCase
 
         $this->assertRedirect('/events', $browser->post('/logout', ['_csrf_token' => FakeCsrfToken::TOKEN]));
         $this->assertRedirect('/login', $browser->get('/organizer-events'));
+    }
+
+    public function testOrganizerTakenOffTheTableIsSignedOut(): void
+    {
+        $browser = $this->browser(['X-Test-Dev' => '1']);
+        $this->assertRedirect('/organizer-events', $browser->get($this->pickMegumi($browser)));
+        $this->assertSame(200, $browser->get('/organizer-events')->code);
+
+        $testDb = new TestDb();
+        $testDb->connect($testDb->dsn('html'))->exec("DELETE FROM organizers WHERE email = 'megumi@example.com'");
+
+        $this->assertRedirect('/login', $browser->get('/organizer-events'));
+    }
+
+    public function testSignInForTrialsLeavesTheOrganizerFreeForGoogle(): void
+    {
+        $browser = $this->browser(['X-Test-Dev' => '1']);
+        $this->assertRedirect('/organizer-events', $browser->get($this->pickMegumi($browser)));
+
+        $testDb = new TestDb();
+        $this->assertNull($testDb->connect($testDb->dsn('html'))->fetchValue("SELECT provider FROM organizers WHERE email = 'megumi@example.com'"));
     }
 
     public function testCallbackNeedsTheStateOfThisBrowser(): void
@@ -318,6 +336,16 @@ final class PageTest extends TestCase
         $this->assertFailure('入力を確認してください', '/events', $this->attendee()->get('/event'));
         $this->assertFailure('入力を確認してください', '/organizer-events', $this->organizer()->get('/organizer-events', ['page' => 'abc']));
         $this->assertFailure('そのイベントは見つかりません', '/events', $this->attendee()->get('/event', ['eventId' => self::DRAFT]));
+    }
+
+    /** @return string Where the sign-in page for trials sends the browser back to */
+    private function pickMegumi(HttpResource $browser): string
+    {
+        $picker = $this->header($browser->get('/login'), 'Location');
+        $this->assertStringStartsWith('/dev-sign-in?state=', $picker);
+        $this->assertSame(1, preg_match('/href="([^"]+)">森川恵</', (string) $browser->get($picker)->view, $matches));
+
+        return html_entity_decode($matches[1]);
     }
 
     /** @return array<string, string> The names and the values of the edit form, as a browser would send them */

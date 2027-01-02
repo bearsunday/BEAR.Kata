@@ -9,6 +9,9 @@ use Ray\MediaQuery\Annotation\DbQuery;
 
 interface OrganizerQueryInterface
 {
+    #[DbQuery('organizer_item')]
+    public function item(int $organizerId): Organizer|null;
+
     #[DbQuery('organizer_by_provider_subject')]
     public function byProviderSubject(string $provider, string $subject): Organizer|null;
 
