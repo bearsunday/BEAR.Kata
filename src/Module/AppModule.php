@@ -45,6 +45,7 @@ use GuzzleHttp\ClientInterface;
 use Koriym\EnvJson\EnvJson;
 use League\CommonMark\CommonMarkConverter;
 use League\OAuth2\Client\Provider\Google;
+use Psr\Http\Client\ClientInterface as PsrClientInterface;
 use Ray\AuraSqlModule\AuraSqlModule;
 use Ray\Di\Scope;
 use Ray\MediaQuery\MediaQuerySqlModule;
@@ -135,6 +136,7 @@ final class AppModule extends AbstractAppModule
         $this->bind(AdminGuard::class);
 
         $this->bind(ClientInterface::class)->toProvider(HttpClientProvider::class)->in(Scope::SINGLETON);
+        $this->bind(PsrClientInterface::class)->toProvider(HttpClientProvider::class)->in(Scope::SINGLETON);
         $this->bind(SocialClients::class)->toProvider(SocialClientsProvider::class)->in(Scope::SINGLETON);
         $this->bind(MemberSessionInterface::class)->to(NativeMemberSession::class)->in(Scope::SINGLETON);
         $this->bind(MemberRegistrar::class)->in(Scope::SINGLETON);
