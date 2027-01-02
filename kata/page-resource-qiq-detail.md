@@ -23,13 +23,15 @@ public function onGet(int $id): static
 
 ### Page Resource（self embed）
 
-`_self` embedはeager実行 — App bodyがPage bodyへflattenされ、Appのstatus codeが伝播する。`onGet` は404を先にguardし、子Requestを配列化して、純粋なpresentation derivative（`bodyHtml` 等）だけを足す:
+`_self` embedはeager実行 — App bodyがPage bodyへflattenされ、Appのstatus codeが伝播する。`onGet` はAppの404と下書きを先に404でguardし、子Requestを配列化して、純粋なpresentation derivative（`bodyHtml` 等）だけを足す:
 
 ```php
 #[Embed(rel: '_self', src: 'app://self/article{?id}')]
 public function onGet(int $id): static
 {
-    if ($this->code === Code::NOT_FOUND) {
+    $status = $this->body['status'] ?? null;
+    if ($status !== 'published') {
+        $this->code = Code::NOT_FOUND;
         $this->body = ['message' => 'Article not found'];
 
         return $this;
