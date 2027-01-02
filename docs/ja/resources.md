@@ -202,7 +202,7 @@ body から決まる依存なので、static な `#[Embed]` では表現しま�
 - `app://self/cache/article-preview`
 
 公式マニュアルの `#[DonutCache]` attribute を、CMS の article preview として示します。
-HAL API では scalar-only にしています。donut-hole placeholder は string renderer 向けで、
+HAL API では scalar-only にしています。
 HAL embed の依存表現は Pattern B の `#[Embed]` + `#[Cacheable]` で示します。
 
 ### Boundary — query-string variant purge policy

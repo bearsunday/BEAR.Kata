@@ -230,8 +230,7 @@ GET → cached → child-PUT → invalidated → re-GET flow for both patterns.
 - `app://self/cache/article-preview` (`Cache\ArticlePreview`) — GET only.
   This resource demonstrates the manual's explicit `#[DonutCache]` attribute
   without inventing a clock/random endpoint. It is scalar HAL output on purpose:
-  donut-hole placeholders are string-renderer oriented, while HAL embeds are
-  better demonstrated by Pattern B.
+  HAL embeds are demonstrated by Pattern B.
 
 ### Boundary — query-string variant purge policy
 

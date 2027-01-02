@@ -34,7 +34,7 @@ in the current `1.x` HEAD — if you find a discrepancy, that's a doc bug.
 | `app://self/crawl/author` | GET | `linkCrawl` root for the author → articles → tags companion graph |
 | `app://self/crawl/articles` | GET | Article summary list with nested DataLoader-backed `tagList` crawl link |
 | `app://self/crawl/tags` | GET | Tag-list row contract used by the DataLoader and standalone reads |
-| `app://self/cache/article-preview` | GET | Explicit `#[DonutCache]` HAL preview example; scalar-only because donut-hole placeholders are string-renderer oriented |
+| `app://self/cache/article-preview` | GET | Explicit `#[DonutCache]` HAL preview example; scalar-only, without a donut hole |
 | `app://self/cache/author` | GET / PUT | Cache showcase leaf — user-zero-code (`#[Cacheable]` only) |
 | `app://self/cache/author-profile` | GET | Cache showcase parent — `#[Embed]`-only automatic dependency (single-child, zero cache code; since `bear/query-repository` 1.16) |
 | `app://self/cache/tag` | GET / PUT | Cache showcase leaf — user-zero-code (`#[Cacheable]` only) |

@@ -716,9 +716,7 @@ body-derived.
 
 **Shape C — explicit `#[DonutCache]` (scalar HAL preview).**
 `Cache\ArticlePreview` is the explicit `#[DonutCache]` example. Keep it
-scalar-only in this HAL API: donut-hole placeholders rely on string rendering
-through `DonutRequest::__toString()`, while HAL object rendering serializes
-unrendered request placeholders as objects. Use `#[Embed]` + `#[Cacheable]`
+scalar-only in this HAL API. Use `#[Embed]` + `#[Cacheable]`
 for HAL embed dependency teaching, and use explicit `#[DonutCache]` here only
 to show the no-ETag donut view cache path.
 
@@ -753,7 +751,9 @@ dependency propagation, explicit `fromAssoc()`, and explicit `#[DonutCache]`.
   dependency at all — the default `#[Cacheable]`-only leaf is the
   correct shape.
 - Combining explicit `#[DonutCache]` with HAL `#[Embed]` in this project.
-  It teaches a renderer mismatch instead of cache semantics.
+  HAL embed dependencies are shown with `#[Embed]` + `#[Cacheable]` (Shape A).
+  The JSON and HAL renderers showed such an embed as `{}` before
+  `bear/query-repository` 1.20.2.
 
 ### File upload with `#[InputFile]`
 

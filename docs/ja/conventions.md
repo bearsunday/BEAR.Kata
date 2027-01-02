@@ -671,9 +671,7 @@ body から決まるときだけ使います。
 
 **形 C — 明示の `#[DonutCache]`（scalar の HAL プレビュー）。** 依存の形ではなく、
 `#[DonutCache]` の実例です（`Cache\ArticlePreview`）。この HAL API では scalar だけに
-保ちます。donut の穴の placeholder は `DonutRequest::__toString()` による文字列の描画に
-頼りますが、HAL のオブジェクト描画は、描画前の request placeholder をオブジェクトとして
-直列化するからです。HAL の embed 依存を示すには `#[Embed]` + `#[Cacheable]` を使い、
+保ちます。HAL の embed 依存を示すには `#[Embed]` + `#[Cacheable]` を使い、
 ここでの明示の `#[DonutCache]` は、ETag の無い donut の view cache を示すためだけに
 使います。
 
@@ -702,7 +700,9 @@ body から決まるときだけ使います。
 - リソースをまたぐ依存が無いのに `fromAssoc()` を使う。`#[Cacheable]` だけの leaf が
   正しい形です。
 - このプロジェクトで、明示の `#[DonutCache]` と HAL の `#[Embed]` を組み合わせる。
-  キャッシュの意味ではなく、renderer の食い違いを教えることになります。
+  HAL の embed 依存は `#[Embed]` + `#[Cacheable]`（形 A）で示します。JSON と HAL の
+  renderer がこの embed を `{}` と描画していた不具合は、`bear/query-repository` 1.20.2 で
+  直りました。
 
 ### `#[InputFile]` によるファイルアップロード
 
