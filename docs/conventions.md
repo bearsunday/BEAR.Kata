@@ -75,6 +75,7 @@ for the short reading guide.
 | `cli-hal-api-app` | `bin/app.php`, `composer app`, `bin/cli/*` scripts |
 | `fake-hal-api-app` | Dev runtime against `FakeSqlQuery` (no DB) — manual exploration |
 | `test-hal-api-app` | PHPUnit (composes `FakeModule`) |
+| `token-hal-app` | HTTP callers with an external issuer's access token; `TokenModule` replaces the session user ([`bearer-token-auth`](../kata/bearer-token-auth.md), Japanese) |
 
 `fake-` and `test-` are the canonical prefixes; do not invent variants.
 

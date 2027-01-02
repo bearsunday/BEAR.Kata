@@ -79,6 +79,8 @@ from BEAR.Package. The app adds its own modules:
 - `fake-hal-api-app` — runtime context that installs FakeModule. Lets the
   app run with no DB (e.g. for demos).
 - `test-hal-api-app` — TestModule composes FakeModule.
+- `token-hal-app` — TokenModule takes the current user from an external issuer's
+  access token instead of the session.
 - `html-hal-app` / `cli-html-hal-app` — real-DB Qiq/Page HTML contexts.
 - `html-test-hal-api-app` — PHPUnit Page context; composes TestModule and
   HtmlModule so HTML tests render against FakeSqlQuery.

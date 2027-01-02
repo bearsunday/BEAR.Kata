@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4ad4eb7f429c855c8293beef73758a55",
+    "content-hash": "c2c097ece692648ba449c62df3717b4b",
     "packages": [
         {
             "name": "aura/cli",
@@ -56,8 +56,7 @@
                 "issues": "https://github.com/auraphp/Aura.Cli/issues",
                 "source": "https://github.com/auraphp/Aura.Cli/tree/4.1.0"
             },
-            "time": "2026-11-24T06:01:46+00:00",
-            "published-time": "2026-11-24T06:02:30+00:00"
+            "time": "2026-11-24T06:01:46+00:00"
         },
         {
             "name": "aura/sql",
@@ -333,8 +332,7 @@
                 "issues": "https://github.com/bearsunday/BEAR.AppMeta/issues",
                 "source": "https://github.com/bearsunday/BEAR.AppMeta/tree/1.14.0"
             },
-            "time": "2026-08-25T10:13:15+00:00",
-            "published-time": "2026-08-25T10:16:08+00:00"
+            "time": "2026-08-25T10:13:15+00:00"
         },
         {
             "name": "bear/async",
@@ -592,8 +590,7 @@
                 "issues": "https://github.com/bearsunday/BEAR.Package/issues",
                 "source": "https://github.com/bearsunday/BEAR.Package/tree/1.27.0"
             },
-            "time": "2026-11-27T02:21:37+00:00",
-            "published-time": "2026-11-27T02:22:43+00:00"
+            "time": "2026-11-27T02:21:37+00:00"
         },
         {
             "name": "bear/qiq-module",
@@ -727,8 +724,7 @@
                 "issues": "https://github.com/bearsunday/BEAR.QueryRepository/issues",
                 "source": "https://github.com/bearsunday/BEAR.QueryRepository/tree/1.20.2"
             },
-            "time": "2026-11-13T14:17:58+00:00",
-            "published-time": "2026-11-13T14:20:45+00:00"
+            "time": "2026-11-13T14:17:58+00:00"
         },
         {
             "name": "bear/resource",
@@ -930,8 +926,7 @@
                 "issues": "https://github.com/bearsunday/BEAR.Streamer/issues",
                 "source": "https://github.com/bearsunday/BEAR.Streamer/tree/1.4.0"
             },
-            "time": "2025-11-22T02:12:38+00:00",
-            "published-time": "2025-11-22T02:12:55+00:00"
+            "time": "2025-11-22T02:12:38+00:00"
         },
         {
             "name": "bear/sunday",
@@ -995,8 +990,7 @@
                 "issues": "https://github.com/bearsunday/BEAR.Sunday/issues",
                 "source": "https://github.com/bearsunday/BEAR.Sunday/tree/1.10.0"
             },
-            "time": "2026-11-25T16:25:13+00:00",
-            "published-time": "2026-11-25T16:38:35+00:00"
+            "time": "2026-11-25T16:25:13+00:00"
         },
         {
             "name": "composer/semver",
@@ -1196,8 +1190,7 @@
                 "issues": "https://github.com/doctrine/deprecations/issues",
                 "source": "https://github.com/doctrine/deprecations/tree/1.2.0"
             },
-            "time": "2026-11-11T10:04:49+00:00",
-            "published-time": "2026-11-11T10:12:24+00:00"
+            "time": "2026-11-11T10:04:49+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
@@ -1325,8 +1318,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-17T00:46:39+00:00",
-            "published-time": "2026-12-17T00:47:48+00:00"
+            "time": "2026-12-17T00:46:39+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -1410,8 +1402,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-21T03:45:23+00:00",
-            "published-time": "2026-11-21T03:46:19+00:00"
+            "time": "2026-11-21T03:45:23+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
@@ -1530,8 +1521,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:17:28+00:00",
-            "published-time": "2026-12-15T23:18:08+00:00"
+            "time": "2026-12-15T23:17:28+00:00"
         },
         {
             "name": "justinrainbow/json-schema",
@@ -1605,8 +1595,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-27T15:41:07+00:00",
-            "published-time": "2026-11-27T15:41:12+00:00"
+            "time": "2026-11-27T15:41:07+00:00"
         },
         {
             "name": "koriym/csv-entities",
@@ -1753,8 +1742,7 @@
                 "issues": "https://github.com/koriym/Koriym.FileUpload/issues",
                 "source": "https://github.com/koriym/Koriym.FileUpload/tree/1.0.1"
             },
-            "time": "2026-11-12T19:14:59+00:00",
-            "published-time": "2026-11-12T19:16:59+00:00"
+            "time": "2026-11-12T19:14:59+00:00"
         },
         {
             "name": "koriym/hal",
@@ -1806,8 +1794,7 @@
             "support": {
                 "source": "https://github.com/koriym/hal/tree/1.1.0"
             },
-            "time": "2025-11-11T09:14:37+00:00",
-            "published-time": "2025-11-11T01:54:15+00:00"
+            "time": "2025-11-11T09:14:37+00:00"
         },
         {
             "name": "koriym/http-constants",
@@ -1845,8 +1832,7 @@
                 "issues": "https://github.com/koriym/Koriym.HttpConstants/issues",
                 "source": "https://github.com/koriym/Koriym.HttpConstants/tree/1.2.1"
             },
-            "time": "2021-10-12T11:00:54+00:00",
-            "published-time": "2021-10-12T11:02:55+00:00"
+            "time": "2021-10-12T11:00:54+00:00"
         },
         {
             "name": "koriym/null-object",
@@ -1900,8 +1886,7 @@
                 "issues": "https://github.com/koriym/Koriym.NullObject/issues",
                 "source": "https://github.com/koriym/Koriym.NullObject/tree/1.0.4"
             },
-            "time": "2023-09-29T06:40:29+00:00",
-            "published-time": "2023-09-29T06:42:16+00:00"
+            "time": "2023-09-29T06:40:29+00:00"
         },
         {
             "name": "koriym/psr4list",
@@ -1947,8 +1932,7 @@
                 "issues": "https://github.com/koriym/Koriym.Psr4List/issues",
                 "source": "https://github.com/koriym/Koriym.Psr4List/tree/1.4.0"
             },
-            "time": "2025-10-27T01:52:35+00:00",
-            "published-time": "2025-10-27T01:53:16+00:00"
+            "time": "2025-10-27T01:52:35+00:00"
         },
         {
             "name": "koriym/semantic-logger",
@@ -2004,8 +1988,7 @@
                 "issues": "https://github.com/koriym/Koriym.SemanticLogger/issues",
                 "source": "https://github.com/koriym/Koriym.SemanticLogger/tree/0.11.1"
             },
-            "time": "2026-11-11T01:59:04+00:00",
-            "published-time": "2026-11-11T02:04:09+00:00"
+            "time": "2026-11-11T01:59:04+00:00"
         },
         {
             "name": "laminas/laminas-escaper",
@@ -2067,6 +2050,79 @@
                 }
             ],
             "time": "2025-10-14T18:31:13+00:00"
+        },
+        {
+            "name": "lcobucci/jwt",
+            "version": "5.7.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lcobucci/jwt.git",
+                "reference": "e1f7d010dfc7f0ca80aa3e53d18ccf0d1ab70adc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lcobucci/jwt/zipball/e1f7d010dfc7f0ca80aa3e53d18ccf0d1ab70adc",
+                "reference": "e1f7d010dfc7f0ca80aa3e53d18ccf0d1ab70adc",
+                "shasum": ""
+            },
+            "require": {
+                "ext-openssl": "*",
+                "ext-sodium": "*",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "psr/clock": "^1.0"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "lcobucci/clock": "^3.7",
+                "lcobucci/coding-standard": "^12.1",
+                "phpbench/phpbench": "^1.7",
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
+                "phpunit/phpunit": "^13.4"
+            },
+            "suggest": {
+                "lcobucci/clock": ">= 3.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Lcobucci\\JWT\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Luís Cobucci",
+                    "email": "lcobucci@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A simple library to work with JSON Web Token and JSON Web Signature",
+            "keywords": [
+                "JWS",
+                "jwt"
+            ],
+            "support": {
+                "issues": "https://github.com/lcobucci/jwt/issues",
+                "source": "https://github.com/lcobucci/jwt/tree/5.7.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/lcobucci",
+                    "type": "github"
+                },
+                {
+                    "url": "https://www.patreon.com/lcobucci",
+                    "type": "patreon"
+                }
+            ],
+            "time": "2026-12-30T09:33:33+00:00"
         },
         {
             "name": "league/commonmark",
@@ -2448,8 +2504,7 @@
                 "issues": "https://github.com/marc-mabe/php-enum/issues",
                 "source": "https://github.com/marc-mabe/php-enum/tree/v4.7.2"
             },
-            "time": "2025-09-14T11:18:39+00:00",
-            "published-time": "2025-09-14T11:32:17+00:00"
+            "time": "2025-09-14T11:18:39+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -2554,8 +2609,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T10:43:05+00:00",
-            "published-time": "2026-11-16T10:45:37+00:00"
+            "time": "2026-11-16T10:43:05+00:00"
         },
         {
             "name": "nette/schema",
@@ -3007,8 +3061,7 @@
                 "issues": "https://github.com/phpDocumentor/ReflectionCommon/issues",
                 "source": "https://github.com/phpDocumentor/ReflectionCommon/tree/2.2.1"
             },
-            "time": "2025-11-10T21:21:55+00:00",
-            "published-time": "2026-09-27T10:14:49+00:00"
+            "time": "2025-11-10T21:21:55+00:00"
         },
         {
             "name": "phpdocumentor/reflection-docblock",
@@ -3073,8 +3126,7 @@
                 "issues": "https://github.com/phpDocumentor/ReflectionDocBlock/issues",
                 "source": "https://github.com/phpDocumentor/ReflectionDocBlock/tree/6.0.3"
             },
-            "time": "2026-03-18T20:49:53+00:00",
-            "published-time": "2026-03-18T20:51:16+00:00"
+            "time": "2026-03-18T20:49:53+00:00"
         },
         {
             "name": "phpdocumentor/type-resolver",
@@ -3132,8 +3184,7 @@
                 "issues": "https://github.com/phpDocumentor/TypeResolver/issues",
                 "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.0"
             },
-            "time": "2026-09-27T19:32:54+00:00",
-            "published-time": "2026-09-28T18:39:55+00:00"
+            "time": "2026-09-27T19:32:54+00:00"
         },
         {
             "name": "phpstan/phpdoc-parser",
@@ -3180,8 +3231,7 @@
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
                 "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-12-03T16:54:54+00:00",
-            "published-time": "2026-12-03T17:01:37+00:00"
+            "time": "2026-12-03T16:54:54+00:00"
         },
         {
             "name": "psr-discovery/all",
@@ -3820,8 +3870,55 @@
             "support": {
                 "source": "https://github.com/php-fig/cache/tree/3.0.0"
             },
-            "time": "2021-02-03T23:26:27+00:00",
-            "published-time": "2021-02-03T23:27:34+00:00"
+            "time": "2021-02-03T23:26:27+00:00"
+        },
+        {
+            "name": "psr/clock",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/clock.git",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.0 || ^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Clock\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for reading the clock.",
+            "homepage": "https://github.com/php-fig/clock",
+            "keywords": [
+                "clock",
+                "now",
+                "psr",
+                "psr-20",
+                "time"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/clock/issues",
+                "source": "https://github.com/php-fig/clock/tree/1.0.0"
+            },
+            "time": "2022-11-25T14:36:26+00:00"
         },
         {
             "name": "psr/container",
@@ -3874,8 +3971,7 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00",
-            "published-time": "2021-11-05T16:53:27+00:00"
+            "time": "2021-11-05T16:47:00+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -3977,8 +4073,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-client"
             },
-            "time": "2023-09-23T14:17:50+00:00",
-            "published-time": "2023-09-23T14:18:12+00:00"
+            "time": "2023-09-23T14:17:50+00:00"
         },
         {
             "name": "psr/http-factory",
@@ -4033,8 +4128,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00",
-            "published-time": "2024-05-10T07:32:19+00:00"
+            "time": "2024-04-15T12:06:14+00:00"
         },
         {
             "name": "psr/http-message",
@@ -4087,8 +4181,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00",
-            "published-time": "2023-04-04T09:55:35+00:00"
+            "time": "2023-04-04T09:54:51+00:00"
         },
         {
             "name": "psr/link",
@@ -4141,8 +4234,7 @@
             "support": {
                 "source": "https://github.com/php-fig/link/tree/1.1.1"
             },
-            "time": "2021-03-11T22:59:13+00:00",
-            "published-time": "2021-03-11T23:05:05+00:00"
+            "time": "2021-03-11T22:59:13+00:00"
         },
         {
             "name": "psr/log",
@@ -4192,8 +4284,7 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00",
-            "published-time": "2024-09-11T13:21:14+00:00"
+            "time": "2024-09-11T13:17:53+00:00"
         },
         {
             "name": "psr/simple-cache",
@@ -4244,8 +4335,7 @@
             "support": {
                 "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
             },
-            "time": "2021-10-29T13:26:27+00:00",
-            "published-time": "2021-10-29T13:27:19+00:00"
+            "time": "2021-10-29T13:26:27+00:00"
         },
         {
             "name": "qiq/qiq",
@@ -4348,8 +4438,7 @@
                 "issues": "https://github.com/ralouphie/getallheaders/issues",
                 "source": "https://github.com/ralouphie/getallheaders/tree/develop"
             },
-            "time": "2019-03-08T08:55:37+00:00",
-            "published-time": "2019-03-08T09:01:32+00:00"
+            "time": "2019-03-08T08:55:37+00:00"
         },
         {
             "name": "ray/aop",
@@ -4421,8 +4510,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-24T18:50:53+00:00",
-            "published-time": "2026-12-25T09:06:31+00:00"
+            "time": "2026-12-24T18:50:53+00:00"
         },
         {
             "name": "ray/aura-sql-module",
@@ -4557,8 +4645,7 @@
                 "issues": "https://github.com/ray-di/Ray.Compiler/issues",
                 "source": "https://github.com/ray-di/Ray.Compiler/tree/1.18.0"
             },
-            "time": "2026-11-24T08:06:29+00:00",
-            "published-time": "2026-11-24T08:07:44+00:00"
+            "time": "2026-11-24T08:06:29+00:00"
         },
         {
             "name": "ray/di",
@@ -4622,8 +4709,7 @@
                 "issues": "https://github.com/ray-di/Ray.Di/issues",
                 "source": "https://github.com/ray-di/Ray.Di/tree/2.25.0"
             },
-            "time": "2026-12-01T15:17:32+00:00",
-            "published-time": "2026-12-01T15:22:21+00:00"
+            "time": "2026-12-01T15:17:32+00:00"
         },
         {
             "name": "ray/input-query",
@@ -4679,8 +4765,7 @@
                 "issues": "https://github.com/ray-di/Ray.InputQuery/issues",
                 "source": "https://github.com/ray-di/Ray.InputQuery/tree/1.2.0"
             },
-            "time": "2026-11-30T11:10:55+00:00",
-            "published-time": "2026-11-30T11:26:03+00:00"
+            "time": "2026-11-30T11:10:55+00:00"
         },
         {
             "name": "ray/media-query",
@@ -4804,8 +4889,7 @@
                 "issues": "https://github.com/ray-di/Ray.ObjectGrapher/issues",
                 "source": "https://github.com/ray-di/Ray.ObjectGrapher/tree/1.1.0"
             },
-            "time": "2026-07-27T00:40:34+00:00",
-            "published-time": "2026-08-20T14:49:02+00:00"
+            "time": "2026-07-27T00:40:34+00:00"
         },
         {
             "name": "ray/psr-cache-module",
@@ -4866,8 +4950,7 @@
                 "issues": "https://github.com/ray-di/Ray.PsrCacheModule/issues",
                 "source": "https://github.com/ray-di/Ray.PsrCacheModule/tree/1.6.0"
             },
-            "time": "2026-10-28T06:42:42+00:00",
-            "published-time": "2026-10-28T06:42:53+00:00"
+            "time": "2026-10-28T06:42:42+00:00"
         },
         {
             "name": "rize/uri-template",
@@ -4931,8 +5014,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-05-07T15:30:40+00:00",
-            "published-time": "2026-05-23T06:13:49+00:00"
+            "time": "2026-05-07T15:30:40+00:00"
         },
         {
             "name": "symfony/cache",
@@ -5031,8 +5113,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:50:44+00:00"
+            "time": "2026-11-27T14:07:58+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -5112,8 +5193,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-26T07:05:14+00:00",
-            "published-time": "2026-11-04T11:25:38+00:00"
+            "time": "2026-09-26T07:05:14+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -5184,8 +5264,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00",
-            "published-time": "2026-11-04T11:25:34+00:00"
+            "time": "2026-09-16T14:15:10+00:00"
         },
         {
             "name": "symfony/polyfill-deepclone",
@@ -5272,8 +5351,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T08:29:24+00:00",
-            "published-time": "2026-12-05T15:40:29+00:00"
+            "time": "2026-12-05T08:29:24+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -5357,8 +5435,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:35+00:00"
+            "time": "2026-09-25T15:50:05+00:00"
         },
         {
             "name": "symfony/polyfill-php83",
@@ -5438,8 +5515,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:41+00:00",
-            "published-time": "2026-12-05T15:40:21+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -5526,8 +5602,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-20T17:38:25+00:00",
-            "published-time": "2026-11-04T11:25:33+00:00"
+            "time": "2026-10-20T17:38:25+00:00"
         },
         {
             "name": "symfony/var-exporter",
@@ -5610,8 +5685,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-22T14:35:59+00:00",
-            "published-time": "2026-11-28T12:12:42+00:00"
+            "time": "2026-10-22T14:35:59+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -5677,8 +5751,7 @@
                 "issues": "https://github.com/webmozarts/assert/issues",
                 "source": "https://github.com/webmozarts/assert/tree/2.5.1"
             },
-            "time": "2026-11-15T13:41:13+00:00",
-            "published-time": "2026-11-15T13:41:42+00:00"
+            "time": "2026-11-15T13:41:13+00:00"
         }
     ],
     "packages-dev": [
@@ -5937,8 +6010,7 @@
                 "issues": "https://github.com/bearsunday/BEAR.DevTools/issues",
                 "source": "https://github.com/bearsunday/BEAR.DevTools/tree/1.7.0"
             },
-            "time": "2026-12-08T00:38:29+00:00",
-            "published-time": "2026-12-08T00:41:52+00:00"
+            "time": "2026-12-08T00:38:29+00:00"
         },
         {
             "name": "bear/event-sourcing",
@@ -6014,8 +6086,7 @@
                 "issues": "https://github.com/bearsunday/BEAR.EventSourcing/issues",
                 "source": "https://github.com/bearsunday/BEAR.EventSourcing"
             },
-            "time": "2026-11-26T15:30:59+00:00",
-            "published-time": "2026-11-26T15:33:52+00:00"
+            "time": "2026-11-26T15:30:59+00:00"
         },
         {
             "name": "bear/security",
@@ -6547,8 +6618,7 @@
                 "issues": "https://github.com/koriym/Koriym.PhpServer/issues",
                 "source": "https://github.com/koriym/Koriym.PhpServer/tree/1.2.0"
             },
-            "time": "2026-10-19T16:00:29+00:00",
-            "published-time": "2026-10-19T16:02:50+00:00"
+            "time": "2026-10-19T16:00:29+00:00"
         },
         {
             "name": "michelf/php-markdown",
@@ -6718,8 +6788,7 @@
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
                 "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2026-11-28T17:47:43+00:00",
-            "published-time": "2026-11-28T17:48:41+00:00"
+            "time": "2026-11-28T17:47:43+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -9524,8 +9593,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00",
-            "published-time": "2026-04-26T14:44:50+00:00"
+            "time": "2026-04-10T16:19:22+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -9692,8 +9760,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00",
-            "published-time": "2026-09-30T10:23:47+00:00"
+            "time": "2026-09-23T22:02:09+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -10079,5 +10146,5 @@
         "php": "^8.5.0"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.6.0"
 }

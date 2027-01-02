@@ -73,6 +73,7 @@ canonical な `Media::onGet()` を JSON の形に保ったまま、開いた fil
 | `cli-hal-api-app` | `bin/app.php`、`composer app`、`bin/cli/*` スクリプト |
 | `fake-hal-api-app` | `FakeSqlQuery` に対する Dev runtime (DB なし) — 手動の動作確認など |
 | `test-hal-api-app` | PHPUnit (`FakeModule` を構成) |
+| `token-hal-app` | 外の発行者のアクセストークンで呼ぶ HTTP。`TokenModule` が session の利用者を差し替えます（[`bearer-token-auth`](../../kata/bearer-token-auth.md)） |
 
 `fake-` と `test-` が canonical な prefix です。バリエーションを勝手に作らないでください。
 

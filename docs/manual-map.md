@@ -158,6 +158,7 @@ single manual chapter.
 | OAuth provider swap + identity mapping | [src/Service/Auth/Auth0AuthProvider.php](../src/Service/Auth/Auth0AuthProvider.php), [src/Service/Auth/AuthorIdentityResolver.php](../src/Service/Auth/AuthorIdentityResolver.php) |
 | Practical Google OAuth admin login | [docs/auth-google.md](auth-google.md), [tests/Smoke/GoogleAuthProviderSmokeTest.php](../tests/Smoke/GoogleAuthProviderSmokeTest.php) |
 | Social login with member registration and several providers | [kata/social-login.md](../kata/social-login.md), [src/Service/SocialLogin](../src/Service/SocialLogin), [tests/Resource/Page/SocialLoginTest.php](../tests/Resource/Page/SocialLoginTest.php) |
+| Access token of an external issuer mapped to `UserInterface` | [kata/bearer-token-auth.md](../kata/bearer-token-auth.md), [src/Module/TokenModule.php](../src/Module/TokenModule.php), [tests/Resource/Page/Admin/TokenAuthTest.php](../tests/Resource/Page/Admin/TokenAuthTest.php) |
 | `linkCrawl` + DataLoader batch graph | [src/Resource/App/Crawl](../src/Resource/App/Crawl), [src/Provide/DataLoader/ArticleTagsDataLoader.php](../src/Provide/DataLoader/ArticleTagsDataLoader.php), [tests/Resource/App/Crawl/CrawlDataLoaderTest.php](../tests/Resource/App/Crawl/CrawlDataLoaderTest.php) |
 | Manual `_embedded` build for ID-after-fetch cases | [src/Resource/App/Article.php](../src/Resource/App/Article.php) |
 | Three Article GET implementation variations | [src/Resource/App/Variations](../src/Resource/App/Variations), `composer demo:variations` |

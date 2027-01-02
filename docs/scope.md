@@ -111,6 +111,7 @@ variation that demonstrates `BEAR.Streamer` without changing canonical
 | `AuthSessionInterface` | Session-backed current-user, OAuth state, login, and logout boundary |
 | `AdminUserInterface` | Authenticated admin identity carrying author ownership; enforced in `Page/Admin/*` through `AdminGuard` |
 | Member login | `/login`, `/login-callback`, `/account`, `/logout`: anyone registers with a Google or Facebook account; `(provider, subject)` is the only key and no email is requested ([`social-login`](../kata/social-login.md)) |
+| Access tokens | Context `token-hal-app` takes the current user from an external issuer's access token (`Authorization: Bearer`, RS256) instead of the session; the resources and guards do not change. The public key comes from an environment variable; fetching a JWKS is left out to keep the pattern small ([`bearer-token-auth`](../kata/bearer-token-auth.md)) |
 | Practical Google guide | `docs/auth-google.md` / `docs/ja/auth-google.md` show OAuth client setup, `.env`, callback, identity mapping, logout, and env-gated authorization URL smoke |
 
 Note: `Page/Admin/*` is now behind an `AdminGuard` check backed by `UserInterface` / `AdminUserInterface`, with CSRF protection on admin form posts via the `BEAR\Csrf` `#[SameOrigin]` + `#[CsrfToken]` interceptors.

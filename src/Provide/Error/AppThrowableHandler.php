@@ -35,6 +35,7 @@ final class AppThrowableHandler implements ThrowableHandlerInterface
         private readonly TransferInterface $responder,
         private readonly ErrorInterface $fallback,
         private readonly ExceptionStatusMapper $mapper,
+        private readonly AuthChallengeInterface $challenge,
     ) {
     }
 
@@ -56,7 +57,7 @@ final class AppThrowableHandler implements ThrowableHandlerInterface
             $body['errors'] = $errors;
         }
 
-        $this->errorPage = new AppErrorPage($status, $body);
+        $this->errorPage = new AppErrorPage($status, $body, $this->challenge->headers($e));
 
         return $this;
     }

@@ -9,6 +9,7 @@ use BEAR\Kata\Exception\ArticleNotFoundException;
 use BEAR\Kata\Exception\AuthorNotFoundException;
 use BEAR\Kata\Exception\CategoryNotFoundException;
 use BEAR\Kata\Exception\ForbiddenException;
+use BEAR\Kata\Exception\InvalidTokenException;
 use BEAR\Kata\Exception\TagNotFoundException;
 use BEAR\Kata\Exception\UnauthenticatedException;
 use BEAR\Kata\Exception\ValidationException;
@@ -41,6 +42,7 @@ final class ExceptionStatusMapperTest extends TestCase
             'ValidationException → 400'          => [new ValidationException([]), Code::BAD_REQUEST],
             'JsonSchemaRequestException → 400'   => [new JsonSchemaRequestException('bad'), Code::BAD_REQUEST],
             'UnauthenticatedException → 401'     => [new UnauthenticatedException(), Code::UNAUTHORIZED],
+            'InvalidTokenException → 401'        => [new InvalidTokenException(), Code::UNAUTHORIZED],
             'ForbiddenException → 403'           => [new ForbiddenException(), Code::FORBIDDEN],
             'ArticleNotFoundException → 404'     => [new ArticleNotFoundException(), Code::NOT_FOUND],
             'AuthorNotFoundException → 404'      => [new AuthorNotFoundException(), Code::NOT_FOUND],

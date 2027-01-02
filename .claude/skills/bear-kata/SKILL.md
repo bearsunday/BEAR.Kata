@@ -1,6 +1,6 @@
 ---
 name: bear-kata
-description: BEAR.Sunday実装の「型(Kata)」をソース索引から引く。「BEAR.Sundayで〜を実装したい」時に、どの正規形(canonical)ソースを真似し、どのテストで振る舞いを確認し、実装後にどうマスターを検証するかを案内する。Use when user says "ストーリーを渡されたら", "ストーリーからアプリを作って", "stories.md からアプリ", "〜をkataに従って実装してください", "kataに従って実装", "kata に従って", "BEAR.Sundayで〜を実装したい", "src にどのディレクトリを置くか", "Kata", "ソース索引", "source index", "どのソースを見れば", "pager/HAL embed/streaming/PRG/Cacheable/CSRF/session cookie/OAuth/ファイルアップロード/イベントソーシング/defer/conditional request/content negotiation/PATCH/OPTIONS/form validation/FakeSqlQuery を実装", "wasm デモ", "ブラウザで動くデモ", or asks which BEAR.Sunday reference implementation to copy/follow for a feature.
+description: BEAR.Sunday実装の「型(Kata)」をソース索引から引く。「BEAR.Sundayで〜を実装したい」時に、どの正規形(canonical)ソースを真似し、どのテストで振る舞いを確認し、実装後にどうマスターを検証するかを案内する。Use when user says "ストーリーを渡されたら", "ストーリーからアプリを作って", "stories.md からアプリ", "〜をkataに従って実装してください", "kataに従って実装", "kata に従って", "BEAR.Sundayで〜を実装したい", "src にどのディレクトリを置くか", "Kata", "ソース索引", "source index", "どのソースを見れば", "pager/HAL embed/streaming/PRG/Cacheable/CSRF/session cookie/OAuth/JWT・Bearerトークン/ファイルアップロード/イベントソーシング/defer/conditional request/content negotiation/PATCH/OPTIONS/form validation/FakeSqlQuery を実装", "wasm デモ", "ブラウザで動くデモ", or asks which BEAR.Sunday reference implementation to copy/follow for a feature.
 user-invocable: true
 ---
 
@@ -12,7 +12,7 @@ user-invocable: true
 
 ## いつ使うか
 
-- 「BEAR.Sundayで○○を実装したい」（一覧/ページング、HAL link/embed、POST/PUT/DELETE、ストリーム応答、キャッシュ、PRGフォーム、CLI、OAuth認証、ソーシャルログイン、CSRF保護、ファイルアップロード、イベントソーシング、defer実行、エラーハンドリング、状態遷移 等）。
+- 「BEAR.Sundayで○○を実装したい」（一覧/ページング、HAL link/embed、POST/PUT/DELETE、ストリーム応答、キャッシュ、PRGフォーム、CLI、OAuth認証、ソーシャルログイン、トークン認証（JWT）、CSRF保護、ファイルアップロード、イベントソーシング、defer実行、エラーハンドリング、状態遷移 等）。
 - 「どのソースを真似すればいい？」「このパターンの正規形は？」。
 - 既存実装が型に従っているかレビューしたい。
 
@@ -53,9 +53,9 @@ user-invocable: true
 
 この索引がカバーするBEAR.Sunday機能とカバーしない機能:
 
-**カバー済み（実装あり 62 Kata）:**
+**カバー済み（実装あり 67 Kata）:**
 - Structure: `src/` の直下の閉じた一覧（Resource / Entity / Service / Provide/<BEAR の役割> …）
-- Resource: GET/POST/PUT/DELETE, not-found, JSON Schema, HAL link/embed, crawl/DataLoader, state transition, error mapping
+- Resource: GET/POST/PUT/DELETE, not-found, JSON Schema, HAL link/embed, crawl/DataLoader, state transition, error mapping, bearer token（外の発行者のJWT → `UserInterface`）
 - DB: BDR read/write, entity factory（`#[DbQuery(factory:)]`）, pager, natural key, link table, transaction, result projection
 - Cache: `#[Cacheable]`, `#[DonutCache]`, `#[CacheableResponse]`, `#[Purge]`, embed dependency, `fromAssoc`, 条件付きリクエスト/304
 - HTML: Page/Qiq detail/list, Markdown, PRG, 確認画面, session OAuth login, social login（会員登録・複数provider）, admin auth boundary

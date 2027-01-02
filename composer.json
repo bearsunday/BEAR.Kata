@@ -24,6 +24,7 @@
         "guzzlehttp/guzzle": "^7.9",
         "koriym/env-json": "^1.0",
         "koriym/http-constants": "^1.2",
+        "lcobucci/jwt": "^5.7",
         "league/commonmark": "^2.8",
         "league/oauth2-client": "^2.9",
         "league/oauth2-google": "^5.0",

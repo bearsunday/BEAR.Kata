@@ -41,6 +41,7 @@
   admin form post の `#[SameOrigin]` と synchronizer-token CSRF。Google は
   practical admin-login path として文書化し、env-gated authorization URL smoke
   test を持ちます。訪問者は Google か Facebook のアカウントで会員登録とログインができます。
+  context `token-hal-app` は、session の代わりに、外の発行者のアクセストークンで利用者を決めます。
 - **Persistence:** Doctrine migration、seed、MySQL/SQLite setup、Ray.MediaQuery
   SQL、natural-key post-insert lookup、Fake/real の response shape parity。
 - **Reference patterns:** Read/Write query split、Input DTO と scalar params の

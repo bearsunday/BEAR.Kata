@@ -21,7 +21,7 @@ public function status(Throwable $e): int|null
         return Code::BAD_REQUEST;
     }
 
-    if ($e instanceof UnauthenticatedException) {
+    if ($e instanceof UnauthenticatedException || $e instanceof InvalidTokenException) {
         return Code::UNAUTHORIZED;
     }
 
@@ -94,11 +94,13 @@ public function handle(Throwable $e, Request $request): self
         $body['errors'] = $errors;
     }
 
-    $this->errorPage = new AppErrorPage($status, $body);
+    $this->errorPage = new AppErrorPage($status, $body, $this->challenge->headers($e));
 
     return $this;
 }
 ```
+
+`$this->challenge` は401に足す `WWW-Authenticate` を決める。名乗る方式はコンテキストで違い、sessionのコンテキストでは何も足さない（[`bearer-token-auth`](./bearer-token-auth.md)）。
 
 HTML contextの `HtmlThrowableHandler` は同じ形で、`AppErrorPage` の代わりに `HtmlErrorPage` を描画する。
 
@@ -109,11 +111,14 @@ HTML contextの `HtmlThrowableHandler` は同じ形で、`AppErrorPage` の代�
 ```php
 final class AppErrorPage extends ResourceObject
 {
-    /** @param array<string, mixed> $body */
-    public function __construct(int $code, array $body)
+    /**
+     * @param array<string, mixed>  $body
+     * @param array<string, string> $headers
+     */
+    public function __construct(int $code, array $body, array $headers = [])
     {
         $this->code = $code;
-        $this->headers = ['Content-Type' => 'application/json; charset=utf-8'];
+        $this->headers = ['Content-Type' => 'application/json; charset=utf-8'] + $headers;
         $this->body = ['code' => $code] + $body;
     }
 }
@@ -130,6 +135,7 @@ final class AppErrorModule extends AbstractModule
     protected function configure(): void
     {
         $this->bind(ExceptionStatusMapper::class);
+        $this->bind(AuthChallengeInterface::class)->to(NoAuthChallenge::class);
         $this->bind(ThrowableHandlerInterface::class)->to(AppThrowableHandler::class);
     }
 }
@@ -219,5 +225,6 @@ public function handleRequestException(
 - [`json-schema-validation`](./json-schema-validation.md) — `#[JsonSchema]` によるrequest/response検証（変換元の例外を投げる側）
 - [`aop-validation-valid`](./aop-validation-valid.md) — アプリケーションバリデーションが `ValidationException` を投げる形
 - [`form-validation-webform`](./form-validation-webform.md) — Page層が `ValidationException` をcatchして422フォーム再描画する側
+- [`bearer-token-auth`](./bearer-token-auth.md) — 401に `WWW-Authenticate` を足す `AuthChallengeInterface`
 - [`not-found-response`](./not-found-response.md) — Readの404はthrowせず `$this->code` で返す（例外マッピングとの使い分け）
 - [`resource-permission-authorization`](./resource-permission-authorization.md) — `UnauthenticatedException` / `ForbiddenException` を投げる認可境界

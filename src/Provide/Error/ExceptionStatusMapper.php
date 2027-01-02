@@ -9,6 +9,7 @@ use BEAR\Kata\Exception\ArticleNotFoundException;
 use BEAR\Kata\Exception\AuthorNotFoundException;
 use BEAR\Kata\Exception\CategoryNotFoundException;
 use BEAR\Kata\Exception\ForbiddenException;
+use BEAR\Kata\Exception\InvalidTokenException;
 use BEAR\Kata\Exception\MediaNotFoundException;
 use BEAR\Kata\Exception\TagNotFoundException;
 use BEAR\Kata\Exception\UnauthenticatedException;
@@ -47,7 +48,7 @@ final class ExceptionStatusMapper
             return Code::BAD_REQUEST;
         }
 
-        if ($e instanceof UnauthenticatedException) {
+        if ($e instanceof UnauthenticatedException || $e instanceof InvalidTokenException) {
             return Code::UNAUTHORIZED;
         }
 
@@ -100,6 +101,7 @@ final class ExceptionStatusMapper
         // Other BEAR.Resource messages contain class names or resource URIs.
         $isFrameworkError = $e instanceof BadRequestException
             && ! $e instanceof UnauthenticatedException
+            && ! $e instanceof InvalidTokenException
             && ! $e instanceof ForbiddenException
             && ! $e instanceof CsrfForbiddenException;
         if ($isFrameworkError || $e->getMessage() === '') {
