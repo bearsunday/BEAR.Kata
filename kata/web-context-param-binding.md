@@ -11,7 +11,7 @@
 
 ## 例
 
-このリポジトリに正規実装は無い（manual-only）。公式マニュアル [Resource Parameters](https://bearsunday.github.io/manuals/1.0/en/resource_param.html) を一次資料として実装する。superglobalをmethod内で直読みする代わりに、`#[CookieParam('id')] string $tokenId = "0000"` のように属性で引数へ束縛する — attribute引数がsuperglobalのキー、default値がunset時の挙動の宣言になる。属性群は `bear/resource` に同梱されており（`vendor/bear/resource/src-web-context/Annotation/`）、追加インストールは不要。他Resourceの値は `#[ResourceParam('app://self/login#nickname')]` で受ける — URI fragmentが対象resourceのbody key。client指定値がある場合はそちらが優先されるため、testからは通常の引数として上書きできる。
+このリポジトリに正規実装は無い（manual-only）。公式マニュアル [Resource Parameters](https://bearsunday.github.io/manuals/1.0/en/resource_param.html) を一次資料として実装する。superglobalをmethod内で直読みする代わりに、`#[CookieParam('id')] string $tokenId = "0000"` のように属性で引数へ束縛する — attribute引数がsuperglobalのキー、default値がunset時の挙動の宣言になる。属性群は `bear/resource` に同梱されており（`vendor/bear/resource/src-web-context/Annotation/`）、追加インストールは不要。他Resourceの値は `#[ResourceParam('app://self/login#nickname')]` で受ける — URI fragmentが対象resourceのbody key。束縛した引数に、リクエストで同名の値を渡しても使われない。キーがsuperglobalに無ければdefault値、default値も無ければ `ParameterException` になる。testではsuperglobalに値を置く。
 
 ## Naming
 
@@ -31,7 +31,7 @@
 ## 着手前チェック（Before）
 
 - superglobal直読みをやめ、`#[CookieParam('id')] string $tokenId = "0000"` のように引数束縛（default値でunset時の挙動を明示）にする。
-- client指定値が優先される（テストで上書き可能）。
+- 束縛した引数は、リクエストの引数では渡せない。testはsuperglobalに値を置いて書き、終わったら元に戻す。
 - 他Resourceの値は `#[ResourceParam('app://self/login#nickname')]`（URI fragment = body key）で受ける。
 
 ## Key points
