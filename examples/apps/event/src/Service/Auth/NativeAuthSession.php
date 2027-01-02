@@ -11,6 +11,7 @@ use Override;
 
 use function bin2hex;
 use function hash_equals;
+use function is_array;
 use function is_int;
 use function is_string;
 use function random_bytes;
@@ -27,7 +28,7 @@ use const PHP_SESSION_ACTIVE;
 /** @SuppressWarnings("PHPMD.Superglobals") Session adapter boundary. */
 final readonly class NativeAuthSession implements AuthSessionInterface
 {
-    private const string ORGANIZER_ID = 'event_organizer_id';
+    private const string ORGANIZER = 'event_organizer';
     private const string STATE = 'event_oauth_state';
 
     public function __construct(
@@ -45,11 +46,16 @@ final readonly class NativeAuthSession implements AuthSessionInterface
         }
 
         $this->start();
-        /** @var mixed $organizerId */
-        $organizerId = $_SESSION[self::ORGANIZER_ID] ?? null;
+        $signedIn = $_SESSION[self::ORGANIZER] ?? null;
+        if (! is_array($signedIn) || ! is_int($signedIn['organizerId'] ?? null)) {
+            return new Visitor();
+        }
 
         // Read at every request: a person taken off the table organizers is signed out at once.
-        return (is_int($organizerId) ? $this->organizer->item($organizerId) : null) ?? new Visitor();
+        $organizer = $this->organizer->item($signedIn['organizerId']);
+
+        // The id alone is not enough: a database may give the id of a deleted row to the next person.
+        return $organizer !== null && $organizer->email === ($signedIn['email'] ?? null) ? $organizer : new Visitor();
     }
 
     #[Override]
@@ -82,7 +88,7 @@ final readonly class NativeAuthSession implements AuthSessionInterface
         }
 
         $this->csrfToken->clear();
-        $_SESSION[self::ORGANIZER_ID] = $organizer->organizerId;
+        $_SESSION[self::ORGANIZER] = ['organizerId' => $organizer->organizerId, 'email' => $organizer->email];
     }
 
     #[Override]
