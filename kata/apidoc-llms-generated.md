@@ -43,23 +43,24 @@
 
 ### 生成物: openapi.json
 
-`operationId` は HAL rel（`goArticle` 等）、response schema と example は `$ref` で参照される:
+`operationId` はmethodに付けた `#[Alps]` のid（`goArticle` 等。HAL relと同じ語彙）、response schema と example は `$ref` で参照される:
 
 ```json
 "/article": {
-    "operationId": "goArticle",
-    "responses": {
-        "200": {
-            "content": {
-                "application/json": {
-                    "schema": {
-                        "$ref": "#/components/schemas/Article"
-                    },
-                    "examples": {
-                        "fake": {
-                            "$ref": "#/components/examples/ArticleFake"
+    "get": {
+        "operationId": "goArticle",
+        "responses": {
+            "200": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Article"
+                        },
+                        "examples": {
+                            "fake": {
+                                "$ref": "#/components/examples/ArticleFake"
+                            }
                         }
-                    }
 ```
 
 ### 生成物: llms.txt
@@ -67,14 +68,14 @@
 Routes / ResourceObjects / Responses / Query Interfaces / SQL / Entities を1ファイルに集約する:
 
 ```
-## Routes (23)
+## Routes (25)
 
 | HTTP Route | Methods | Resource |
 |------------|---------|----------|
 | /article | GET, POST, PUT, DELETE | App/Article |
 | /articles | GET | App/Articles |
 
-## Query Interfaces (14)
+## Query Interfaces (18)
 
 | Interface | Methods |
 |-----------|---------|
@@ -87,7 +88,7 @@ Routes / ResourceObjects / Responses / Query Interfaces / SQL / Entities を1フ
 
 | 生成物 | 由来する命名 |
 |---|---|
-| `openapi.json` の `operationId` | HAL rel（ALPS Choreography）— `goArticle`, `doCreateArticle` |
+| `openapi.json` の `operationId` | `#[Alps]` のid（ALPS Choreography）— `goArticle`, `doCreateArticle` |
 | `llms.txt` の Query Interfaces | `item` / `by<Key>` / `list` の method 命名 |
 | `llms.txt` の SQL | `<entity>_<verb>.sql` のファイル命名 |
 
