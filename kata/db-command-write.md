@@ -72,9 +72,10 @@ public function publish(int $id, string $status, DateTimeInterface $publishedAt)
 
 ### Resource
 
-POST は add → 自然キーで id 回収 → 201 + `Location`:
+POST は add → 自然キーで id 回収 → 201 + `Location`。`assert` は開発とテストのためで、本番（`zend.assertions=-1`）では応答schemaの `id: integer` が行の無い異常を5xxにする:
 
 ```php
+#[JsonSchema(schema: 'write_response.json', params: 'tag_create.json')]
 public function onPost(string $slug, string $name): static
 {
     $this->tagCmd->add($slug, $name);
