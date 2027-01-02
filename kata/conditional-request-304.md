@@ -27,16 +27,21 @@ $request = $app->router->match($globals, $server);
 
 ### HttpCache（QueryRepository — external package）
 
-判定は「`If-None-Match` のETagがstorageに在るか」だけ。ETagの生成も失効もQueryRepositoryの管轄で、アプリ側は関与しない:
+判定は「`If-None-Match` のETagを持つエントリがstorageに在るか」。304には、そのエントリのheader（`ETag`、`Cache-Control` 等）が付く。ETagの生成も失効もQueryRepositoryの管轄で、アプリ側は関与しない:
 
 ```php
 public function isNotModified(array $server): bool
 {
-    return isset($server[Header::HTTP_IF_NONE_MATCH]) && $this->storage->hasEtag($server[Header::HTTP_IF_NONE_MATCH]);
+    return $this->conditionalRequest->isNotModified($server[Header::HTTP_IF_NONE_MATCH] ?? null, $server);
 }
 
 public function transfer()
 {
+    // ...
+    foreach ($this->conditionalRequest->notModifiedHeaders() as $label => $value) {
+        header("{$label}: {$value}", false);
+    }
+
     http_response_code(304);
 }
 ```
