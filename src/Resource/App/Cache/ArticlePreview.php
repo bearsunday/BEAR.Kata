@@ -14,8 +14,7 @@ use BEAR\Resource\ResourceObject;
 /**
  * Explicit `#[DonutCache]` example for a stable article preview.
  *
- * The HAL API keeps this example scalar-only: donut-hole placeholders are
- * string-renderer oriented and would be obscured by HAL's object renderer.
+ * The HAL API keeps this example scalar-only; `AuthorProfile` shows the HAL embed.
  */
 #[Alps('CacheArticlePreview')]
 #[DonutCache]

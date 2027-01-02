@@ -1068,7 +1068,7 @@
             "get": {
                 "operationId": "goCacheArticlePreview",
                 "summary": "Explicit `#[DonutCache]` example for a stable article preview.",
-                "description": "The HAL API keeps this example scalar-only: donut-hole placeholders are\nstring-renderer oriented and would be obscured by HAL's object renderer.",
+                "description": "The HAL API keeps this example scalar-only; `AuthorProfile` shows the HAL embed.",
                 "parameters": [
                     {
                         "name": "id",
