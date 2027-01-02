@@ -149,6 +149,7 @@ r = await get(`/applicants-csv?eventId=${kites}`);
 expect(r.status === 200 && r.type?.startsWith('text/csv') && r.html.includes('"小川健太"'), 'the applicants do not download as CSV');
 
 r = await get('/organizer-events');
+expect(!r.html.includes('長長長'), 'the event for the tests is on the list of organizers');
 const startsAt = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 r = await post('/organizer-events', {
     ...formFields(r.html, '/organizer-events'),

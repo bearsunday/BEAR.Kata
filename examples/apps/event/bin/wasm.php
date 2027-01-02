@@ -31,6 +31,8 @@ $seed = static function () use ($database): void {
         $pdo->exec("UPDATE {$table} SET " . implode(', ', $moves));
     }
 
+    // The title of 60 characters is there for the tests.
+    $pdo->exec("DELETE FROM events WHERE id = 'e0000000-0000-4000-8000-000000000012'");
     $pdo->commit();
 };
 
