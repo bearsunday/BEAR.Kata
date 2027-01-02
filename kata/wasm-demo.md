@@ -12,8 +12,9 @@
 - [ ] アプリが SQLite だけで動くか — ブラウザの PHP は 8.5 で、使える拡張は phar・sqlite・mbstring（`wasm/sw.js` の `sharedLibs`）。MySQL・Redis・外のサービスにはつながらない。
 - [ ] 無い拡張を呼ぶ依存がないか — fileinfo は無い。`mime_content_type()` を呼ぶ依存があれば、`bin/wasm.php` で同じ名前の関数を定義する（approval）。
 - [ ] 残すものの置き場所を決めたか — ブラウザが残すのは `/persist`（IndexedDB）だけ。PHP はエラーで終わったときと service worker が止まったときに作り直され、`/tmp` を含むほかのファイルは消える。DB は `/persist/<アプリ名>.sqlite3`、セッションは `/persist/sessions` に置く。`/persist` は同じ origin のデモで共有なので、ファイル名にアプリの名前を入れる。
-- [ ] ログインや外のサービスを、デモで何に代えるか決めたか — compile のときの環境変数で決める（approval の `APPROVAL_DEV_SIGN_IN=1`）。
-- [ ] ページの POST を CSRF で守るアプリは、same-origin の確かめを外して compile するか — php-cgi-wasm は `Origin`・`Referer`・`Sec-Fetch-Site` を PHP に渡さないので、[`csrf-same-origin-protection`](./csrf-same-origin-protection.md) の same-origin の確かめは、どの POST も 403 にする。`bin/compile.php` で許す origin の環境変数を空にし、`withoutSameOriginCheck()`（トークンだけ）にする（approval の `putenv('APPROVAL_ALLOWED_ORIGIN=')`。設定しないだけでは、ビルドするシェルに残った値が効く）。`ProdModule` が origin の欠けで boot を止めるアプリは、欠けたときではなく、`bin/compile.php` が環境変数で明示して外したときだけ止めないようにする。
+- [ ] ログインや外のサービスを、デモで何に代えるか決めたか — デモ専用の context（event の `prod-demo-html-app` と `DemoModule`）か、compile のときの環境変数（approval の `APPROVAL_DEV_SIGN_IN=1`）で決める。パスワードの要らないログインは context で決める — 環境変数は、本番の設定に 1 つ残っただけで開く。本番の context に入っていないことをテストで確かめる（event の `SignInContextTest`）。
+- [ ] 見本の日時が古くなると使えない画面がないか — デモは 1 回作って何か月も開かれる。今の時刻で状態が変わるアプリ（event の申込の受付）は、`bin/wasm.php` が初めのデータを写すときに、見本の基準の日から今日までの日数だけ、日時をずらす。
+- [ ] ページの POST を CSRF で守るアプリは、same-origin の確かめを外して compile するか — php-cgi-wasm は `Origin`・`Referer`・`Sec-Fetch-Site` を PHP に渡さないので、[`csrf-same-origin-protection`](./csrf-same-origin-protection.md) の same-origin の確かめは、どの POST も 403 にする。`bin/compile.php` で許す origin の環境変数を空にし、`withoutSameOriginCheck()`（トークンだけ）にする（event は `DemoModule`。approval の `putenv('APPROVAL_ALLOWED_ORIGIN=')`。設定しないだけでは、ビルドするシェルに残った値が効く）。`ProdModule` が origin の欠けで boot を止めるアプリは、欠けたときではなく、`bin/compile.php` が環境変数で明示して外したときだけ止めないようにする。
 
 ## 例
 
@@ -142,16 +143,19 @@ Node.js 24.5 以上。`wasm/dist/` がサイトで、どのパスに置いても
 - [`examples/apps/todo/wasm/`](../examples/apps/todo/wasm/)
 - [`examples/apps/approval/bin/wasm.php`](../examples/apps/approval/bin/wasm.php) — セッション、fileinfo の代わり
 - [`examples/apps/approval/wasm/sw.js`](../examples/apps/approval/wasm/sw.js) — `/` を PHP に渡す形
+- [`examples/apps/event/bin/wasm.php`](../examples/apps/event/bin/wasm.php) — 見本の日時をずらす
+- [`examples/apps/event/src/Module/DemoModule.php`](../examples/apps/event/src/Module/DemoModule.php) — デモ専用の context
 - [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)
 
 ## Tests
 
 - [`examples/apps/todo/wasm/smoke.mjs`](../examples/apps/todo/wasm/smoke.mjs)（`npm run smoke`）
 - [`examples/apps/approval/wasm/smoke.mjs`](../examples/apps/approval/wasm/smoke.mjs) — ページの POST を CSRF のトークンで守るアプリは、フォームからトークンを取って送る
+- [`examples/apps/event/tests/Module/SignInContextTest.php`](../examples/apps/event/tests/Module/SignInContextTest.php) — デモのログインが本番の context に入っていない
 
 ## Key points
 
-ブラウザで動くのは、Fake ではなく、実の SQLite に書く prod-html-app の compile 結果である。サーバで動かすときと違うのは、DB の場所が `/persist` に決まることと、入口が `bin/wasm.php` になることの 2 つだけ。ブラウザに残るのは `/persist` だけなので、リセットは同梱の初めのデータを写し直せば済む。Bootstrap の前に置けば、壊れた DB からも戻れる。
+ブラウザで動くのは、Fake ではなく、実の SQLite に書く prod-html-app の compile 結果である。サーバで動かすときと違うのは、DB の場所が `/persist` に決まることと、入口が `bin/wasm.php` になることの 2 つだけ。デモ専用の context を使うアプリ（event）では、その context が替える束縛も違う。ブラウザに残るのは `/persist` だけなので、リセットは同梱の初めのデータを写し直せば済む。Bootstrap の前に置けば、壊れた DB からも戻れる。
 
 ## Do not
 

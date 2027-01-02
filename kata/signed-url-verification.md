@@ -37,6 +37,14 @@ payloadの暗号化・検証まわりの対応（bear-appの型）:
 - 検証失敗を `ExpiredSignatureException` / `InvalidSignatureException` のような型付き例外で投げ分け、ステータスへマッピングする。
 - deserialize時に `unserialize($s, ['allowed_classes' => false])` でオブジェクト注入を防ぐ（またはJSONを使う）。
 
+## アプリでの実装
+
+[イベントの告知と参加申込](../examples/apps/event/README.md)は、ログインしない参加者に、申込を見て取り消せるリンクを渡す。中の値はリンクを持つ人に見えてよいものだけなので、暗号化せず、HMAC-SHA256 の署名だけを付ける。
+
+- [`examples/apps/event/src/Service/SignedApplicationToken.php`](../examples/apps/event/src/Service/SignedApplicationToken.php)
+- [`examples/apps/event/src/Resource/App/Application.php`](../examples/apps/event/src/Resource/App/Application.php) — 書き換えたリンクは 404、期限切れは 410
+- [`examples/apps/event/tests/Rule/ApplicationRulesTest.php`](../examples/apps/event/tests/Rule/ApplicationRulesTest.php)
+
 ## Key points
 
 payload（expiry + address + random）を `UrlSignatureEncrypterInterface` 相当で不透明トークン化し、検証Page Resourceが復号→期限/宛先検証→本処理。期限切れ・改竄・宛先不一致で別々の例外を投げ、UXを分岐できる。
