@@ -9,7 +9,7 @@
 | # | アプリ | 概要 | 語彙 / 状態 / 遷移 / ストーリー |
 |---|---|---|---|
 | 1 | [ToDo](todo/README.md)（[ストーリー](todo/stories.md)・[ALPS](todo/alps.json)・[Kata](todo/kata.md)・[チュートリアル](todo/tutorial/README.md)） | リストに分けてやることを書き、期日と優先度を付け、終わったら完了にする。 | 12 / 3 / 12 / 9 |
-| 2 | [承認ワークフロー](approval/stories.md)（[ALPS](approval/alps.json)・[Kata](approval/kata.md)） | 申請者が稟議を起票して提出し、承認者が承認・却下・差し戻しを行う。誰がいつ何を決めたかを履歴として残す。 | 14 / 6 / 16 / 13 |
+| 2 | [承認ワークフロー](approval/stories.md)（[ALPS](approval/alps.json)・[Kata](approval/kata.md)） | 申請者が稟議を起票して提出し、承認者が承認・却下・差し戻しを行う。誰がいつ何を決めたかを履歴として残す。 | 19 / 6 / 16 / 13 |
 | 3 | [イベントの告知と参加申込](event/README.md)（[ストーリー](event/stories.md)・[ALPS](event/alps.json)・[Kata](event/kata.md)） | 主催者がイベントを下書きして公開し、参加者がログインせずに定員まで申し込む。申込の控えのリンクから取り消せる。 | 21 / 6 / 15 / 14 |
 | 4 | [店の売上の取り込み](sales-import/README.md)（[ストーリー](sales-import/stories.md)・[ALPS](sales-import/alps.json)・[Kata](sales-import/kata.md)） | 店長がレジの売上の CSV を毎日上げ、サーバーがあとでまとめて取り込む。取り込めなかった行を結果の画面とメールで知らせ、月ごとに商品の売上を見せる。間違えて上げた取り込みは取り消せる。 | 22 / 4 / 6 / 5 |
 | 5 | [商店街のお知らせ](https://github.com/bearsunday/MyVendor.StreetNotices)（別のリポジトリ。[ストーリー](https://github.com/bearsunday/MyVendor.StreetNotices/blob/1.x/stories.md)・[ALPS](https://github.com/bearsunday/MyVendor.StreetNotices/blob/1.x/alps.json)・[Kata][streetnotices-kata]） | 事務局がセールやお休みのお知らせを載せ、直し、消す。1 つのお知らせに何軒もお店を出せる。買い物に来る人は新しいお知らせとお店ごとのお知らせを見て、商店街のホームページは新しいお知らせの一覧を読み込む。 | 12 / 7 / 10 / 6 |
@@ -25,6 +25,7 @@
 | [`hal-link`](../../kata/hal-link.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`json-schema-validation`](../../kata/json-schema-validation.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`not-found-response`](../../kata/not-found-response.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
+| [`alps-reference-integrity`](../../kata/alps-reference-integrity.md) | [todo](todo/kata.md) [approval](approval/kata.md) [event](event/kata.md) [sales-import](sales-import/kata.md) |
 | [`csrf-same-origin-protection`](../../kata/csrf-same-origin-protection.md) | [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`db-transactional`](../../kata/db-transactional.md) | [approval](approval/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
 | [`page-resource-list`](../../kata/page-resource-list.md) | [todo](todo/kata.md) [event](event/kata.md) [StreetNotices][streetnotices-kata] [sales-import](sales-import/kata.md) |
@@ -39,7 +40,6 @@
 | [`admin-prg-form`](../../kata/admin-prg-form.md) | [todo](todo/kata.md) [StreetNotices][streetnotices-kata] |
 | [`admin-session-login`](../../kata/admin-session-login.md) | [approval](approval/kata.md) [event](event/kata.md) |
 | [`alps-profile-ssot`](../../kata/alps-profile-ssot.md) | [event](event/kata.md) [sales-import](sales-import/kata.md) |
-| [`alps-reference-integrity`](../../kata/alps-reference-integrity.md) | [event](event/kata.md) [sales-import](sales-import/kata.md) |
 | [`api-post-input-dto`](../../kata/api-post-input-dto.md) | [todo](todo/kata.md) [StreetNotices][streetnotices-kata] |
 | [`app-readme`](../../kata/app-readme.md) | [event](event/kata.md) [sales-import](sales-import/kata.md) |
 | [`app-resource-test`](../../kata/app-resource-test.md) | [event](event/kata.md) [sales-import](sales-import/kata.md) |
