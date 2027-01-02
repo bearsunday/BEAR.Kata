@@ -6,7 +6,6 @@ namespace MyVendor\Event\Provide\Representation;
 
 use BEAR\Csrf\Html\CsrfHiddenInput;
 use DateTimeImmutable;
-use DateTimeInterface;
 use DateTimeZone;
 use MyVendor\Event\Entity\Availability;
 use MyVendor\Event\Entity\EventStatus;
@@ -22,7 +21,6 @@ final class EventHelpers extends HtmlHelpers
     public function __construct(
         private readonly CsrfHiddenInput $csrfHiddenInput,
         private readonly UserInterface $user,
-        private readonly DateTimeInterface $now,
     ) {
         parent::__construct();
     }
@@ -57,11 +55,6 @@ final class EventHelpers extends HtmlHelpers
     public function statusWord(string $status): string
     {
         return EventStatus::from($status)->inWords();
-    }
-
-    public function hasStarted(string $startsAt): bool
-    {
-        return new DateTimeImmutable($startsAt) <= $this->now;
     }
 
     /** `2027-01-16T01:00:00Z` as `2027年1月16日（土）10:00`. */

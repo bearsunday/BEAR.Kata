@@ -18,7 +18,7 @@
 | `goApplicantList` | `GET app://self/applicants` | [`api-get-hal-resource`](../../../kata/api-get-hal-resource.md) [`not-found-response`](../../../kata/not-found-response.md) [`guarded-resource-no-http-cache`](../../../kata/guarded-resource-no-http-cache.md) |
 | `goApplicantCsv` | `GET app://self/applicants-csv` | [`stream-response`](../../../kata/stream-response.md) [`not-found-response`](../../../kata/not-found-response.md) [`guarded-resource-no-http-cache`](../../../kata/guarded-resource-no-http-cache.md) |
 
-どの遷移にも共通して使う Kata: [`error-status-mapping`](../../../kata/error-status-mapping.md)、[`alps-profile-ssot`](../../../kata/alps-profile-ssot.md)、[`alps-reference-integrity`](../../../kata/alps-reference-integrity.md)、[`db-entity-factory`](../../../kata/db-entity-factory.md)、[`semantic-fake-data`](../../../kata/semantic-fake-data.md)、[`json-schema-generated`](../../../kata/json-schema-generated.md)、[`fake-sql-query`](../../../kata/fake-sql-query.md)、[`app-resource-test`](../../../kata/app-resource-test.md)、[`page-resource-test`](../../../kata/page-resource-test.md)、[`hypermedia-workflow-test`](../../../kata/hypermedia-workflow-test.md)、[`mysql-integration-test`](../../../kata/mysql-integration-test.md)、[`app-readme`](../../../kata/app-readme.md)、[`src-layout`](../../../kata/src-layout.md)、[`wasm-demo`](../../../kata/wasm-demo.md)。ページの一覧は [`page-resource-list`](../../../kata/page-resource-list.md)。主催者の遷移は [`admin-session-login`](../../../kata/admin-session-login.md) と [`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)。ページの POST は [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md)。説明の Markdown は、ページで [`markdown-to-html`](../../../kata/markdown-to-html.md)。
+どの遷移にも共通して使う Kata: [`error-status-mapping`](../../../kata/error-status-mapping.md)。主催者の遷移は [`admin-session-login`](../../../kata/admin-session-login.md) と [`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)。ページの POST は [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md)。説明の Markdown は、ページで [`markdown-to-html`](../../../kata/markdown-to-html.md)。
 
 ## 実装の前に決めたこと
 
@@ -39,7 +39,7 @@
 | 同じメールアドレス | 小文字にしてから保存して比べる。前後に空白のある値は、入力の誤りとして 400。先に `application_by_event_email` で探し、あれば 409。同時に来た 2 件目は、一意の索引 `uq_applications_event_email (event_id, email)` が止め、トランザクションが取り消されたあと（`RollbackException`）に読み直して、あれば 409 にする。 |
 | 申込の応答 | `201` と `Location`（`/application?applicationToken=…`）。ページは 303 で `Location` へ移す。繰り返すと 409（もう申し込まれている）。同じ `idempotencyKey` の再送だけは、同じ控え。 |
 | 控えのリンク | `applicationToken` は、申込の id・`eventId`・期限（イベントの始まる日時）と、その署名（HMAC-SHA256）をつないだ文字列。暗号化はしない。中の値は、リンクを持つ人が控えの画面で見るものだけで、申込の id は UUID なので、ほかの控えのリンクは作れない。鍵は環境変数 `EVENT_TOKEN_KEY`（32 バイト以上）から、使うたびに読む。鍵が無ければ、申込を書き込む前に 503。読めない・書き換えたもの は 404「このリンクは使えません」、期限が過ぎたものは 410「イベントが始まったため、このリンクは使えません」、正しいが申込の行が無いものは 410「この申込は取り消されています」。公開したあとは日時を変えられないので、期限はずれない。 |
-| 控えのリンクが届かなかったとき | 申込は残り、同じメールアドレスでは 409 になる。メールアドレスを知っているだけの人に控えを渡さないため、409 は控えのリンクを返さない。ページは、申込の form に推測できない番号（`idempotencyKey`、UUID）を埋め込む。申込の id を、番号・`eventId`・メールアドレスの SHA-256 から作るので、番号を保存する列は要らない。もう申し込まれているとき、id が同じなら再送なので同じ控えのリンクを 201 で返し、違えば 409。番号の無い API の申込も、2 回目は 409。 |
+| 控えのリンクが届かなかったとき | 申込は残り、同じメールアドレスでは 409 になる。メールアドレスを知っているだけの人に控えを渡さないため、409 は控えのリンクを返さない。ページは、申込の form に推測できない番号（`idempotencyKey`、UUID）を埋め込む。番号は申込の行に保存する（`applications.idempotency_key`）。もう申し込まれているとき、番号が同じなら再送なので同じ控えのリンクを 201 で返し、違えば 409。番号の無い API の申込も、2 回目は 409。番号は取り消しで行と一緒に消えるので、取り消したあとの再送は新しい id の申込になり、前の控えのリンクは取り消されたまま。 |
 | ほかの人のメールアドレスでの申込 | 防がない。持ち主かどうかを確かめるには確認のメールが要り、メールは送らない（[stories.md](stories.md) の「作らないもの」）。先に使われた人は、そのアドレスでは同じイベントに申し込めない。 |
 | 取り消し | `application_delete` と、行が消えたときだけ `event_release`（`taken` を 1 減らす）を、1 つのトランザクションにする。応答は `/event?eventId=` へ 303。行が無いとき（もう取り消した）も同じ 303。名前とメールアドレスは行と一緒に消える。主催者が先に受け取った CSV からは消えない。 |
 | 捨てる | 消す（状態として残さない）。`event_delete` は `WHERE status = 'draft'` の 1 文で消す。下書きでなければ 409、無ければ 404。あれば `/organizer-events` へ 303（Kata は 204）。下書きには申込が無いので、消える申込は無い。 |
@@ -63,7 +63,7 @@
 ## BDR の対応表
 
 - エンティティ: `Event(eventId, title, startsAt, endsAt, place, description, capacity, taken, status)`、`Application(applicationId, eventId, attendeeName, email, appliedAt)`
-- テーブル: `organizers(id, name, email, provider, subject)`、`events(id, title, starts_at, ends_at, place, description, capacity, taken, status, created_at)`（`CHECK (capacity BETWEEN 1 AND 500)`・`CHECK (taken BETWEEN 0 AND capacity)`・`CHECK (ends_at > starts_at)`）、`applications(id, event_id FK, attendee_name, email, applied_at)`（`uq_applications_event_email (event_id, email)`）、`attempts(id, throttle_key, expires_at)`（回数の制限）
+- テーブル: `organizers(id, name, email, provider, subject)`、`events(id, title, starts_at, ends_at, place, description, capacity, taken, status, created_at)`（`CHECK (capacity BETWEEN 1 AND 500)`・`CHECK (taken BETWEEN 0 AND capacity)`・`CHECK (ends_at > starts_at)`）、`applications(id, event_id FK, attendee_name, email, applied_at, idempotency_key)`（`uq_applications_event_email (event_id, email)`）、`attempts(id, throttle_key, expires_at)`（回数の制限）
 
 ### 読み取り側（状態 → 読む SQL）
 
@@ -72,7 +72,7 @@
 | `EventList` | `EventQueryInterface::listUpcoming()` → `event_list_upcoming` | 受付中・締切で始まる前のイベント（近い順）と、それぞれの `availability` |
 | `Event` | `EventQueryInterface::item()` → `event_item` | 下書きでない 1 件の全項目、`remainingSeats`（`capacity - taken`）、`availability` |
 | `Application` | `ApplicationQueryInterface::item()` → `application_item`、`event_item` | 申込の 1 件と、イベントの題名・日時・場所・`availability` |
-| `OrganizerEventList` | `EventQueryInterface::list()` → `event_list`（`#[Pager]`） | すべてのイベント（新しい順）、`applicationCount`（`taken`）、`page`、`lastPage` |
+| `OrganizerEventList` | `EventQueryInterface::list()` → `event_list`（`#[Pager]`） | すべてのイベント（新しい順）、`applicationCount`（`taken`）、`started`（始まったかどうか）、`page`、`lastPage` |
 | `OrganizerEvent` | `event_item` | 1 件の全項目、`applicationCount`、`started`（始まったかどうか） |
 | `ApplicantList` | `ApplicationQueryInterface::list()` → `application_list` | 申込者（申し込んだ順） |
 | `applicantCsv`（`goApplicantCsv` の応答） | `application_list` | 申込者（申し込んだ順） |
@@ -96,7 +96,7 @@
 
 | 関心 | 決めたこと |
 |---|---|
-| ログインと権限 | 主催者だけがログインする。Google の OAuth で [`admin-session-login`](../../../kata/admin-session-login.md) を使う。Google が保証しないメールアドレスでは結び付けない。パスワードの要らない試用のログイン（`/dev-sign-in`）は、`dev-`・`fake-` と、ブラウザのデモの `demo-` の context だけに束縛し、環境変数では開かない。主催者は最初から `organizers` に入れておき、最初のログインで `(provider, subject)` を結び付ける。ログインの境界は [`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)。Kata の Admin は主催者に読み替える。参加者の操作は、控えのリンク（[`signed-url-verification`](../../../kata/signed-url-verification.md)）だけで本人を確かめる。 |
+| ログインと権限 | 主催者だけがログインする。Google の OAuth で [`admin-session-login`](../../../kata/admin-session-login.md) を使う。Google が保証しないメールアドレスでは結び付けない。パスワードの要らない試用のログイン（`/dev-sign-in`）は、`dev-`・`fake-` と、ブラウザのデモの `demo-` の context だけに束縛し、環境変数では開かない。主催者は最初から `organizers` に入れておき、最初のログインで `(provider, subject)` を結び付ける。試用のログインは何も結び付けない。session に置くのは主催者の id だけで、リクエストのたびに `organizer_item` で引く。`organizers` から消した人は、その時からログインしていない人になる。ログインの境界は [`admin-auth-boundary`](../../../kata/admin-auth-boundary.md)。Kata の Admin は主催者に読み替える。参加者の操作は、控えのリンク（[`signed-url-verification`](../../../kata/signed-url-verification.md)）だけで本人を確かめる。 |
 | CSRF | ページの POST はすべて [`csrf-same-origin-protection`](../../../kata/csrf-same-origin-protection.md) で守る。ログインしない参加者の申込と取り消しも同じ。App のリソースには付けない。ログインとログアウトでトークンを捨てる。 |
 | キャッシュ | 入れない。`event` は、申込のたびに変わる残りの席と、始まる時刻で変わる受付の状態を持つ。次のフェーズで、時刻で変わる値を外した App の `event` を、期限なしの [`cacheable-leaf`](../../../kata/cacheable-leaf.md) と [`cache-purge`](../../../kata/cache-purge.md) で入れる。その前に、purge より前に読んだ GET が purge のあとで保存する競合を、BEAR.QueryRepository で止められるかを調べる。 |
 | 個人の情報 | 名前とメールアドレスを返すリソース（`application`・主催者の 5 つ）に `#[NoHttpCache]` を付ける（[`guarded-resource-no-http-cache`](../../../kata/guarded-resource-no-http-cache.md)）。取り消した申込の名前とメールアドレスは、行と一緒に消す。 |
@@ -105,5 +105,3 @@
 | 時刻 | 保存と API は UTC（API は RFC 3339）。時差の付いた日時を受け取り、UTC に直して保存する。ページは日本の時刻で分まで出し、`<time datetime>` には UTC の値を残す。 |
 | Markdown | 説明は Markdown のまま保存し、ページで HTML にする（[`markdown-to-html`](../../../kata/markdown-to-html.md)。`html_input: escape`、`allow_unsafe_links: false`）。App の `description` は Markdown のまま返す。 |
 | アプリの外への知らせ | 作らない（[stories.md](stories.md) の「作らないもの」）。作る日が来たら [`defer-resource-request`](../../../kata/defer-resource-request.md) で、応答を返したあとに送る。 |
-| 本物の DB のテスト | DB を使うテストは、`EVENT_TEST_DSN` があれば MySQL で、無ければ SQLite で流す（[`mysql-integration-test`](../../../kata/mysql-integration-test.md)）。Kata と違い、MySQL に届かなくてもテストを飛ばさない。CI は両方を流す。 |
-| デモ | ブラウザの中には Google のログインも鍵も無い（[`wasm-demo`](../../../kata/wasm-demo.md)）。デモは専用の context `prod-demo-html-app` で動かす。`DemoModule` が、試用のログインを束縛し、`Origin` の確かめを外す（php-cgi-wasm は `Origin` を PHP に渡さない。CSRF のトークンは確かめる）。環境変数では切り替えないので、`prod-html-app` にどの値を渡しても試用のログインは開かない（`SignInContextTest`）。`EVENT_TOKEN_KEY` は `bin/wasm.php` に書いた公開の値で、それで作れるリンクは、そのブラウザの DB の申込だけを開く。見本の日時は、初めて開いた日とリセットした日に、`composer sqlite:up` と同じだけずらす。ずらさないと、公開したあと日がたつにつれて、申し込めるイベントが無くなる。DB は `/persist/event.sqlite3`、セッションは `/persist/event-sessions` に置き、`/?reset` はこの 2 つだけを戻す。 |

@@ -57,7 +57,7 @@ $responses = [
     'application' => $object('Application', 'One application with its event.', $only('applicationToken', 'eventId', 'title', 'startsAt', 'endsAt', 'place', 'availability', 'attendeeName', 'email', 'appliedAt')),
     'applicationRef' => $object('ApplicationRef', 'The token of a new application.', $only('applicationToken')),
     'organizerEventList' => $object('OrganizerEventList', 'Every event in every status, latest start first.', $only('page', 'lastPage') + [
-        'events' => $list($only('eventId', 'title', 'startsAt', 'status', 'applicationCount'), PER_PAGE),
+        'events' => $list($only('eventId', 'title', 'startsAt', 'status', 'started', 'applicationCount'), PER_PAGE),
     ]),
     'organizerEvent' => $object('OrganizerEvent', 'One event as organizers see it.', $only('eventId', 'title', 'startsAt', 'endsAt', 'place', 'description', 'capacity', 'remainingSeats', 'status', 'started', 'applicationCount')),
     'eventRef' => $object('EventRef', 'The id of a new event.', $only('eventId')),

@@ -24,7 +24,7 @@
   <?php if ($availability === 'cancelled'): ?>
     <p>{{h whyNotOpen($availability) }}</p>
   <?php else: ?>
-    <p><a href="/application?applicationToken={{h $applicationToken }}" class="applicationToken">このページのリンク</a>を残してください。あとで確かめるときと、取り消すときに使います。メールは届きません。</p>
+    <p>このページのリンクを残してください。あとで確かめるときと、取り消すときに使います。メールは届きません。</p>
   <?php endif ?>
   <dl>
     <dt>イベント</dt>

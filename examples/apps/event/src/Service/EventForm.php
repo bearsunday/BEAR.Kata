@@ -19,6 +19,7 @@ use function is_int;
 use function is_string;
 use function json_decode;
 use function json_encode;
+use function str_contains;
 use function str_replace;
 
 use const ARRAY_FILTER_USE_BOTH;
@@ -91,9 +92,14 @@ final readonly class EventForm implements EventFormInterface
     /** `2027-01-16T10:00` of a datetime-local field is a time in Japan. Anything else goes to the app as it is. */
     private function rfc3339(string $value): string
     {
+        if (str_contains($value, "\0")) {
+            return $value;
+        }
+
         $at = DateTimeImmutable::createFromFormat('!' . self::LOCAL, $value, new DateTimeZone(self::TIMEZONE));
 
-        return $at === false ? $value : $at->format('Y-m-d\TH:i:sP');
+        // February 30 is read as March 2.
+        return $at === false || $at->format(self::LOCAL) !== $value ? $value : $at->format('Y-m-d\TH:i:sP');
     }
 
     private function digest(string $value): string

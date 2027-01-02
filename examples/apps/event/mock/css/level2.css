@@ -1,0 +1,80 @@
+/* level2.css — Wireframe. Everything the page has, most important first, with its ALPS id.
+   One column and one text size: the order is the only emphasis. Copy as is. */
+:root {
+  --id: 400 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  --bar: #dcdcdc;
+  --line: #8a8a8a;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { max-width: 40rem; margin: 0 auto; padding: 1.5rem; background: #fff; color: #333; font: 15px/1.6 system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; font-size: inherit; }
+ul, ol { list-style: none; }
+header { margin-bottom: 1rem; }
+footer { margin-top: 1.5rem; color: #777; font-size: 12px; }
+
+/* One column. A table is a list of rows */
+:is(header, main, section, article, nav, ul, ol, li, dl, form, fieldset, table, tbody, tr) { display: flex; flex-direction: column; gap: 8px; }
+dl > div, thead tr { display: flex; flex-flow: row wrap; gap: 0 10px; }
+th, td { display: block; padding: 0; text-align: left; }
+td:empty:not([class]) { display: none; }
+li, tbody tr { padding: 12px 0 4px; border-top: 1px solid var(--line); }
+
+/* Content that is not known yet: a gray bar with the id */
+:where([class]:empty)::before { content: attr(class); display: inline-block; min-width: 7rem; padding: 3px 8px; background: var(--bar); color: #444; font: var(--id); }
+
+/* Words that are already decided, and sample data: the id after the text */
+:where([class]:not(:empty))::after { content: attr(class); margin-left: 6px; color: #777; font: var(--id); }
+
+/* States: a dashed box with the id on top */
+:is(section, article)[class] { padding: 12px; border: 1px dashed var(--line); }
+:is(section, article)[class]::after { order: -1; margin: 0; }
+
+/* Links and forms: what the user can do is outlined */
+a { width: fit-content; color: inherit; }
+main a[class] { display: block; }
+main a[class], button { padding: 5px 14px; border: 1px solid #333; border-radius: 4px; background: #fff; color: inherit; font: inherit; text-decoration: none; }
+form > * { align-self: flex-start; }
+form:has(label) { padding: 12px; border: 1px solid var(--line); }
+form:not(:has(label)) { flex-direction: row; align-items: center; gap: 0; }
+form:has(label)::after { margin: 0; }
+
+/* Fields: the id under the field */
+label, label ~ ul, form > ul { align-self: stretch; }
+input, select, textarea { display: block; width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 0; background: #fff; color: inherit; font: inherit; }
+input:is([type="checkbox"], [type="radio"]) { display: inline-block; width: auto; }
+input::before { display: none !important; }
+label::after { color: #777; font: var(--id); }
+
+/* Pictures: an X-box */
+img { display: block; width: 160px; height: 120px; border: 1px solid var(--line); object-position: -999px; background:
+  linear-gradient(to top right, transparent calc(50% - .6px), #aaa 50%, transparent calc(50% + .6px)),
+  linear-gradient(to bottom right, transparent calc(50% - .6px), #aaa 50%, transparent calc(50% + .6px)); }
+
+/* The ids of the fields, made from the profile */
+label:has(> [class="ApplicantList"])::after { content: "ApplicantList"; }
+label:has(> [class="Application"])::after { content: "Application"; }
+label:has(> [class="Event"])::after { content: "Event"; }
+label:has(> [class="EventList"])::after { content: "EventList"; }
+label:has(> [class="OrganizerEvent"])::after { content: "OrganizerEvent"; }
+label:has(> [class="OrganizerEventList"])::after { content: "OrganizerEventList"; }
+label:has(> [class="applicantCsv"])::after { content: "applicantCsv"; }
+label:has(> [class="applicationCount"])::after { content: "applicationCount"; }
+label:has(> [class="applicationToken"])::after { content: "applicationToken"; }
+label:has(> [class="appliedAt"])::after { content: "appliedAt"; }
+label:has(> [class="attendeeName"])::after { content: "attendeeName"; }
+label:has(> [class="availability"])::after { content: "availability"; }
+label:has(> [class="capacity"])::after { content: "capacity"; }
+label:has(> [class="description"])::after { content: "description"; }
+label:has(> [class="email"])::after { content: "email"; }
+label:has(> [class="empty"])::after { content: "empty"; }
+label:has(> [class="endsAt"])::after { content: "endsAt"; }
+label:has(> [class="eventId"])::after { content: "eventId"; }
+label:has(> [class="lastPage"])::after { content: "lastPage"; }
+label:has(> [class="page"])::after { content: "page"; }
+label:has(> [class="place"])::after { content: "place"; }
+label:has(> [class="remainingSeats"])::after { content: "remainingSeats"; }
+label:has(> [class="started"])::after { content: "started"; }
+label:has(> [class="startsAt"])::after { content: "startsAt"; }
+label:has(> [class="status"])::after { content: "status"; }
+label:has(> [class="title"])::after { content: "title"; }

@@ -81,6 +81,10 @@ final class FakeSqlQuery implements SqlQueryInterface
             'application_by_event_email' => $this->applicationEntities(
                 $this->where($this->applications, ['event_id' => $values['eventId'], 'email' => $values['email']]),
             )[0] ?? null,
+            'application_by_idempotency_key' => $values['idempotencyKey'] === null ? null : $this->applicationEntities(
+                $this->where($this->applications, ['event_id' => $values['eventId'], 'email' => $values['email'], 'idempotency_key' => $values['idempotencyKey']]),
+            )[0] ?? null,
+            'organizer_item' => $this->organizerEntities($this->where($this->organizers, ['id' => $values['organizerId']]))[0] ?? null,
             'organizer_by_provider_subject' => $this->organizerEntities($this->where($this->organizers, ['provider' => $values['provider'], 'subject' => $values['subject']]))[0] ?? null,
             'organizer_by_email' => $this->organizerEntities($this->where($this->organizers, ['email' => $values['email']]))[0] ?? null,
             default => throw new LogicException("FakeSqlQuery: unknown row sqlId '{$sqlId}'"),
@@ -237,6 +241,7 @@ final class FakeSqlQuery implements SqlQueryInterface
             'attendee_name' => $v['attendeeName'],
             'email' => $v['email'],
             'applied_at' => $v['appliedAt'],
+            'idempotency_key' => $v['idempotencyKey'],
         ]);
     }
 

@@ -23,6 +23,7 @@ use MyVendor\Event\Service\Auth\GoogleIdentityProvider;
 use MyVendor\Event\Service\Auth\IdentityProviderInterface;
 use MyVendor\Event\Service\Auth\NativeAuthSession;
 use MyVendor\Event\Service\Auth\OrganizerDirectory;
+use MyVendor\Event\Service\Auth\OrganizerDirectoryInterface;
 use MyVendor\Event\Service\Auth\UserInterface;
 use MyVendor\Event\Service\CommonMarkRenderer;
 use MyVendor\Event\Service\EventForm;
@@ -53,7 +54,7 @@ final class HtmlModule extends AbstractAppModule
         $this->bind(UserInterface::class)->toProvider(CurrentUserProvider::class);
         $this->bind(Google::class)->toProvider(GoogleProvider::class);
         $this->bind(IdentityProviderInterface::class)->to(GoogleIdentityProvider::class);
-        $this->bind(OrganizerDirectory::class);
+        $this->bind(OrganizerDirectoryInterface::class)->to(OrganizerDirectory::class);
 
         $this->bind(CommonMarkConverter::class)->toProvider(CommonMarkConverterProvider::class)->in(Scope::SINGLETON);
         $this->bind(MarkdownRendererInterface::class)->to(CommonMarkRenderer::class)->in(Scope::SINGLETON);
