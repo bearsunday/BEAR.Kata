@@ -138,6 +138,8 @@ CMS_TOKEN_PUBLIC_KEY=$(base64 < public.pem | tr -d '\n')
 
 CMSは登録済みの著者に写すので `AdminUser` を返す。取引先が呼ぶアプリなら、`UserInterface` を継いだ `PartnerInterface`（`partnerId()` を持つ）と、それに絞り込む `PartnerGuard` を作り、Providerの最後の2つの段だけを取引先の表に替える。Resourceは取引先のidを引数で受け取らず、`$this->partner->user()->partnerId()` から決める。
 
+トークンだけで呼ぶ書き込みには `#[CsrfToken]` と `#[SameOrigin]` を付けない。CSRFは、ブラウザがcookieを自動で送ることを使う攻撃で、`Authorization: Bearer` は自動では送られない。付けると、CSRFのトークンやOriginを送らない呼ぶ側は403になる。sessionでも呼べるResourceからは外さない。
+
 ## Naming
 
 | 役割 | 命名 | 例 |
