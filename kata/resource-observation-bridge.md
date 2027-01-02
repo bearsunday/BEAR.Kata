@@ -29,13 +29,18 @@ decorateの実体は `rename` + `toConstructor` — 元のInvokerを別名に退
 ```php
 $this->rename(InvokerInterface::class, self::INVOKER);
 $this->bind(InvokerInterface::class)
-    ->toConstructor(SemanticLogInvoker::class, ['invoker' => self::INVOKER])
+    ->toConstructor(SemanticLogInvoker::class, [
+        'invoker' => self::INVOKER,
+        'recordedMethods' => Recorded::class,
+        'paramsFilter' => Filtered::class,
+        'recordCaller' => SemanticLogInvoker::RECORD_CALLER,
+    ])
     ->in(Scope::SINGLETON);
 ```
 
 ### SemanticLogInvoker
 
-対象外methodは素通し、対象methodは open → invoke → close。resource例外時もcloseを記録してからrethrowする:
+対象外methodは素通し、対象methodは open → invoke → close。resource例外時もcloseを記録してからrethrowする。paramsは `filterParams()` を通してから記録する:
 
 ```php
 public function invoke(AbstractRequest $request): ResourceObject
@@ -45,25 +50,40 @@ public function invoke(AbstractRequest $request): ResourceObject
         return $this->invoker->invoke($request);
     }
 
-    $openId = $this->logger->open(new ResourceRequestContext(
-        uri: $request->toUri(),
+    $filtered = $this->filterParams($request->query);
+    $openId = $this->safeOpen(fn (): ResourceRequestContext => new ResourceRequestContext(
+        uri: self::canonicalUri($request),
         method: $method,
-        params: $request->query,
+        params: $filtered->params,
         timestamp: (new DateTimeImmutable())->format(self::TIMESTAMP_FORMAT),
+        replayable: $filtered->replayable,
+        // ...
     ));
 
+    $start = hrtime(true);
     try {
         $ro = $this->invoker->invoke($request);
     } catch (Throwable $e) {
-        $this->logger->close(
-            new ResourceResponseContext(code: self::httpCode($e), exception: self::exceptionContext($e)),
-            $openId,
-        );
+        if ($openId !== null) {
+            $this->safeClose(
+                static fn (): ResourceResponseContext => ResourceResponseContext::failure(
+                    $e,
+                    code: self::httpCode($e),
+                    durationMs: self::elapsedMs($start),
+                ),
+                $openId,
+            );
+        }
 
         throw $e;
     }
 
-    $this->logger->close($this->responseContext($request, $ro), $openId);
+    if ($openId !== null) {
+        $this->safeClose(
+            fn (): ResourceResponseContext => $this->responseContext($request, $ro, self::elapsedMs($start)),
+            $openId,
+        );
+    }
 
     return $ro;
 }
@@ -72,22 +92,25 @@ public function invoke(AbstractRequest $request): ResourceObject
 BodyStore失敗も完了済みrequestを壊さない — 実codeを保ち、失敗を記録するだけ:
 
 ```php
-private function responseContext(AbstractRequest $request, ResourceObject $ro): ResourceResponseContext
-{
+private function responseContext(
+    AbstractRequest $request,
+    ResourceObject $ro,
+    float $durationMs,
+): ResourceResponseContext {
     try {
         $bodyRef = ($this->bodyStore)($request, $ro);
     } catch (Throwable $e) {
         // Observation must not break a completed request: keep the real code and record the failure.
-        return new ResourceResponseContext(code: $ro->code, exception: self::exceptionContext($e));
+        return ResourceResponseContext::failure($e, code: $ro->code, durationMs: $durationMs);
     }
 
-    return new ResourceResponseContext($ro->code, $bodyRef);
+    return ResourceResponseContext::success($ro->code, $bodyRef, durationMs: $durationMs);
 }
 ```
 
 ### BodyStoreInterface
 
-rendered bodyを外部化し `body_ref` で参照するport。未指定時のデフォルトは `NullBodyStore`（body外部化なし）:
+bodyを外部化し `body_ref` で参照するport。未指定時のデフォルトは `NullBodyStore`（body外部化なし）:
 
 ```php
 interface BodyStoreInterface
@@ -134,8 +157,8 @@ $events = (new SemanticLogExtractor(
 ## 着手前チェック（Before）
 
 - `ResourceObservationModule` で `InvokerInterface` をdecorateし、`LoggerInterface` はdecorateしない。
-- `BodyStoreInterface` でrendered bodyを外部化し、`body_ref` で参照する（未指定時のデフォルトは `NullBodyStore` = body外部化なし）。
-- 開発時は `DevLogModule` でbodyファイルを自動クリア＋全method記録する。
+- `BodyStoreInterface` でbodyを外部化し、`body_ref` で参照する（未指定時のデフォルトは `NullBodyStore` = body外部化なし）。
+- 開発時は `DevLogModule` で全methodを記録する。bodyファイルは新しい5世代（既定）を残し、古いものを自動で消す。
 - 観察側も `RecordedMethods` で対象を絞る（デフォルトはwrite系のみ。GET観察は `WITH_READS`）。
 
 ## Source
@@ -152,7 +175,7 @@ $events = (new SemanticLogExtractor(
 
 ## Key points
 
-`InvokerInterface` decorate（`rename` + `toConstructor` で元のInvokerを退避してwrap）で観察ログ生成。`BodyStoreInterface` でbody外部化。`DevLogModule` は開発用（全method記録＋自動クリア）。観察はrequestを壊さない — BodyStore失敗時も実codeを保ち、resource例外時もcloseを記録してrethrowする。bridgeのclose contextは `body` でなく `body_ref` を出すため、抽出Event（[`event-extraction`](./event-extraction.md)）の `result` はnullになる（bodyが必要なら `body_ref` のfileを読む）。
+`InvokerInterface` decorate（`rename` + `toConstructor` で元のInvokerを退避してwrap）で観察ログ生成。`BodyStoreInterface` でbody外部化。`DevLogModule` は開発用（全method記録＋古いbodyファイルの自動削除）。paramsは既定で `SensitiveParamsFilter` を通り、passwordやtokenの値は `[FILTERED]` になる（資格情報を伏せたrequestは `replayable: false`）。観察はrequestを壊さない — BodyStore失敗時も実codeを保ち、resource例外時もcloseを記録してrethrowする。bridgeのclose contextは `body` でなく `body_ref` を出すため、抽出Event（[`event-extraction`](./event-extraction.md)）の `result` はnullになる（bodyが必要なら `body_ref` のfileを読む）。
 
 ## Do not
 
