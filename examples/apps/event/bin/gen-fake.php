@@ -75,6 +75,7 @@ foreach ($defs as $n => [$title, $starts, $ends, $place, $description, $capacity
             'attendee_name' => $name,
             'email' => $email,
             'applied_at' => gmdate('Y-m-d H:i:s', $firstAt + 3671 * min($i, $applied - 2)) . sprintf('.%06d', 100000 + $i),
+            'idempotency_key' => null,
         ];
     }
 

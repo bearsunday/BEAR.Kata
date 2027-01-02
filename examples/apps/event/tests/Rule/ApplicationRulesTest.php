@@ -51,6 +51,33 @@ final class ApplicationRulesTest extends RuleTestCase
         $this->assertSame(Code::CREATED, $this->apply(self::MISO, 'midori@example.com', str_repeat('名', 50))->code);
     }
 
+    public function testSameKeyGivesTheSameLinkOnceTheLastSeatIsTaken(): void
+    {
+        $input = ['eventId' => self::KITE_ONE_LEFT, 'attendeeName' => '新井みどり', 'email' => 'midori@example.com', 'idempotencyKey' => '10000000-0000-4000-8000-000000000001'];
+        $first = $this->resource->post('app://self/applications', $input);
+        $link = $first->headers['Location'];
+        $second = $this->resource->post('app://self/applications', ['email' => 'Midori@Example.com'] + $input);
+
+        $this->assertSame([Code::CREATED, $link], [$second->code, $second->headers['Location']]);
+        $this->assertSame(0, $this->event(self::KITE_ONE_LEFT)['remainingSeats']);
+    }
+
+    /** @param array<string, string> $other */
+    #[DataProvider('otherApplications')]
+    public function testEmailAloneDoesNotGiveTheLink(array $other): void
+    {
+        $input = ['eventId' => self::MISO, 'attendeeName' => '新井みどり', 'email' => 'midori@example.com'];
+        $this->resource->post('app://self/applications', $input + ['idempotencyKey' => '10000000-0000-4000-8000-000000000001']);
+
+        $this->assertSame(self::CONFLICT, $this->resource->post('app://self/applications', $input + $other)->code);
+    }
+
+    /** @return array<string, array{array<string, string>}> */
+    public static function otherApplications(): array
+    {
+        return ['鍵なし' => [[]], '別の鍵' => [['idempotencyKey' => '10000000-0000-4000-8000-000000000002']]];
+    }
+
     public function testCancellingTwiceFreesOneSeatAndLeavesNoTraceOfTheAttendee(): void
     {
         $applicationToken = $this->apply(self::KITE_ONE_LEFT, 'midori@example.com')->body['applicationToken'];
@@ -68,6 +95,20 @@ final class ApplicationRulesTest extends RuleTestCase
         $found = (new TestDb())->connect($this->dsn)->query("SELECT COUNT(*) FROM applications WHERE email = 'midori@example.com'");
         $this->assertNotFalse($found);
         $this->assertSame(0, (int) $found->fetchColumn());
+    }
+
+    public function testLinkOfACancelledApplicationStaysCancelledWhenTheFormIsSentAgain(): void
+    {
+        $input = ['eventId' => self::MISO, 'attendeeName' => '新井みどり', 'email' => 'midori@example.com', 'idempotencyKey' => '10000000-0000-4000-8000-000000000001'];
+        $cancelled = ['applicationToken' => $this->resource->post('app://self/applications', $input)->body['applicationToken']];
+        $this->resource->delete('app://self/application-cancel', $cancelled);
+
+        $again = $this->resource->post('app://self/applications', $input);
+
+        $this->assertSame(Code::CREATED, $again->code);
+        $this->assertNotSame($cancelled['applicationToken'], $again->body['applicationToken']);
+        $this->assertSame(self::GONE, $this->resource->get('app://self/application', $cancelled)->code);
+        $this->assertSame(Code::OK, $this->resource->get('app://self/application', ['applicationToken' => $again->body['applicationToken']])->code);
     }
 
     public function testCancelledSeatCanBeTakenAgain(): void
@@ -138,7 +179,7 @@ final class ApplicationRulesTest extends RuleTestCase
     {
         $injector = $this->injector(new PersistedModule($this->dsn));
         try {
-            $injector->getInstance(SeatKeeperInterface::class)->apply('another-id', self::MISO, '花子', 'hanako@example.com');
+            $injector->getInstance(SeatKeeperInterface::class)->apply('another-id', self::MISO, '花子', 'hanako@example.com', null);
             $this->fail('The unique index let the same email in twice.');
         } catch (RollbackException) {
             $this->assertSame(12, $injector->getInstance(EventQueryInterface::class)->item(self::MISO)?->taken);

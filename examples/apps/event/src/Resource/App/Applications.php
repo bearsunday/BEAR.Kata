@@ -42,12 +42,14 @@ class Applications extends ResourceObject
     /**
      * Location is the link to the application. It is shown only here: the app sends no mail.
      *
+     * Without the same idempotencyKey a known email gets no link: knowing an address must not be enough.
+     *
      * Attributes run in this order: an application with a wrong input is refused before it is counted.
      */
     #[Alps('doApplyEvent')]
     #[JsonSchema(schema: 'applicationRef.json', params: 'application_create.json')]
     #[RateLimiter(limit: 10, interval: '1 hour')]
-    public function onPost(string $eventId, string $attendeeName, string $email): static
+    public function onPost(string $eventId, string $attendeeName, string $email, string|null $idempotencyKey = null): static
     {
         $event = $this->published($eventId);
         if ($event === null) {
@@ -56,24 +58,42 @@ class Applications extends ResourceObject
 
         $email = strtolower($email);
         if ($this->application->byEventEmail($eventId, $email) !== null) {
-            return $this->response->conflict($this, self::ALREADY_APPLIED);
+            return $this->alreadyApplied($event, $email, $idempotencyKey);
         }
 
         $applicationId = $this->idGenerator->next();
+
         try {
-            $seated = $this->seats->apply($applicationId, $eventId, $attendeeName, $email);
+            $seated = $this->seats->apply($applicationId, $eventId, $attendeeName, $email, $idempotencyKey);
         } catch (RollbackException $e) {
             // The same email got in between the check above and the insert: the unique index refused this one.
             return $this->application->byEventEmail($eventId, $email) === null
                 ? throw $e
-                : $this->response->conflict($this, self::ALREADY_APPLIED);
+                : $this->alreadyApplied($event, $email, $idempotencyKey);
         }
 
         if (! $seated) {
-            return $this->notSeated($eventId);
+            // The same application, sent twice at once, may have taken the last seat itself.
+            return $this->application->byEventEmail($eventId, $email) === null
+                ? $this->notSeated($eventId)
+                : $this->alreadyApplied($event, $email, $idempotencyKey);
         }
 
-        $applicationToken = $this->token->issue($applicationId, $eventId, $event->startsAt);
+        return $this->created($applicationId, $event);
+    }
+
+    private function alreadyApplied(EventEntity $event, string $email, string|null $idempotencyKey): static
+    {
+        $resent = $this->application->byIdempotencyKey($event->eventId, $email, $idempotencyKey);
+
+        return $resent === null
+            ? $this->response->conflict($this, self::ALREADY_APPLIED)
+            : $this->created($resent->applicationId, $event);
+    }
+
+    private function created(string $applicationId, EventEntity $event): static
+    {
+        $applicationToken = $this->token->issue($applicationId, $event->eventId, $event->startsAt);
         $this->code = Code::CREATED;
         $this->headers[ResponseHeader::LOCATION] = '/application?applicationToken=' . $applicationToken;
         $this->body = ['applicationToken' => $applicationToken];

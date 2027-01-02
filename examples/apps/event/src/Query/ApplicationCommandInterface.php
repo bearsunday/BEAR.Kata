@@ -11,7 +11,7 @@ use Ray\MediaQuery\Result\AffectedRows;
 interface ApplicationCommandInterface
 {
     #[DbQuery('application_add')]
-    public function add(string $applicationId, string $eventId, string $attendeeName, string $email, Timestamp $appliedAt): void;
+    public function add(string $applicationId, string $eventId, string $attendeeName, string $email, Timestamp $appliedAt, string|null $idempotencyKey): void;
 
     /** The name and the email go with the row. */
     #[DbQuery('application_delete')]

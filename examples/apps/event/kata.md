@@ -37,9 +37,9 @@
 | 直せる状態 | 下書きと、受付中・締切で始まる前のもの。公開したあと（下書きでないとき）に日時を変える入力は 409。定員を、今の申込の数より少なくする入力は 409 と、今の申込の数。 |
 | 定員と同時の申込 | `events.taken`（受け付けた申込の数）を持つ。申込は `#[Transactional]` の中で、まず `event_take`（`taken < capacity` のときだけ 1 増やす）、1 行増えたときだけ `application_add`。0 行なら読み直して、無ければ 404、あれば 409 と理由（読み直すまでに席が空いて受付中に戻っていたら、理由は満席）。`CHECK (taken BETWEEN 0 AND capacity)` が最後の守り。 |
 | 同じメールアドレス | 小文字にしてから保存して比べる。前後に空白のある値は、入力の誤りとして 400。先に `application_by_event_email` で探し、あれば 409。同時に来た 2 件目は、一意の索引 `uq_applications_event_email (event_id, email)` が止め、トランザクションが取り消されたあと（`RollbackException`）に読み直して、あれば 409 にする。 |
-| 申込の応答 | `201` と `Location`（`/application?applicationToken=…`）。ページは 303 で `Location` へ移す。ALPS が unsafe なので、繰り返すと 409（もう申し込まれている）。 |
+| 申込の応答 | `201` と `Location`（`/application?applicationToken=…`）。ページは 303 で `Location` へ移す。繰り返すと 409（もう申し込まれている）。同じ `idempotencyKey` の再送だけは、同じ控え。 |
 | 控えのリンク | `applicationToken` は、申込の id・`eventId`・期限（イベントの始まる日時）と、その署名（HMAC-SHA256）をつないだ文字列。暗号化はしない。中の値は、リンクを持つ人が控えの画面で見るものだけで、申込の id は UUID なので、ほかの控えのリンクは作れない。鍵は環境変数 `EVENT_TOKEN_KEY`（32 バイト以上）から、使うたびに読む。鍵が無ければ、申込を書き込む前に 503。読めない・書き換えたもの は 404「このリンクは使えません」、期限が過ぎたものは 410「イベントが始まったため、このリンクは使えません」、正しいが申込の行が無いものは 410「この申込は取り消されています」。公開したあとは日時を変えられないので、期限はずれない。 |
-| 控えのリンクが届かなかったとき | 申込は残り、同じメールアドレスでは 409 になる。メールアドレスを知っているだけの人に控えを渡さないため、409 は控えのリンクを返さない。ページを作るときに、申込の form に推測できない番号を埋め込み、同じ番号の再送には同じ控えを返す。 |
+| 控えのリンクが届かなかったとき | 申込は残り、同じメールアドレスでは 409 になる。メールアドレスを知っているだけの人に控えを渡さないため、409 は控えのリンクを返さない。ページは、申込の form に推測できない番号（`idempotencyKey`、UUID）を埋め込む。番号は申込の行に保存する（`applications.idempotency_key`）。もう申し込まれているとき、番号が同じなら再送なので同じ控えのリンクを 201 で返し、違えば 409。番号の無い API の申込も、2 回目は 409。番号は取り消しで行と一緒に消えるので、取り消したあとの再送は新しい id の申込になり、前の控えのリンクは取り消されたまま。 |
 | ほかの人のメールアドレスでの申込 | 防がない。持ち主かどうかを確かめるには確認のメールが要り、メールは送らない（[stories.md](stories.md) の「作らないもの」）。先に使われた人は、そのアドレスでは同じイベントに申し込めない。 |
 | 取り消し | `application_delete` と、行が消えたときだけ `event_release`（`taken` を 1 減らす）を、1 つのトランザクションにする。応答は `/event?eventId=` へ 303。行が無いとき（もう取り消した）も同じ 303。名前とメールアドレスは行と一緒に消える。主催者が先に受け取った CSV からは消えない。 |
 | 捨てる | 消す（状態として残さない）。`event_delete` は `WHERE status = 'draft'` の 1 文で消す。下書きでなければ 409、無ければ 404。あれば `/organizer-events` へ 303（Kata は 204）。下書きには申込が無いので、消える申込は無い。 |
@@ -61,7 +61,7 @@
 ## BDR の対応表
 
 - エンティティ: `Event(eventId, title, startsAt, endsAt, place, description, capacity, taken, status)`、`Application(applicationId, eventId, attendeeName, email, appliedAt)`
-- テーブル: `organizers(id, name, email, provider, subject)`、`events(id, title, starts_at, ends_at, place, description, capacity, taken, status, created_at)`（`CHECK (capacity BETWEEN 1 AND 500)`・`CHECK (taken BETWEEN 0 AND capacity)`・`CHECK (ends_at > starts_at)`）、`applications(id, event_id FK, attendee_name, email, applied_at)`（`uq_applications_event_email (event_id, email)`）、`attempts(id, throttle_key, expires_at)`（回数の制限）
+- テーブル: `organizers(id, name, email, provider, subject)`、`events(id, title, starts_at, ends_at, place, description, capacity, taken, status, created_at)`（`CHECK (capacity BETWEEN 1 AND 500)`・`CHECK (taken BETWEEN 0 AND capacity)`・`CHECK (ends_at > starts_at)`）、`applications(id, event_id FK, attendee_name, email, applied_at, idempotency_key)`（`uq_applications_event_email (event_id, email)`）、`attempts(id, throttle_key, expires_at)`（回数の制限）
 
 ### 読み取り側（状態 → 読む SQL）
 
@@ -85,7 +85,7 @@
 | `doPublishEvent` | `EventCommandInterface::publish()` → `event_publish` | `WHERE status = 'draft' AND starts_at > :now AND starts_at <= :latestStart` | 同じ結果 |
 | `doCloseEvent` | `EventCommandInterface::close()` → `event_close` | `WHERE status = 'published' AND starts_at > :now` | 同じ結果 |
 | `doCancelEvent` | `EventCommandInterface::cancel()` → `event_cancel` | `WHERE status IN ('published', 'closed') AND starts_at > :now` | 同じ結果 |
-| `doApplyEvent` | `EventCommandInterface::take()` → `event_take`、`ApplicationCommandInterface::add()` → `application_add`（同じトランザクション） | `WHERE status = 'published' AND starts_at > :now AND taken < capacity`、`CHECK (taken BETWEEN 0 AND capacity)`、`uq_applications_event_email` | 409（もう申し込まれている） |
+| `doApplyEvent` | `EventCommandInterface::take()` → `event_take`、`ApplicationCommandInterface::add()` → `application_add`（同じトランザクション） | `WHERE status = 'published' AND starts_at > :now AND taken < capacity`、`CHECK (taken BETWEEN 0 AND capacity)`、`uq_applications_event_email` | 同じ `idempotencyKey` なら同じ控え、ほかは 409（もう申し込まれている） |
 | `doCancelApplication` | `ApplicationCommandInterface::delete()` → `application_delete`、`EventCommandInterface::release()` → `event_release`（同じトランザクション） | `event_release` は `application_delete` が 1 行消したときだけ走る | 同じ結果（席は 1 つしか空かない） |
 
 ## 横断する Kata
