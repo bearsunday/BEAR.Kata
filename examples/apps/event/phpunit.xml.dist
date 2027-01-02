@@ -21,6 +21,9 @@
     <testsuite name="schema">
       <directory>tests/Schema</directory>
     </testsuite>
+    <testsuite name="module">
+      <directory>tests/Module</directory>
+    </testsuite>
     <testsuite name="http">
       <directory>tests/Http</directory>
     </testsuite>

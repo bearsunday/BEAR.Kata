@@ -64,12 +64,37 @@ composer mysql:test
 vendor/bin/phpunit
 ```
 
+### In the browser
+
+[Try it](https://bearsunday.github.io/BEAR.Kata/apps/event/play/): PHP compiled to WebAssembly runs the app in a service worker, and the browser keeps the data. [Reset](https://bearsunday.github.io/BEAR.Kata/apps/event/play/?reset) puts the sample data back. [Wireframe](https://bearsunday.github.io/BEAR.Kata/apps/event/play/?level=2) and [finished](https://bearsunday.github.io/BEAR.Kata/apps/event/play/?level=3) switch the look; the wireframe labels each part of the page with its ALPS name.
+
+The demo differs from the app on a server in three ways:
+
+- You pick an organizer instead of signing in with Google, as under `composer serve`. The demo runs a context of its own, `prod-demo-html-app`.
+- The first visit and a reset date the sample events from that day, so there are always events to apply for.
+- The link to an application opens only in the browser you applied in, which holds the data.
+
+To build it, with Node.js 24.5 or later:
+
+```bash
+composer sqlite:wasm
+composer install --no-dev
+composer compile
+cd wasm
+npm ci
+npm run smoke
+npm run build
+```
+
+`wasm/dist/` is the site; serve it from any path.
+
 ## Documentation
 
 - [User stories](stories.md) — what the app does (Japanese)
 - [Flows](tags.html) — the goal of each story (Japanese)
-- [ALPS profile](alps.json) — vocabulary and transitions
+- [ALPS profile](alps.json) and its [state diagram](https://bearsunday.github.io/BEAR.Kata/apps/event/alps.html) — vocabulary and transitions
 - [Kata map](kata.md) — the Kata used for each transition and the decisions made before coding (Japanese)
+- [Story Docs](https://bearsunday.github.io/BEAR.Kata/apps/event/stories/) — every story run against the app, with screenshots (generated)
 
 ## Links
 
