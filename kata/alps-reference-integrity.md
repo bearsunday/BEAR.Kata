@@ -151,7 +151,7 @@ id が 1 か所にあっても、別のメソッドに付いていれば索引�
 
 ### 空虚防止 — profileやsrc走査が壊れていないか
 
-profileのJSONパースが壊れた、または `src/` の走査先が空になったら、上の2つのassertは両方 `[] === []` になり常にgreenになる。最低件数のlower boundで空虚化を検出する:
+`src/` の走査先が空になると、参照とprofileの差集合も空になり、最初のassertは `[] === []` で何も見ずにgreenになる（allowlistが空なら、逆方向のテストも見るものが無い）。最低件数のlower boundで空虚化を検出する:
 
 ```php
 public function testProfileAndReferencesArePopulated(): void
@@ -198,7 +198,7 @@ allowlistはprefixパターンマッチではなく列挙にする — 新しい
 
 ## Key points
 
-`#[Alps('id')]` はResourceが「このprofile descriptorを実装している」と主張するものだが、`asd --validate` はprofile自体の構文しか見ず、コードからの参照が実在するかは検査しない。この型はsrcを走査して集めたid集合とprofileのdescriptor id集合の差集合を取り、残りをallowlistと突き合わせる。走査はreflectionで属性を実体化し（コメントや文字列を参照と数えず、定数も解決する）、allowlistには逆方向のテストを付け（直ったのに残っていたら落ちる）、idだけでなく宣言箇所も条件に入れ（本流のResourceが同じidを名乗ったら落ちる）、profileやsrc走査が壊れて両assertが空虚化しないよう最低件数のlower boundで守る。4段構えのどれか1つを削ると保証が崩れる。
+`#[Alps('id')]` はResourceが「このprofile descriptorを実装している」と主張するものだが、`asd --validate` はprofile自体の構文しか見ず、コードからの参照が実在するかは検査しない。この型はsrcを走査して集めたid集合とprofileのdescriptor id集合の差集合を取り、残りをallowlistと突き合わせる。走査はreflectionで属性を実体化し（コメントや文字列を参照と数えず、定数も解決する）、allowlistには逆方向のテストを付け（直ったのに残っていたら落ちる）、idだけでなく宣言箇所も条件に入れ（本流のResourceが同じidを名乗ったら落ちる）、src走査が壊れてassertが空虚化しないよう最低件数のlower boundで守る。4段構えのどれか1つを削ると保証が崩れる。
 
 ## Do not
 
