@@ -137,7 +137,7 @@ WHERE id = :id
 
 ## Key points
 
-状態遷移は独立Resource（`ArticlePublish`）。原子性の本体はSQL guard — `article_publish.sql` は `WHERE id = :id AND status = 'draft'` でcheck-then-actの隙をDB側で閉じる。`isAffected()` falseは並行publish/deleteを意味し、再読して409/404に振り分ける。`publishedAt` 省略時は現在UTC、明示ISO-8601指定でbackdate可（応答はRFC3339 UTCに正規化）。
+状態遷移は独立Resource（`ArticlePublish`）。原子性の本体はSQL guard — `article_publish.sql` は `WHERE id = :id AND status = 'draft'` でcheck-then-actの隙をDB側で閉じる。`isAffected()` falseは並行publish/deleteを意味し、再読して409/404に振り分ける。`publishedAt` 省略時は現在UTC（`$this->now` はconstructorに注入した `DateTimeInterface`。`AppModule` で `DateTimeZone` をUTCに束縛しないと、PHPの既定のタイムゾーンの時刻に `Z` が付く — [`db-command-write`](./db-command-write.md)）、明示ISO-8601指定でbackdate可（応答はRFC3339 UTCに正規化）。
 
 ## Do not
 
