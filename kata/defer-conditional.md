@@ -170,7 +170,7 @@ foreach ($this->import->listPending() as ['id' => $importId]) {
 
 ## Do not
 
-- `DeferInterface` のsingleton queueをflushせずに放置しない（`flush()` はrequest boundaryで必須）。本番では `DeferTransfer` がflushするが、custom runnerやtestで `add()` だけ呼ぶとqueueが溜まったまま実行されない。
+- `DeferInterface` のsingleton queueをflushせずに放置しない（`flush()` はrequest boundaryで必須）。応答が `DeferTransfer` を通ればflushされる。アプリの応答は `BEAR\Sunday\Extension\Transfer\TransferInterface` なので、それを `DeferTransfer` に渡す `CommandResponder` を束縛する（`DeferModule` のinstallだけでは応答は変わらない → [`defer-resource-request`](./defer-resource-request.md)）。custom runnerやtestで `add()` だけ呼ぶとqueueが溜まったまま実行されない。
 
 ## マスター確認（After）
 
