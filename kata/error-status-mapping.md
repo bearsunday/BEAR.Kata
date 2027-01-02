@@ -33,6 +33,7 @@ public function status(Throwable $e): int|null
         $e instanceof ArticleNotFoundException
         || $e instanceof AuthorNotFoundException
         || $e instanceof CategoryNotFoundException
+        || $e instanceof MediaNotFoundException
         || $e instanceof TagNotFoundException
     ) {
         return Code::NOT_FOUND;
