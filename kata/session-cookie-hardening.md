@@ -239,7 +239,7 @@ session を開始しないのはその前提を整える側で、どちらの ca
 - `Secure` を `$_SERVER['HTTPS']` だけで決めない — TLS を終端する proxy の背後では public origin の scheme を正にする。
 - `SameSite` は OAuth callback（cross-site top-level navigation）を通す `Lax` にする。
 - `login()` は回してから user を書き、回せなければ中断する — この順序を守る。
-- `logout()` は回転ではなく破棄 — user を外し、token を捨て、cookie を失効させ、`session_destroy()` する。残った cookie は以後の公開 Page で毎回 session を開始させる、。
+- `logout()` は回転ではなく破棄 — user を外し、token を捨て、cookie を失効させ、`session_destroy()` する。残った cookie は以後の公開 Page で毎回 session を開始させる。
 - cookie を持たない request には session を開始しない（`Visitor` を返す）。
 
 ## Source
