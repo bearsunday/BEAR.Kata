@@ -5,7 +5,7 @@
 - **Category:** Event Sourcing
 - **Status:** `support`
 - **Aliases:** EventStore, InMemoryEventStore, MediaQueryEventStore, event persistence, event storage, EventStoreQueryInterface, イベント永続化, イベントストア
-- **Manual:** —（公式マニュアル章なし。パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
+- **Manual:** https://bearsunday.github.io/manuals/1.0/en/event-sourcing.html （パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
 - **Use when:** 抽出したEventを永続化し、後から全Eventを再取得したい。
 
 ## 例

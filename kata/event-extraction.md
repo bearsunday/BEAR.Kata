@@ -5,7 +5,7 @@
 - **Category:** Event Sourcing
 - **Status:** `showcase`
 - **Aliases:** event sourcing, SemanticLogExtractor, Event, RecordedMethods, semantic logger, event extraction, observation, イベントソーシング, イベント抽出, 観察ログ
-- **Manual:** —（公式マニュアル章なし。パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
+- **Manual:** https://bearsunday.github.io/manuals/1.0/en/event-sourcing.html （パッケージ: https://github.com/bearsunday/BEAR.EventSourcing ）
 - **Use when:** アプリケーションの状態変化をイベントとして記録し、replay可能なsource of truthにしたい。
 
 ## 例
