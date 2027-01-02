@@ -158,6 +158,7 @@ public function onPost(): static
 
 ## Do not
 
+- 400や404を返すことがあるmethodに `#[Defer]` を付けない — `DeferInterceptor` は `$ro->code` を見ないので、失敗した応答でもrelが積まれて実行される。成功した時だけ積むなら [`defer-conditional`](./defer-conditional.md) の手動 `add()` を使う。
 - 確実な実行やリトライが必要な処理（課金・在庫・失えない記録）をdeferしない — job queueを使う。
 
 ## マスター確認（After）
