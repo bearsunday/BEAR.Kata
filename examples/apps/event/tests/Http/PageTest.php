@@ -182,6 +182,8 @@ final class PageTest extends TestCase
         yield 'no title' => [['title' => ''], '題名を入れてください'];
         yield 'long title' => [['title' => str_repeat('題', 61)], '題名は 60 文字までで入れてください'];
         yield 'no start' => [['startsAt' => ''], '始まる日時を入れてください'];
+        yield 'no such day' => [['startsAt' => '2027-02-30T09:00', 'endsAt' => '2027-02-30T11:00'], '始まる日時を入れてください'];
+        yield 'null byte in a time' => [['startsAt' => "2027-02-01T09:00\0"], '始まる日時を入れてください'];
         yield 'no place' => [['place' => ' '], '場所を入れてください'];
         yield 'long description' => [['description' => str_repeat('説', 4001)], '説明は 4000 文字までで入れてください'];
         yield 'capacity 0' => [['capacity' => '0'], '定員は 1 から 500 までの数で入れてください'];
