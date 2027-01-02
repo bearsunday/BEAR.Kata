@@ -65,13 +65,12 @@ user-invocable: true
 - Tests: resource/page/hypermedia/fake/MySQL
 - Semantic: ALPS, fake data, JSON Schema generation, API doc
 
-**manual-only（型のみ記述 6 Kata — 公式マニュアルが一次資料）:**
+**manual-only（型のみ記述 5 Kata — 公式マニュアルが一次資料）:**
 - `api-patch-partial-update` — PATCH差分更新（近いKata: `api-put-tristate-input`）
 - `api-options-method` — OPTIONS（`OptionsMethodModule`）
 - `content-negotiation` — `BEAR.Accept` / `#[Produces]`
 - `form-validation-webform` — Ray.WebFormModule（このリポジトリの正規形はJSON Schema + DTO + PRG。実働参照: apple-x-co/bear-app）
 - `web-context-param-binding` — `#[CookieParam]` 等 / `#[ResourceParam]`
-- `aop-validation-valid` — `#[Valid]` / `#[OnValidate]`（正規形は `json-schema-validation`）
 
 **external（外部参照実装 4 Kata — 型を読み取り再実装する）:**
 - `rate-limit-interceptor` — `#[RateLimiter]` × interceptor（429、総当たり対策。参照: apple-x-co/bear-app）
@@ -87,7 +86,7 @@ user-invocable: true
 
 ### 該当Kataが無い時
 
-1. **manual-only / external Kata を確認** — PATCH / OPTIONS / content negotiation / WebForm / web context binding / `#[Valid]` / レート制限 / RBAC / バッチworker / 署名URL / Tool Use は型の記述がある（一次資料は公式マニュアルまたは外部参照実装）
+1. **manual-only / external Kata を確認** — PATCH / OPTIONS / content negotiation / WebForm / web context binding / レート制限 / RBAC / バッチworker / 署名URL / Tool Use は型の記述がある（一次資料は公式マニュアルまたは外部参照実装）
 2. **conventions.md を参照** — 命名・Read/Write分離・SQL外部化・HAL rel層分離などの規約はKata横断で適用できる
 3. **近いKataの型を当てはめる** — 例: AOP interceptor → `csrf-same-origin-protection` の実装形、ETag/304 → `conditional-request-304`
 4. **scope.md で意図的除外か確認** — [`docs/scope.md`](docs/scope.md) に意図的スコープ外の一覧がある

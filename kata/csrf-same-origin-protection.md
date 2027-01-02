@@ -237,5 +237,4 @@ CSRF 防御そのものの証明ではない。後者は `bear/csrf` の test �
 - [`admin-auth-boundary`](./admin-auth-boundary.md) — 同じAdmin Pageを守るもう一つの境界（認証401 / 認可403）
 - [`session-cookie-hardening`](./session-cookie-hardening.md) — token が住む session の cookie 属性、login での回転、logout での破棄
 - [`admin-session-login`](./admin-session-login.md) — tokenを保持するsessionの確立とlogout
-- [`aop-validation-valid`](./aop-validation-valid.md) — attribute + interceptorでmethodにgateを掛ける同型（validation）
 - [`rate-limit-interceptor`](./rate-limit-interceptor.md) — attribute + interceptorでmethodにgateを掛ける同型（rate limit）

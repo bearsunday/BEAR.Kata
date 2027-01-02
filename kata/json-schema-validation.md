@@ -4,7 +4,7 @@
 
 - **Category:** Resource / API
 - **Status:** `canonical`
-- **Aliases:** `#[JsonSchema]`, response schema, params schema, validation, json_validate, json_schema, JSONスキーマ, スキーマ検証, 入力検証, バリデーション
+- **Aliases:** `#[JsonSchema]`, response schema, params schema, validation, json_validate, json_schema, JSONスキーマ, スキーマ検証, 入力検証, バリデーション, `#[Valid]`, `#[OnValidate]`, Ray.ValidateModule
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/validation.html
 - **Use when:** Resourceの入力と出力のshapeを宣言的に固定したい。
 
@@ -129,6 +129,7 @@ response schemaは `schema:`、request params schemaは `params:`。DTOとschema
 ## Do not
 
 - Resource body shapeをテストやschemaなしで暗黙に変えない — response schema違反はclient errorではなく `JsonSchemaResponseException`（500）として実行時に噴くため、shape変更はschema更新とセットで行う。
+- `ray/validate-module`（`#[Valid]` / `#[OnValidate]` / `#[OnFailure]`）を新しく入れない — 開発が終わっていて、いまの Ray.Di / Ray.Aop と一緒には動かない。スキーマで書けない業務の規則は、ドメインの側に置く。
 
 ## マスター確認（After）
 

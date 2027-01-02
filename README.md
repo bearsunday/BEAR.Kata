@@ -58,7 +58,6 @@ BEAR.Sunday アプリケーションの実装パターン集（Kata = 型）。�
 | ファイルアップロードを受ける（`#[InputFile]`） | [`file-upload-input`](kata/file-upload-input.md) | canonical |
 | cookie/env/他Resource値を引数に束縛する | [`web-context-param-binding`](kata/web-context-param-binding.md) | manual-only |
 | AcceptヘッダでJSON/HTML/CSV等を出し分ける | [`content-negotiation`](kata/content-negotiation.md) | manual-only |
-| 検証ロジックをAOPで分離する（`#[Valid]`） | [`aop-validation-valid`](kata/aop-validation-valid.md) | manual-only |
 
 ### リソースを繋ぐ（Hypermedia）
 

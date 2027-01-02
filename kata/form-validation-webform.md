@@ -49,4 +49,3 @@
 - [`json-schema-validation`](./json-schema-validation.md) — 正規形側の検証（`#[JsonSchema]`）
 - [`api-post-input-dto`](./api-post-input-dto.md) — 入力を `#[Input]` DTOで受ける正規形
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — このリポジトリのCSRF防御の型（token + Same-Origin interceptor）
-- [`aop-validation-valid`](./aop-validation-valid.md) — `#[Valid]`/`#[OnValidate]`/`#[OnFailure]` によるもう1つのAOP検証（同じくmanual-only）

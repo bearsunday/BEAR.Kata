@@ -51,5 +51,4 @@
 - [`api-post-input-dto`](./api-post-input-dto.md) — 引数境界の宣言的設計という同じ型（近いKata）
 - [`json-schema-validation`](./json-schema-validation.md) — 同じ引数境界をschemaで宣言的に制約する
 - [`hal-embed`](./hal-embed.md) — 他Resourceの値を取り込むbody側の型（`#[ResourceParam]` の引数側に対して）
-- [`aop-validation-valid`](./aop-validation-valid.md) — 引数を横断的に検証するAOPの型
 - [`api-options-method`](./api-options-method.md) — 同じmanual-only群。`on*` signatureからのパラメータ仕様の実行時発見

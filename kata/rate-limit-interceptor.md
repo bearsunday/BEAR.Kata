@@ -51,7 +51,6 @@ attribute → interceptor → domain service の対応（bear-appの命名）:
 ## See also
 
 - [`csrf-same-origin-protection`](./csrf-same-origin-protection.md) — attribute × interceptor × AOP bindの実装形（この型の流用元）
-- [`aop-validation-valid`](./aop-validation-valid.md) — attribute + interceptorでmethodにgateを掛ける同型（validation）
 - [`resource-permission-authorization`](./resource-permission-authorization.md) — 同じexternal参照の認可gate（403）
 - [`error-status-mapping`](./error-status-mapping.md) — 例外→ステータスコードの対応付け（429の返し方の型）
 - [`admin-session-login`](./admin-session-login.md) — レート制限が守る代表的対象（ログイン試行）
