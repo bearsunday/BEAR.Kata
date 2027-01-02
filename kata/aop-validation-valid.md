@@ -6,16 +6,23 @@
 - **Status:** `manual-only`
 - **Aliases:** #[Valid], #[OnValidate], #[OnFailure], Ray.ValidateModule, AOP validation, validation separation, 検証分離
 - **Manual:** https://bearsunday.github.io/manuals/1.0/en/validation.html
-- **Use when:** 検証ロジックをmethod本体からAOPで分離したい（Aura.Filter / Respect\Validation等と組み合わせ可能）。
+- **Use when:** 検証ロジックをmethod本体からAOPで分離したい。
 - **近いKata:** [`json-schema-validation`](./json-schema-validation.md)（このリポジトリの正規形。宣言的スキーマで表現できる形状検証はそちら）
+
+> Ray.ValidateModule の最新 1.0.1 は Doctrine annotation の実装で、abandoned になっている。いまの Ray.Di / Ray.Aop と一緒には動かないので、新しく使わない。
+
+## 代わりの型
+
+- 形状の検証 — [`json-schema-validation`](./json-schema-validation.md)。宣言的スキーマで書き、`#[JsonSchema]` で付ける。
+- 手続き的にしか書けない検証 — 自分の attribute と interceptor で書く。組み方は [`rate-limit-interceptor`](./rate-limit-interceptor.md)。
 
 ## 例
 
-このリポジトリに正規実装は無い（manual-only）。[公式マニュアル（validation）](https://bearsunday.github.io/manuals/1.0/en/validation.html) を一次資料として読み、`composer require ray/validate-module` の上で `ValidateModule` をinstallする。検証したいmethodに `#[Valid]` を付け、元methodと同じ引数を取る `#[OnValidate]` methodが `Validation` を返す — これで検証ロジックがmethod本体からAOPで分離される。失敗時は `#[OnFailure]` methodへ分岐し（無ければ `InvalidArgumentException`）、Aura.Filter / Respect\Validation等の検証ライブラリと組み合わせられる。形状検証が宣言的スキーマで表現できるなら、このリポジトリの正規形である [`json-schema-validation`](./json-schema-validation.md) を使う。マスター確認は自プロジェクトに書いたテストのgreenが最終確証。
+このリポジトリに正規実装は無い（manual-only）。[公式マニュアル（validation）](https://bearsunday.github.io/manuals/1.0/en/validation.html) が説明する仕組みは次のとおり。検証したいmethodに `#[Valid]` を付け、元methodと同じ引数を取る `#[OnValidate]` methodが `Validation` を返す — これで検証ロジックがmethod本体からAOPで分離される。失敗時は `#[OnFailure]` methodへ分岐する（無ければ `InvalidArgumentException`）。自分のinterceptorで書くときも、検証を本体から分け、失敗の経路を1つにするという形は同じ。マスター確認は自プロジェクトに書いたテストのgreenが最終確証。
 
 ## Naming
 
-この型に固有のクラス命名は無い — 対応はattribute名の一致で取る:
+Ray.ValidateModule では、対応はattribute名の一致で取る:
 
 | 役割 | Attribute |
 |---|---|
@@ -29,15 +36,16 @@
 
 ## 着手前チェック（Before）
 
-- `composer require ray/validate-module` が必要（未インストール）。
-- `#[OnValidate]` methodは元methodと同じ引数を取り `Validation` を返す、失敗時は `#[OnFailure]` へ分岐（無ければ `InvalidArgumentException`）。
+- 宣言的スキーマで書ける検証か。書けるなら [`json-schema-validation`](./json-schema-validation.md)。
+- 書けないなら、attributeの名前と、失敗時に返すもの（例外か、エラーの応答か）を決めてからinterceptorを書く。
 
 ## Key points
 
-`#[Valid('foo')]` の名前付きで1クラス複数バリデーションを共存できる。`#[OnFailure]` では `$failure->getMessages()` / `$failure->getInvocation()` で失敗詳細と元呼び出しへアクセスできる。
+Ray.ValidateModule では、`#[Valid('foo')]` の名前付きで1クラス複数バリデーションを共存できる。`#[OnFailure]` では `$failure->getMessages()` / `$failure->getInvocation()` で失敗詳細と元呼び出しへアクセスできる。
 
 ## Do not
 
+- `ray/validate-module` を新しく入れない — 上の理由で動かない。
 - JSON Schemaで表現できる形状検証をAOP validationに重複させない — 宣言的スキーマで書ける検証は [`json-schema-validation`](./json-schema-validation.md) が正規形。AOP validationは手続き的にしか書けない検証のために残す。
 
 ## マスター確認（After）
