@@ -26,13 +26,15 @@ if ($article === null) {
 
 ### Page Resource
 
-`_self` embed が App の status code を伝播するので、Page は 404 を検知して message body に差し替えるだけ:
+`_self` embed が App の status code を伝播するので、公開 Page は App の 404 と下書きの両方を 404 にし、message body に差し替えるだけ:
 
 ```php
 #[Embed(rel: '_self', src: 'app://self/article{?id}')]
 public function onGet(int $id): static
 {
-    if ($this->code === Code::NOT_FOUND) {
+    $status = $this->body['status'] ?? null;
+    if ($status !== 'published') {
+        $this->code = Code::NOT_FOUND;
         $this->body = ['message' => 'Article not found'];
 
         return $this;
