@@ -17,14 +17,15 @@
       {"id": "status", "title": "Event Status", "doc": {"value": "draft, published, closed or cancelled. Whether the event has started follows from startsAt."}},
       {"id": "availability", "title": "Availability", "doc": {"value": "What an attendee sees: open, full, closed, started or cancelled."}},
       {"id": "applicationToken", "title": "Application Token", "doc": {"value": "Signed token in the link to an application. It expires when the event starts."}},
+      {"id": "idempotencyKey", "title": "Idempotency Key", "doc": {"value": "A UUID made for one application form. Applying again with the same key gives the same link, for an answer that never arrived."}},
       {"id": "attendeeName", "title": "Attendee Name", "def": "https://schema.org/name", "doc": {"value": "Up to 50 characters."}},
       {"id": "email", "title": "Email", "def": "https://schema.org/email"},
       {"id": "appliedAt", "title": "Applied At"},
       {"id": "applicantCsv", "title": "Applicant CSV", "doc": {"value": "UTF-8 CSV with a BOM: name, email and applied time, in application order."}},
+      {"id": "empty", "title": "Empty List Message", "doc": {"value": "The sentence shown in place of an empty list."}},
       {"id": "started", "title": "Started", "doc": {"value": "Whether the event has started. After that an organizer can only read it, or delete it while draft."}},
       {"id": "page", "title": "Page Number"},
       {"id": "lastPage", "title": "Last Page Number"},
-      {"id": "empty", "title": "Empty List Message", "doc": {"value": "The sentence shown in place of an empty list."}},
 
       {"id": "EventList", "title": "Upcoming Events", "doc": {"value": "Published events that have not started, nearest start first, all on one page."}, "descriptor": [
         {"href": "#eventId"},
@@ -110,7 +111,7 @@
 
       {"id": "goEventList", "type": "safe", "rt": "#EventList", "title": "List upcoming events", "doc": {"value": "The first page the app opens. No login."}, "tag": "actor-attendee feature-browse flow-attendee-find-event flow-attendee-check-event flow-attendee-apply"},
       {"id": "goEvent", "type": "safe", "rt": "#Event", "title": "Open an event", "doc": {"value": "Published, closed and cancelled events open, started or not."}, "tag": "actor-attendee feature-browse flow-attendee-check-event flow-attendee-apply", "descriptor": [{"href": "#eventId"}]},
-      {"id": "doApplyEvent", "type": "unsafe", "rt": "#Application", "title": "Apply", "doc": {"value": "Allowed only while published, not started and with seats left; never beyond capacity. One application per email per event. Ten tries per hour from the same address."}, "tag": "actor-attendee feature-apply flow-attendee-apply", "descriptor": [{"href": "#eventId"}, {"href": "#attendeeName"}, {"href": "#email"}]},
+      {"id": "doApplyEvent", "type": "unsafe", "rt": "#Application", "title": "Apply", "doc": {"value": "Allowed only while published, not started and with seats left; never beyond capacity. One application per email per event. Ten tries per hour from the same address."}, "tag": "actor-attendee feature-apply flow-attendee-apply", "descriptor": [{"href": "#eventId"}, {"href": "#attendeeName"}, {"href": "#email"}, {"href": "#idempotencyKey"}]},
       {"id": "goApplication", "type": "safe", "rt": "#Application", "title": "Open my application", "doc": {"value": "Only through the link. A tampered link, an expired link and a cancelled application are refused with different messages."}, "tag": "actor-attendee feature-apply flow-attendee-check-application flow-attendee-cancel-application", "descriptor": [{"href": "#applicationToken"}]},
       {"id": "doCancelApplication", "type": "idempotent", "rt": "#Event", "title": "Cancel my application", "doc": {"value": "Allowed until the event starts. Frees the seat and deletes the name and email. Repeating changes nothing."}, "tag": "actor-attendee feature-apply flow-attendee-cancel-application", "descriptor": [{"href": "#applicationToken"}]},
       {"id": "goOrganizerEventList", "type": "safe", "rt": "#OrganizerEventList", "title": "List all events", "doc": {"value": "Organizers only. The first page after login. 20 per page."}, "tag": "actor-organizer feature-organize flow-organizer-draft-event flow-organizer-fix-event flow-organizer-discard-draft flow-organizer-publish-event flow-organizer-close-applications flow-organizer-cancel-event flow-organizer-track-events flow-organizer-check-applicants flow-organizer-export-applicants", "descriptor": [{"href": "#page"}]},

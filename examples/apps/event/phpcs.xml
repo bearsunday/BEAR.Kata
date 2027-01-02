@@ -47,6 +47,9 @@
                 <element value="ApplicationTicket"/>
                 <element value="Event"/>
                 <element value="Application"/>
+                <element value="Identity"/>
+                <element value="Organizer"/>
+                <element value="Visitor"/>
             </property>
         </properties>
     </rule>

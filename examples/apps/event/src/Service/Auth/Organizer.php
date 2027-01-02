@@ -9,6 +9,7 @@ final readonly class Organizer implements UserInterface
     public function __construct(
         public int $organizerId,
         public string $name,
+        public string $email,
     ) {
     }
 }

@@ -22,6 +22,6 @@ final class SignedInModule extends AbstractModule
     #[Override]
     protected function configure(): void
     {
-        $this->bind(UserInterface::class)->toInstance($this->isOrganizer ? new Organizer(1, '森川恵') : new Visitor());
+        $this->bind(UserInterface::class)->toInstance($this->isOrganizer ? new Organizer(1, '森川恵', 'megumi@example.com') : new Visitor());
     }
 }

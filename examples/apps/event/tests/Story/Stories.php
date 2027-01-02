@@ -186,6 +186,14 @@ final class Stories
                 'description' => '21 件目からは次のページに出る。',
                 'flow' => 'flow-organizer-track-events',
             ],
+            '主催者が一覧から下書きを開いて内容を確かめる' => [
+                'uri' => 'app://self/organizer-events#link=self:goOrganizerEvent?eventId=' . self::FLOWER_DRAFT,
+                'code' => 200,
+                'path' => '/organizer-event',
+                'body' => ['title' => '春の花の寄せ植え', 'status' => 'draft', 'started' => false, 'applicationCount' => 0],
+                'description' => '公開する前に、一覧から下書きを開いて内容を確かめる。',
+                'flow' => 'flow-organizer-publish-event',
+            ],
             '主催者がイベントを下書きする' => [
                 'uri' => 'app://self/organizer-events#link=self:doCreateEvent?' . http_build_query([
                     'title' => '折り紙の会',

@@ -1,12 +1,12 @@
 {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "ApplicationCreate",
-    "description": "An application for one seat.",
-    "type": "object",
     "required": [
         "attendeeName",
         "email"
     ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ApplicationCreate",
+    "description": "An application for one seat.",
+    "type": "object",
     "properties": {
         "attendeeName": {
             "type": "string",
@@ -20,6 +20,14 @@
             "description": "Email address",
             "format": "email",
             "maxLength": 254
+        },
+        "idempotencyKey": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "A UUID made for this application; sending it again with the same key gives the same link",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         }
     }
 }

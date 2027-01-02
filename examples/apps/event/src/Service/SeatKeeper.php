@@ -22,13 +22,13 @@ class SeatKeeper implements SeatKeeperInterface
 
     #[Override]
     #[Transactional]
-    public function apply(string $applicationId, string $eventId, string $attendeeName, string $email): bool
+    public function apply(string $applicationId, string $eventId, string $attendeeName, string $email, string|null $idempotencyKey): bool
     {
         if (! $this->eventCmd->take($eventId, $this->now)->isAffected()) {
             return false;
         }
 
-        $this->applicationCmd->add($applicationId, $eventId, $attendeeName, $email, new Timestamp($this->now));
+        $this->applicationCmd->add($applicationId, $eventId, $attendeeName, $email, new Timestamp($this->now), $idempotencyKey);
 
         return true;
     }
